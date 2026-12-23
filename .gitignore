@@ -6,8 +6,6 @@
 /summary-*.png
 /stages.csv
 /variants/
-# Except the published ones
-!circuitgen/results/**
 
 
 __pycache__/

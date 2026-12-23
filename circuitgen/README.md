@@ -24,8 +24,8 @@ unit (SKB). The first version didn't, and Astra designed for the multimeter's ow
 
 ## Results
 
-**[Read the report](results/README.md)**, with graphs, checks, reviews and links to every board's schematic, layout and
-transcript. It is the finished job, without the raw agent logs.
+**[Read the report](https://github.com/cHemingway/circuitgen_benchmarks/blob/main/results/README.md)**, with graphs, checks, reviews and links to every
+board's schematic, layout and transcript. The results are in their own repo, [circuitgen_benchmarks](https://github.com/cHemingway/circuitgen_benchmarks).
 
 ## Scoring
 

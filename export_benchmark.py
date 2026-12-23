@@ -6,7 +6,7 @@
 
     uv run export_benchmark.py --config circuitgen/bench.yaml --out ../my-benchmark
     uv run export_benchmark.py --config circuitgen/bench.yaml --job jobs/<name> --out ../my-benchmark
-    uv run export_benchmark.py --results-only --job jobs/<name> --out circuitgen/results
+    uv run export_benchmark.py --results-only --job jobs/<name> --out ../<results repo>/results
 
 The folder has the config, tasks, Dockerfiles, summary scripts and README, so nothing else from this
 repo is needed. With --job it also has that job's files and its summary, except the agents' raw session
@@ -190,10 +190,10 @@ def main() -> None:
     for name in SCRIPTS:
         shutil.copy2(ROOT / name, out)
     if support:
-        # Everything beside the config except the config, the template, its CSV and published results.
+        # Everything beside the config except the config, the template and its CSV.
         for path in support.iterdir():
             target = out / path.relative_to(ROOT)
-            if path.is_dir() and path.name != "results" and not (path / "instruction.md").is_file():
+            if path.is_dir() and not (path / "instruction.md").is_file():
                 shutil.copytree(path, target, ignore=SKIP, dirs_exist_ok=True)
             elif path.is_file() and path.suffix not in (".csv", ".yaml", ".md"):
                 target.parent.mkdir(parents=True, exist_ok=True)
