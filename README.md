@@ -9,8 +9,10 @@ Runs several coding agents on the same tasks in Docker sandboxes, using
 | `agents-image/` | Base image with the agent CLIs |
 | `tasks/example/` | Example task: a bug in interval merging, with hidden tests |
 | `make_variants.py` | Make copies of a task from a CSV of substitutions |
-| `summarise.py` | Tables, trajectories and stage breakdown for a job (uses `transcripts.py`, `stages.py`) |
-| `export_benchmark.py` | Make a standalone repo from one job: report, results and what is needed to rerun it |
+| `summarise.py` | Tables, trajectories and stage breakdown for a job (uses `report.py`, `transcripts.py`, `stages.py`) |
+| `export_benchmark.py` | Make a standalone folder of one benchmark to share, with or without results |
+| `circuitgen/` | Circuit design benchmark, with its own task template, config, image, scoring scripts and [README](circuitgen/README.md) |
+| `tests/` | Test of the stage breakdown against hand-labelled sessions |
 | `solidcraft-image/` | Optional image with SolidCraft and PrusaSlicer, for CAD tasks |
 
 ## 1. One-time setup
@@ -102,18 +104,24 @@ uv run summarise.py
 
 Reads the most recently started job in `jobs/`. Pass a job folder to pick another. It writes:
 
-- `summary.md` and `summary.csv`: one row per trial. The markdown table links to each trial's
-  trajectory, the files the agent created or changed, and its `/tmp` scratch files.
+- `summary.md`: the report to read, with rounded figures, graphs of score against cost and time
+  (`summary-score-vs-*.png`), checks, reviews, stages and links to each trial's files. Text in a `notes.md`
+  in the job folder is shown at the top, for caveats.
+- `summary.csv`: one row per trial with every column, unrounded. The columns are described below.
 - `trajectory.md` in each trial folder. Reasoning, tool calls and output are collapsed, and each is cut
   to 200 lines (first 100 and last 100; change with `--max-lines`). Token-like strings are masked here,
   but **not** in Harbor's raw files.
 - `stages.csv`: see below.
 
-Each run replaces the three summary files.
+Each run replaces these files, except for `trajectory.md` in other jobs.
 
 The `collection` column shows artifacts Harbor failed to save or skipped, and a warning is printed. Such
 a trial can still pass or fail normally, so check this before concluding an agent produced nothing.
 
+- For Antigravity through OpenRouter, tokens and cost come from the adapter's log of every call
+  (`agent/openrouter-usage.jsonl`), so they are what was charged, including searches and subagents.
+- `agent_version` is the version of the agent CLI that ran, as Harbor recorded it, and `effort` the reasoning
+  effort asked for in the config (blank if none was set). The summary also gives Harbor's version.
 - `input_tokens` **includes** `cached_tokens`. Agents may count caching differently.
 - `wall_s` is the whole trial (sandbox start, agent, verifier); `agent_s` is the agent alone.
 - `cost_usd` for `claude-code` and `codex` is an estimate at API prices, not what your subscription is
@@ -122,22 +130,40 @@ a trial can still pass or fail normally, so check this before concluding an agen
 
 To browse trajectories and logs in a web page instead: `harbor view jobs`.
 
-### Stage breakdown (paid)
+### Stage breakdown (uses subscription quota)
 
 ```powershell
 uv run summarise.py --stages
 ```
 
-A small model reads a shortened copy of each trajectory, picks up the stages (research, schematic
+A model reads a shortened copy of each trajectory, picks up the stages (research, schematic
 capture, PCB layout, ...) and says where each starts. Time, tokens, cost and tool calls per stage are
 then added up from the trajectory. The result is added to `summary.md` and `stages.csv`.
 
-- Uses `deepseek/deepseek-v4-flash` on OpenRouter with `OPENROUTER_API_KEY`; change with
-  `--stage-model`. The cost is printed and is not included in trial costs.
+- Uses Claude Sonnet 5.6 on your Claude subscription, through the `claude` CLI (`CLAUDE_CODE_OAUTH_TOKEN` or a
+  `claude` login). `--stage-model` takes another `claude-code/<model>`, or an OpenRouter model ID. The
+  cost shown is at API prices and is not included in trial costs.
+- **To compare trials, fix the stages:** `--stage-names "research,schematic,pcb"`, or a `.json` file of
+  `{"name": "what it covers"}` such as `circuitgen/stages.json`. Only those names are then used. Without
+  it, the model makes up names, and only tries to reuse earlier ones.
 - Results are saved in each trial's `stages.json` and reused; `--redo` analyses again.
-- Names found for a task are offered to later trials of it, so agents can be compared. To suggest your
-  own: `--stage-names "research,schematic capture,pcb layout"` (with `--redo` if already analysed).
 - Times are approximate. A `~` cost means the agent reported only a total, shared out by token count.
+
+`tests/test_stages.py` checks the split against four sessions of `llm_circuitgen_tests` that were
+labelled by hand, call by call. Every stage must be within 10% of the session's time:
+
+```powershell
+uv run tests/test_stages.py
+```
+
+That replays saved replies for free. `--live` asks the model again; add `--model` to compare models.
+Share of time put in the right stage, with fixed stages (range over 2-3 runs per session):
+
+| Model | skidl, 148 min | kicad, 78 min | konnect, 212 min | skidl-review, 38 min |
+| --- | --- | --- | --- | --- |
+| Claude Sonnet 5.6 (default) | 98-99% | 99-100% | 99% | 95-96% |
+| Claude Haiku 5.5 | 98% | 94-97% | not run | 82-91% |
+| DeepSeek V4 Flash (the old default), before the pin swap rule was added | 53-60% | 50-91% | not run | 53-91% |
 
 ## What is kept from a sandbox
 
@@ -154,7 +180,7 @@ Anything written elsewhere (for example the home folder) is lost, unless you add
 `bench-agents:local`, built from `agents-image/Dockerfile`:
 
 - **Base:** Ubuntu 24.04. Agents run as root.
-- **Agents:** Claude Code 2.1.355, Codex 0.179.0, pi 1.11.0, with Node 22 and npm (through nvm).
+- **Agents:** Claude Code 2.1.355, Codex 0.179.0, pi 1.11.0, Antigravity CLI 1.6.3, with Node 22 and npm (through nvm).
 - **Tools:** Python 3.12 (`python3`), uv 0.11.29, build-essential (gcc, make), git, curl, jq, unzip,
   ripgrep, procps, ca-certificates.
 
@@ -164,7 +190,7 @@ Put task-specific tools (for example CAD or electronics software) in that task's
 
 ## Cached sandboxes
 
-`agents-image/Dockerfile` installs pinned CLIs (claude-code 2.1.355, codex 0.179.0, pi 1.11.0) into the
+`agents-image/Dockerfile` installs pinned CLIs (claude-code 2.1.355, codex 0.179.0, pi 1.11.0, antigravity 1.6.3) into the
 image `bench-agents:local`. Every task starts `FROM` it, and `bench.yaml` sets `skip_install: true`.
 In testing, agent setup takes about 1 s (about 250 s for claude-code and codex without it), and a
 sandbox with a warm cache starts in about 5 s.
@@ -219,31 +245,74 @@ harbor run -c bench.yaml -p variants/mytask
 
 ## Not verified
 
-- **`--stages` on a complex task.** It has run once with the real model on the short `pi` trial ($0.0001),
-  and the stage totals added up to the trial's. The last step of a trajectory always counts as 0 s.
-- **Stage and export output for `claude-code` and `codex` trajectories**, and for long, multi-stage
-  tasks. Real data so far is one short `pi` run.
-
-- **Claude and Codex logins.** Neither has been used in a sandbox.
-- **Model access.** Harbor does not check model names (`--dry-run` says so). Separately: both OpenRouter
-  IDs are in OpenRouter's public model list (GLM 5.4 has now run), `claude-opus-5-5` is in Anthropic's docs (listed as legacy;
-  Opus 5.6 is newer), and `gpt-6-sol` is in the local Codex model list (6.1 and 6.2 are newer). Whether
-  your plans allow them, and whether pi 1.11.0 can run DeepSeek V4 Pro, is untested.
-- **Running `claude` and `codex` on a real prompt** with `skip_install`.
-- **Tokens, cost and tool counts for `claude-code` and `codex`.** The pi cost is pi's own figure; it
-  has not been compared with your OpenRouter billing.
-- **Credential script.** The Claude token step has not been confirmed to work.
 - **Codex token refresh.** The sandbox gets a copy of `auth.json`; if Codex refreshes the token there,
   you may have to run `codex login` again.
-- **Rate limits** when trials share one subscription.
+- **`bench.yaml` as a whole.** Its older models (`claude-opus-5-5`, `gpt-6-sol`) and DeepSeek V4 Pro through pi
+  have not been run. The circuit design benchmark has run Claude Code, Codex and Antigravity for up to 50 minutes a trial.
+- **Stage times for Codex and Antigravity.** The labelled test sessions are all from Claude Code. The last
+  step of a trajectory always counts as 0 s.
 
-## Publishing one benchmark
+## Adding a benchmark: the rules
 
-`export_benchmark.py` builds a new folder for one job: the report as `README.md`, the job's files, the
-config, its tasks and the Dockerfiles they build on. The scripts here are not copied. Home folder paths
-are replaced with `~`, and it stops if it finds a credential or email address. Read the output before
-publishing it.
+1. **One folder per benchmark.** Its config, task template, image, scoring scripts, reference documents and README
+   go in `<benchmark>/`. The root is only for tools that any benchmark can use.
+2. **Root scripts don't depend on a benchmark.** They pick up files a benchmark leaves in a trial, if there are any:
+   `verifier/checks.json`, `review-<kind>.json` (`title`, `source`, `model`, `score` and `runs`), `board-facts.json`,
+   `source.json` for a run made elsewhere, and `notes.md` in the job for caveats. A job without them looks as it did before.
+3. **Don't change a task after running it.** Harbor hashes the task folder, `tests/` included, so an edit there stops a
+   job from being resumed and makes old and new scores differ. Put new measurements in a separate script that reads finished jobs.
+4. **Old jobs must still work.** After changing a shared script, run `summarise.py` on a finished job. `summary.md` and
+   `summary.csv` should differ only where you meant them to.
+5. **Pin what a result depends on:** CLI, Harbor and package versions, and the commit of anything downloaded.
+6. **Commit inputs, not results.** `jobs/`, `variants/` and `summary*` are ignored. Share results with `export_benchmark.py`,
+   which also checks for credentials. Only commit documents you may redistribute.
+7. **Say what isn't comparable.** Reruns, changed briefs, rules set after seeing results and imported runs go in the
+   job's `notes.md`, so they appear at the top of the report.
+
+## Sharing one benchmark
+
+`export_benchmark.py` builds a standalone folder to hand to someone: the config, its tasks, the
+Dockerfiles they build on, the summary scripts and a README with the commands to run it. With `--job` it
+also has that job's files and summary. Home folder paths are replaced with `~`, and it stops if it finds
+a credential or email address. Read the output before publishing it.
 
 ```powershell
-uv run export_benchmark.py --config bench.yaml --job jobs/<name> --report summary.md --out ../my-benchmark
+uv run export_benchmark.py --config circuitgen/bench.yaml --out ../circuitgen-benchmark
+```
+
+```powershell
+uv run export_benchmark.py --config circuitgen/bench.yaml --job jobs/<name> --out ../circuitgen-results
+```
+
+If the config's folder holds a task template and a CSV, the tasks are made from them first. With `--job`
+they are left as they were when it ran. A config without its own README needs `--report`.
+
+## Circuit design benchmark
+
+`circuitgen/` compares Opus 5.6, GPT-6.3 Astra and Gemini 4 Neon at designing a PCB, with tscircuit and with
+tools of their own choice. See [its README](circuitgen/README.md) for the scoring and limits. To run it here
+instead of from an exported folder (paid, takes hours):
+
+```powershell
+docker build -t bench-circuitgen:local circuitgen/image
+```
+
+```powershell
+uv run make_variants.py circuitgen/solartron circuitgen/tools.csv --force
+```
+
+```powershell
+harbor run -c circuitgen/bench.yaml
+```
+
+```powershell
+uv run circuitgen/review_design.py jobs/<name> --runs 3
+```
+
+```powershell
+uv run circuitgen/board_facts.py jobs/<name>
+```
+
+```powershell
+uv run summarise.py --stages --stage-names circuitgen/stages.json
 ```
