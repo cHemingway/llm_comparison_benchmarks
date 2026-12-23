@@ -12,8 +12,8 @@ from transcripts import load
 
 MAX_LINKS = 10
 SUBSCRIPTION = {"CLAUDE_FORCE_OAUTH", "CODEX_FORCE_AUTH_JSON"}
-# Three colours that stay distinct in every pairing, also for colour-blind readers.
-COLOURS = ["#257de0", "#f47230", "#00b894"]
+# Five colours that stay distinct in every pairing, also for colour-blind readers.
+COLOURS = ["#257de0", "#f47230", "#00b894", "#4a3aa7", "#b0204f"]
 INK, MUTED, GRID = "#191919", "#666666", "#e4e4e4"
 
 
@@ -170,8 +170,8 @@ def chart(rows: list[dict], key: str, scale: float, axis: str, title: str, path:
     from matplotlib.ticker import LogLocator, NullLocator
 
     plt.rcParams.update({"font.family": "sans-serif", "font.sans-serif": ["Segoe UI", "Helvetica", "Arial", "DejaVu Sans"], "font.size": 10})
-    names, tasks = list(dict.fromkeys(r["name"] for r in rows if not r["source"])), list(dict.fromkeys(r["task_name"] for r in rows))
-    # More than three colours can't all be told apart, so then only the labels name the models.
+    names, tasks = list(dict.fromkeys(r["name"] for r in rows)), list(dict.fromkeys(r["task_name"] for r in rows))
+    # More than five colours can't all be told apart, so then only the labels name the models.
     colour = dict(zip(names, COLOURS)) if len(names) <= len(COLOURS) else dict.fromkeys(names, COLOURS[0])
     shape = {t: "osD^v"[i % 5] for i, t in enumerate(tasks)}
     imported = any(r["source"] for r in rows)
@@ -183,12 +183,13 @@ def chart(rows: list[dict], key: str, scale: float, axis: str, title: str, path:
     for ax, (field, name) in zip(axes[0], panels):
         points = [(r[key] / scale, r[field] * 100, r) for r in rows if r[field] is not None and r[key] is not None]
         for x, y, r in points:
-            # Imported runs are hollow and grey, so they don't read as part of the comparison.
-            style = {"color": "white", "markeredgecolor": MUTED} if r["source"] else {"color": colour[r["name"]], "markeredgecolor": "white"}
-            ax.plot(x, y, shape[r["task_name"]], markersize=10, markeredgewidth=1.5, zorder=3, clip_on=False, **style)
+            # Colour is always the model. Imported runs are hollow, so they don't read as part of the comparison.
+            own = colour[r["name"]]
+            style = {"color": "white", "markeredgecolor": own, "markeredgewidth": 2.2} if r["source"] else {"color": own, "markeredgecolor": "white", "markeredgewidth": 1.5}
+            ax.plot(x, y, shape[r["task_name"]], markersize=10, zorder=3, clip_on=False, **style)
             same = [p[0] for p in points if p[2]["name"] == r["name"]]
             left = len(same) == 2 and x == min(same) and same[0] != same[1]  # labels point away from each other
-            text = r["tool"] if len(names) <= len(COLOURS) and not r["source"] else r["label"].removeprefix("Claude ")
+            text = r["tool"] if len(names) <= len(COLOURS) else r["label"]
             ax.annotate(text, (x, y), (-9 if left else 11 if r["source"] else 9, 0), textcoords="offset points", va="center",
                         ha="right" if left else "left", color=MUTED, fontsize=9, zorder=2,
                         bbox={"facecolor": "white", "edgecolor": "none", "pad": 1})
@@ -196,7 +197,7 @@ def chart(rows: list[dict], key: str, scale: float, axis: str, title: str, path:
         ax.set_xlabel(axis + (", log scale" if wide else ""), color=MUTED)
         if wide:
             ax.set_xscale("log")
-            ax.set_xlim(nearest * 0.55, furthest * 2.6)
+            ax.set_xlim(nearest * 0.55, furthest * 2)
             ax.xaxis.set_major_locator(LogLocator(subs=(1, 2, 5)))
             ax.xaxis.set_major_formatter("{x:g}")
             ax.xaxis.set_minor_locator(NullLocator())
@@ -213,7 +214,7 @@ def chart(rows: list[dict], key: str, scale: float, axis: str, title: str, path:
     if len(tasks) > 1:
         handles += [Line2D([], [], marker=shape[t], linestyle="", color=MUTED, markersize=8, label=t) for t in tasks]
     if imported:
-        handles.append(Line2D([], [], marker="o", linestyle="", color="white", markeredgecolor=MUTED, markeredgewidth=1.5, markersize=9, label="earlier run, not run here"))
+        handles.append(Line2D([], [], marker="o", linestyle="", color="white", markeredgecolor=MUTED, markeredgewidth=1.5, markersize=9, label="hollow: earlier run"))
     fig.suptitle(title, x=0.01, ha="left", color=INK, fontsize=13, fontweight="bold")
     if handles:
         fig.legend(handles=handles, loc="lower left", ncols=len(handles), frameon=False, labelcolor=INK,
