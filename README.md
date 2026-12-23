@@ -327,3 +327,12 @@ uv run circuitgen/board_facts.py jobs/<name>
 ```powershell
 uv run summarise.py --stages --stage-names circuitgen/stages.json
 ```
+
+## Licence
+
+[MIT](LICENSE), except for documents and text from other people, which stay under their owners' terms:
+
+- Raspberry Pi's *Hardware design with RP2350* (`circuitgen/guide/`) is under CC BY-ND 4.0.
+- The Solartron 7075 service manual (`circuitgen/solartron/environment/inputs/`, and one section in `circuitgen/guide/`)
+  belongs to its copyright holder.
+- The recorded sessions in `tests/fixtures/` may quote datasheets and web pages.
