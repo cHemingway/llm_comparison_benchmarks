@@ -1,3 +1,5 @@
 # These run inside Linux containers.
 *.sh text eol=lf
 Dockerfile text eol=lf
+agents-image/antigravity-openrouter/agy text eol=lf
+*.pdf binary

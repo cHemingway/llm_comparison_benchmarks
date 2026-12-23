@@ -1,0 +1,15 @@
+#!/bin/bash
+# Runs Antigravity, first starting the OpenRouter adapter if the config points at it.
+here=/opt/antigravity-openrouter
+if [ "$GOOGLE_GEMINI_BASE_URL" = "http://127.0.0.1:8377" ]; then
+    previous=
+    for argument in "$@"; do
+        [ "$previous" = --model ] && model=$argument
+        previous=$argument
+    done
+    if [ -n "$model" ]; then
+        setsid python3 $here/adapter.py "$model" </dev/null >/tmp/antigravity-openrouter.log 2>&1 &
+        for _ in $(seq 50); do (exec 3<>/dev/tcp/127.0.0.1/8377) 2>/dev/null && break; sleep 0.1; done
+    fi
+fi
+exec $here/agy-original "$@"
