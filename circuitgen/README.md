@@ -40,6 +40,28 @@ unit (SKB). The first version didn't, and Astra designed for the multimeter's ow
 - **Stages:** time, tokens and cost for schematic and research, PCB, and other work. Claude Sonnet 5.6
   decides which stage each step belongs to; the figures are then added up from the logs.
 
+## Earlier boards
+
+`add_earlier.py` adds two boards from
+[llm_circuitgen_tests](https://github.com/cHemingway/llm_circuitgen_tests) to a finished job, so they get the same checks,
+reviews and price list: Claude Opus 5.5 with tscircuit and Claude Fable 5.2 with KiCad. It is optional, and leaves the
+job's own trials alone.
+
+```powershell
+uv run circuitgen/add_earlier.py jobs/<name>
+```
+
+Run it before `review_design.py` and `board_facts.py`. The report marks these boards †, and the graphs show them hollow.
+
+- **They ran under different conditions:** a person was present, the brief named the tool and was shorter, and the agent
+  and effort setting differed. Compare them loosely.
+- **Time and cost** are copied from that repository's README, not measured here (`earlier/boards.json`).
+- **The tscircuit board is the original design,** commit `479aeb3`, because that is what the $59.32 paid for. The one
+  there now was improved afterwards, in response to review comments.
+- **The netlists were made for this benchmark,** as those runs weren't asked for one. Fable's comes from its KiCad board
+  file. The tscircuit one comes from rebuilding the circuit with its pinned version, with routing off. Both match the
+  published Gerbers: every pad is on copper, with no open or shorted nets.
+
 ## Limits
 
 - The netlist comes from the agent, so a part whose footprint has the wrong pin numbers can go unnoticed.

@@ -1,0 +1,113 @@
+{
+  "repository": "https://github.com/cHemingway/llm_circuitgen_tests",
+  "figures": "https://github.com/cHemingway/llm_circuitgen_tests/blob/9a83c9b/README.md#results",
+  "note": "Those designs are from an earlier benchmark with a different setup: an older Claude Code session with a person present, a shorter brief that named the tool, and no required output files. Time and cost are copied from that repository's README: time is the active time, without waits, and cost is Claude Code's estimate at API prices.",
+  "boards": {
+    "opus-5.5-tscircuit": {
+      "task": "solartron-tscircuit",
+      "model": "anthropic/claude-opus-5-5",
+      "effort": "extra",
+      "commit": "479aeb3e8eeebc3a4f5baf1406e29331f173ba83",
+      "folder": "tscircuit",
+      "files": {
+        "schematic.pdf": "outputs/schematic.pdf",
+        "pcb.pdf": "outputs/pcb-prints.pdf",
+        "gerbers.zip": "outputs/gerbers.zip",
+        "README.md": "README.md"
+      },
+      "agent_s": 11460,
+      "cost_usd": 59.32,
+      "input_tokens": 155950000,
+      "cached_tokens": 152920000,
+      "output_tokens": 382000,
+      "stages": [
+        {
+          "stage": "schematic & research",
+          "steps": "",
+          "time_s": 4080,
+          "input_tokens": 61431000,
+          "cached_tokens": 60270000,
+          "output_tokens": 169000,
+          "tool_calls": null,
+          "cost_usd": 24.69,
+          "cost_estimated": true
+        },
+        {
+          "stage": "pcb",
+          "steps": "",
+          "time_s": 7020,
+          "input_tokens": 75022000,
+          "cached_tokens": 74630000,
+          "output_tokens": 178000,
+          "tool_calls": null,
+          "cost_usd": 21.64,
+          "cost_estimated": true
+        },
+        {
+          "stage": "other",
+          "steps": "",
+          "time_s": 240,
+          "input_tokens": 15974000,
+          "cached_tokens": 15260000,
+          "output_tokens": 26000,
+          "tool_calls": null,
+          "cost_usd": 9.32,
+          "cost_estimated": true
+        }
+      ]
+    },
+    "fable-5.2-kicad": {
+      "task": "solartron-KiCad",
+      "model": "anthropic/claude-fable-5-2",
+      "effort": null,
+      "commit": "9a83c9b21841483e1ddc75b892d3879d8a8c93d1",
+      "folder": "fable_5.2",
+      "files": {
+        "schematic.pdf": "docs/schematic.pdf",
+        "pcb.pdf": "docs/pcb_top.pdf",
+        "gerbers.zip": "production/solartron7075_usb_interface_gerbers.zip",
+        "README.md": "README.md"
+      },
+      "agent_s": 4680,
+      "cost_usd": 46.05,
+      "input_tokens": 43550000,
+      "cached_tokens": 42080000,
+      "output_tokens": 352000,
+      "stages": [
+        {
+          "stage": "schematic & research",
+          "steps": "",
+          "time_s": 2280,
+          "input_tokens": 16302000,
+          "cached_tokens": 15960000,
+          "output_tokens": 198000,
+          "tool_calls": null,
+          "cost_usd": 16.63,
+          "cost_estimated": false
+        },
+        {
+          "stage": "pcb",
+          "steps": "",
+          "time_s": 2280,
+          "input_tokens": 23355000,
+          "cached_tokens": 23170000,
+          "output_tokens": 145000,
+          "tool_calls": null,
+          "cost_usd": 13.32,
+          "cost_estimated": false
+        },
+        {
+          "stage": "other",
+          "steps": "",
+          "time_s": 120,
+          "input_tokens": 3891000,
+          "cached_tokens": 2940000,
+          "output_tokens": 9000,
+          "tool_calls": null,
+          "cost_usd": 16.09,
+          "cost_estimated": false
+        }
+      ]
+    }
+  }
+}
