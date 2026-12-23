@@ -1,0 +1,4 @@
+{
+ "model": "claude-code/claude-sonnet-5-6",
+ "reply": "{\"stages\": [{\"name\": \"schematic & research\", \"first_step\": 1}, {\"name\": \"pcb\", \"first_step\": 70}, {\"name\": \"schematic & research\", \"first_step\": 74}, {\"name\": \"pcb\", \"first_step\": 77}, {\"name\": \"schematic & research\", \"first_step\": 80}, {\"name\": \"pcb\", \"first_step\": 154}, {\"name\": \"other\", \"first_step\": 195}, {\"name\": \"schematic & research\", \"first_step\": 196}, {\"name\": \"pcb\", \"first_step\": 197}, {\"name\": \"other\", \"first_step\": 518}]}"
+}
