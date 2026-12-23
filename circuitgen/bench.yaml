@@ -1,0 +1,51 @@
+# harbor run -c circuitgen/bench.yaml
+# Three models on high effort, each in its own agent, on both tasks. Trials run two at a time.
+n_concurrent_trials: 2
+
+datasets:
+  - path: ./variants/solartron
+
+# The excludes keep agent credentials and config out: do not remove them.
+artifacts:
+  - source: /tmp
+    exclude:
+      - "codex-secrets"
+      - "harbor-*"
+      - "claude-*"
+      - "node-compile-cache"  # noise
+      - "__pycache__"
+      - "node_modules"
+
+agents:
+  # Claude subscription (token from `claude setup-token`).
+  - name: claude-code
+    model_name: anthropic/claude-opus-5-6
+    kwargs:
+      skip_install: true
+      reasoning_effort: high
+    env:
+      CLAUDE_FORCE_OAUTH: "1"
+      CLAUDE_CODE_OAUTH_TOKEN: "${CLAUDE_CODE_OAUTH_TOKEN}"
+
+  # ChatGPT subscription (uploads ~/.codex/auth.json into the sandbox).
+  - name: codex
+    model_name: openai/gpt-6.3-astra
+    kwargs:
+      skip_install: true
+      reasoning_effort: high
+    env:
+      CODEX_FORCE_AUTH_JSON: "1"
+
+  # OpenRouter, billed per token: no Google account needed. The address is the adapter in the agents image
+  # (agents-image/antigravity-openrouter), which passes calls on to OpenRouter. It never leaves the sandbox
+  # unencrypted, so plain http is fine.
+  - name: antigravity-cli
+    model_name: openrouter/google/gemini-4-neon
+    kwargs:
+      skip_install: true
+      reasoning_effort: high
+    env:
+      GEMINI_API_KEY: "${OPENROUTER_API_KEY}"
+      GOOGLE_GEMINI_BASE_URL: "http://127.0.0.1:8377"
+      HARBOR_ALLOW_INSECURE_MODEL_BASE_URL: "true"
+      AGY_CLI_DISABLE_AUTO_UPDATE: "true"

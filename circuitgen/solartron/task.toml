@@ -1,0 +1,34 @@
+schema_version = "1.4"
+# Packages an agent installs are left out: tscircuit alone is 19,500 files.
+artifacts = [{ source = "/app", exclude = ["node_modules", ".venv", "venv", "__pycache__"] }]
+
+[task]
+name = "circuitgen/solartron"
+version = "1.0.0"
+description = "Design an RP2354A USB interface for the Solartron 7075 multimeter"
+authors = []
+keywords = ["pcb", "electronics"]
+
+[metadata]
+
+[verifier]
+timeout_sec = 900.0
+environment_mode = "separate"
+collect = []
+
+[verifier.env]
+
+[agent]
+timeout_sec = 18000.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 900.0
+os = "linux"
+cpus = 4
+memory_mb = 6144
+mcp_servers = []
+
+[environment.env]
+
+[solution.env]

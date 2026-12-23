@@ -1,0 +1,5 @@
+{
+  "schematic & research": "reading the manual, choosing parts and looking them up, datasheets and tool documentation, writing the circuit, and netlist and schematic work. This includes pin swaps and other changes to the circuit description",
+  "pcb": "footprints, placement, routing, DRC and other board checks, Gerbers, fabrication fixes and PCB prints",
+  "other": "commits, pushes, README writing, status checks and final summaries"
+}

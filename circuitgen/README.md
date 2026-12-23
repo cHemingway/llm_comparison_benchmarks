@@ -1,0 +1,52 @@
+# Circuit design benchmark: three models, with tscircuit and with tools of their own choice
+
+Each model gets the same brief: design an RP2354A USB interface that plugs into a Solartron 7075
+multimeter, from the multimeter's scanned service manual to Gerbers. It is based on
+[llm_circuitgen_tests](https://github.com/cHemingway/llm_circuitgen_tests), which compared design tools
+using one model. This compares models instead.
+
+| Model | Effort | Agent | Billing |
+| --- | --- | --- | --- |
+| Claude Opus 5.6 | high | Claude Code | Claude subscription |
+| GPT-6.3 Astra | high | Codex | ChatGPT subscription |
+| Gemini 4 Neon | high | Antigravity CLI | OpenRouter, per token |
+
+There are two tasks: `solartron-tscircuit` says to use tscircuit, and `solartron-own-choice` lets the model
+pick. No circuit design tools are installed in either, so the sandbox doesn't steer the choice.
+
+Each agent uses its own web search and can look at PDFs and images. Antigravity needs help for that with an
+OpenRouter key: `agents-image/antigravity-openrouter/adapter.py` runs beside it in the sandbox, passes images
+and PDF pages on in a form OpenRouter accepts, and sends its searches to Google through OpenRouter. It also
+logs the exact cost of each call.
+
+The brief says that the multimeter has its 70754 interface unit fitted and that the board plugs into that
+unit (SKB). The first version didn't, and Astra designed for the multimeter's own socket (SK1) instead.
+
+## Scoring
+
+- **Reward:** the share of ten automatic checks passed, such as copper that matches the netlist, an
+  intact isolation barrier and a D-sub that isn't mirrored. A good board should pass them all.
+- **Reviews:** the main quality scores. Claude Sonnet 5.6 checks each board against two weighted checklists
+  and gives evidence for each answer. It is not told which model made the board or with which tools.
+  - *Guide* (`checklist-guide.json`): the RP2354A circuit and layout, against Raspberry Pi's *Hardware design
+    with RP2350*. The brief doesn't mention the guide, so finding it is part of the test.
+  - *Interface* (`checklist-interface.json`): whether the board would really work with the multimeter, against
+    section 9 of its manual: every signal, the drive levels, the isolated supply and the serial chain.
+  - The rules for layout say what earns a yes, a partial and a no. A person set them after looking at the first six
+    boards, so they weren't fixed in advance. The reviewer gets track lengths, via counts and capacitor
+    distances measured from the Gerbers.
+- **Parts cost and board size:** shown beside the scores but not part of them. The cost is an estimate for one
+  board from `prices.json`, mostly LCSC prices, and hints at how complex the design is.
+- **Stages:** time, tokens and cost for schematic and research, PCB, and other work. Claude Sonnet 5.6
+  decides which stage each step belongs to; the figures are then added up from the logs.
+
+## Limits
+
+- The netlist comes from the agent, so a part whose footprint has the wrong pin numbers can go unnoticed.
+- Each model runs in a different agent, so results are for the pair, not the model alone.
+- One run per combination shows what can happen, not a reliable ranking.
+- The reviewer is a Claude model and so is one of the contestants. Check its evidence before relying
+  on small differences.
+- The sandbox has internet access and the earlier designs are online. The brief forbids using them, but
+  nothing enforces it: search the trajectories for `llm_circuitgen_tests` before trusting a result.
+- A run stopped by a subscription's usage limit says nothing about the model. Run it again.
