@@ -155,14 +155,20 @@ def results(job: Path, rows: list[dict]) -> list[str]:
     return parts + [" ".join(notes)]
 
 
+def overall(r: dict, kinds: list[str]) -> float | None:
+    """The plain average of a trial's reviews, or None if it is missing one that others have."""
+    scores = [r[f"{k}_review"] for k in kinds]
+    return sum(scores) / len(scores) if scores and None not in scores else None
+
+
 def chart(rows: list[dict], key: str, scale: float, axis: str, title: str, path: Path) -> bool:
-    """A panel per review (or one for the reward) with a point per trial. False if there is too little to plot."""
-    fields = {f"{k}_review": name for k, name in reviews_in(rows).items()}
-    panels = [(f, name) for f, name in fields.items() if sum(r[f] is not None and r[key] is not None for r in rows) > 1]
-    if not panels and sum(isinstance(r["reward"], (int, float)) and r[key] is not None for r in rows) > 1:
-        panels = [("reward", "Reward")]
-    if not panels:
+    """A point per trial: the average of its reviews, or its reward if there are none. False if there is too little to plot."""
+    kinds = [k for k in reviews_in(rows) if any(r[f"{k}_review"] is not None for r in rows)]
+    rows = [{**r, "score": overall(r, kinds) if kinds else r["reward"]} for r in rows]
+    rows = [r for r in rows if isinstance(r["score"], (int, float)) and r[key] is not None]
+    if len(rows) < 2:
         return False
+    measure = "Reward" if not kinds else f"{kinds[0].capitalize()} review" if len(kinds) == 1 else f"Average of {' and '.join(kinds)} reviews"
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -174,52 +180,49 @@ def chart(rows: list[dict], key: str, scale: float, axis: str, title: str, path:
     # More than five colours can't all be told apart, so then only the labels name the models.
     colour = dict(zip(names, COLOURS)) if len(names) <= len(COLOURS) else dict.fromkeys(names, COLOURS[0])
     shape = {t: "osD^v"[i % 5] for i, t in enumerate(tasks)}
-    imported = any(r["source"] for r in rows)
-    fig, axes = plt.subplots(1, len(panels), figsize=((6.4 if imported else 4.9) * len(panels) + 0.4, 4.5), sharey=True, squeeze=False)
-    values = [r[f] * 100 for f, _ in panels for r in rows if r[f] is not None]
-    furthest = max(r[key] / scale for r in rows if r[key] is not None)
-    nearest = min(r[key] / scale for r in rows if r[key] is not None)
+    fig, ax = plt.subplots(figsize=(8.4, 5.2))
+    points = [(r[key] / scale, r["score"] * 100, r) for r in rows]
+    nearest, furthest = min(p[0] for p in points), max(p[0] for p in points)
     wide = nearest > 0 and furthest / nearest > 8  # too spread out for an even scale
-    for ax, (field, name) in zip(axes[0], panels):
-        points = [(r[key] / scale, r[field] * 100, r) for r in rows if r[field] is not None and r[key] is not None]
-        for x, y, r in points:
-            # Colour is always the model. Imported runs are hollow, so they don't read as part of the comparison.
-            own = colour[r["name"]]
-            style = {"color": "white", "markeredgecolor": own, "markeredgewidth": 2.2} if r["source"] else {"color": own, "markeredgecolor": "white", "markeredgewidth": 1.5}
-            ax.plot(x, y, shape[r["task_name"]], markersize=10, zorder=3, clip_on=False, **style)
-            same = [p[0] for p in points if p[2]["name"] == r["name"]]
-            left = len(same) == 2 and x == min(same) and same[0] != same[1]  # labels point away from each other
-            text = r["tool"] if len(names) <= len(COLOURS) else r["label"]
-            ax.annotate(text, (x, y), (-9 if left else 11 if r["source"] else 9, 0), textcoords="offset points", va="center",
-                        ha="right" if left else "left", color=MUTED, fontsize=9, zorder=2,
-                        bbox={"facecolor": "white", "edgecolor": "none", "pad": 1})
-        ax.set_title(name, loc="left", color=INK, fontsize=11)
-        ax.set_xlabel(axis + (", log scale" if wide else ""), color=MUTED)
-        if wide:
-            ax.set_xscale("log")
-            ax.set_xlim(nearest * 0.55, furthest * 2)
-            ax.xaxis.set_major_locator(LogLocator(subs=(1, 2, 5)))
-            ax.xaxis.set_major_formatter("{x:g}")
-            ax.xaxis.set_minor_locator(NullLocator())
-        else:
-            ax.set_xlim(0, furthest * 1.22)
-        ax.set_ylim(max(0, (min(values) // 10) * 10 - 5), 103)
-        ax.yaxis.set_major_formatter("{x:.0f}%")
-        ax.grid(color=GRID, linewidth=0.8)
-        ax.tick_params(length=0, colors=MUTED)
-        ax.spines[:].set_visible(False)
-    handles = []
+    for x, y, r in points:
+        # Colour is always the model. Imported runs are hollow, so they don't read as part of the comparison.
+        own = colour[r["name"]]
+        style = {"color": "white", "markeredgecolor": own, "markeredgewidth": 2.2} if r["source"] else {"color": own, "markeredgecolor": "white", "markeredgewidth": 1.5}
+        ax.plot(x, y, shape[r["task_name"]], markersize=10, zorder=3, clip_on=False, **style)
+        same = [p[0] for p in points if p[2]["name"] == r["name"]]
+        left = len(same) == 2 and x == min(same) and same[0] != same[1]  # labels point away from each other
+        text = r["tool"] if len(names) <= len(COLOURS) else r["label"]
+        ax.annotate(text, (x, y), (-9 if left else 11 if r["source"] else 9, 0), textcoords="offset points", va="center",
+                    ha="right" if left else "left", color=MUTED, fontsize=9, zorder=2,
+                    bbox={"facecolor": "white", "edgecolor": "none", "pad": 1})
+    ax.set_xlabel(axis + (", log scale" if wide else ""), color=MUTED)
+    ax.set_title(measure, loc="left", color=INK, fontsize=11)
+    if wide:
+        ax.set_xscale("log")
+        ax.set_xlim(nearest * 0.55, furthest * 2)
+        ax.xaxis.set_major_locator(LogLocator(subs=(1, 2, 5)))
+        ax.xaxis.set_major_formatter("{x:g}")
+        ax.xaxis.set_minor_locator(NullLocator())
+    else:
+        ax.set_xlim(0, furthest * 1.22)
+    ax.set_ylim(max(0, (min(p[1] for p in points) // 10) * 10 - 5), 103)
+    ax.yaxis.set_major_formatter("{x:.0f}%")
+    ax.grid(color=GRID, linewidth=0.8)
+    ax.tick_params(length=0, colors=MUTED)
+    ax.spines[:].set_visible(False)
+    models, others = [], []  # the key: colours on one line, shapes on the next
     if 1 < len(names) <= len(COLOURS):
-        handles += [Line2D([], [], marker="o", linestyle="", color=colour[n], markersize=9, label=n) for n in names]
+        models = [Line2D([], [], marker="o", linestyle="", color=colour[n], markersize=9, label=n) for n in names]
     if len(tasks) > 1:
-        handles += [Line2D([], [], marker=shape[t], linestyle="", color=MUTED, markersize=8, label=t) for t in tasks]
-    if imported:
-        handles.append(Line2D([], [], marker="o", linestyle="", color="white", markeredgecolor=MUTED, markeredgewidth=1.5, markersize=9, label="hollow: earlier run"))
+        others = [Line2D([], [], marker=shape[t], linestyle="", color=MUTED, markersize=8, label=t) for t in tasks]
+    if any(r["source"] for r in rows):
+        others.append(Line2D([], [], marker="o", linestyle="", color="white", markeredgecolor=MUTED, markeredgewidth=1.5, markersize=9, label="hollow: earlier run"))
     fig.suptitle(title, x=0.01, ha="left", color=INK, fontsize=13, fontweight="bold")
-    if handles:
-        fig.legend(handles=handles, loc="lower left", ncols=len(handles), frameon=False, labelcolor=INK,
-                   handletextpad=0.2, columnspacing=1.4, bbox_to_anchor=(0.0, 0.0))
-    fig.tight_layout(rect=(0, 0.07 if handles else 0, 1, 0.98))
+    lines = [line for line in (others, models) if line]  # from the bottom up
+    for number, line in enumerate(lines):
+        fig.legend(handles=line, loc="lower left", ncols=len(line), frameon=False, labelcolor=INK,
+                   handletextpad=0.2, columnspacing=1.4, bbox_to_anchor=(0.0, 0.055 * number))
+    fig.tight_layout(rect=(0, 0.06 * len(lines), 1, 0.98))
     fig.savefig(path, dpi=200, facecolor="white")
     plt.close(fig)
     return True

@@ -104,7 +104,7 @@ uv run summarise.py
 
 Reads the most recently started job in `jobs/`. Pass a job folder to pick another. It writes:
 
-- `summary.md`: the report to read, with rounded figures, graphs of score against cost and time
+- `summary.md`: the report to read, with rounded figures, graphs of score (the average of the reviews) against cost and time
   (`summary-score-vs-*.png`), checks, reviews, stages and links to each trial's files. Text in a `notes.md`
   in the job folder is shown at the top, for caveats.
 - `summary.csv`: one row per trial with every column, unrounded. The columns are described below.
