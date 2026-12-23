@@ -33,10 +33,10 @@ The version is pinned because the two subscription logins rely on settings (`CLA
 Docker Desktop must be running with the WSL2 backend. Claude Code and Codex must be installed on
 Windows for their logins. No separate Python is needed: `uv run` provides it.
 
-Then set up credentials with the script kept outside this folder:
+Then set up credentials:
 
 ```powershell
-pwsh -ExecutionPolicy Bypass -File ..\set-bench-credentials.ps1
+pwsh -ExecutionPolicy Bypass -File set-bench-credentials.ps1
 ```
 
 The credential script runs `claude setup-token` (saved as `CLAUDE_CODE_OAUTH_TOKEN`), runs `codex login` if there is no

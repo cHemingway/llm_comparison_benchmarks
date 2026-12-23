@@ -1,4 +1,4 @@
-# Sets up the three logins used by benchmark_solidcraft\bench.yaml. Run it yourself:
+# Sets up the three logins used by bench.yaml. Run it yourself:
 #   pwsh -ExecutionPolicy Bypass -File set-bench-credentials.ps1
 # It holds no secrets. Credentials go to your user environment variables and ~/.codex/auth.json.
 # Add -Force to replace values that are already set.
