@@ -51,12 +51,29 @@ def chain(path: Path) -> list[dict]:
     return found
 
 
+def add_antigravity_tokens(path: Path, steps: list[dict]) -> None:
+    """Harbor leaves tokens per step out of Antigravity's trajectory.json, but has them in a file beside it."""
+    try:
+        lines = (path.parent / "trajectory.atif.jsonl").read_text(encoding="utf-8").splitlines()
+        records = [r["step"] for r in map(json.loads, lines) if r.get("type") == "step"]
+    except (OSError, ValueError, KeyError):
+        return
+    if [(r.get("step_id"), r.get("source")) for r in records] != [(s.get("step_id"), s.get("source")) for s in steps]:
+        return
+    for step, record in zip(steps, records):
+        if (found := record.get("metrics")) and not step.get("metrics"):
+            step["metrics"] = {"prompt_tokens": found.get("input_tokens"), "completion_tokens": found.get("output_tokens"),
+                               "cached_tokens": found.get("cache_read_tokens")}
+
+
 def main_steps(trial: Path) -> list[dict]:
     """The top-level agent's steps, each with its subagent trajectories under "_subagents"."""
     steps = []
     for path in trajectory_paths(trial):
         for trajectory in chain(path):
             children = {c.get("trajectory_id"): c for c in trajectory.get("subagent_trajectories") or []}
+            if (trajectory.get("agent") or {}).get("name") == "antigravity-cli":
+                add_antigravity_tokens(path, trajectory.get("steps") or [])
             own = [s for s in trajectory.get("steps") or [] if not s.get("is_copied_context")]
             for step in own:
                 step["_subagents"] = []

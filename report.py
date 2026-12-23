@@ -1,0 +1,381 @@
+"""Write summary.md, the readable report, and its charts. Used by summarise.py.
+
+summary.csv and stages.csv have every column at full precision, so this only shows what a person needs.
+"""
+
+import os
+import re
+from pathlib import Path
+from urllib.parse import quote
+
+from transcripts import load
+
+MAX_LINKS = 10
+SUBSCRIPTION = {"CLAUDE_FORCE_OAUTH", "CODEX_FORCE_AUTH_JSON"}
+# Three colours that stay distinct in every pairing, also for colour-blind readers.
+COLOURS = ["#257de0", "#f47230", "#00b894"]
+INK, MUTED, GRID = "#191919", "#666666", "#e4e4e4"
+
+
+def reviews_in(rows: list[dict]) -> dict[str, str]:
+    """{kind: title} of each review-<kind>.json that some trial has."""
+    kinds = [c.removesuffix("_review") for c in rows[0] if c.endswith("_review")]
+    return {k: f"{k.replace('_', ' ').capitalize()} review" for k in sorted(kinds)}
+
+
+# Formatting
+
+def cell(value) -> str:
+    if value in (None, ""):
+        return "-"
+    return str(value).replace("|", "\\|").replace("<", "&lt;").replace("\n", " ")
+
+
+def link(label: str, path: str) -> str:
+    for char in "\\[]|":
+        label = label.replace(char, "\\" + char)
+    target = path if path.startswith("file:") else quote(path, safe="/")
+    return f"[{label.replace('<', '&lt;')}]({target})"
+
+
+def table(columns: list[str], lines: list[list[str]], right: tuple[str, ...] = ()) -> str:
+    rows = [columns, ["---:" if c in right else "---" for c in columns], *lines]
+    return "\n".join("| " + " | ".join(line) + " |" for line in rows)
+
+
+def details(summary: str, body: str) -> str:
+    return f"<details>\n<summary>{summary}</summary>\n\n{body}\n\n</details>"
+
+
+def minutes(seconds) -> str:
+    if seconds is None:
+        return "-"
+    return f"{seconds:.0f} s" if seconds < 60 else f"{seconds / 60:.0f} min"
+
+
+def money(value) -> str:
+    return "-" if value is None else f"${value:.2f}"
+
+
+def percent(value) -> str:
+    return "-" if value is None else f"{value:.0%}"
+
+
+def tokens(value) -> str:
+    if value is None:
+        return "-"
+    return f"{value / 1e6:.1f}M" if value >= 1e6 else f"{value / 1e3:.0f}k"
+
+
+def model_name(r: dict) -> str:
+    """claude-opus-5-6 -> Claude Opus 5.6, gpt-6.3-astra -> GPT-6.3 Astra."""
+    name = re.sub(r"(?<=\d)-(?=\d)", ".", (r["model"] or r["agent"] or "?").split("/")[-1])
+    words = [w if w[:1].isdigit() else w.capitalize() for w in name.split("-")]
+    return re.sub(r"^Gpt ", "GPT-", " ".join(words))
+
+
+# What each trial is called
+
+def tools(job: Path, r: dict) -> list[str]:
+    """What the agent says it used, from its design.json, main tool first."""
+    listed = load(job / r["trial"] / "artifacts" / "app" / "output" / "design.json").get("tools")
+    # Drop the packaging part of a version, as in 7.0.11+dfsg-1build4.
+    return [re.sub(r"(\d)\+\S+", r"\1", str(t)) for t in listed] if isinstance(listed, list) else []
+
+
+def describe(job: Path, rows: list[dict]) -> list[dict]:
+    """rows with names for people: model, task, main tool, and a label that tells the trials apart."""
+    short = [(r["task"] or "").split("/")[-1] for r in rows]
+    shared = os.path.commonprefix(sorted(set(short))) if len(set(short)) > 1 else ""
+    shared = shared[: shared.rfind("-") + 1]
+    described = []
+    for r, task in zip(rows, short):
+        name, used = task.removeprefix(shared).replace("-", " "), tools(job, r)
+        main = used[0] if used else ""
+        named = not main or name.lower() in main.lower()
+        described.append({**r, "source": load(job / r["trial"] / "source.json"), "name": model_name(r), "used": used, "task_name": name,
+                          "tooling": (main or name) if named else f"{main} ({name})",
+                          "tool": re.sub(r"( \d+)[\d.]*$", r"\1", main) if main and not named else name})
+    described.sort(key=lambda r: (bool(r["source"]), r["name"], r["task_name"], r["trial"] or ""))
+    for r in described:
+        r["label"] = f"{r['name']}, {r['tool']}"
+    return described
+
+
+# Sections
+
+def on_subscription(job: Path, r: dict) -> bool:
+    agent = (load(job / r["trial"] / "result.json").get("config") or {}).get("agent") or {}
+    return bool(SUBSCRIPTION & set(agent.get("env") or {}))
+
+
+def board_size(r: dict) -> str:
+    if r["board_area_cm2"] is None:
+        return "-"
+    return f"{r['board_width_mm']:.0f} x {r['board_height_mm']:.0f} mm ({r['board_area_cm2']:.0f} cm²)"
+
+
+def results(job: Path, rows: list[dict]) -> list[str]:
+    checks = {r["trial"]: load(job / r["trial"] / "verifier" / "checks.json") for r in rows}
+    titles = reviews_in(rows)
+    reviews = [k for k in titles if any(r[f"{k}_review"] is not None for r in rows)]
+    subscription = {r["trial"] for r in rows if on_subscription(job, r)}
+    failed = any(r["error"] for r in rows)
+    priced = any(r["bom_usd"] is not None for r in rows)
+    columns = ["Model", "Tools", *(titles[k] for k in reviews), "Checks" if any(checks.values()) else "Reward",
+               *(["Parts cost", "Board size"] if priced else []), "Time", "Cost", *(["Error"] if failed else []), "Open"]
+
+    def score(r: dict) -> str:
+        if found := checks[r["trial"]]:
+            return f"{sum(bool(c.get('passed')) for c in found.values())}/{len(found)}"
+        return f"{r['reward']:.2f}" if isinstance(r["reward"], (int, float)) else cell(r["reward"])
+
+    def links(r: dict) -> str:
+        files = {p.rsplit("/", 1)[-1].lower(): p for p in reversed((r["artifacts"] or "").split(";")) if p}
+        found = [link(label, files[name]) for label, name in
+                 (("schematic", "schematic.pdf"), ("PCB", "pcb.pdf"), ("README", "readme.md")) if name in files]
+        found += [link("transcript", r["trajectory"])] if r["trajectory"] else []
+        return ", ".join(found + ([f"[source]({r['source']['url']})"] if r["source"] else [])) or "-"
+
+    lines = [[cell(r["name"]) + (" †" if r["source"] else ""), cell(r["tooling"]), *(percent(r[f"{k}_review"]) for k in reviews), score(r),
+              *([f"{money(r['bom_usd'])} ({money(r['bom_without_dsub_usd'])})" if r["bom_usd"] is not None else "-", board_size(r)] if priced else []),
+              minutes(r["agent_s"]), money(r["cost_usd"]) + ("\\*" if r["trial"] in subscription and r["cost_usd"] else ""),
+              *([cell(r["error"])] if failed else []), links(r)] for r in rows]
+    parts = [table(columns, lines, tuple(c for c in columns if c not in ("Model", "Tools", "Error", "Open")))]
+    notes = ["Time is the agent's own, without starting the sandbox or scoring."]
+    if priced:
+        notes.append("Parts cost is an estimate for one board, a guide to how complex the design is. In brackets: without the "
+                     "50-way connector, whose price depends mostly on the supplier.")
+    if subscription:
+        notes.append("\\* Ran on a subscription: this is what it would have cost at API prices.")
+    for name, url, note in dict.fromkeys((s["name"], s["project"], s["note"]) for r in rows if (s := r["source"])):
+        notes.append(f"† From [{name}]({url}), not run here. {note}")
+    if any(r["used"] for r in rows):
+        notes.append("Tool versions are as reported by the agent.")
+    return parts + [" ".join(notes)]
+
+
+def chart(rows: list[dict], key: str, scale: float, axis: str, title: str, path: Path) -> bool:
+    """A panel per review (or one for the reward) with a point per trial. False if there is too little to plot."""
+    fields = {f"{k}_review": name for k, name in reviews_in(rows).items()}
+    panels = [(f, name) for f, name in fields.items() if sum(r[f] is not None and r[key] is not None for r in rows) > 1]
+    if not panels and sum(isinstance(r["reward"], (int, float)) and r[key] is not None for r in rows) > 1:
+        panels = [("reward", "Reward")]
+    if not panels:
+        return False
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.lines import Line2D
+    from matplotlib.ticker import LogLocator, NullLocator
+
+    plt.rcParams.update({"font.family": "sans-serif", "font.sans-serif": ["Segoe UI", "Helvetica", "Arial", "DejaVu Sans"], "font.size": 10})
+    names, tasks = list(dict.fromkeys(r["name"] for r in rows if not r["source"])), list(dict.fromkeys(r["task_name"] for r in rows))
+    # More than three colours can't all be told apart, so then only the labels name the models.
+    colour = dict(zip(names, COLOURS)) if len(names) <= len(COLOURS) else dict.fromkeys(names, COLOURS[0])
+    shape = {t: "osD^v"[i % 5] for i, t in enumerate(tasks)}
+    imported = any(r["source"] for r in rows)
+    fig, axes = plt.subplots(1, len(panels), figsize=((6.4 if imported else 4.9) * len(panels) + 0.4, 4.5), sharey=True, squeeze=False)
+    values = [r[f] * 100 for f, _ in panels for r in rows if r[f] is not None]
+    furthest = max(r[key] / scale for r in rows if r[key] is not None)
+    nearest = min(r[key] / scale for r in rows if r[key] is not None)
+    wide = nearest > 0 and furthest / nearest > 8  # too spread out for an even scale
+    for ax, (field, name) in zip(axes[0], panels):
+        points = [(r[key] / scale, r[field] * 100, r) for r in rows if r[field] is not None and r[key] is not None]
+        for x, y, r in points:
+            # Imported runs are hollow and grey, so they don't read as part of the comparison.
+            style = {"color": "white", "markeredgecolor": MUTED} if r["source"] else {"color": colour[r["name"]], "markeredgecolor": "white"}
+            ax.plot(x, y, shape[r["task_name"]], markersize=10, markeredgewidth=1.5, zorder=3, clip_on=False, **style)
+            same = [p[0] for p in points if p[2]["name"] == r["name"]]
+            left = len(same) == 2 and x == min(same) and same[0] != same[1]  # labels point away from each other
+            text = r["tool"] if len(names) <= len(COLOURS) and not r["source"] else r["label"].removeprefix("Claude ")
+            ax.annotate(text, (x, y), (-9 if left else 11 if r["source"] else 9, 0), textcoords="offset points", va="center",
+                        ha="right" if left else "left", color=MUTED, fontsize=9, zorder=2,
+                        bbox={"facecolor": "white", "edgecolor": "none", "pad": 1})
+        ax.set_title(name, loc="left", color=INK, fontsize=11)
+        ax.set_xlabel(axis + (", log scale" if wide else ""), color=MUTED)
+        if wide:
+            ax.set_xscale("log")
+            ax.set_xlim(nearest * 0.55, furthest * 2.6)
+            ax.xaxis.set_major_locator(LogLocator(subs=(1, 2, 5)))
+            ax.xaxis.set_major_formatter("{x:g}")
+            ax.xaxis.set_minor_locator(NullLocator())
+        else:
+            ax.set_xlim(0, furthest * 1.22)
+        ax.set_ylim(max(0, (min(values) // 10) * 10 - 5), 103)
+        ax.yaxis.set_major_formatter("{x:.0f}%")
+        ax.grid(color=GRID, linewidth=0.8)
+        ax.tick_params(length=0, colors=MUTED)
+        ax.spines[:].set_visible(False)
+    handles = []
+    if 1 < len(names) <= len(COLOURS):
+        handles += [Line2D([], [], marker="o", linestyle="", color=colour[n], markersize=9, label=n) for n in names]
+    if len(tasks) > 1:
+        handles += [Line2D([], [], marker=shape[t], linestyle="", color=MUTED, markersize=8, label=t) for t in tasks]
+    if imported:
+        handles.append(Line2D([], [], marker="o", linestyle="", color="white", markeredgecolor=MUTED, markeredgewidth=1.5, markersize=9, label="earlier run, not run here"))
+    fig.suptitle(title, x=0.01, ha="left", color=INK, fontsize=13, fontweight="bold")
+    if handles:
+        fig.legend(handles=handles, loc="lower left", ncols=len(handles), frameon=False, labelcolor=INK,
+                   handletextpad=0.2, columnspacing=1.4, bbox_to_anchor=(0.0, 0.0))
+    fig.tight_layout(rect=(0, 0.07 if handles else 0, 1, 0.98))
+    fig.savefig(path, dpi=200, facecolor="white")
+    plt.close(fig)
+    return True
+
+
+def charts(root: Path, rows: list[dict]) -> list[str]:
+    parts = []
+    for key, scale, axis, word in (("cost_usd", 1, "Cost (US$, at API prices for subscriptions)", "cost"),
+                                   ("agent_s", 60, "Agent time (minutes)", "time")):
+        path = root / f"summary-score-vs-{word}.png"
+        path.unlink(missing_ok=True)
+        if chart(rows, key, scale, axis, f"Score against {word}: up and to the left is better", path):
+            parts.append(f"![Scatter graph of score against {word}, one point per trial]({path.name})")
+    return ["## Score against cost and time", *parts] if parts else []
+
+
+def check_section(job: Path, rows: list[dict]) -> list[str]:
+    """The verifier's checks.json, one column per trial."""
+    checked = [(r, c) for r in rows if (c := load(job / r["trial"] / "verifier" / "checks.json"))]
+    if not checked:
+        return []
+    names = list(dict.fromkeys(name for _, c in checked for name in c))
+    lines = [[cell(name)] + [{True: "pass", False: "**fail**"}.get((c.get(name) or {}).get("passed"), "-") for _, c in checked]
+             for name in names]
+    body = table(["Check", *(cell(r["label"]) for r, _ in checked)], lines)
+    if all((c.get(name) or {}).get("passed") for _, c in checked for name in names):
+        return ["## Automatic checks", f"All {len(checked)} trials pass all {len(names)} checks.", details("The checks", body)]
+    return ["## Automatic checks", body]
+
+
+def agreed(runs: list[dict]) -> dict[str, dict]:
+    """Each item's commonest answer over the reviews (the lower one if tied), with evidence from a review that gave it."""
+    order, found = ["no", "partial", "yes", "n/a", "unclear"], {}
+    for name in dict.fromkeys(i["id"] for run in runs for i in run["items"]):
+        items = [i for run in runs for i in run["items"] if i["id"] == name]
+        given = [i["answer"] for i in items]
+        answer = min(set(given), key=lambda a: (-given.count(a), order.index(a)))
+        found[name] = {**next(i for i in items if i["answer"] == answer), "votes": (given.count(answer), len(given))}
+    return found
+
+
+def shown(item: dict | None) -> str:
+    if not item:
+        return "-"
+    votes, of = item["votes"]
+    return (f"**{item['answer']}**" if item["answer"] == "no" else item["answer"]) + (f" ({votes} of {of})" if votes < of else "")
+
+
+def review_section(job: Path, rows: list[dict], kind: str, title_of: str) -> list[str]:
+    reviewed = [(r, v) for r in rows if (v := load(job / r["trial"] / f"review-{kind}.json")).get("runs")]
+    if not reviewed:
+        return []
+
+    def title(item: str) -> str:
+        return cell(item.replace("_", " "))
+
+    answers = [agreed(review["runs"]) for _, review in reviewed]
+    lines = [["**score**", *(f"**{percent(review['score'])}**" for _, review in reviewed)]]
+    repeated = any(len(review["runs"]) > 1 for _, review in reviewed)
+    if repeated:
+        lines.append(["each review", *(", ".join(percent(run["score"]) for run in review["runs"]) for _, review in reviewed)])
+    lines += [[title(name)] + [shown(found.get(name)) for found in answers]
+              for name in dict.fromkeys(name for found in answers for name in found)]
+    parts = [f"## {title_of}: {reviewed[0][1]['title']}",
+             f"Checked by {reviewed[0][1]['model']} against: {reviewed[0][1]['source']}. The score is weighted and leaves out "
+             "anything unclear or not applicable. " + ("Each board was reviewed more than once: the score is the mean, and the table "
+             "shows the commonest answer, with how many reviews gave it if they disagreed. " if repeated else "")
+             + "Open the evidence below it for the reasons.",
+             table(["Item", *(cell(r["label"]) for r, _ in reviewed)], lines)]
+    for (r, _), items in zip(reviewed, answers):
+        body = table(["Item", "Answer", "Evidence"], [[title(i["id"]), i["answer"], cell(i["evidence"])] for i in items.values()])
+        parts.append(details(f"Evidence: {cell(r['label'])}", body))
+    return parts
+
+
+def parts_section(job: Path, rows: list[dict]) -> list[str]:
+    """What the parts cost, and the dearest ones."""
+    priced = [(r, v) for r in rows if (v := load(job / r["trial"] / "board-facts.json")).get("lines")]
+    if not priced:
+        return []
+
+    def dearest(lines: list[dict]) -> str:
+        return ", ".join(f"{cell(i['mpn'])}{f' x{i['quantity']}' if i['quantity'] > 1 else ''} {money(i['total_usd'])}" for i in lines[:6])
+
+    body = table(["Board", "Total", "Without D-sub", "Parts", "Different parts", "Dearest"],
+                 [[cell(r["label"]), money(v["total_usd"]) + (f" (no price for {len(v['missing'])})" if v["missing"] else ""),
+                   money(v["without_dsub_usd"]), str(v["parts"]), str(v["different_parts"]), dearest(v["lines"])] for r, v in priced],
+                 ("Total", "Without D-sub", "Parts", "Different parts"))
+    return ["## Parts cost", "Estimated from the BOM for one board, at single-board quantities and mostly at LCSC prices. The same part costs the "
+            "same on every board. The bare board, assembly, shipping and minimum order quantities are left out. Prices and their "
+            "sources are in `circuitgen/prices.json`.", body]
+
+
+def stage_section(rows: list[dict], stage_rows: list[dict]) -> list[str]:
+    if not stage_rows:
+        return []
+    by_trial = {r["trial"]: [s for s in stage_rows if s["trial"] == r["trial"]] for r in rows}
+    names = list(dict.fromkeys(s["stage"] for r in rows for s in by_trial[r["trial"]]))
+
+    def show(s: dict) -> str:
+        return f"{minutes(s['time_s'])}, {'~' if s['cost_estimated'] and s['cost_usd'] is not None else ''}{money(s['cost_usd'])}"
+
+    if len(names) <= 6:
+        lines = [[cell(r["label"])] + [next((show(s) for s in by_trial[r["trial"]] if s["stage"] == n), "-") for n in names]
+                 for r in rows if by_trial[r["trial"]]]
+        body = table(["Trial", *(cell("PCB" if n == "pcb" else n.capitalize()) for n in names)], lines)
+    else:
+        body = table(["Trial", "Stage", "Time and cost"],
+                     [[cell(r["label"]), cell(s["stage"]), show(s)] for r in rows for s in by_trial[r["trial"]]])
+    return ["## Stages", body, "Stage boundaries are chosen by a model, so times are approximate. "
+            "`~` marks a cost shared out by token count. `stages.csv` has the tokens and steps."]
+
+
+def run_section(rows: list[dict]) -> list[str]:
+    columns = ["Trial", "Agent", "Effort", "Input tokens", "of which cached", "Output tokens", "Tool calls", "Trial folder"]
+    lines = [[cell(r["label"]), cell(f"{r['agent']} {r['agent_version'] or ''}".strip()), cell(r["effort"]), tokens(r["input_tokens"]),
+              percent(r["cached_tokens"] / r["input_tokens"]) if r["input_tokens"] and r["cached_tokens"] is not None else "-",
+              tokens(r["output_tokens"]), cell(r["tool_calls"]), cell(r["trial"])] for r in rows]
+    parts = ["## Run details", table(columns, lines, ("Input tokens", "of which cached", "Output tokens", "Tool calls"))]
+    if any(r["used"] for r in rows):
+        parts.append("All the tools each agent reported:\n\n" + "\n".join(
+            f"- **{cell(r['label'])}:** {cell(', '.join(r['used']))}" for r in rows if r["used"]))
+    if missing := [f"{cell(r['label'])} ({cell(r['collection'])})" for r in rows if r["collection"]]:
+        parts.append("Files Harbor could not save: " + "; ".join(missing) + ".")
+    return parts
+
+
+def file_section(rows: list[dict]) -> list[str]:
+    def links(paths: str) -> str:
+        items = paths.split(";")
+        found = [link(p.rsplit("/", 1)[-1], p) for p in items[:MAX_LINKS]]
+        if len(items) > MAX_LINKS:
+            found.append(link(f"+{len(items) - MAX_LINKS} more", os.path.commonpath(items).replace("\\", "/")))
+        return ", ".join(found)
+
+    lines = []
+    for r in rows:
+        if r["artifacts"]:
+            lines.append(f"- **{cell(r['label'])}:** {links(r['artifacts'])}")
+        if r["working_files"]:
+            lines.append(f"- **{cell(r['label'])}, scratch files:** {links(r['working_files'])}")
+    return ["## Files", "\n".join(lines)] if lines else []
+
+
+def write(root: Path, job: Path, rows: list[dict], stage_rows: list[dict]) -> None:
+    rows = describe(job, rows)
+    lock, notes = load(job / "lock.json"), job / "notes.md"  # notes: caveats written by hand
+    version = (lock.get("harbor") or {}).get("version") or "unknown"
+    started = (lock.get("created_at") or "unknown")[:16].replace("T", " ")
+    parts = [f"# Results: {job.name}", f"Started {started} UTC with Harbor {version}. Full figures: "
+             f"{link('summary.csv', 'summary.csv')}, {link('stages.csv', 'stages.csv')}."]
+    parts += [notes.read_text(encoding="utf-8").strip()] if notes.is_file() else []
+    parts += results(job, rows)
+    parts += charts(root, rows)
+    parts += check_section(job, rows)
+    for kind, title in reviews_in(rows).items():
+        parts += review_section(job, rows, kind, title)
+    parts += parts_section(job, rows)
+    parts += stage_section(rows, stage_rows) + run_section(rows) + file_section(rows)
+    (root / "summary.md").write_text("\n\n".join(parts) + "\n", encoding="utf-8")

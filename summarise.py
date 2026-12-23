@@ -1,11 +1,12 @@
 # /// script
 # requires-python = ">=3.11"
+# dependencies = ["matplotlib"]
 # ///
-"""Summarise a job: a table, summary.csv, summary.md and a trajectory.md per trial.
+"""Summarise a job: summary.md with charts, summary.csv and a trajectory.md per trial.
 
     uv run summarise.py              # newest job
     uv run summarise.py jobs/<name>  # a particular job
-    uv run summarise.py --stages     # also break each trial into stages (paid OpenRouter calls)
+    uv run summarise.py --stages     # also break each trial into stages (uses a model)
 """
 
 import argparse
@@ -16,18 +17,20 @@ import os
 import sys
 from datetime import datetime
 from pathlib import Path
-from urllib.parse import quote
 
+import report
 import stages
 from transcripts import MAX_LINES, chain, export_markdown, load, trajectory_paths
 
 ROOT = Path(__file__).resolve().parent
-MAX_LINKS = 10
 COLUMNS = [
-    "task", "trial", "agent", "model", "reward", "wall_s", "agent_s",
+    "task", "trial", "agent", "agent_version", "model", "effort", "reward", "wall_s", "agent_s",
     "input_tokens", "cached_tokens", "output_tokens", "cost_usd", "tool_calls", "error", "collection",
     "trajectory", "artifacts", "working_files",
 ]
+# From board-facts.json, which only circuit benchmarks have.
+BOARD = {"bom_usd": "total_usd", "bom_without_dsub_usd": "without_dsub_usd", "board_width_mm": "width_mm",
+         "board_height_mm": "height_mm", "board_area_cm2": "area_cm2"}
 STAGE_COLUMNS = [
     "task", "trial", "agent", "model", "stage", "steps", "time_s", "input_tokens",
     "cached_tokens", "output_tokens", "cost_usd", "cost_estimated", "tool_calls",
@@ -96,6 +99,23 @@ def collection_problems(trial: Path) -> str:
     return "; ".join(problems)
 
 
+# What a person would open first. Anything else comes after these, and JSON, logs and the like last.
+FILE_ORDER = [
+    {".pdf"}, {".md"}, {".html", ".svg", ".png", ".jpg", ".jpeg"}, {".zip", ".step", ".stl"}, {".csv", ".xlsx"},
+    {".kicad_pro", ".kicad_sch", ".kicad_pcb", ".tsx", ".ato"},
+]
+FILES_LAST = {".json", ".jsonl", ".log", ".lock", ".txt", ".data"}
+GENERATED = {"dist", "build", "cache", "node_modules"}
+
+
+def priority(path: Path, base: Path) -> tuple:
+    """Sorts files by how useful they are to a reader: deliverables, then sources, then generated files."""
+    folders, name, kind = path.relative_to(base).parts[:-1], path.name.lower(), path.suffix.lower()
+    generated = name.startswith(".") or any(f.startswith(".") or f.lower() in GENERATED for f in folders)
+    rank = next((i for i, kinds in enumerate(FILE_ORDER) if kind in kinds), len(FILE_ORDER) + (kind in FILES_LAST))
+    return generated, "output" not in folders, rank, "schematic" not in name, len(folders), path.as_posix().lower()
+
+
 def created_files(trial: Path, result: dict) -> tuple[list[Path], list[Path]]:
     """(files the agent added or changed, scratch files from /tmp)."""
     task = (result.get("config", {}).get("task") or {}).get("path")
@@ -105,7 +125,7 @@ def created_files(trial: Path, result: dict) -> tuple[list[Path], list[Path]]:
     for base in [trial / "artifacts", *sorted(trial.glob("steps/*/artifacts"))]:
         if not base.is_dir():
             continue
-        for path in files_under(base):
+        for path in sorted(files_under(base), key=lambda p: priority(p, base)):
             relative = path.relative_to(base)
             if relative.as_posix() == "manifest.json" or relative.parts[0] == "logs":
                 continue
@@ -128,6 +148,39 @@ def total(contexts: list[dict], key: str):
     return sum(values) if values else None
 
 
+def openrouter_calls(trial: Path) -> list[dict]:
+    """Every model call and web search, as logged by the adapter in the agents image."""
+    try:
+        lines = (trial / "agent" / "openrouter-usage.jsonl").read_text(encoding="utf-8").splitlines()
+        return [json.loads(line) for line in lines]
+    except (OSError, ValueError):
+        return []
+
+
+def extras(trial: Path) -> dict:
+    """Columns from files that a benchmark's own scripts leave in a trial: any review-<kind>.json, and board-facts.json.
+
+    source.json marks a run that was imported rather than made by Harbor here. It says where the run came from."""
+    found = {f"{path.stem.removeprefix('review-')}_review": load(path).get("score") for path in sorted(trial.glob("review-*.json"))}
+    if board := load(trial / "board-facts.json"):
+        found |= {column: board.get(key) for column, key in BOARD.items()}
+    if source := load(trial / "source.json"):
+        found["source"] = source.get("url")
+    return found
+
+
+def add_extras(rows: list[dict]) -> list[str]:
+    """All the columns this job needs. Fills in None where a trial lacks one that others have."""
+    reviews = sorted({c for r in rows for c in r if c.endswith("_review")})
+    board = [c for c in BOARD if any(c in r for r in rows)]
+    place = COLUMNS.index("reward") + 1
+    columns = COLUMNS[:place] + reviews + board + COLUMNS[place:] + (["source"] if any("source" in r for r in rows) else [])
+    for r in rows:
+        for column in [*columns, *BOARD]:
+            r.setdefault(column, None)
+    return columns
+
+
 def row(trial: Path, result: dict, max_lines: int = MAX_LINES) -> dict:
     config = result.get("config", {}).get("agent", {})
     steps = result.get("step_results") or []
@@ -138,7 +191,11 @@ def row(trial: Path, result: dict, max_lines: int = MAX_LINES) -> dict:
     rewards = (result.get("verifier_result") or {}).get("rewards") or {}
     errors = [result.get("exception_info")] + [s.get("exception_info") for s in steps]
     execution = result.get("agent_execution") or {}
+    tokens = [total(contexts, key) for key in ("n_input_tokens", "n_cache_tokens", "n_output_tokens")]
     cost = total(contexts, "cost_usd")
+    if calls := openrouter_calls(trial):  # exact, and includes subagents, which Antigravity's own totals don't
+        tokens = [sum(c[key] for c in calls) for key in ("input_tokens", "cached_tokens", "output_tokens")]
+        cost = sum(c["cost_usd"] or 0.0 for c in calls)
     created, scratch = created_files(trial, result)
     agent = config.get("name") or config.get("import_path")
     transcript = export_markdown(
@@ -148,13 +205,16 @@ def row(trial: Path, result: dict, max_lines: int = MAX_LINES) -> dict:
         "task": result.get("task_name"),
         "trial": result.get("trial_name"),
         "agent": agent,
+        "agent_version": (result.get("agent_info") or {}).get("version"),
         "model": config.get("model_name"),
+        "effort": (config.get("kwargs") or {}).get("reasoning_effort"),
         "reward": rewards.get("reward", json.dumps(rewards) if rewards else None),
+        **extras(trial),
         "wall_s": seconds(result.get("started_at"), result.get("finished_at")),
-        "agent_s": seconds(execution.get("started_at"), execution.get("finished_at")),
-        "input_tokens": total(contexts, "n_input_tokens"),
-        "cached_tokens": total(contexts, "n_cache_tokens"),
-        "output_tokens": total(contexts, "n_output_tokens"),
+        "agent_s": load(trial / "source.json").get("agent_s") or seconds(execution.get("started_at"), execution.get("finished_at")),
+        "input_tokens": tokens[0],
+        "cached_tokens": tokens[1],
+        "output_tokens": tokens[2],
         "cost_usd": None if cost is None else round(cost, 6),
         "tool_calls": tool_calls(trial),
         "error": "; ".join(e["exception_type"] for e in errors if e),
@@ -165,57 +225,6 @@ def row(trial: Path, result: dict, max_lines: int = MAX_LINES) -> dict:
     }
 
 
-def cell(value) -> str:
-    if value in (None, ""):
-        return "-"
-    return str(value).replace("|", "\\|").replace("<", "&lt;").replace("\n", " ")
-
-
-def link(label: str, path: str) -> str:
-    for char in "\\[]|":
-        label = label.replace(char, "\\" + char)
-    target = path if path.startswith("file:") else quote(path, safe="/")
-    return f"[{label.replace('<', '&lt;')}]({target})"
-
-
-def file_links(paths: str) -> str:
-    items = paths.split(";") if paths else []
-    links = [link(p.rsplit("/", 1)[-1], p) for p in items[:MAX_LINKS]]
-    if len(items) > MAX_LINKS:
-        links.append(link(f"+{len(items) - MAX_LINKS} more", os.path.commonpath(items).replace("\\", "/")))
-    return "<br>".join(links) or "-"
-
-
-def markdown_table(columns: list[str], lines: list[list[str]]) -> str:
-    rows = [columns, ["---"] * len(columns), *lines]
-    return "\n".join("| " + " | ".join(line) + " |" for line in rows)
-
-
-def write_markdown(job: Path, rows: list[dict], stage_rows: list[dict]) -> None:
-    def render(r: dict, column: str) -> str:
-        if column == "trajectory":
-            return link("view", r[column]) if r[column] else "-"
-        if column in ("artifacts", "working_files"):
-            return file_links(r[column])
-        return cell(r[column])
-
-    parts = [f"# Results: {job.name}", markdown_table(COLUMNS, [[render(r, c) for c in COLUMNS] for r in rows])]
-    if stage_rows:
-        columns = [c for c in STAGE_COLUMNS if c != "cost_estimated"]
-
-        def stage_cell(r: dict, column: str) -> str:
-            estimate = "~" if column == "cost_usd" and r["cost_estimated"] and r[column] is not None else ""
-            return estimate + cell(r[column])
-
-        parts += [
-            "## Stages",
-            markdown_table(columns, [[stage_cell(r, c) for c in columns] for r in stage_rows]),
-            "Stage boundaries are chosen by a small model. Times are approximate. "
-            "`~` marks a cost shared out by token count.",
-        ]
-    (ROOT / "summary.md").write_text("\n\n".join(parts) + "\n", encoding="utf-8")
-
-
 def write_csv(path: Path, columns: list[str], rows: list[dict]) -> None:
     with path.open("w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=columns)
@@ -223,15 +232,19 @@ def write_csv(path: Path, columns: list[str], rows: list[dict]) -> None:
         writer.writerows(rows)
 
 
+def stage_names(value: str | None) -> dict[str, str] | None:
+    """{name: what it covers} from a JSON file or a comma-separated list."""
+    if not value:
+        return None
+    if value.endswith(".json"):
+        return {name.lower(): text for name, text in json.loads(Path(value).read_text(encoding="utf-8")).items()}
+    return {name.strip().lower(): "" for name in value.split(",") if name.strip()}
+
+
 def stage_breakdown(job: Path, rows: list[dict], args: argparse.Namespace) -> list[dict]:
     """Stage rows from each trial's saved stages.json, creating them first if asked."""
     known: dict[str, list[str]] = {}  # stage names per task, so agents can be compared
-    for name in args.stage_names.split(",") if args.stage_names else []:
-        for r in rows:
-            known.setdefault(r["task"], []).append(name.strip())
-    for names in known.values():
-        names[:] = dict.fromkeys(names)
-
+    fixed = stage_names(args.stage_names)
     stage_rows, spent = [], 0.0
     for r in rows:
         trial = job / r["trial"]
@@ -239,7 +252,7 @@ def stage_breakdown(job: Path, rows: list[dict], args: argparse.Namespace) -> li
         names = known.setdefault(r["task"], [])
         if args.stages and (args.redo or not saved):
             try:
-                saved = stages.analyse(trial, args.stage_model, names, r["cost_usd"]) or {}
+                saved = stages.analyse(trial, args.stage_model, names, r["cost_usd"], fixed) or {}
                 spent += saved.get("analysis_cost_usd") or 0.0
             except Exception as exc:  # one bad reply shouldn't lose the rest
                 print(f"stage analysis failed for {r['trial']}: {exc}", file=sys.stderr)
@@ -248,7 +261,7 @@ def stage_breakdown(job: Path, rows: list[dict], args: argparse.Namespace) -> li
                 names.append(stage["stage"])
             stage_rows.append({**{c: r.get(c) for c in ("task", "trial", "agent", "model")}, **stage})
     if args.stages:
-        print(f"Stage analysis cost: ${spent:.4f}")
+        print(f"Stage analysis: ${spent:.4f} at API prices")
     return stage_rows
 
 
@@ -256,9 +269,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("job", nargs="?", type=Path, help="job folder (default: newest in jobs/)")
     parser.add_argument("--max-lines", type=int, default=MAX_LINES, help="lines kept per tool output")
-    parser.add_argument("--stages", action="store_true", help="analyse stages with a model (costs money)")
-    parser.add_argument("--stage-model", default=stages.DEFAULT_MODEL, help="OpenRouter model for --stages")
-    parser.add_argument("--stage-names", help="comma-separated names to prefer, e.g. research,layout")
+    parser.add_argument("--stages", action="store_true", help="analyse stages with a model")
+    parser.add_argument("--stage-model", default=stages.DEFAULT_MODEL, help="model for --stages: claude-code/<model> (subscription) or an OpenRouter model")
+    parser.add_argument("--stage-names", help="the only stages to use: a comma-separated list, or a .json file of {name: what it covers}")
     parser.add_argument("--redo", action="store_true", help="redo stages already analysed")
     args = parser.parse_args()
     if args.max_lines < 2:
@@ -273,12 +286,13 @@ def main() -> None:
         sys.exit(f"no finished trials in {job}")
     rows.sort(key=lambda r: (r["task"] or "", r["agent"] or "", r["model"] or "", r["trial"] or ""))
 
+    columns = add_extras(rows)
     stage_rows = stage_breakdown(job, rows, args)
-    write_csv(ROOT / "summary.csv", COLUMNS, rows)
+    write_csv(ROOT / "summary.csv", columns, rows)
     write_csv(ROOT / "stages.csv", STAGE_COLUMNS, stage_rows)
-    write_markdown(job, rows, stage_rows)
+    report.write(ROOT, job, rows, stage_rows)
 
-    shown = COLUMNS[: COLUMNS.index("trajectory")]
+    shown = columns[: columns.index("trajectory")]
     table = [shown] + [["-" if r[c] in (None, "") else str(r[c]) for c in shown] for r in rows]
     widths = [max(len(line[i]) for line in table) for i in range(len(shown))]
     print(f"Job: {job}")
@@ -287,7 +301,7 @@ def main() -> None:
     for r in rows:
         if r["collection"]:
             print(f"\nWARNING: artifacts not saved for {r['trial']} ({r['collection']})", file=sys.stderr)
-    print(f"\nWrote summary.md, summary.csv and stages.csv in {ROOT}")
+    print(f"\nWrote summary.md, its charts, summary.csv and stages.csv in {ROOT}")
 
 
 if __name__ == "__main__":

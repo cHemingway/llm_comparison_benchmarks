@@ -2,6 +2,7 @@
 jobs/
 summary.md
 summary.csv
+summary-*.png
 stages.csv
 variants/
 
