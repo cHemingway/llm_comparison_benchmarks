@@ -1,0 +1,48 @@
+# harbor run -c bench.yaml
+# The agent CLIs come from the bench-agents:local image (agents-image/), hence skip_install.
+# Build it first: docker build -t bench-agents:local agents-image
+n_concurrent_trials: 2
+
+datasets:
+  - path: ./tasks
+
+# Harbor keeps only what is listed here or in a task's task.toml (the example lists /app).
+# This adds scratch scripts from /tmp. The excludes keep agent credentials and config out:
+# do not remove them.
+artifacts:
+  - source: /tmp
+    exclude:
+      - "codex-secrets"
+      - "harbor-*"
+      - "claude-*"
+      - "node-compile-cache"  # noise
+      - "__pycache__"
+
+agents:
+  # Claude subscription (token from `claude setup-token`).
+  - name: claude-code
+    model_name: anthropic/claude-opus-5-5
+    kwargs:
+      skip_install: true
+    env:
+      CLAUDE_FORCE_OAUTH: "1"
+      CLAUDE_CODE_OAUTH_TOKEN: "${CLAUDE_CODE_OAUTH_TOKEN}"
+
+  # ChatGPT subscription (uploads ~/.codex/auth.json into the sandbox).
+  - name: codex
+    model_name: openai/gpt-6-sol
+    kwargs:
+      skip_install: true
+    env:
+      CODEX_FORCE_AUTH_JSON: "1"
+
+  # OpenRouter, billed per token (reads OPENROUTER_API_KEY).
+  - name: pi
+    model_name: openrouter/z-ai/glm-5.4
+    kwargs:
+      skip_install: true
+
+  - name: pi
+    model_name: openrouter/deepseek/deepseek-v4-pro
+    kwargs:
+      skip_install: true

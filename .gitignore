@@ -1,0 +1,10 @@
+# Runs and results
+jobs/
+summary.md
+summary.csv
+stages.csv
+variants/
+
+
+__pycache__/
+.env
