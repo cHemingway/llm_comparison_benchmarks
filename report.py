@@ -374,9 +374,9 @@ def write(root: Path, job: Path, rows: list[dict], stage_rows: list[dict]) -> No
     started = (lock.get("created_at") or "unknown")[:16].replace("T", " ")
     parts = [f"# Results: {job.name}", f"Started {started} UTC with Harbor {version}. Full figures: "
              f"{link('summary.csv', 'summary.csv')}, {link('stages.csv', 'stages.csv')}."]
-    parts += [notes.read_text(encoding="utf-8").strip()] if notes.is_file() else []
-    parts += results(job, rows)
     parts += charts(root, rows)
+    parts += ["## Scores", *results(job, rows)]
+    parts += ["## Caveats", notes.read_text(encoding="utf-8").strip()] if notes.is_file() else []
     parts += check_section(job, rows)
     for kind, title in reviews_in(rows).items():
         parts += review_section(job, rows, kind, title)

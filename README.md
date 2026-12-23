@@ -106,7 +106,7 @@ Reads the most recently started job in `jobs/`. Pass a job folder to pick anothe
 
 - `summary.md`: the report to read, with rounded figures, graphs of score (the average of the reviews) against cost and time
   (`summary-score-vs-*.png`), checks, reviews, stages and links to each trial's files. Text in a `notes.md`
-  in the job folder is shown at the top, for caveats.
+  in the job folder is shown after the scores, for caveats.
 - `summary.csv`: one row per trial with every column, unrounded. The columns are described below.
 - `trajectory.md` in each trial folder. Reasoning, tool calls and output are collapsed, and each is cut
   to 200 lines (first 100 and last 100; change with `--max-lines`). Token-like strings are masked here,
@@ -268,7 +268,8 @@ harbor run -c bench.yaml -p variants/mytask
    job in `<benchmark>/results` with `export_benchmark.py --results-only`, which also checks for credentials. Only commit
    documents you may redistribute.
 7. **Say what isn't comparable.** Reruns, changed briefs, rules set after seeing results and imported runs go in the
-   job's `notes.md`, so they appear at the top of the report.
+   job's `notes.md`, so they appear in the report, just after the scores. Put the
+   ones that could change a reader's conclusion first, and keep them short.
 
 ## Sharing one benchmark
 
