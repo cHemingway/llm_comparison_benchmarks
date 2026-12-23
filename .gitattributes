@@ -5,3 +5,5 @@ agents-image/antigravity-openrouter/agy text eol=lf
 # The same bytes on every computer, because Harbor hashes the tasks.
 circuitgen/** text=auto eol=lf
 *.pdf binary
+# Published results are kept exactly as they were made.
+circuitgen/results/** -text

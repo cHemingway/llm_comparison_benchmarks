@@ -22,6 +22,11 @@ logs the exact cost of each call.
 The brief says that the multimeter has its 70754 interface unit fitted and that the board plugs into that
 unit (SKB). The first version didn't, and Astra designed for the multimeter's own socket (SK1) instead.
 
+## Results
+
+**[Read the report](results/README.md)**, with graphs, checks, reviews and links to every board's schematic, layout and
+transcript. It is the finished job, without the raw agent logs.
+
 ## Scoring
 
 - **Reward:** the share of ten automatic checks passed, such as copper that matches the netlist, an

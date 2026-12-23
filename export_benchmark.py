@@ -6,11 +6,16 @@
 
     uv run export_benchmark.py --config circuitgen/bench.yaml --out ../my-benchmark
     uv run export_benchmark.py --config circuitgen/bench.yaml --job jobs/<name> --out ../my-benchmark
+    uv run export_benchmark.py --results-only --job jobs/<name> --out circuitgen/results
 
 The folder has the config, tasks, Dockerfiles, summary scripts and README, so nothing else from this
 repo is needed. With --job it also has that job's files and its summary, except the agents' raw session
 folders, which hold account details, and what they left in /tmp. The export stops if anything
 looks like a credential or an email address. Read the output before publishing it.
+
+--results-only is small enough to commit. It takes the report from the last summarise.py run, as README.md so that
+GitHub shows it, and what the report links to: designs, reviews, checks and readable transcripts. Raw agent logs,
+build history and copies of the task's inputs are left out, so summarise.py can't be run on it.
 """
 
 import argparse
@@ -19,6 +24,7 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+from urllib.parse import unquote
 
 import yaml
 
@@ -36,6 +42,39 @@ def skip_in_job(folder: str, names: list[str]) -> set[str]:
     """Also leaves out raw sessions (account details) and /tmp (mostly downloaded software and datasheets)."""
     private = {("agent", "sessions"), ("artifacts", "tmp")}
     return SKIP(folder, names) | {n for n in names if (Path(folder).name, n) in private}
+
+
+def skip_in_results(folder: str, names: list[str]) -> set[str]:
+    """Also leaves out raw logs, the inputs every trial was given, and what a build can make again."""
+    parts = Path(folder).parts
+    bulk = {"agent", "inputs", "logs", "dist", "node_modules", "trial.log", "manifest.json"}
+    return skip_in_job(folder, names) | {n for n in names if n in bulk or n.startswith(".") and "design" in parts}
+
+
+def export_results(job: Path, out: Path) -> None:
+    report = ROOT / "summary.md"
+    text = report.read_text(encoding="utf-8") if report.is_file() else ""
+    if not text.startswith(f"# Results: {job.name}\n"):
+        sys.exit(f"summary.md is not about this job: run summarise.py jobs/{job.name} first")
+    shutil.copytree(job, out / "jobs" / job.name, ignore=skip_in_results)
+    for path in (out / "jobs").rglob("*"):  # programs an agent compiled; their source stays
+        if path.is_file():
+            with path.open("rb") as file:
+                compiled = file.read(4) == b"\x7fELF"
+            if compiled:
+                path.unlink()
+    for path in [ROOT / "summary.csv", ROOT / "stages.csv", *ROOT.glob("summary-*.png")]:
+        shutil.copy2(path, out)
+
+    def keep(match: re.Match) -> str:  # links to files that were left out become plain text
+        label, target = match.groups()
+        return match[0] if "://" in target or (out / unquote(target)).exists() else label
+
+    lines = [line for line in text.splitlines() if ", scratch files:**" not in line]
+    (out / "README.md").write_text(re.sub(r"(?<!!)\[([^\]]*)\]\(([^)]+)\)", keep, "\n".join(lines)) + "\n", encoding="utf-8", newline="\n")
+    if problems := scrub(out):
+        sys.exit("do not publish these results:\n  " + "\n  ".join(problems))
+    print(f"Results in {out}. Read them before publishing.")
 
 
 def local_images() -> dict[str, str]:
@@ -106,17 +145,25 @@ def scrub(out: Path) -> list[str]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--config", type=Path, required=True, help="Harbor job config, such as bench.yaml")
+    parser.add_argument("--config", type=Path, help="Harbor job config, such as bench.yaml")
     parser.add_argument("--job", type=Path, help="job folder in jobs/ (default: export without results)")
     parser.add_argument("--report", type=Path, help="becomes README.md (default: the README beside the config)")
     parser.add_argument("--out", type=Path, required=True, help="new or empty folder")
+    parser.add_argument("--results-only", action="store_true", help="just the report of --job and what it links to")
     args = parser.parse_args()
 
     out = args.out.resolve()
-    if out.is_relative_to(ROOT):
-        sys.exit("--out must be outside this folder")
     if out.exists() and any(out.iterdir()):
         sys.exit(f"{out} is not empty")
+    if args.results_only:
+        if not args.job or not (args.job / "config.json").is_file():
+            parser.error("--results-only needs --job")
+        out.mkdir(parents=True, exist_ok=True)
+        return export_results(args.job.resolve(), out)
+    if not args.config:
+        parser.error("--config is needed")
+    if out.is_relative_to(ROOT):
+        sys.exit("--out must be outside this folder")
 
     support = args.config.resolve().parent
     if support == ROOT:
@@ -143,10 +190,10 @@ def main() -> None:
     for name in SCRIPTS:
         shutil.copy2(ROOT / name, out)
     if support:
-        # Everything beside the config except the config, the template and its CSV.
+        # Everything beside the config except the config, the template, its CSV and published results.
         for path in support.iterdir():
             target = out / path.relative_to(ROOT)
-            if path.is_dir() and not (path / "instruction.md").is_file():
+            if path.is_dir() and path.name != "results" and not (path / "instruction.md").is_file():
                 shutil.copytree(path, target, ignore=SKIP, dirs_exist_ok=True)
             elif path.is_file() and path.suffix not in (".csv", ".yaml", ".md"):
                 target.parent.mkdir(parents=True, exist_ok=True)

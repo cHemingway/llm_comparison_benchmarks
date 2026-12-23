@@ -264,8 +264,9 @@ harbor run -c bench.yaml -p variants/mytask
 4. **Old jobs must still work.** After changing a shared script, run `summarise.py` on a finished job. `summary.md` and
    `summary.csv` should differ only where you meant them to.
 5. **Pin what a result depends on:** CLI, Harbor and package versions, and the commit of anything downloaded.
-6. **Commit inputs, not results.** `jobs/`, `variants/` and `summary*` are ignored. Share results with `export_benchmark.py`,
-   which also checks for credentials. Only commit documents you may redistribute.
+6. **Commit inputs, and only finished results.** `jobs/`, `variants/` and `summary*` in the root are ignored. Publish a finished
+   job in `<benchmark>/results` with `export_benchmark.py --results-only`, which also checks for credentials. Only commit
+   documents you may redistribute.
 7. **Say what isn't comparable.** Reruns, changed briefs, rules set after seeing results and imported runs go in the
    job's `notes.md`, so they appear at the top of the report.
 
@@ -286,6 +287,14 @@ uv run export_benchmark.py --config circuitgen/bench.yaml --job jobs/<name> --ou
 
 If the config's folder holds a task template and a CSV, the tasks are made from them first. With `--job`
 they are left as they were when it ran. A config without its own README needs `--report`.
+
+To publish results in this repo, run `summarise.py` on the job, delete the old results folder, then:
+
+```powershell
+uv run export_benchmark.py --results-only --job jobs/<name> --out circuitgen/results
+```
+
+That has the report, graphs, designs, reviews and readable transcripts, but not the raw agent logs.
 
 ## Circuit design benchmark
 

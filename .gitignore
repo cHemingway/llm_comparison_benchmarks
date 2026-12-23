@@ -1,10 +1,13 @@
 # Runs and results
-jobs/
-summary.md
-summary.csv
-summary-*.png
-stages.csv
-variants/
+/jobs/
+/benchmark_*/jobs/
+/summary.md
+/summary.csv
+/summary-*.png
+/stages.csv
+/variants/
+# Except the published ones
+!circuitgen/results/**
 
 
 __pycache__/
