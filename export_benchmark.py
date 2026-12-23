@@ -2,17 +2,21 @@
 # requires-python = ">=3.11"
 # dependencies = ["pyyaml"]
 # ///
-"""Build a standalone repo for one benchmark run: its report, results and what's needed to rerun it.
+"""Build a standalone folder for one benchmark, to share as a snapshot of exactly what was run.
 
-    uv run export_benchmark.py --config bench.yaml --job jobs/<name> --report summary.md --out ../my-benchmark
+    uv run export_benchmark.py --config circuitgen/bench.yaml --out ../my-benchmark
+    uv run export_benchmark.py --config circuitgen/bench.yaml --job jobs/<name> --out ../my-benchmark
 
-The report becomes README.md. The scripts in this folder are not copied. The export stops if
-anything looks like a credential or an email address. Read the output before publishing it.
+The folder has the config, tasks, Dockerfiles, summary scripts and README, so nothing else from this
+repo is needed. With --job it also has that job's files and its summary, except the agents' raw session
+folders, which hold account details, and what they left in /tmp. The export stops if anything
+looks like a credential or an email address. Read the output before publishing it.
 """
 
 import argparse
 import re
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -24,15 +28,22 @@ ROOT = Path(__file__).resolve().parent
 SKIP = shutil.ignore_patterns("__pycache__", "codex-secrets", ".hb-transfer-*", "*.tar.gz", "auth.json", ".env")
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@(?:gmail|googlemail|outlook|hotmail|yahoo|icloud|proton|protonmail)\.[a-z.]{2,}")
 FROM = re.compile(r"^FROM\s+(\S+)", re.MULTILINE)
+SCRIPTS = ["summarise.py", "report.py", "stages.py", "transcripts.py", "set-bench-credentials.ps1", ".gitattributes"]
 BUILD = re.compile(r"docker build -t (\S+) (\S+)")
 
 
+def skip_in_job(folder: str, names: list[str]) -> set[str]:
+    """Also leaves out raw sessions (account details) and /tmp (mostly downloaded software and datasheets)."""
+    private = {("agent", "sessions"), ("artifacts", "tmp")}
+    return SKIP(folder, names) | {n for n in names if (Path(folder).name, n) in private}
+
+
 def local_images() -> dict[str, str]:
-    """Image tag -> folder, from the "docker build -t TAG FOLDER" comment in each */Dockerfile."""
+    """Image tag -> folder, from the "docker build -t TAG FOLDER" comment in each */Dockerfile and */image/Dockerfile."""
     found = {}
-    for dockerfile in ROOT.glob("*/Dockerfile"):
+    for dockerfile in [*ROOT.glob("*/Dockerfile"), *ROOT.glob("*/image/Dockerfile")]:
         for tag, folder in BUILD.findall(dockerfile.read_text(encoding="utf-8")):
-            if folder == dockerfile.parent.name:
+            if folder == dockerfile.parent.relative_to(ROOT).as_posix():
                 found[tag] = folder
     return found
 
@@ -52,6 +63,15 @@ def images_needed(datasets: list[Path]) -> list[tuple[str, str]]:
         for dockerfile in sorted(dataset.rglob("Dockerfile")):
             add(dockerfile)
     return ordered
+
+
+def make_tasks(folder: Path) -> None:
+    """Refresh the tasks made from the template and CSV beside the config, if there are any."""
+    templates = [p.parent for p in folder.glob("*/instruction.md")]
+    tables = list(folder.glob("*.csv"))
+    if len(templates) == 1 and len(tables) == 1:
+        command = [sys.executable, str(ROOT / "make_variants.py"), str(templates[0]), str(tables[0]), "--force"]
+        subprocess.run(command, cwd=ROOT, check=True)
 
 
 def scrub(out: Path) -> list[str]:
@@ -74,7 +94,8 @@ def scrub(out: Path) -> list[str]:
         clean = text
         for spelling in spellings:
             clean = clean.replace(spelling, "~")
-        if redact(clean) != clean:
+        # transcripts.py holds the search patterns, which match themselves.
+        if redact(clean) != clean and path != out / "transcripts.py":
             problems.append(f"possible credential: {path.relative_to(out)}")
         if EMAIL.search(clean):
             problems.append(f"email address: {path.relative_to(out)}")
@@ -86,8 +107,8 @@ def scrub(out: Path) -> list[str]:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--config", type=Path, required=True, help="Harbor job config, such as bench.yaml")
-    parser.add_argument("--job", type=Path, required=True, help="job folder in jobs/")
-    parser.add_argument("--report", type=Path, default=ROOT / "summary.md", help="becomes README.md")
+    parser.add_argument("--job", type=Path, help="job folder in jobs/ (default: export without results)")
+    parser.add_argument("--report", type=Path, help="becomes README.md (default: the README beside the config)")
     parser.add_argument("--out", type=Path, required=True, help="new or empty folder")
     args = parser.parse_args()
 
@@ -97,12 +118,21 @@ def main() -> None:
     if out.exists() and any(out.iterdir()):
         sys.exit(f"{out} is not empty")
 
+    support = args.config.resolve().parent
+    if support == ROOT:
+        support = None
+    report = args.report or (support and support / "README.md")
+    if not report or not report.is_file():
+        sys.exit("no README beside the config, so --report is needed")
+    if support and not args.job:  # with a job, export the tasks as they were when it ran
+        make_tasks(support)
+
     config = yaml.safe_load(args.config.read_text(encoding="utf-8"))
     datasets = [(ROOT / d["path"]).resolve() for d in config.get("datasets", [])]
     if not datasets or not all(d.is_relative_to(ROOT) and d.is_dir() for d in datasets):
         sys.exit("the config needs datasets that are folders inside this one")
-    job = args.job.resolve()
-    if not (job / "config.json").is_file():
+    job = args.job and args.job.resolve()
+    if job and not (job / "config.json").is_file():
         sys.exit(f"{job} is not a job folder")
     images = images_needed(datasets)
 
@@ -110,15 +140,36 @@ def main() -> None:
     shutil.copy2(args.config, out / args.config.name)
     for folder in [*datasets, *(ROOT / name for _, name in images)]:
         shutil.copytree(folder, out / folder.relative_to(ROOT), ignore=SKIP, dirs_exist_ok=True)
-    shutil.copytree(job, out / "jobs" / job.name, ignore=SKIP)
-    if (ROOT / ".gitattributes").is_file():
-        shutil.copy2(ROOT / ".gitattributes", out)
+    for name in SCRIPTS:
+        shutil.copy2(ROOT / name, out)
+    if support:
+        # Everything beside the config except the config, the template and its CSV.
+        for path in support.iterdir():
+            target = out / path.relative_to(ROOT)
+            if path.is_dir() and not (path / "instruction.md").is_file():
+                shutil.copytree(path, target, ignore=SKIP, dirs_exist_ok=True)
+            elif path.is_file() and path.suffix not in (".csv", ".yaml", ".md"):
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(path, target)
+    if job:
+        shutil.copytree(job, out / "jobs" / job.name, ignore=skip_in_job)
+        # Made there, so its links point inside the exported folder.
+        subprocess.run(["uv", "run", "summarise.py", f"jobs/{job.name}"], cwd=out, check=True)
 
     commands = [f"docker build -t {tag} {folder}" for tag, folder in images]
     commands.append(f"harbor run -c {args.config.name}")
+    # The benchmark's own scripts that work on a finished job.
+    for name, options in (("review_design.py", " --runs 3"), ("board_facts.py", "")):
+        if support and (support / name).is_file():
+            commands.append(f"uv run {(support / name).relative_to(ROOT).as_posix()} jobs/<name>{options}")
+    names = f" --stage-names {(support / 'stages.json').relative_to(ROOT).as_posix()}" if support and (support / "stages.json").is_file() else ""
+    commands.append(f"uv run summarise.py --stages{names}")
     rerun = "\n\n".join(f"```powershell\n{c}\n```" for c in commands)
-    readme = args.report.read_text(encoding="utf-8").rstrip()
-    readme += "\n\n## Run it again\n\nNeeds Docker, Harbor and the logins named in the config.\n\n" + rerun + "\n"
+    readme = report.read_text(encoding="utf-8").rstrip()
+    if job:
+        readme += "\n\n## Results\n\nSee [summary.md](summary.md). The agents' raw session folders and `/tmp` files are left out.\n"
+    readme += "\n\n## Run it again\n\nNeeds Docker, uv, Harbor (`uv tool install harbor==0.31.0`) and the logins named in the config, which\n"
+    readme += "`set-bench-credentials.ps1` sets up. From this folder, in PowerShell:\n\n" + rerun + "\n"
     (out / "README.md").write_text(readme, encoding="utf-8", newline="\n")
 
     if problems := scrub(out):
