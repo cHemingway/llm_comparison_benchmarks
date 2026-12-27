@@ -51,7 +51,7 @@ def gerber(function: str, dark=(), clear=(), pads=(), tracks=()) -> str:
 
 
 def make(folder: Path, n=3, spacing=50.0, patch=28.3, cut=4.2, feed=7.5, extra=None, swap=None, short=None,
-         no_ground=False, turned=False) -> None:
+         no_ground=False, turned=False, drill=0.3) -> None:
     """cut: size of the two corners taken off each patch to make it circularly polarised, 0 for linear.
     turned: every other patch is fed from another side, and in a group of its own.
     extra: {antenna: added mm of feed track}. swap: two antennas each declared where the other is.
@@ -96,7 +96,7 @@ def make(folder: Path, n=3, spacing=50.0, patch=28.3, cut=4.2, feed=7.5, extra=N
                           pads=[(x, y, 0.6) for x, y in holes]),
         "bottom.gbr": gerber("Copper,L4,Bot", pads=pads, tracks=tracks),
         "outline.gbr": gerber("Profile,NP", tracks=[[(0, 0), (SIZE, 0), (SIZE, SIZE), (0, SIZE), (0, 0)]]),
-        "drill.drl": "M48\n; #@! TF.FileFunction,Plated,1,4,PTH\nFMAT,2\nMETRIC\nT1C0.300\n%\nG90\nG05\nT1\n"
+        "drill.drl": f"M48\n; #@! TF.FileFunction,Plated,1,4,PTH\nFMAT,2\nMETRIC\nT1C{drill:.3f}\n%\nG90\nG05\nT1\n"
                      + "".join(f"X{x:.3f}Y{y:.3f}\n" for x, y in holes) + "M30\n",
     }
     with zipfile.ZipFile(folder / "gerbers.zip", "w") as z:

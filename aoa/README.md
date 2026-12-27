@@ -9,8 +9,8 @@ ESP32-C3 WiFi, USB-C, and a case. Firmware is out of scope. The brief is
 | Part | Weight | How | State |
 | --- | --- | --- | --- |
 | Angle error | 50% | openEMS simulation of the Gerbers, then one fixed estimator | working prototype |
-| Design review | 30% | checklists from Nordic's and Espressif's guides, reviewers from at least two vendors | to do |
-| Unit cost at 5 off | 20% | one frozen price list, full marks at $25 and none at $40 | to do |
+| Design review | 30% | checklists from Nordic's and Espressif's guides, reviewers from at least two vendors | checklists in [pull request 2](https://github.com/cHemingway/llm_comparison_benchmarks/pull/2) |
+| Unit cost at 5 off | 20% | `cost.py`: one price list for every board, full marks at $25 and none at $40 | working |
 
 `receiver/tests/score.py` also runs basic pass or fail checks. Its reward is the angle marks times the share of
 checks passed. Any dead antenna halves the marks. The rules and marks must be fixed before the first run.
@@ -48,6 +48,21 @@ than 10 dB weaker than the array's best one counts as dead, and any dead antenna
 unequal feeds and swapped antennas reuse the good board's simulation, as only their feeds or `array.json` differ.
 One board takes 5 to 7 minutes on 4 cores.
 
+### How the cost is worked out
+
+`cost.py` prices 5 boards as JLCPCB would, without coupons, shipping or tax.
+
+- **Bare board:** quotes taken from JLCPCB's site on 27 December 2026, by layers and area. At 160 x 160 mm, 4 layers
+  cost $8.16 a board and 2 layers $3.28. Plated holes under 0.3 mm add about $8.40 a board.
+- **Assembly:** JLCPCB's published fees. With parts on one side it is priced as Economic, and with parts on both sides
+  as Standard, which costs about $17 a board more in fixed fees. Each different extended part adds $0.61 a board.
+- **Parts:** LCSC prices at the quantity needed for 5 boards. A new part is looked up once and kept in `prices.json`.
+  Only the parts used are counted, not minimum order quantities.
+
+A part that LCSC doesn't sell has to be priced by hand before the board gets cost marks. Whether a part is basic or
+extended comes from a copy of JLCPCB's stock list. If that can't be read the part counts as extended, and is listed
+under `library_unknown` in `cost.json`.
+
 ## Limits
 
 - Nothing has been compared with a measured board.
@@ -59,10 +74,30 @@ One board takes 5 to 7 minutes on 4 cores.
 
 ## Running it
 
+Skip the first line if you already have that image: other benchmarks here use it too, and a rebuild may bring newer
+system packages.
+
 ```powershell
 docker build -t bench-agents:local agents-image
 docker build -t bench-openems:local aoa/openems-image
 docker build -t bench-aoa:local aoa/image
+```
+
+```powershell
+uv run make_variants.py aoa/receiver aoa/tools.csv --force
+```
+
+Check the images and scorer without a model. The expected reward is 0:
+
+```powershell
+harbor run -c aoa/bench.yaml -a nop
+```
+
+All three models (paid, takes hours):
+
+```powershell
+harbor run -c aoa/bench.yaml
+uv run aoa/cost.py jobs/<name>
 ```
 
 To score one board by hand:
@@ -77,4 +112,8 @@ The estimator's own tests need no openEMS:
 
 ```powershell
 uv run --with numpy --with shapely --with gerbonara --with pytest pytest tests/test_aoa_angles.py
+```
+
+```powershell
+uv run --with shapely --with gerbonara --with pytest pytest tests/test_aoa_cost.py
 ```
