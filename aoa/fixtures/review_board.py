@@ -130,7 +130,7 @@ def good() -> Spec:
     s.lines.append(("COMMON", 21.0, ay, 30.0, ay, WIDTH, "top"))
     s.add("J3", "SMA", {1: ("VNA", 21.0, 12.0), 2: ("GND", 23.0, 12.0)}, "SMA")
 
-    # One 8-way switch: four antennas, open, short and 50 ohm.
+    # One 8-way switch for four antennas.
     switch = {"C": ("COMMON", 30.0, ay), "V": ("3V3", 31, ay + 2), "G": ("GND", 31, ay)}
     for i in range(1, 5):
         y = -10.0 - 8 * i
@@ -145,9 +145,6 @@ def good() -> Spec:
         s.two(f"R3{i}", "100R", f"CTL{i}", f"V{i}", 32.0, 10.0 + i, 1.0)
         switch[f"V{i}"] = (f"V{i}", 31.0, 3.0 + i)
         s.add(f"JP{i}", "jumper", {1: ("3V3", 36, 10 + i), 2: (f"V{i}", 37, 10 + i), 3: ("GND", 38, 10 + i)}, "header")
-    switch |= {"5": ("OPEN", 34, ay), "6": ("SHORT", 35, ay), "7": ("LOAD", 36, ay)}
-    s.two("R40", "0R", "SHORT", "GND", 35, ay + 1.5, 1.0)
-    s.two("R41", "49.9R", "LOAD", "GND", 37, ay + 1.5, 1.0)
     s.add("U3", "SP8T", switch, "QFN")
     s.array = {"stackup": STACK, "antennas": [{"name": f"A{i}", "feed": [f"C3{i}", "2"], "switch": ["U3", str(i)]} for i in range(1, 5)]}
 
