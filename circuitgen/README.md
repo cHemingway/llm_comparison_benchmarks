@@ -71,7 +71,8 @@ Run it before `review_design.py` and `board_facts.py`. The report marks these bo
 
 - The netlist comes from the agent, so a part whose footprint has the wrong pin numbers can go unnoticed.
 - Each model runs in a different agent, so results are for the pair, not the model alone.
-- One run per combination shows what can happen, not a reliable ranking.
+- The published results have one run per combination, which shows what can happen but isn't a reliable ranking.
+  `bench.yaml` now asks for three, and the report then gives the mean and spread. [RERUN.md](RERUN.md) has the plan, cost and commands.
 - The reviewer is a Claude model and so is one of the contestants. Check its evidence before relying
   on small differences.
 - The sandbox has internet access and the earlier designs are online. The brief forbids using them, but
