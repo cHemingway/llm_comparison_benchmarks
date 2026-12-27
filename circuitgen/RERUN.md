@@ -60,6 +60,18 @@ Bring in the two earlier boards with their saved reviews, so they aren't paid fo
 Copy-Item ../circuitgen_benchmarks/results/jobs/circuitgen-merged/earlier-* jobs/circuitgen-3x -Recurse
 ```
 
+Check that every board was saved. This lists the trials where Harbor couldn't unpack all of `/app`, which happens if the agent
+left a link to an absolute path in it:
+
+```powershell
+Get-ChildItem jobs/circuitgen-3x/*/artifacts/manifest.json | Where-Object { (Get-Content $_ -Raw | ConvertFrom-Json) | Where-Object { $_.source -eq '/app' -and $_.status -ne 'ok' } }
+```
+
+For each one, copy `artifacts/logs/output-copy` over `artifacts/app/output`. The automatic checks have already used that copy, but the
+scripts below read `app/output`. Some of the agent's sources in `app/design` may be missing, and can't be recovered. "failed" for
+`/tmp` has the same cause and only loses scratch files. The warning "archive may be incomplete: tar: .: file changed as we read
+it" is harmless: Harbor writes its archive into `/tmp` while packing it.
+
 Score. [Pull request 5](https://github.com/cHemingway/llm_comparison_benchmarks/pull/5) must be merged and pulled first: without it,
 the report ignores the caps from `electrical_checks.py`, which is free and calls no model.
 
