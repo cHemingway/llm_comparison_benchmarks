@@ -1,0 +1,180 @@
+"""uv run --with gerbonara==1.6.3 --with shapely==2.1.2 --with pytest pytest tests/test_aoa_check_design.py"""
+
+import sys
+from pathlib import Path
+
+import pytest
+
+AOA = Path(__file__).resolve().parent.parent / "aoa"
+sys.path[:0] = [str(AOA), str(AOA / "fixtures")]
+
+import check_design  # noqa: E402
+import review_board  # noqa: E402
+
+LISTS = {k: check_design.load(AOA / f"checklist-{k}.json") for k in check_design.KINDS}
+
+
+def answers(design) -> dict[str, str]:
+    found = {}
+    for result in check_design.answer(design, LISTS).values():
+        assert not [w for w in result["left"].values() if "check failed" in w], result["left"]
+        found |= {i["id"]: i["answer"] for i in result["items"]} | dict.fromkeys(result["left"], "left")
+    return found
+
+
+@pytest.fixture(scope="module")
+def good():
+    return answers(review_board.good().design())
+
+
+def test_good_board_has_no_faults(good):
+    assert {k: v for k, v in good.items() if v in ("no", "partial")} == {}
+
+
+def test_every_check_belongs_to_an_item_and_says_so():
+    checks = {i["id"]: i["check"] for c in LISTS.values() for i in c["items"]}
+    assert set(check_design.CHECKS) <= set(checks)
+    assert {k for k, v in checks.items() if v == "script"} <= set(check_design.CHECKS)
+
+
+def test_scripted_items_are_settled_on_the_good_board(good):
+    scripted = {i["id"] for c in LISTS.values() for i in c["items"] if i["check"] == "script"}
+    assert {k for k in scripted if good[k] != "yes"} == set()
+
+
+@pytest.mark.parametrize("name", review_board.FAULTS)
+def test_fault_is_caught_and_blames_nothing_else(name, good):
+    expected = review_board.FAULTS[name][1]
+    found = answers(review_board.faulty(name).design())
+    assert {k: found[k] for k in expected} == expected
+    others = {k: (good[k], found[k]) for k in good if k not in expected and found[k] in ("no", "partial")}
+    assert others == {}
+
+
+@pytest.mark.parametrize("name", review_board.VARIANTS)
+def test_sound_variants_are_not_marked_down(name, good):
+    assert answers(review_board.variant(name).design()) == good | review_board.VARIANTS[name][1]
+
+
+def test_every_scripted_check_has_a_fault_that_fails_it():
+    caught = {k for _, expected in review_board.FAULTS.values() for k, v in expected.items() if v in ("no", "partial")}
+    assert set(check_design.CHECKS) - caught == {"vregh_load", "usb_routing", "vna_references"}
+
+
+def test_values():
+    cases = {("2R2", "R"): 2.2, ("0R", "R"): 0, ("5.1k", "R"): 5100, ("1.5pF", "C"): 1.5e-12, ("4u7", "C"): 4.7e-6, ("10u 10V", "C"): 1e-5,
+             ("3.9nH", "L"): 3.9e-9, ("180k 1%", "R"): 180e3, ("220Ω", "R"): 220, ("SMA", "R"): None}
+    for (text, kind), value in cases.items():
+        assert check_design.number(text, kind) == (None if value is None else pytest.approx(value))
+
+
+def test_impedance_is_close_to_published_values():
+    assert check_design.impedance(0.36, 5, 0.2104, 4.4) == pytest.approx(51, abs=2)  # JLCPCB 7628 microstrip
+    assert check_design.impedance(3.0, 9, 1.6, 4.4) == pytest.approx(50.5, abs=2)  # the usual 3 mm on 1.6 mm FR4
+
+
+def test_high_voltage_mode_with_the_esp32_on_the_chips_output():
+    spec = review_board.good()
+    spec.parts["U1"][2]["E1"][0] = "5V"
+    found = answers(spec.design())
+    assert found["vregh_load"] == "no"
+
+
+def test_a_board_with_another_chip_is_left_to_reviewers_unless_skipped():
+    spec = review_board.good()
+    spec.parts["U1"][0] = "ESP32-S3"
+    design = spec.design()
+    assert not check_design.answer(design, LISTS)["nrf5340"]["items"]
+    assert {i["answer"] for i in check_design.answer(design, LISTS, {"nrf5340"})["nrf5340"]["items"]} == {"n/a"}
+
+
+def test_changing_a_limit_in_the_checklist_changes_the_answer():
+    design = review_board.good().design()
+    strict = {"nrf5340": {"items": [dict(i, limits={**i["limits"], "yes": 40, "partial": 20}) for i in LISTS["nrf5340"]["items"] if i["id"] == "die_pad_vias"]}}
+    assert check_design.answer(design, strict)["nrf5340"]["items"][0]["answer"] == "no"
+
+
+def test_chip_table_is_complete():
+    keys = {"vdd", "pins", "gpio", "die_pad", "to_ground", "match_ground", "dec", "optional", "dcdc", "crystal_capacitors_inside", "match", "limits"}
+    for chip in check_design.CHIPS.values():
+        assert set(chip) == keys
+        assert {n for names, _ in chip["dec"] for n in names} | set(chip["dcdc"]) <= set(chip["pins"])
+        for item, limits in chip["limits"].items():
+            assert set(limits) <= set(next(i for i in LISTS["nrf5340"]["items"] if i["id"] == item)["limits"])
+
+
+def nrf52833(**changed) -> check_design.Design:
+    """The chip and the parts that hang on its pins, with no copper."""
+    pins = {str(n): "" for n in range(1, 41)} | dict.fromkeys(("8", "9", "18", "30", "40"), "3V0") | dict.fromkeys(("25", "37", "41"), "GND")
+    pins |= {"1": "DEC1", "27": "DEC3", "26": "DEC4", "38": "DEC4", "39": "DCC", "28": "XC1", "29": "XC2", "24": "ANT"}
+    pins |= changed.pop("pins", {})
+    parts = {"C1": ("100nF", "DEC1", "GND"), "C2": ("100pF", "DEC3", "GND"), "C3": ("1uF", "DEC4", "GND"), "L3": ("10uH 60mA", "DCC", "MID"), "L4": ("15nH 300mA", "MID", "DEC4"),
+             "C4": ("1.0pF", "ANT", "GND"), "L1": ("4.7nH", "ANT", "M1"), "C5": ("1.2pF", "M1", "GND"), "L2": ("2.2nH", "M1", "RF"),
+             "Y1": ("32MHz 8pF", "XC1", "XC2"), "C6": ("12pF", "XC1", "GND"), "C7": ("12pF", "XC2", "GND")} | changed
+    parts = {ref: p for ref, p in parts.items() if p}
+    pads = [{"ref": "U1", "pin": p, "net": n, "x": 0, "y": 0, "side": "top"} for p, n in pins.items()]
+    pads += [{"ref": ref, "pin": str(i), "net": n, "x": 0, "y": 0, "side": "top"} for ref, p in parts.items() for i, n in enumerate(p[1:], 1)]
+    bom = {ref: {"ref": ref, "value": p[0]} for ref, p in parts.items()} | {"U1": {"ref": "U1", "value": "nRF52833-QDAA"}}
+    return check_design.Design(pads, bom, {"mcu": "U1"})
+
+
+@pytest.mark.parametrize("item, changed, expected", [
+    ("dec_pins", {}, "yes"), ("dec_pins", {"C1": None}, "no"), ("dec_pins", {"C2": ("100nF", "DEC3", "GND")}, "partial"),
+    ("dec_pins", {"pins": {"26": "DEC6"}}, "no"), ("dec_pins", {"pins": {"10": "VBUS"}}, "no"),
+    ("dcdc", {}, "yes"), ("dcdc", {"L4": ("15nH", "MID", "3V0")}, "no"), ("dcdc", {"L3": ("1uH 60mA", "DCC", "MID")}, "partial"),
+    ("hfxo_load", {}, "yes"), ("hfxo_load", {"C6": None, "C7": None}, "no"),
+    ("rf_match", {}, "yes"), ("rf_match", {"L2": None}, "no"), ("rf_match", {"C5": None}, "no"), ("rf_match", {"L1": ("10nH", "ANT", "M1")}, "partial"),
+    ("supply_mode", {}, "yes"), ("supply_mode", {"pins": {"18": ""}}, "no"),
+])
+def test_nrf52833(item, changed, expected):
+    one = {"nrf5340": {"items": [i for i in LISTS["nrf5340"]["items"] if i["id"] == item]}}
+    result = check_design.answer(nrf52833(**changed), one)["nrf5340"]
+    assert [i["answer"] for i in result["items"]] == [expected], result
+
+
+def test_a_chip_beside_the_crystal_pins_is_not_a_crystal():
+    design = nrf52833(U2=("ESP32-C3-MINI-1", "XL1", "XL2"), pins={"2": "XL1", "3": "XL2"})
+    assert check_design.crystal(design, "XL1", "XL2") is None
+
+
+@pytest.mark.parametrize("ref", ["U1", "U2"])
+def test_a_main_chip_missing_from_the_bom_is_fatal(ref):
+    spec = review_board.good()
+    spec.empty.add(ref)
+    assert answers(spec.design())["wifi_link"] == "no"
+    assert next(i for i in LISTS["system"]["items"] if i["id"] == "wifi_link")["fatal"]
+
+
+def high_voltage(**bigger):
+    """The chip makes its own 3.3 V from 5 V, with Nordic's capacitors for that."""
+    spec = review_board.good()
+    spec.parts["U1"][2]["E1"][0] = "5V"
+    for pin in review_board.VDD:
+        spec.parts["U1"][2][pin][0] = "VDD_NRF"
+    for ref in ("C2", "C16", "C8", "C9", "C10", "C11", "C12", "C13", "C14", "C15"):
+        spec.parts[ref][2]["1"][0] = "VDD_NRF"
+    spec.two("C19", "4.7uF", "5V", "GND", *(v * 1.4 for v in review_board.place("E1")), -0.6)
+    for ref, value in bigger.items():
+        spec.parts[ref][0] = value
+    return spec
+
+
+def test_high_voltage_mode_needs_nordics_capacitors():
+    assert answers(high_voltage(C2="2.2uF").design())["vdd_capacitors"] == "yes"
+    assert answers(high_voltage().design())["vdd_capacitors"] == "partial"
+
+
+def test_high_voltage_mode_with_a_second_supply_goes_to_reviewers():
+    spec = high_voltage(C2="2.2uF")
+    assert answers(spec.design())["supply_mode"] == "yes"
+    spec.two("FB2", "600R", "VDD_NRF", "3V3", 10, 10, 1.0)
+    assert answers(spec.design())["supply_mode"] == "left"
+    del spec.parts["FB2"]
+    spec.two("R61", "10k", "VDD_NRF", "EN", 10, 10, 1.0)  # a pull-up is no load on the ESP32-C3's supply
+    assert answers(spec.design())["vregh_load"] == "yes"
+
+
+def test_logic_families():
+    design = check_design.Design([], {n: {"ref": n, "value": n} for n in (
+        "74HC238", "SN74LVC1G04DBVR", "NC7SZ08", "74HC595", "74LVC1G74", "MCP23017", "74AHC1G4210", "FPGA", "CD74HC238E", "CD4017BE")}, {})
+    assert [check_design.logic(design, n) for n in design.bom] == ["plain", "plain", "plain", "clocked", "clocked", "clocked", "", "", "plain", "clocked"]
