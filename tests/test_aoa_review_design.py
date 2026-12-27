@@ -25,7 +25,7 @@ def trial(tmp_path, monkeypatch):
     (tmp_path / "netlist.csv").write_text("")
     monkeypatch.setattr(check_design, "read", lambda output: None)
     monkeypatch.setattr(check_design, "answer", lambda *args: script)
-    monkeypatch.setattr(review_design, "prepare", lambda output, design, notes, folder: folder.mkdir(exist_ok=True))
+    monkeypatch.setattr(review_design, "prepare", lambda output, design, notes, folder: (folder.mkdir(exist_ok=True), (folder / "facts.md").write_text("the facts")))
     monkeypatch.setattr(sys, "argv", ["review_design.py", str(tmp_path)])
     return tmp_path
 
@@ -61,3 +61,26 @@ def test_no_score_until_both_have_answered_and_a_rerun_carries_on(trial, monkeyp
 def test_a_missing_answer_is_an_error():
     with pytest.raises(ValueError, match="switch_dc"):
         review_design.read_reply('{"items": [{"id": "switch_speed", "answer": "yes"}]}', ["switch_speed", "switch_dc"])
+
+
+def test_datasheets_become_text_and_a_missing_one_is_named(tmp_path, monkeypatch):
+    import io
+
+    import pymupdf
+    document = pymupdf.open()
+    document.new_page().insert_text((50, 50), "Switching time 500 ns max\n" * 40)
+    bom = {"U1": {"lcsc": "C1"}, "U2": {"lcsc": "C2"}, "U3": {"lcsc": "C2"}, "U4": {"lcsc": "C4"}, "R1": {"lcsc": "C5"}}
+    pads = [{"ref": r, "pin": "1", "net": "A", "x": 0.0, "y": 0.0, "side": "top"} for r in bom]
+    design = check_design.Design(pads, bom, {"mcu": "U1", "switches": ["U2", "U3"]})
+    monkeypatch.setattr(review_design.cost, "fetch", lambda url: {"result": {"productModel": "SKY" if url.endswith("C2") else "LDO", "pdfUrl": f"https://example.test/{url[-2:]}.pdf"}})
+
+    def urlopen(request, timeout):
+        if "C4" in request.full_url:
+            raise OSError("HTTP Error 403")
+        return io.BytesIO(document.tobytes())
+    monkeypatch.setattr(review_design.urllib.request, "urlopen", urlopen)
+    lines = review_design.datasheets(design, tmp_path)
+    assert [p.name for p in tmp_path.iterdir()] == ["datasheet-U2.txt"]
+    assert "Switching time 500 ns max" in (tmp_path / "datasheet-U2.txt").read_text()
+    assert "U2, U3: LCSC sells C2 as SKY" in lines and "U4: LCSC sells C4 as LDO. Its datasheet couldn't be downloaded" in lines
+    assert "U1" not in lines and "R1" not in lines

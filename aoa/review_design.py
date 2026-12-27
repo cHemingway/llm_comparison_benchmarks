@@ -9,7 +9,8 @@
 
 Claude and Codex review separately, through their own command line tools and logins, so this uses subscriptions and no
 API credit. Neither sees the other's answers, the model that made the board, its README or design.json. Both can look up
-datasheets on the web. They read facts.md, the schematic and pictures of the copper, which are kept in review-files/.
+datasheets on the web. They get facts.md, the schematic, pictures of the copper and the datasheets that LCSC has, which are
+kept in review-files/.
 
 Writes to the trial's folder, or to --results:
 - script.json: what check_design.py settled
@@ -25,6 +26,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import urllib.request
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -33,6 +35,7 @@ HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent)]
 
 import check_design  # noqa: E402
+import cost  # noqa: E402
 import review_score  # noqa: E402
 import stages  # noqa: E402
 
@@ -43,16 +46,17 @@ SYSTEM = """You are an experienced RF and electronics engineer checking a finish
 receiver with a Nordic radio chip, an antenna array behind RF switches, and an ESP32-C3 WiFi module. Be strict and
 literal: judge what is there, not what was meant.
 
-The files are in the current folder. Read all of these before answering:
-- facts.md: every part, with its value, position and the net on each pin, taken from the board's netlist and parts list.
-  Trust it over what you make out in a picture. It also has what a script measured for each item.
+The board's facts are in the message: every part, with its value, position and the net on each pin, taken from the
+board's netlist and parts list. Trust them over what you make out in a picture. They also have what a script measured
+for each item. The other files are in the current folder. Look at all the pictures before answering:
 - schematic-*.png: the schematic.
 - board-*.png: the whole board, one picture per copper layer, with the silkscreen in blue on the outer layers.
 - near-*.png: the copper around the radio chip, the WiFi module, the USB connector and each antenna switch.
+- datasheet-*.txt: the text of the datasheets that could be downloaded, with page numbers. Search them for what you need.
 
-Many items need a part's datasheet. Find it on the web by its part number, prefer the maker's own, and open the datasheet
-itself: a search result's summary isn't enough. Give the figure you used, with its page or table. If you can't open one,
-say in the evidence where the figure is from.
+Many items need a part's datasheet. Use the text files first. If a part has none, or it lacks a figure, find the maker's
+datasheet on the web: a search result's summary isn't enough. Give the figure you used, with its page or table. If you
+can't open a datasheet, say in the evidence where the figure is from.
 
 For each checklist item answer:
 - "yes": the design follows the rule.
@@ -125,6 +129,40 @@ def silkscreen(archive: Path) -> dict[str, list]:
     return found
 
 
+def datasheets(design: check_design.Design, folder: Path) -> str:
+    """Save the text of LCSC's datasheet for each chip and crystal, as not every reviewer can open a PDF. The radio chip is
+    left out, because the checklist has its figures."""
+    import pymupdf
+
+    lines = ["", "# Datasheets", ""]
+    chips = {ref for ref in design.of if design.fitted(ref) and design.kind(ref) in ("U", "IC", "Y", "X", "XTAL")} | (design.switches & set(design.bom))
+    by_code = {}
+    for ref in sorted(chips - {design.mcu}):
+        by_code.setdefault(design.bom[ref].get("lcsc") or "", []).append(ref)
+    for code, refs in by_code.items():
+        name = ", ".join(refs)
+        if not code:
+            lines.append(f"- {name}: no LCSC number, so look for it on the web")
+            continue
+        sold_as = "an unknown part"
+        try:
+            found = cost.fetch(cost.LCSC + code)["result"]
+            sold_as = f"{found.get('brandNameEn') or ''} {found['productModel']}".strip()
+            request = urllib.request.Request(found["pdfUrl"], headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(request, timeout=60) as reply:
+                data = reply.read(40_000_000)
+            with pymupdf.open(stream=data, filetype="pdf") as document:
+                text = "\n".join(f"--- page {n} ---\n{page.get_text()}" for n, page in enumerate(document, start=1))
+            if len(text) < 500 + 20 * text.count("--- page "):
+                raise ValueError("the PDF has no text")
+            (folder / f"datasheet-{refs[0]}.txt").write_text(text, encoding="utf-8")
+            lines.append(f"- {name}: LCSC sells {code} as {sold_as}. Its datasheet is in datasheet-{refs[0]}.txt")
+        except Exception as exc:  # a reviewer can still look for it
+            print(f"no datasheet for {name} ({code}): {type(exc).__name__}: {exc}")
+            lines.append(f"- {name}: LCSC sells {code} as {sold_as}. Its datasheet couldn't be downloaded, so look for it on the web")
+    return "\n".join(lines) + "\n"
+
+
 def draw(design: check_design.Design, silk: dict[str, list], folder: Path) -> None:
     import matplotlib
 
@@ -166,7 +204,7 @@ def prepare(output: Path, design: check_design.Design, notes: dict[str, str], fo
 
     shutil.rmtree(folder, ignore_errors=True)
     folder.mkdir(parents=True)
-    (folder / "facts.md").write_text(facts(design, notes), encoding="utf-8")
+    (folder / "facts.md").write_text(facts(design, notes) + datasheets(design, folder), encoding="utf-8")
     draw(design, silkscreen(output / "gerbers.zip"), folder)
     with pymupdf.open(output / "schematic.pdf") as document:
         for number, page in zip(range(1, 13), document):
@@ -181,9 +219,12 @@ def ask_codex(model: str, prompt: str, folder: Path) -> str:
     if not codex:
         raise RuntimeError("the codex command isn't installed")
     env = {k: v for k, v in os.environ.items() if k not in ("OPENAI_API_KEY", "CODEX_API_KEY", "OPENAI_BASE_URL")}
+    # Windows needs its sandbox named, or codex refuses every command, even to read the datasheets.
+    sandbox = ["-c", 'windows.sandbox="elevated"'] if sys.platform == "win32" else []
     with tempfile.TemporaryDirectory() as name:
         last = Path(name) / "reply.txt"
-        done = subprocess.run([codex, "exec", "--skip-git-repo-check", "--ephemeral", "--ignore-user-config", "--sandbox", "read-only", "--cd", str(folder), "--model", model,
+        done = subprocess.run([codex, "exec", "--skip-git-repo-check", "--ephemeral", "--ignore-user-config", "--sandbox", "read-only", *sandbox,
+                               "--cd", str(folder), "--model", model,
                                "-c", 'approval_policy="never"', "-c", 'model_reasoning_effort="high"', "-c", 'web_search="live"', "--output-last-message", str(last), "-"],
                               input=prompt, capture_output=True, text=True, encoding="utf-8", env=env, timeout=TIMEOUT)
         if done.returncode or not last.is_file():
@@ -231,15 +272,17 @@ def main() -> None:
         print(f"files for the reviewers are in {folder}")
         return
 
+    board = (folder / "facts.md").read_text(encoding="utf-8")  # in the message, because a sandbox may refuse to open files
+
     def one(job: tuple[str, str]) -> str:
         kind, reviewer = job
         target, left = results / f"review-{kind}-{reviewer}.json", script[kind]["left"]
         if target.is_file() and not args.redo:
             return f"{kind}, {reviewer}: already done"
         rules = "\n".join(f"- {i['id']}: {i['rule']}" for i in checklists[kind]["items"] if i["id"] in left)
-        listing = ", ".join(sorted(p.name for p in folder.iterdir()))
+        listing = ", ".join(sorted(p.name for p in folder.iterdir() if p.name != "facts.md"))
         try:
-            reply = ask(reviewer, reviewers[reviewer], f"Files: {listing}\n\n{checklists[kind]['notes']}\n\nChecklist:\n{rules}", folder) if left else '{"items": []}'
+            reply = ask(reviewer, reviewers[reviewer], f"{board}\n\nFiles: {listing}\n\n{checklists[kind]['notes']}\n\nChecklist:\n{rules}", folder) if left else '{"items": []}'
             items = read_reply(reply, list(left))
         except Exception as exc:  # one failure shouldn't stop the others
             return f"{kind}, {reviewer}: NOT REVIEWED, {type(exc).__name__}: {exc}"
