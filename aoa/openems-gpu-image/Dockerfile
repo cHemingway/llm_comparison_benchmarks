@@ -1,7 +1,8 @@
-# A trial of openEMS's unreleased GPU engine, for the scorer only and for NVIDIA cards:
+# openEMS with its unreleased GPU engine for NVIDIA cards, for both the scorer and the models' image:
 #   docker build -t bench-openems-gpu:local aoa/openems-gpu-image
 #   docker run --rm --gpus all -e SIM_ENGINE=gpu ...
 # It follows openEMS's own CI job for CUDA. SIM_ENGINE=cpu picks the new CPU engine, which needs no GPU.
+# There is no usable openEMS package on PyPI or in Ubuntu 24.04. The build takes about 11 minutes.
 FROM nvidia/cuda:12.9.1-devel-ubuntu24.04 AS build
 
 # openEMS-Project of 26 December 2026. Its submodules fix the versions of openEMS (82ca365) and CSXCAD (ce729a6).

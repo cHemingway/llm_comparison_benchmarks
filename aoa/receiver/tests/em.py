@@ -370,11 +370,9 @@ def simulate(job: dict) -> dict:
     z = SmoothMeshLines(np.array(job["mesh_z"]), near, 2.0)
     grid.SetLines("z", SmoothMeshLines(np.r_[z[0] - AIR, z[0] - near, z, z[-1] + near, z[-1] + AIR], FAR_CELL, ratio))
 
-    options = {}
+    options = {"exact_endcriteria": True}  # stop at the same step whatever the speed of the machine
     if engine := os.environ.get("SIM_ENGINE"):  # one of those listed by openEMS --help
         options["engine"] = engine
-    if os.environ.get("SIM_EXACT"):  # stop at the same step whatever the speed of the machine
-        options["exact_endcriteria"] = True
     theta = THETA if job["facing"] == "top" else 180 - THETA
     far = fdtd.CreateNF2FFBox(frequency=list(frequencies))  # far less to write than every time step
     with tempfile.TemporaryDirectory() as folder:

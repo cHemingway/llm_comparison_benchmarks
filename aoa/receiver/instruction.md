@@ -4,7 +4,7 @@ Nobody is available to answer questions, so make sensible decisions and carry on
 
 This task is part of a benchmark. You may use datasheets, application notes and manufacturers' reference designs. Do not look for or use results from this benchmark.
 
-KiCad (`kicad-cli`, and `pcbnew` in Python) and openEMS (`/opt/openEMS/venv/bin/python`) are installed. Use them, or any other tools you prefer.
+KiCad (`kicad-cli`, and `pcbnew` in Python) and openEMS (`/opt/openEMS/venv/bin/python`) are installed. openEMS is a development version with a GPU engine, and an NVIDIA GPU is available: pass `engine='gpu'` to `Run()`. Use them, or any other tools you prefer.
 
 ## The board
 
