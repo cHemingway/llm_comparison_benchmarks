@@ -130,6 +130,8 @@ docker build -t aoa-scorer:local aoa/receiver/tests
 docker run --rm -v ${PWD}/board:/board aoa-scorer:local /opt/openEMS/venv/bin/python /tests/angle_score.py /board /board/angles.json
 ```
 
+On trial: `aoa/openems-gpu-image` builds an unreleased openEMS with a GPU engine as `bench-openems-gpu:local`. `SIM_ENGINE=gpu` picks that engine and `SIM_ENGINE=cpu` the new CPU one. `SIM_EXACT=1` stops at the same time step whatever the speed of the machine. v0.37.0 ignores engine names it doesn't know. `aoa/fixtures/convert_locator.py` turns the two boards of llm-ble-aoa-locator into scorer input.
+
 The estimator's own tests need no openEMS:
 
 ```powershell
