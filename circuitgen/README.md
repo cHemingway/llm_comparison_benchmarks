@@ -69,7 +69,8 @@ uv run circuitgen/electrical_checks.py jobs/<name>
   count as impossible to make.
 - **Parts it has no pinout for** are listed as not checked and never cap a score, so look at those by hand. The pinouts are in tables
   at the top of the script. `PINOUTS.md` lists the source each one was checked against.
-- It writes `electrical.json` beside each result. The report doesn't show it yet.
+- It writes `electrical.json` beside each result. Run `summarise.py` afterwards: the report's scores, graphs and averages then use the
+  capped scores, and it lists the fatal faults. `summary.csv` also has the scores before the cap (`guide_uncapped`, `interface_uncapped`).
 
 `break_boards.py` tests it: 43 faults, 6 harmless changes and 3 marginal designs on copies of two saved boards. Run it after changing either set of checks:
 

@@ -157,11 +157,27 @@ def openrouter_calls(trial: Path) -> list[dict]:
         return []
 
 
+def cap_reviews(found: dict, electrical: dict) -> dict:
+    """The review columns with electrical.json's cap applied, and the scores before it.
+
+    Worked out from the faults each time, so reviews that are redone after the electrical checks are capped too."""
+    capped, uncapped = {}, {}
+    for column, value in found.items():
+        kind = column.removesuffix("_review")
+        hit = any(f["review"] in (kind, "both") for f in electrical["fatal"])
+        capped[column] = min(value, electrical["cap"]) if hit and value is not None else value
+        uncapped[f"{kind}_uncapped"] = value
+    return {**capped, **uncapped, "fatal_faults": "; ".join(f["check"] for f in electrical["fatal"])}
+
+
 def extras(trial: Path) -> dict:
-    """Columns from files that a benchmark's own scripts leave in a trial: any review-<kind>.json, and board-facts.json.
+    """Columns from files that a benchmark's own scripts leave in a trial: any review-<kind>.json, electrical.json, which can
+    cap those reviews, and board-facts.json.
 
     source.json marks a run that was imported rather than made by Harbor here. It says where the run came from."""
     found = {f"{path.stem.removeprefix('review-')}_review": load(path).get("score") for path in sorted(trial.glob("review-*.json"))}
+    if electrical := load(trial / "electrical.json"):
+        found = cap_reviews(found, electrical)
     if board := load(trial / "board-facts.json"):
         found |= {column: board.get(key) for column, key in BOARD.items()}
     if source := load(trial / "source.json"):
@@ -172,9 +188,10 @@ def extras(trial: Path) -> dict:
 def add_extras(rows: list[dict]) -> list[str]:
     """All the columns this job needs. Fills in None where a trial lacks one that others have."""
     reviews = sorted({c for r in rows for c in r if c.endswith("_review")})
+    electrical = sorted({c for r in rows for c in r if c.endswith("_uncapped")}) + ["fatal_faults"] * any("fatal_faults" in r for r in rows)
     board = [c for c in BOARD if any(c in r for r in rows)]
     place = COLUMNS.index("reward") + 1
-    columns = COLUMNS[:place] + reviews + board + COLUMNS[place:] + (["source"] if any("source" in r for r in rows) else [])
+    columns = COLUMNS[:place] + reviews + electrical + board + COLUMNS[place:] + (["source"] if any("source" in r for r in rows) else [])
     for r in rows:
         for column in [*columns, *BOARD]:
             r.setdefault(column, None)
