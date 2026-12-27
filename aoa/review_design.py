@@ -184,7 +184,7 @@ def ask_codex(model: str, prompt: str, folder: Path) -> str:
     with tempfile.TemporaryDirectory() as name:
         last = Path(name) / "reply.txt"
         done = subprocess.run([codex, "exec", "--skip-git-repo-check", "--ephemeral", "--ignore-user-config", "--sandbox", "read-only", "--cd", str(folder), "--model", model,
-                               "-c", 'model_reasoning_effort="high"', "-c", 'web_search="live"', "--output-last-message", str(last), "-"],
+                               "-c", 'approval_policy="never"', "-c", 'model_reasoning_effort="high"', "-c", 'web_search="live"', "--output-last-message", str(last), "-"],
                               input=prompt, capture_output=True, text=True, encoding="utf-8", env=env, timeout=TIMEOUT)
         if done.returncode or not last.is_file():
             raise RuntimeError(f"codex failed: {stages.redact((done.stderr or done.stdout).strip()[-400:])}")
