@@ -303,6 +303,31 @@ def like_voltages(s):
         rail(f"CTL{i}", f"RF_SW1V{i}")(s)
 
 
+def behind_decoder(edit):
+    return each(decoder, edit)
+
+
+def ti_decoder(s):
+    decoder(s)
+    s.parts["U7"][0] = "CD74HC238E"
+
+
+def filtered_10nf(s):
+    for i in range(1, 5):
+        s.two(f"C8{i}", "10nF", f"V{i}", "GND", 33.5, 10 + i, 1.0)
+
+
+def only_protection_on_swd(s):
+    del s.parts["J5"]
+    s.add("TVS1", "SP0503", {1: ("SWDIO", 10, 20), 2: ("SWDCLK", 11, 20), 3: ("GND", 12, 20)}, "SOT-143")
+
+
+def jumper_centred_on_vna(s):
+    solder_jumper(s)
+    pins = s.parts["JP9"][2]
+    pins["2"][0], pins["3"][0] = "VNA", "COMMON"
+
+
 def nine_lines(s):
     free = [p for p in AQFN_GPIO if not s.parts["U1"][2][p][0]]
     for i, pin in enumerate(free[:5], start=5):
@@ -417,6 +442,7 @@ FAULTS = {
     "tuning parts too small": (small_parts, {"tuning_parts": "partial"}),
     "radio and VNA both connected": (fit("R21"), {"vna_link": "no"}),
     "long stub at the VNA link": (move("R21", 6, 0), {"vna_link": "partial"}),
+    "three-pad jumper with the VNA in the middle": (jumper_centred_on_vna, {"vna_link": "no"}),
     "a control line without a jumper": (remove("JP3"), {"manual_select": "no"}),
 }
 
@@ -426,6 +452,11 @@ VARIANTS = {
     "a gate makes a control line": (inverter, {}),
     "a decoder makes the control lines": (decoder, {}),
     "filtered control lines": (filtered, {}),
+    "a TI decoder makes the control lines": (ti_decoder, {}),
+    "decoder lines named like voltages": (behind_decoder(like_voltages), {}),
+    "control lines with 10 nF filters": (filtered_10nf, {}),
+    "decoder lines with 10 nF filters": (behind_decoder(filtered_10nf), {}),
+    "only a protection part on the debug lines": (only_protection_on_swd, {"debug_port": "left"}),
     "control lines named like voltages": (like_voltages, {}),
     "nine lines, one of them perhaps an enable": (nine_lines, {"antenna_control": "left"}),
     "three-pad solder jumper to the VNA": (solder_jumper, {}),

@@ -81,7 +81,9 @@ MODULES = {
               "IO7": "21", "IO8": "22", "IO9": "23", "IO18": "26", "IO19": "27", "RXD": "30", "TXD": "31"},
 }
 LINKS = ("JP", "SB", "SJ")
-OTHER_PARTS = ("", "R", "RN", "C", "L", "FB", "F", "D", "LED", "Q", "U", "IC", "Y", "XTAL", "SW", "S", "K", "TP", "BT", "ANT", "AE", "FID", "MH", *LINKS)
+HEADERS = ("J", "P", "CN", "CON", "CONN", "X", "H", "HDR", "TC")
+CONNECTOR = re.compile(r"SWD|JTAG|DBG|DEBUG|CONN|HEADER|HDR|SOCKET|TAG-?CONNECT|POGO|JST|MOLEX", re.IGNORECASE)
+OTHER_PARTS = ("", "R", "RN", "C", "L", "FB", "F", "D", "LED", "Q", "U", "IC", "Y", "XTAL", "SW", "S", "K", "TP", "TVS", "ESD", "BT", "ANT", "AE", "FID", "MH", *LINKS)
 # Logic by the number in its name. Reviewers judge what is in neither list.
 PLAIN = set("00 02 04 05 06 07 08 10 11 14 17 20 21 27 30 32 34 86 97 98 57 58 125 126 138 139 153 157 158 237 238 240 241 244 245 251 257 541".split())
 CLOCKED = set("73 74 79 80 109 112 160 161 163 164 165 166 173 174 175 191 193 194 195 259 273 299 373 374 377 573 574 590 594 595 4017 4094".split())
@@ -151,8 +153,14 @@ class Design:
         return sorted(found.items())
 
     def jumps(self, net: str) -> list[tuple[str, str]]:
-        """Jumpers and solder links on a net, with each net they can join it to. They needn't be in the BOM."""
-        return sorted({(p["ref"], o) for p in self.on.get(net, []) if self.kind(p["ref"]) in LINKS for o in self.of[p["ref"]].values() if o and o != net})
+        """Jumpers and solder links on a net, with each net they can join it to. They needn't be in the BOM.
+        With three pads, only the middle one can be joined to the others."""
+        found = set()
+        for ref in {p["ref"] for p in self.on.get(net, []) if self.kind(p["ref"]) in LINKS}:
+            pads = [p for p in self.pads if p["ref"] == ref]
+            middle = {min(pads, key=lambda p: (round(sum(math.dist((p["x"], p["y"]), (q["x"], q["y"])) for q in pads), 3), p["pin"] != "2"))["net"]} if len(pads) == 3 else set()
+            found |= {(ref, p["net"]) for p in pads if p["net"] not in ("", net) and (not middle or middle & {net, p["net"]})}
+        return sorted(found)
 
     def fed(self, net: str) -> set[str]:
         """The net and what supplies it or draws from it through a ferrite, a fuse, an inductor, a small resistor or a link."""
@@ -166,8 +174,9 @@ class Design:
         return found
 
     def connector(self, ref: str) -> bool:
-        """Anything that isn't plainly another kind of part, because designers name connectors freely (SWD1, DBG1)."""
-        return self.kind(ref) not in OTHER_PARTS
+        """By its reference, or by its reference or description naming one (SWD1, DBG1). A protection part never is."""
+        words = f"{ref} {self.text(ref)}"
+        return self.kind(ref) in HEADERS or (self.kind(ref) not in OTHER_PARTS and bool(CONNECTOR.search(words)) and not re.search(r"TVS|ESD", words, re.IGNORECASE))
 
     def caps(self, net: str) -> list[str]:
         return [ref for ref, other in self.across(net, "C") if other == self.ground]
@@ -853,12 +862,19 @@ def controls(d: Design) -> dict[str, set[str]]:
     """The nets on the antenna switches that some logic drives, with what drives them. A resistor may be in the way."""
     found = {}
     gpio = {d.of[d.mcu].get(p, "") for p in d.chip.get("gpio", ())} - {""}
-    # A supply has real decoupling, where a control line has 1 nF at most. A name such as SW1V1 only counts if no GPIO is on it.
-    supplies = {d.ground} | {n for n in d.on if sum(d.farads(n).values()) >= 9e-9}
-    supplies |= {n for n in d.on if d.volts(n) and not gpio & {n, *(o for _, o in d.across(n, "R") if o not in supplies)}}
+
+    def chips(net):
+        return {r for r in d.ends(net) if d.kind(r) in ("U", "IC") and r not in d.switches}
+
+    def driven(net):
+        """Only a GPIO or logic is behind its resistor, so its capacitor is a filter."""
+        return not chips(net) and any(o in gpio or any(logic(d, r) for r in chips(o)) for _, o in d.across(net, "R") if o != d.ground)
+    # A supply has decoupling. One without is told by its name, but only if no chip is on it, because lines get names like SW1V1.
+    supplies = {d.ground, vdd(d) if d.chip else ""} | {n for n in d.on if sum(d.farads(n).values()) >= 9e-9 and not driven(n)}
+    supplies |= {n for n in d.on if d.volts(n) and not driven(n) and not chips(n)}
     for net in {n for s in d.switches for n in d.of[s].values()} - supplies - {""}:
         nets = {net} | {o for _, o in d.across(net, "R") if o not in supplies}
-        drivers = {r for n in nets for r in d.ends(n) if d.kind(r) in ("U", "IC") and r not in d.switches}
+        drivers = {r for n in nets for r in chips(n)}
         if drivers and not any(o for _, o in d.across(net, "C") if o != d.ground):
             found[net] = drivers
     return found
@@ -869,8 +885,8 @@ def logic(d: Design, ref: str) -> str:
     text = d.text(ref)
     if ref == d.wifi or EXPANDER.search(text):
         return "clocked"
-    numbers = re.findall(r"(?:74|54)[A-Z]{1,5}(?:\dG)?(\d{2,4})|(?:NC7[A-Z]{1,3}|CD|HEF)(\d{2,4})", text, re.IGNORECASE)
-    kinds = {"clocked" if n in CLOCKED else "plain" if n in PLAIN else "" for n in (a or b for a, b in numbers)}
+    numbers = re.findall(r"(?:74|54)[A-Z]{1,5}(?:\dG)?(\d{2,4})|NC7[A-Z]{1,3}(\d{2,4})|(?:CD|HEF)(4\d{3})", text, re.IGNORECASE)
+    kinds = {"clocked" if n in CLOCKED else "plain" if n in PLAIN else "" for n in map("".join, numbers)}
     return kinds.pop() if len(kinds) == 1 else ""
 
 

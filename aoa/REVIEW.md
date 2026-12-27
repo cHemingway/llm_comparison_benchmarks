@@ -44,7 +44,7 @@ What it has been tried on:
   caught, and each scripted item has at least one. The board only exercises the checks: it isn't a design to build.
 - Two real boards from an older brief. One has an nRF52833, so it exercises the chip checks too. The other has an ESP32-S3 and
   exercises only the system checklist.
-- Nordic's own nRF5340 layout and edited copies, in a separate audit that found 16 bugs. They are fixed and each has a test. The layout isn't in
+- Nordic's own nRF5340 layout and edited copies, in a separate audit that found 21 bugs. They are fixed and each has a test. The layout isn't in
   this repository because it is Nordic's.
 - No model's nRF5340 board yet, so expect some corrections when the first one arrives.
 

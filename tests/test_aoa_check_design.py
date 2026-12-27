@@ -176,5 +176,5 @@ def test_high_voltage_mode_with_a_second_supply_goes_to_reviewers():
 
 def test_logic_families():
     design = check_design.Design([], {n: {"ref": n, "value": n} for n in (
-        "74HC238", "SN74LVC1G04DBVR", "NC7SZ08", "74HC595", "74LVC1G74", "MCP23017", "74AHC1G4210", "FPGA")}, {})
-    assert [check_design.logic(design, n) for n in design.bom] == ["plain", "plain", "plain", "clocked", "clocked", "clocked", "", ""]
+        "74HC238", "SN74LVC1G04DBVR", "NC7SZ08", "74HC595", "74LVC1G74", "MCP23017", "74AHC1G4210", "FPGA", "CD74HC238E", "CD4017BE")}, {})
+    assert [check_design.logic(design, n) for n in design.bom] == ["plain", "plain", "plain", "clocked", "clocked", "clocked", "", "", "plain", "clocked"]
