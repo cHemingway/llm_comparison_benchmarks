@@ -71,6 +71,13 @@ uv run circuitgen/electrical_checks.py jobs/<name>
 uv run circuitgen/break_boards.py <circuitgen_benchmarks folder> <work folder>
 ```
 
+`review_broken.py` shows the reviewer 22 of those faults, all of which pass the ten checks, and two unbroken controls. It costs about
+$16 at API prices:
+
+```powershell
+uv run circuitgen/review_broken.py <circuitgen_benchmarks folder> <work folder>
+```
+
 ## Earlier boards
 
 `add_earlier.py` adds two boards from
