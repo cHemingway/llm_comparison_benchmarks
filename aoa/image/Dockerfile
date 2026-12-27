@@ -1,7 +1,7 @@
 # The models' image for the AoA receiver task: the agent CLIs, KiCad and openEMS.
-#   docker build -t bench-openems:local aoa/openems-image
+#   docker build -t bench-openems-gpu:local aoa/openems-gpu-image
 #   docker build -t bench-aoa:local aoa/image
-FROM bench-openems:local AS openems
+FROM bench-openems-gpu:local AS openems
 
 FROM bench-agents:local
 

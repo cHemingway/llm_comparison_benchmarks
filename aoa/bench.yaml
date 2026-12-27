@@ -1,6 +1,6 @@
 # harbor run -c aoa/bench.yaml
 # Three models on high effort, each in its own agent. Trials run two at a time.
-# Scoring simulates every antenna on up to 4 cores, so allow 8 cores for two trials.
+# Needs an NVIDIA GPU, which the trials share: openEMS runs on it for the agents and for scoring.
 n_concurrent_trials: 2
 
 datasets:

@@ -33,30 +33,33 @@ The score is the mean error, counting any error above 30 degrees as 30. A mean o
 
 | Board | Mean error, degrees | Dead antennas | Marks |
 | --- | --- | --- | --- |
-| Middle antenna shorted to ground | 4.9 | 1 | 0.36 |
+| Middle antenna shorted to ground | 4.8 | 1 | 0.36 |
 | Circularly polarised patches, 50 mm apart | 4.9 | 0 | 0.71 |
-| Three feeds 5 to 9 mm too long | 6.1 | 0 | 0.62 |
+| Three feeds 5 to 9 mm too long | 6.1 | 0 | 0.63 |
 | Linearly polarised patches, all the same way round | 7.7 | 0 | 0.51 |
-| Linear patches, every other one turned by 90 degrees, in two groups | 9.4 | 0 | 0.39 |
-| Patches 9.5% too large | 10.5 | 0 | 0.32 |
+| Linear patches, every other one turned by 90 degrees, in two groups | 9.3 | 0 | 0.40 |
+| Patches 9.5% too large | 10.4 | 0 | 0.32 |
 | Two antennas declared in each other's place | 15.1 | 0 | 0.00 |
 | 2 x 2 antennas, 100 mm apart | 19.2 | 0 | 0.00 |
-| Ground plane missing under two thirds of the board | 22.2 | 6 | 0.00 |
+| Ground plane missing under two thirds of the board | 22.3 | 6 | 0.00 |
 
 The shorted antenna shows why angle error isn't enough: the other eight still find the direction. So an antenna more
 than 10 dB weaker than the array's best one counts as dead, and any dead antenna halves the marks. The boards with
 unequal feeds and swapped antennas reuse the good board's simulation, as only their feeds or `array.json` differ.
-One board takes 2 to 4 minutes on 4 cores.
+One board takes 20 to 50 seconds on an RTX 4070.
+
+The GPU engine comes from a development version of openEMS. It scored every board here within 0.07 degrees of the released
+v0.37.0, with the same dead antennas.
 
 ### Earlier receivers
 
 Two boards from [llm-ble-aoa-locator](https://github.com/cHemingway/llm-ble-aoa-locator) were converted to the brief's
-format by hand. They were designed to a different brief, so this tests the scorer and doesn't compare the models.
+format with `fixtures/convert_locator.py`. They were designed to a different brief, so this tests the scorer and doesn't compare the models.
 
-| Board | This scorer | The board's own published simulation, through the same estimator | Time on 4 cores |
+| Board | This scorer | The board's own published simulation, through the same estimator | Time on an RTX 4070 |
 | --- | --- | --- | --- |
-| astra6.3 | 7.3 | 7.4 | 2 minutes |
-| opus5.5 | 24.2, with 5 of 8 antennas dead | 6.8 | 31 minutes |
+| astra6.3 | 7.2 | 7.4 | 42 seconds |
+| opus5.5 | 24.2, with 5 of 8 antennas dead | 6.8 | 4 minutes |
 
 The opus5.5 board matches its patches with a stub and coplanar lines that have 0.3 mm gaps. The mesh puts fine lines
 across such gaps only. For one antenna the result settled as the mesh got finer: cells of 2, 1.4 and 1 mm put the best
@@ -100,7 +103,7 @@ system packages.
 
 ```powershell
 docker build -t bench-agents:local agents-image
-docker build -t bench-openems:local aoa/openems-image
+docker build -t bench-openems-gpu:local aoa/openems-gpu-image
 docker build -t bench-aoa:local aoa/image
 ```
 
@@ -121,16 +124,18 @@ harbor run -c aoa/bench.yaml
 uv run aoa/cost.py jobs/<name>
 ```
 
-To score one board by hand. It simulates 4 antennas at once unless `SIM_WORKERS` says otherwise. On a Ryzen 7 5800X, 9 at
-once was slower than 4 (269 s against 202 s):
+To score one board by hand. `SIM_WORKERS` sets how many antennas it simulates at once. The good board took 48 s
+with 2 at once on an RTX 4070 and 110 s with 4 at once on a Ryzen 7 5800X, with the same score:
 
 ```powershell
-docker build -t bench-openems:local aoa/openems-image
+docker build -t bench-openems-gpu:local aoa/openems-gpu-image
 docker build -t aoa-scorer:local aoa/receiver/tests
-docker run --rm -v ${PWD}/board:/board aoa-scorer:local /opt/openEMS/venv/bin/python /tests/angle_score.py /board /board/angles.json
+docker run --rm --gpus all -v ${PWD}/board:/board aoa-scorer:local /opt/openEMS/venv/bin/python /tests/angle_score.py /board /board/angles.json
 ```
 
-On trial: `aoa/openems-gpu-image` builds an unreleased openEMS with a GPU engine as `bench-openems-gpu:local`. `SIM_ENGINE=gpu` picks that engine and `SIM_ENGINE=cpu` the new CPU one. `SIM_EXACT=1` stops at the same time step whatever the speed of the machine. v0.37.0 ignores engine names it doesn't know. `aoa/fixtures/convert_locator.py` turns the two boards of llm-ble-aoa-locator into scorer input.
+On a computer with no NVIDIA card, leave out `--gpus all` and add `-e SIM_ENGINE=cpu -e SIM_WORKERS=4`.
+
+openEMS is a development version, fixed to one commit in `aoa/openems-gpu-image`, because v0.37.0 has no GPU engine.
 
 The estimator's own tests need no openEMS:
 
