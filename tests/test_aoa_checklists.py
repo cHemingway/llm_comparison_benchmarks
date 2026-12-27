@@ -41,10 +41,10 @@ def test_answers_are_weighted():
     assert result["final"]
 
 
-def test_fatal_fault_caps_the_score():
+def test_fatal_fault_is_listed_and_leaves_the_score():
     many = {"items": [{"id": "a", "weight": 1, "fatal": True}, {"id": "b", "weight": 3}]}
     result = review_score.score(many, [answers(a="no", b="yes")] * 2)
-    assert (result["before_cap"], result["score"], result["fatal"]) == (0.75, 0.5, ["a"])
+    assert (result["score"], result["fatal"], result["final"]) == (0.75, ["a"], True)
 
 
 def test_fatal_fault_needs_every_reviewer():
@@ -79,3 +79,9 @@ def test_script_answers_stand_and_reviewers_answer_the_rest():
     result = review_score.score(SMALL, [answers(b="yes"), answers(a="yes", b="yes")], answers(a="no"))
     assert result["fatal"] == ["a"]
     assert result["final"]
+
+
+@pytest.mark.parametrize("other", ["partial", "unclear"])
+def test_a_person_settles_a_fatal_fault_that_only_some_see(other):
+    result = review_score.score(SMALL, [answers(a="no", b="yes"), answers(a=other, b="yes")])
+    assert (result["fatal"], result["final"]) == ([], False)
