@@ -53,8 +53,12 @@ def main(output: Path, saved: Path | None = None) -> dict:
     circuits = np.stack([angles.feed_circuit(board, stackup, pads, values, tuple(a["feed"]), tuple(a["switch"]),
                                              fields["frequencies"]) for a in antennas])
     places = np.array([[a["x_mm"], a["y_mm"]] for a in antennas]) - fields["centre"]
-    return angles.score_angles(fields, circuits, places, order, facing,
-                               [a.get("group", "") for a in antennas])
+    result = angles.score_angles(fields, circuits, places, order, facing, [a.get("group", "") for a in antennas])
+    # An antenna that takes in almost nothing is either faulty or too finely drawn for the mesh, so a person should
+    # look before the score is used.
+    reflected = np.abs(np.einsum("fii->fi", fields["s"])).min(axis=0)
+    result["check_by_hand"] = [n for n, r in zip(names, reflected) if r > 0.9]
+    return result
 
 
 if __name__ == "__main__":

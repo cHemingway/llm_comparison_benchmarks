@@ -48,6 +48,21 @@ than 10 dB weaker than the array's best one counts as dead, and any dead antenna
 unequal feeds and swapped antennas reuse the good board's simulation, as only their feeds or `array.json` differ.
 One board takes 5 to 7 minutes on 4 cores.
 
+### Earlier receivers
+
+Two boards from [llm-ble-aoa-locator](https://github.com/cHemingway/llm-ble-aoa-locator) were converted to the brief's
+format by hand. They were designed to a different brief, so this tests the scorer and doesn't compare the models.
+
+| Board | This scorer | The board's own published simulation, through the same estimator |
+| --- | --- | --- |
+| astra6.3 | 7.3 | 7.4 |
+| opus5.5 | failed | 6.8 |
+
+The opus5.5 board matches its patches with a stub and coplanar lines that have 0.3 mm gaps, on the antenna's own net.
+The mesh closes those gaps, so the one antenna that was run reflects everything. The brief now says where to put the
+feed pad and that such matching isn't seen, and `check_by_hand` in the result lists antennas that look like this. A
+board with that much fine copper also takes about 9 minutes an antenna using all 4 cores.
+
 ### How the cost is worked out
 
 `cost.py` prices 5 boards as JLCPCB would, without coupons, shipping or tax.
@@ -66,6 +81,7 @@ under `library_unknown` in `cost.json`.
 ## Limits
 
 - Nothing has been compared with a measured board.
+- Gaps under about 1 mm in an antenna's own copper aren't resolved, nor are stubs between the feed pad and switch.
 - Feed tracks are taken to be 50 ohm. Their length counts, but their width and any coupling between them don't.
 - The antenna switches are perfect 50 ohm, with no loss or leakage.
 - There are no reflections from walls, which usually limit accuracy indoors.

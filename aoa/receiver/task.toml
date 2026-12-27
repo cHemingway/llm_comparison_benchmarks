@@ -12,7 +12,7 @@ keywords = ["pcb", "electronics", "rf", "antennas"]
 [metadata]
 
 [verifier]
-timeout_sec = 3600.0
+timeout_sec = 10800.0
 environment_mode = "separate"
 collect = []
 

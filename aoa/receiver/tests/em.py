@@ -73,29 +73,29 @@ def on_hole(board, x: float, y: float) -> bool:
     return any((x - a) ** 2 + (y - b) ** 2 < 0.1 ** 2 for a, b, _ in board.holes)
 
 
-def probe_layers(board, group: int, x: float, y: float, heights: dict[str, float]) -> tuple[str, str]:
-    """For an antenna fed by a plated hole: the layer it is on, and the plane that the hole passes through.
+def probe_layers(board, group: int, x: float, y: float, heights: dict[str, float]) -> tuple | None:
+    """For an antenna fed by a plated hole: the layer it is on, the plane that the hole passes through, and whether
+    the two are joined elsewhere, as in a grounded patch.
 
     The antenna is the net's biggest piece of copper at the hole. The plane is the nearest layer with copper
-    around the hole.
+    around the hole. None if there is no such plane, for example because the hole is shorted to it.
     """
     here = [i for i in board.tree.query(Point(x, y), predicate="intersects") if board.group[i] == group]
     layer = board.nodes[max(here, key=lambda i: board.nodes[i][1].area)][0]
     for reference in sorted((k for k in heights if k != layer), key=lambda k: abs(heights[k] - heights[layer])):
         for (name, polygon), other in zip(board.nodes, board.group):
-            if name == reference and other != group and polygon.area > 25:
-                holes = [Polygon(h) for h in polygon.interiors if Polygon(h).contains(Point(x, y))]
-                if polygon.contains(Point(x, y)) or any(h.area < PROBE_HOLE for h in holes):
-                    return layer, reference
-    raise ValueError(f"no ground around the feed hole at {x:.1f}, {y:.1f}")
+            if name == reference and polygon.area > 25 and any(
+                    Polygon(h).contains(Point(x, y)) and Polygon(h).area < PROBE_HOLE for h in polygon.interiors):
+                return layer, reference, other == group
+    return None
 
 
 def kept_copper(board, antenna_groups: set[int], probes: list[tuple] = ()) -> dict[str, list[Polygon]]:
-    """Simplified copper of each layer. probes are (group, x, y, antenna layer, plane layer) of antennas fed by
-    a plated hole. Their port stands in for the hole, so the plane is closed around it and the net's copper on
+    """Simplified copper of each layer. probes are (group, x, y, antenna layer, plane layer, grounded) of antennas
+    fed by a plated hole. Their port stands in for the hole, so the plane is closed around it and the net's copper on
     other layers, which is feed track, is left out."""
     kept = {}
-    probe_layer = {group: layer for group, _, _, layer, _ in probes}
+    probe_layer = {group: layer for group, _, _, layer, _, grounded in probes if not grounded}
     for layer in board.copper:
         antenna, other = [], []
         for (name, polygon), group in zip(board.nodes, board.group):
@@ -120,7 +120,7 @@ def kept_copper(board, antenna_groups: set[int], probes: list[tuple] = ()) -> di
             if any(a.intersects(Point(x, y)) for a in antenna)]) if antenna else Polygon()
         ground = unary_union(filled).difference(clearance) if filled else Polygon()
         ground = unary_union([ground, *(Point(x, y).buffer(math.sqrt(PROBE_HOLE / math.pi))
-                                        for _, x, y, _, plane in probes if plane == layer)])
+                                        for _, x, y, _, plane, _ in probes if plane == layer)])
         shapes = [*antenna, ground]
         kept[layer] = [piece for s in shapes for p in getattr(s, "geoms", [s])
                        if p.geom_type == "Polygon" and p.area > 0.05
@@ -166,7 +166,7 @@ def simulate(job: dict) -> dict:
     from openEMS.physical_constants import EPS0, Z0
 
     frequencies = np.array(job["frequencies"])
-    fdtd = openEMS(NrTS=60000, EndCriteria=1e-4)
+    fdtd = openEMS(NrTS=200000, EndCriteria=1e-4)
     fdtd.SetGaussExcite(CENTRE, WIDTH)
     fdtd.SetBoundaryCond(["MUR"] * 6)
     csx = ContinuousStructure()
@@ -219,14 +219,14 @@ def simulate_board(board, stackup: list[dict], feeds: list[dict], frequencies, f
         raise ValueError(f"no copper under the feed pad of antenna {groups.index(None) + 1}")
     x0, y0, x1, y1 = board.outline.bounds
     cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
-    probes = {i: (group, f["x"], f["y"], *probe_layers(board, group, f["x"], f["y"], heights))
-              for i, (f, group) in enumerate(zip(feeds, groups)) if on_hole(board, f["x"], f["y"])}
+    probes = {i: (group, f["x"], f["y"], *found) for i, (f, group) in enumerate(zip(feeds, groups))
+              if on_hole(board, f["x"], f["y"]) and (found := probe_layers(board, group, f["x"], f["y"], heights))}
     copper = kept_copper(board, set(groups), list(probes.values()))
     ports, port_points = [], []
     order = sorted(heights, key=heights.get)
     for i, (f, group) in enumerate(zip(feeds, groups)):
         if i in probes:
-            layer, reference = probes[i][3:]
+            layer, reference = probes[i][3:5]
             ports.append((f["x"] - cx, f["y"] - cy, heights[reference], heights[layer]))
             port_points.append((f["x"] - cx, f["y"] - cy))
             continue
@@ -247,14 +247,14 @@ def simulate_board(board, stackup: list[dict], feeds: list[dict], frequencies, f
                 for layer, items in copper.items() for p in items]
     # Vias of the antennas and of what is left of the ground. Ground vias only matter every few millimetres.
     antenna_set, vias, taken = set(groups), [], []
-    probe_layer = {group: layer for group, _, _, layer, _ in probes.values()}
+    probe_layer = {group: layer for group, _, _, layer, _, grounded in probes.values() if not grounded}
     for x, y, _ in board.holes:
         touching = [i for i in board.tree.query(Point(x, y).buffer(0.01), predicate="intersects")]
         layers = [heights[board.nodes[i][0]] for i in touching]
         if len(layers) < 2:
             continue
         antenna = board.group[touching[0]] in antenna_set
-        if board.group[touching[0]] in probe_layer:
+        if board.group[touching[0]] in probe_layer or any(math.dist((x, y), p[1:3]) < 0.1 for p in probes.values()):
             continue  # the port is the hole, and any others lead to copper that is left out
         if not antenna and any((x - a) ** 2 + (y - b) ** 2 < 25 for a, b in taken):
             continue

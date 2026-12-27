@@ -110,7 +110,7 @@ def test_hole_feeds_the_patch_through_the_plane():
                             copper={"top": 0, "inner1": 0, "bottom": 0})
     assert em.on_hole(board, 20, 20) and not em.on_hole(board, 25, 20)
     layers = em.probe_layers(board, 0, 20, 20, {"top": 0, "inner1": -0.2, "bottom": -1.5})
-    assert layers == ("bottom", "inner1")
+    assert layers == ("bottom", "inner1", False)
     copper = em.kept_copper(board, {0}, [(0, 20, 20, *layers)])
     # The port takes the place of the hole: no track above, and no clearance left in the plane.
     assert not copper["top"] and unary_union(copper["inner1"]).contains(Point(20, 20))
