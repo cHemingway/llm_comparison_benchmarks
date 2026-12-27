@@ -15,7 +15,6 @@ from pathlib import Path
 
 POINTS = {"yes": 1.0, "partial": 0.5, "no": 0.0}
 OTHER = ("n/a", "unclear")
-FATAL_CAP = 0.5
 
 
 def load(path: Path) -> dict:
@@ -29,7 +28,8 @@ def load(path: Path) -> dict:
 
 def score(checklist: dict, reviews: list[dict], script: dict | None = None) -> dict:
     """The weighted score, and the items a person must settle before it is final. The script's answers stand:
-    reviewers only need to answer what it left."""
+    reviewers only need to answer what it left. The score leaves out what a fatal fault does, which is to fail the whole
+    board: total.py does that from the fatal list."""
     if not reviews:
         raise ValueError("no reviews")
     settled = {a["id"]: a["answer"] for a in script["items"]} if script else {}
@@ -41,19 +41,17 @@ def score(checklist: dict, reviews: list[dict], script: dict | None = None) -> d
         if bad := [g for g in given if g not in (*POINTS, *OTHER)]:
             raise ValueError(f"{item['id']}: no usable answer ({bad[0]})")
         points = [POINTS[g] for g in given if g in POINTS]
-        # yes against no, n/a against an answer, or nobody could tell
-        if (points and max(points) - min(points) == 1) or ("n/a" in given and set(given) != {"n/a"}) or set(given) == {"unclear"}:
+        sunk = bool(item.get("fatal")) and "no" in given
+        # yes against no, n/a against an answer, nobody could tell, or only some say that a fatal fault is there
+        if (sunk and set(given) != {"no"}) or (points and max(points) - min(points) == 1) or ("n/a" in given and set(given) != {"n/a"}) or set(given) == {"unclear"}:
             settle[item["id"]] = given
         if not points:
             continue
         earned += item["weight"] * statistics.mean(points)
         possible += item["weight"]
-        if item.get("fatal") and max(points) == 0:
+        if sunk and set(given) == {"no"}:
             fatal.append(item["id"])
-    raw = earned / possible if possible else None
-    capped = min(raw, FATAL_CAP) if fatal else raw
-    return {"score": None if raw is None else round(capped, 3), "before_cap": None if raw is None else round(raw, 3),
-            "fatal": fatal, "settle": settle, "final": not settle}
+    return {"score": round(earned / possible, 3) if possible else None, "fatal": fatal, "settle": settle, "final": not settle}
 
 
 def agreement(reviews: list[dict]) -> float | None:
