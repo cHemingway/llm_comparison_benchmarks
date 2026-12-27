@@ -51,13 +51,14 @@ DIE_PAD = ("104", "VSS_PAD", "EP", "95", "99", "0")
 #   dec: internal supply pins that share a net, and the capacitors that net needs
 #   dcdc: each DC/DC output, the net its inductor leads to and the inductance
 #   match: matching parts from ANT outwards, a C to ground or an L in series, with limits in pF or nH. None uses the checklist's.
+#   usb_needed: the brief asks for this chip's USB, so leaving it unused is a fault
 #   limits: replaces the checklist's numbers, which are for the nRF5340
 CHIPS = {
     "nRF5340": {
         "vdd": VDD, "pins": AQFN, "gpio": AQFN_GPIO, "die_pad": DIE_PAD, "to_ground": TO_GROUND, "match_ground": "J31",
         "dec": [(("DECN",), [100e-9]), (("DECA",), [1e-6]), (("DECD",), [1e-6]), (("DECR", "DECRF"), [1e-6, 2.2e-9]), (("DECUSB",), [4.7e-6])],
         "optional": (), "dcdc": {"DCC": ("DECR", 10e-6), "DCCD": ("DECD", 10e-6), "DCCH": ("VDD", 10e-6)},
-        "crystal_capacitors_inside": True, "match": None, "limits": {},
+        "crystal_capacitors_inside": True, "usb_needed": True, "match": None, "limits": {},
     },
     # nRF52833 product specification: pin assignments, and QDAA circuit configurations 3, 5 and 6. The published parts list
     # doesn't say which net each capacitor is on, so that and the order of the matching parts are our reading of it.
@@ -68,7 +69,7 @@ CHIPS = {
         "gpio": "2 3 4 5 6 7 14 15 16 17 22 23 31 32 33 34 35 36".split(), "die_pad": ("41", "EP", "0"), "to_ground": (), "match_ground": None,
         "dec": [(("DEC1",), [100e-9]), (("DEC3",), [100e-12]), (("DEC4", "DEC6"), [1e-6]), (("DEC5",), [820e-12]), (("DECUSB",), [4.7e-6])],
         "optional": ("DEC5",),  # not connected from build code Bxx
-        "dcdc": {"DCC": ("DEC4", 10e-6)}, "crystal_capacitors_inside": False,
+        "dcdc": {"DCC": ("DEC4", 10e-6)}, "crystal_capacitors_inside": False, "usb_needed": False,
         "match": [("C", 0.9, 1.1), ("L", 4.2, 5.2), ("C", 1.1, 1.3), ("L", 2.0, 2.4)],
         "limits": {"vdd_capacitors": {"yes_100nf": 2, "yes_1uf": 2, "partial_count": 2}, "capacitor_placement": {"yes_pins": 4, "partial_pins": 3},
                    "die_pad_vias": {"yes": 9, "partial": 5}},
@@ -300,11 +301,14 @@ def vregh_load(d, _):
     return (LEFT, f"on the {d.chip_name}'s output: {', '.join(chips)}") if chips else ("yes", f"nothing else is on {rail}")
 
 
+def usb_unused(d: Design) -> bool:
+    return nrf(d, "VBUS") in ("", d.ground) and not nrf(d, "D+") and not nrf(d, "D-")
+
+
 def dec_groups(d: Design) -> list[tuple]:
     """The internal supplies that this board has to decouple."""
-    usb = nrf(d, "VBUS") not in ("", d.ground) or nrf(d, "D+") or nrf(d, "D-")
     return [(names, needs) for names, needs in d.chip["dec"]
-            if not (names == ("DECUSB",) and not usb) and not (names[0] in d.chip["optional"] and len(d.ends(nrf(d, names[0]))) < 2)]
+            if not (names == ("DECUSB",) and usb_unused(d)) and not (names[0] in d.chip["optional"] and len(d.ends(nrf(d, names[0]))) < 2)]
 
 
 @check("dec_pins")
@@ -418,6 +422,8 @@ def connector_nets(d: Design, *contacts: str) -> set[str]:
 
 @check("usb_supply")
 def usb_supply(d, lim):
+    if usb_unused(d) and not d.chip["usb_needed"]:
+        return "n/a", f"the {d.chip_name}'s USB isn't used"
     net, source = nrf(d, "VBUS"), connector_nets(d, "A4", "A9", "B4", "B9") - {""}
     while more := {o for n in source for _, o in d.across(n, "FB F L") if o != d.ground} - source:
         source |= more
@@ -443,6 +449,8 @@ def line_to_usb(d: Design, net: str, max_ohm: float) -> set[str]:
 
 @check("usb_data")
 def usb_data(d, lim):
+    if usb_unused(d) and not d.chip["usb_needed"]:
+        return "n/a", f"the {d.chip_name}'s USB isn't used"
     contacts = {"D+": ("A6", "B6"), "D-": ("A7", "B7")}
     state = []
     for name, other in (("D+", "D-"), ("D-", "D+")):
@@ -1186,7 +1194,8 @@ def read(output: Path) -> Design:
     def rows(name):
         with (output / name).open(encoding="utf-8-sig", newline="") as file:
             return list(csv.DictReader(file))
-    pads = [{"ref": r["ref"], "pin": r["pin"], "net": r["net"], "x": float(r["x_mm"]), "y": float(r["y_mm"]), "side": r["side"].lower()} for r in rows("netlist.csv")]
+    # KiCad gives an open pin a net of its own, such as unconnected-(U5-D+-Pad13).
+    pads = [{"ref": r["ref"], "pin": r["pin"], "net": "" if r["net"].startswith("unconnected-(") else r["net"], "x": float(r["x_mm"]), "y": float(r["y_mm"]), "side": r["side"].lower()} for r in rows("netlist.csv")]
     bom = {ref.strip(): row for row in rows("bom.csv") for ref in re.split(r"[,;\s]+", row["ref"]) if ref.strip()}
     array = json.loads((output / "array.json").read_text(encoding="utf-8-sig")) if (output / "array.json").is_file() else {}
     board = Board(output / "gerbers.zip")
