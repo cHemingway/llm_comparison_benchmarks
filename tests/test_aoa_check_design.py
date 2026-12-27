@@ -58,7 +58,7 @@ def test_sound_variants_are_not_marked_down(name, good):
 
 def test_every_scripted_check_has_a_fault_that_fails_it():
     caught = {k for _, expected in review_board.FAULTS.values() for k, v in expected.items() if v in ("no", "partial")}
-    assert set(check_design.CHECKS) - caught == {"vregh_load", "usb_routing", "vna_references"}
+    assert set(check_design.CHECKS) - caught == {"vregh_load", "usb_routing"}
 
 
 def test_values():
