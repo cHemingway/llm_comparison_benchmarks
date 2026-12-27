@@ -17,7 +17,8 @@ from the netlist, so a broken track counts. No model is called and score.py isn'
 - Anything marginal, or only bad practice, is left to the reviews.
 - Parts this script has no pinout for are listed as "not checked", for a person to look at. They never cap a score.
 
-Writes electrical.json next to each trial's result, and prints the scores with and without the cap.
+Writes electrical.json next to each trial's result, and prints the scores with and without the cap. summarise.py applies
+the cap, so run this before it.
 """
 
 import argparse
@@ -655,6 +656,7 @@ def main() -> None:
         try:
             result = check(trial / "artifacts/app/output")
         except Exception as exc:  # an unreadable board shouldn't stop the others
+            (trial / "electrical.json").unlink(missing_ok=True)  # an earlier result may no longer hold
             print(f"{trial.name}: NOT CHECKED, {type(exc).__name__}: {exc}")
             continue
         scores = {}
@@ -662,7 +664,7 @@ def main() -> None:
             path = trial / f"review-{review}.json"
             before = json.loads(path.read_text(encoding="utf-8"))["score"] if path.is_file() else None
             scores[review] = {"before": before, "after": capped(result, review, before)}
-        result["scores"] = scores
+        result |= {"cap": CAP, "scores": scores}
         (trial / "electrical.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
         shown = ", ".join(f"{k} {v['before']:.0%} -> {v['after']:.0%}" for k, v in scores.items() if v["before"] is not None)
         print(f"{trial.name}: {len(result['fatal'])} fatal faults. {shown}")

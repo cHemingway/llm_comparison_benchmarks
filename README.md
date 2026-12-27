@@ -258,6 +258,7 @@ harbor run -c bench.yaml -p variants/mytask
    go in `<benchmark>/`. The root is only for tools that any benchmark can use.
 2. **Root scripts don't depend on a benchmark.** They pick up files a benchmark leaves in a trial, if there are any:
    `verifier/checks.json`, `review-<kind>.json` (`title`, `source`, `model`, `score` and `runs`), `board-facts.json`,
+   `electrical.json` (`fatal`, `cap` and `not_checked`: a fatal fault caps its `review`, or every review if that is `both`),
    `source.json` for a run made elsewhere, and `notes.md` in the job for caveats. A job without them looks as it did before.
 3. **Don't change a task after running it.** Harbor hashes the task folder, `tests/` included, so an edit there stops a
    job from being resumed and makes old and new scores differ. Put new measurements in a separate script that reads finished jobs.
