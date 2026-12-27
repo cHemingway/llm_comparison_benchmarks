@@ -4,7 +4,7 @@ The review is 30% of a board's total. Two checklists each make half of it, so 15
 
 | Checklist | Covers | Items | Weight | Script settles | Script, then reviewers | Reviewers only |
 | --- | --- | --- | --- | --- | --- | --- |
-| [checklist-nrf5340.json](checklist-nrf5340.json) | supply, clocks, matching network, USB, ground, debug and antenna control of the nRF5340 | 22 | 48 | 18 | 4 | 0 |
+| [checklist-nrf5340.json](checklist-nrf5340.json) | supply, clocks, matching network, USB, ground, debug and antenna control of the nRF5340 | 22 | 48 | 17 | 5 | 0 |
 | [checklist-system.json](checklist-system.json) | ESP32-C3, power, USB-C, antenna switches, VNA connection | 20 | 44 | 10 | 4 | 6 |
 
 The antennas' performance and the board's cost are scored elsewhere, so no item covers them.
@@ -44,7 +44,11 @@ What it has been tried on:
   caught, and each scripted item has at least one. The board only exercises the checks: it isn't a design to build.
 - Two real boards from an older brief. One has an nRF52833, so it exercises the chip checks too. The other has an ESP32-S3 and
   exercises only the system checklist.
-- No finished nRF5340 board yet, so expect to correct the nRF5340 checks when the first one arrives.
+- Nordic's own nRF5340 layout and edited copies, in a separate audit that found 16 bugs. They are fixed and each has a test. The layout isn't in
+  this repository because it is Nordic's.
+- No model's nRF5340 board yet, so expect some corrections when the first one arrives.
+
+It doesn't check that VDDH is 0.3 V above VDD in high voltage mode, or a 32.768 kHz crystal's resistance and shunt capacitance.
 
 **Chips.** The chip checks work for the nRF5340 (aQFN94) and nRF52833 (QFN40). Pins, capacitors, matching parts and any different limits are
 in the `CHIPS` table, so another nRF52 or nRF53 needs an entry there and no new checks. 20 of the 22 items carry over to the
@@ -71,7 +75,7 @@ measurements are for the RP2350. The rules hold every number a reviewer needs, s
 
 ## Where the sources disagree or fall short
 
-- Nordic's PCB guidelines are marked as no longer maintained. Its reference circuits win where they differ.
+- Sizes from Nordic's layout were first scaled from a small picture, then measured on its drawings in the audit. The limits held up.
 - The guidelines ask for ground under the whole RF path and also for clear inner layers there. Nordic's layout does both,
   with ground on the bottom layer. `rf_clear_below` accepts that, or ground on a nearer layer.
 - Espressif's 15 mm antenna clearance is about the housing, not the board. `wifi_antenna` uses the module's own keep-out area.

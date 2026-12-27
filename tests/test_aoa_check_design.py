@@ -51,6 +51,11 @@ def test_fault_is_caught_and_blames_nothing_else(name, good):
     assert others == {}
 
 
+@pytest.mark.parametrize("name", review_board.VARIANTS)
+def test_sound_variants_are_not_marked_down(name, good):
+    assert answers(review_board.variant(name).design()) == good | review_board.VARIANTS[name][1]
+
+
 def test_every_scripted_check_has_a_fault_that_fails_it():
     caught = {k for _, expected in review_board.FAULTS.values() for k, v in expected.items() if v in ("no", "partial")}
     assert set(check_design.CHECKS) - caught == {"vregh_load", "usb_routing", "vna_references"}
@@ -103,7 +108,7 @@ def nrf52833(**changed) -> check_design.Design:
     pins = {str(n): "" for n in range(1, 41)} | dict.fromkeys(("8", "9", "18", "30", "40"), "3V0") | dict.fromkeys(("25", "37", "41"), "GND")
     pins |= {"1": "DEC1", "27": "DEC3", "26": "DEC4", "38": "DEC4", "39": "DCC", "28": "XC1", "29": "XC2", "24": "ANT"}
     pins |= changed.pop("pins", {})
-    parts = {"C1": ("100nF", "DEC1", "GND"), "C2": ("100pF", "DEC3", "GND"), "C3": ("1uF", "DEC4", "GND"), "L3": ("10uH", "DCC", "MID"), "L4": ("15nH", "MID", "DEC4"),
+    parts = {"C1": ("100nF", "DEC1", "GND"), "C2": ("100pF", "DEC3", "GND"), "C3": ("1uF", "DEC4", "GND"), "L3": ("10uH 60mA", "DCC", "MID"), "L4": ("15nH 300mA", "MID", "DEC4"),
              "C4": ("1.0pF", "ANT", "GND"), "L1": ("4.7nH", "ANT", "M1"), "C5": ("1.2pF", "M1", "GND"), "L2": ("2.2nH", "M1", "RF"),
              "Y1": ("32MHz 8pF", "XC1", "XC2"), "C6": ("12pF", "XC1", "GND"), "C7": ("12pF", "XC2", "GND")} | changed
     parts = {ref: p for ref, p in parts.items() if p}
@@ -116,7 +121,7 @@ def nrf52833(**changed) -> check_design.Design:
 @pytest.mark.parametrize("item, changed, expected", [
     ("dec_pins", {}, "yes"), ("dec_pins", {"C1": None}, "no"), ("dec_pins", {"C2": ("100nF", "DEC3", "GND")}, "partial"),
     ("dec_pins", {"pins": {"26": "DEC6"}}, "no"), ("dec_pins", {"pins": {"10": "VBUS"}}, "no"),
-    ("dcdc", {}, "yes"), ("dcdc", {"L4": ("15nH", "MID", "3V0")}, "no"), ("dcdc", {"L3": ("1uH", "DCC", "MID")}, "partial"),
+    ("dcdc", {}, "yes"), ("dcdc", {"L4": ("15nH", "MID", "3V0")}, "no"), ("dcdc", {"L3": ("1uH 60mA", "DCC", "MID")}, "partial"),
     ("hfxo_load", {}, "yes"), ("hfxo_load", {"C6": None, "C7": None}, "no"),
     ("rf_match", {}, "yes"), ("rf_match", {"L2": None}, "no"), ("rf_match", {"C5": None}, "no"), ("rf_match", {"L1": ("10nH", "ANT", "M1")}, "partial"),
     ("supply_mode", {}, "yes"), ("supply_mode", {"pins": {"18": ""}}, "no"),
@@ -138,3 +143,38 @@ def test_a_main_chip_missing_from_the_bom_is_fatal(ref):
     spec.empty.add(ref)
     assert answers(spec.design())["wifi_link"] == "no"
     assert next(i for i in LISTS["system"]["items"] if i["id"] == "wifi_link")["fatal"]
+
+
+def high_voltage(**bigger):
+    """The chip makes its own 3.3 V from 5 V, with Nordic's capacitors for that."""
+    spec = review_board.good()
+    spec.parts["U1"][2]["E1"][0] = "5V"
+    for pin in review_board.VDD:
+        spec.parts["U1"][2][pin][0] = "VDD_NRF"
+    for ref in ("C2", "C16", "C8", "C9", "C10", "C11", "C12", "C13", "C14", "C15"):
+        spec.parts[ref][2]["1"][0] = "VDD_NRF"
+    spec.two("C19", "4.7uF", "5V", "GND", *(v * 1.4 for v in review_board.place("E1")), -0.6)
+    for ref, value in bigger.items():
+        spec.parts[ref][0] = value
+    return spec
+
+
+def test_high_voltage_mode_needs_nordics_capacitors():
+    assert answers(high_voltage(C2="2.2uF").design())["vdd_capacitors"] == "yes"
+    assert answers(high_voltage().design())["vdd_capacitors"] == "partial"
+
+
+def test_high_voltage_mode_with_a_second_supply_goes_to_reviewers():
+    spec = high_voltage(C2="2.2uF")
+    assert answers(spec.design())["supply_mode"] == "yes"
+    spec.two("FB2", "600R", "VDD_NRF", "3V3", 10, 10, 1.0)
+    assert answers(spec.design())["supply_mode"] == "left"
+    del spec.parts["FB2"]
+    spec.two("R61", "10k", "VDD_NRF", "EN", 10, 10, 1.0)  # a pull-up is no load on the ESP32-C3's supply
+    assert answers(spec.design())["vregh_load"] == "yes"
+
+
+def test_logic_families():
+    design = check_design.Design([], {n: {"ref": n, "value": n} for n in (
+        "74HC238", "SN74LVC1G04DBVR", "NC7SZ08", "74HC595", "74LVC1G74", "MCP23017", "74AHC1G4210", "FPGA")}, {})
+    assert [check_design.logic(design, n) for n in design.bom] == ["plain", "plain", "plain", "clocked", "clocked", "clocked", "", ""]

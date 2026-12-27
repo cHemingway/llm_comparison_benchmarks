@@ -110,8 +110,8 @@ def good() -> Spec:
             ("C15", "100nF", "AJ31", "3V3"), ("C3", "1.0uF", "A27", "DECR"), ("C4", "2.2nF", "G31", "DECR"), ("C5", "1.0uF", "A15", "DECD"),
             ("C6", "100nF", "A23", "DECN"), ("C7", "1.0uF", "A13", "DECA"), ("C17", "4.7uF", "A5", "NRF_VBUS"), ("C18", "4.7uF", "B6", "DECUSB")):
         beside(ref, value, pin, net)
-    s.two("L2", "10uH", "DCC", "DECR", 1.0, 6.0, 1.0)
-    s.two("L3", "10uH", "DCCD", "DECD", -1.5, 6.0, 1.0)
+    s.two("L2", "10uH 100mA", "DCC", "DECR", 1.0, 6.0, 1.0)
+    s.two("L3", "10uH 100mA", "DCCD", "DECD", -1.5, 6.0, 1.0)
     s.two("R1", "2.2R", "VBUS", "NRF_VBUS", -4.0, 6.0, 1.0)
     s.add("X1", "32MHz 8pF", {1: ("XC1", 5.2, 3.0), 2: ("GND", 6.6, 3.0), 3: ("XC2", 5.2, 4.2), 4: ("GND", 6.6, 4.2)}, "2016")
     for net, (x, y) in (("XC1", (5.2, 3.0)), ("XC2", (5.2, 4.2))):
@@ -245,6 +245,10 @@ def fit(*refs):
     return lambda s: s.empty.difference_update(refs)
 
 
+def fit_none(*refs):
+    return lambda s: s.empty.update(refs)
+
+
 def fewer_pad_vias(count):
     def edit(s):
         s.vias = s.vias[:-16] + s.vias[-count:]
@@ -265,6 +269,68 @@ def many_lines(s):
         s.parts["U1"][2][pin][0] = f"CTL{i}"
         s.parts["U3"][2][f"V{i}"] = [f"CTL{i}", 31.0, 3.0 + i]
         s.add(f"JP{i}", "jumper", {1: ("3V3", 36, 10 + i), 2: (f"CTL{i}", 37, 10 + i), 3: ("GND", 38, 10 + i)}, "header")
+
+
+def clocked(s):
+    """A gate would be allowed here, but a flip-flop isn't."""
+    inverter(s)
+    s.parts["U7"][0] = "SN74LVC1G74"
+
+
+def inverter(s):
+    """Control 4 is the inverse of control 3, made by a gate."""
+    s.add("U7", "SN74LVC1G04", {1: ("CTL3", 30, 14), 2: ("GND", 30, 15), 3: ("CTL4", 31, 14), 4: ("3V3", 31, 15)}, "SOT-353")
+    for pin in s.parts["U1"][2].values():
+        pin[0] = "" if pin[0] == "CTL4" else pin[0]
+
+
+def decoder(s):
+    """Two GPIOs make four control lines."""
+    s.add("U7", "74HC238", {1: ("A1", 29, 14), 2: ("A2", 30, 14)} | {10 + i: (f"CTL{i}", 28 + i, 16) for i in range(1, 5)}, "SOIC")
+    names = iter(("A1", "A2", "", ""))
+    for pin in s.parts["U1"][2].values():
+        pin[0] = next(names) if pin[0].startswith("CTL") else pin[0]
+
+
+def filtered(s):
+    for i in range(1, 5):
+        s.two(f"C8{i}", "100pF", f"V{i}", "GND", 33.5, 10 + i, 1.0)
+
+
+def like_voltages(s):
+    for i in range(1, 5):
+        rail(f"V{i}", f"SW1V{i}")(s)
+        rail(f"CTL{i}", f"RF_SW1V{i}")(s)
+
+
+def nine_lines(s):
+    free = [p for p in AQFN_GPIO if not s.parts["U1"][2][p][0]]
+    for i, pin in enumerate(free[:5], start=5):
+        s.parts["U1"][2][pin][0] = f"CTL{i}"
+        s.parts["U3"][2][f"V{i}"] = [f"CTL{i}", 31.0, 3.0 + i]
+        s.add(f"JP{i}", "jumper", {1: ("3V3", 36, 10 + i), 2: (f"CTL{i}", 37, 10 + i), 3: ("GND", 38, 10 + i)}, "header")
+
+
+def solder_jumper(s):
+    del s.parts["R20"], s.parts["R21"]
+    s.empty.discard("R21")
+    s.add("JP9", "SolderJumper_3", {1: ("RF", 20.0, ANT_Y), 2: ("COMMON", 21.0, ANT_Y), 3: ("VNA", 21.0, ANT_Y + 1)}, "SolderJumper-3")
+
+
+def renamed(old, new):
+    def edit(s):
+        s.parts[new] = s.parts.pop(old)
+    return edit
+
+
+def unused_pins_left_out(s):
+    """The brief asks for netlist rows only for pads that are on a net."""
+    s.parts["U1"][2] = {p: v for p, v in s.parts["U1"][2].items() if v[0]}
+
+
+def cut_j31(s):
+    x, y = place("J31")
+    s.no_ground.append(("top", box(2.6, y - 0.3, 2.8, y + 0.3)))
 
 
 def own_via(s):
@@ -289,6 +355,12 @@ FAULTS = {
     "DECN capacitor missing": (remove("C6"), {"dec_pins": "no", "capacitor_placement": "no"}),
     "DECA capacitor too small": (value("C7", "100nF"), {"dec_pins": "partial"}),
     "DECRF not joined to DECR": (each(net("U1", "G31", "DECRF"), net("C4", 1, "DECRF")), {"dec_pins": "no"}),
+    "DECN joined to a GPIO": (net("U1", AQFN_GPIO[30], "DECN"), {"dec_pins": "no"}),
+    "DC/DC inductor rated at 5 mA": (value("L2", "10uH 5mA"), {"dcdc": "partial"}),
+    "J31 cut from the die pad": (cut_j31, {"rf_match_ground": "no"}),
+    "slot in the ground under the RF line": (each(*(cut(n, box(12, -4, 13.1, 6)) for n in ("inner1", "inner2", "bottom"))), {"rf_clear_below": "no"}),
+    "track under the RF line beyond a solder link": (each(renamed("R20", "JP20"), line("CTL2", 25, -4, 25, 8, 0.2, "inner1")), {"rf_clear_below": "no"}),
+    "a flip-flop drives the switch": (clocked, {"antenna_control": "no"}),
     "DECD tied to 3.3 V": (rail("DECD", "3V3"), {"dec_pins": "no"}),
     "DC/DC inductor of 1 uH": (value("L2", "1uH"), {"dcdc": "partial"}),
     "DC/DC outputs swapped": (each(net("L2", 2, "DECD"), net("L3", 2, "DECR")), {"dcdc": "no"}),
@@ -347,6 +419,29 @@ FAULTS = {
     "long stub at the VNA link": (move("R21", 6, 0), {"vna_link": "partial"}),
     "a control line without a jumper": (remove("JP3"), {"manual_select": "no"}),
 }
+
+
+# Sound designs that differ from good(), with any answer that should change.
+VARIANTS = {
+    "a gate makes a control line": (inverter, {}),
+    "a decoder makes the control lines": (decoder, {}),
+    "filtered control lines": (filtered, {}),
+    "control lines named like voltages": (like_voltages, {}),
+    "nine lines, one of them perhaps an enable": (nine_lines, {"antenna_control": "left"}),
+    "three-pad solder jumper to the VNA": (solder_jumper, {}),
+    "debug connector called SWD1": (renamed("J5", "SWD1"), {}),
+    "unused pins left out of the netlist": (unused_pins_left_out, {}),
+    "DC/DC inductors not fitted": (fit_none("L2", "L3"), {}),
+    "inductors without a current rating": (each(value("L2", "10uH"), value("L3", "10uH")), {"dcdc": "left"}),
+    "ferrite in the USB supply": (each(net("R1", 1, "VBUS_F"), lambda s: s.two("FB1", "600R", "VBUS", "VBUS_F", -6.0, 6.0, 1.0)), {}),
+    "pull-up to the chip's own supply": (lambda s: s.two("R60", "10k", "3V3", "RESET", 14, 14, 1.0), {}),
+}
+
+
+def variant(name: str) -> Spec:
+    spec = copy.deepcopy(good())
+    VARIANTS[name][0](spec)
+    return spec
 
 
 def faulty(name: str) -> Spec:
