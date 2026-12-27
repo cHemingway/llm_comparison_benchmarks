@@ -12,6 +12,7 @@ Runs several coding agents on the same tasks in Docker sandboxes, using
 | `summarise.py` | Tables, trajectories and stage breakdown for a job (uses `report.py`, `transcripts.py`, `stages.py`) |
 | `export_benchmark.py` | Make a standalone folder of one benchmark to share, with or without results |
 | `circuitgen/` | Circuit design benchmark, with its own task template, config, image, scoring scripts and [README](circuitgen/README.md) |
+| `aoa/` | Bluetooth angle-of-arrival receiver benchmark, in preparation: task, images and a scorer that simulates the antennas. See its [README](aoa/README.md) |
 | `tests/` | Test of the stage breakdown against hand-labelled sessions |
 | `solidcraft-image/` | Optional image with SolidCraft and PrusaSlicer, for CAD tasks |
 
