@@ -1,5 +1,5 @@
 {
-  "C150871": {"mpn": "SKY13418-485LF", "breaks": [[1, 0.4972]], "source": "LCSC C150871, lowest price on the page", "date": "2026-12-27"},
-  "C2934560": {"mpn": "ESP32-C3-WROOM-02-N4", "breaks": [[1, 3.0674]], "source": "LCSC C2934560", "date": "2026-12-27"},
-  "C3015611": {"mpn": "NRF5340-QKAA-R", "breaks": [[1, 6.7111]], "source": "LCSC C3015611, lowest price on the page", "date": "2026-12-27"}
+  "C150871": {"mpn": "SKY13418-485LF", "breaks": [[1, 1.0319], [10, 0.8464], [30, 0.7536], [100, 0.6609], [500, 0.5251], [1000, 0.4953]], "source": "LCSC C150871", "date": "2026-12-27", "library": "extended"},
+  "C2934560": {"mpn": "ESP32-C3-WROOM-02-N4", "breaks": [[1, 3.0547], [10, 2.6618], [30, 2.4612], [100, 2.1932], [650, 2.0962], [1300, 2.0568]], "source": "LCSC C2934560", "date": "2026-12-27", "library": "extended"},
+  "C3015611": {"mpn": "NRF5340-QKAA-R", "breaks": [[1, 7.3149], [10, 7.0303], [30, 6.8566], [100, 6.7111]], "source": "LCSC C3015611", "date": "2026-12-27", "library": "extended"}
 }

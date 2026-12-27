@@ -12,7 +12,8 @@ that isn't in prices.json yet is looked up once at LCSC, and in JLCPCB's stock l
 then kept there. Commit prices.json with the results, so that the scores can be worked out again.
 
 Writes cost.json next to each trial's result: full marks at $25 or less a board, none at $40 or more. A part with no
-price is listed under "missing" and must be added to prices.json by hand: until then there are no marks.
+price is listed under "missing", and one that isn't known to be basic or extended under "library_unknown". Run it again
+or add them to prices.json by hand: until then there are no marks.
 """
 
 import argparse
@@ -73,11 +74,14 @@ def update_prices(codes: set[str], prices: dict) -> None:
         for key, function in (("breaks", look_up), ("library", library)):
             if key in prices.get(code, {}):
                 continue
-            try:
-                found = function(code)
-            except (OSError, ValueError, KeyError) as exc:
-                print(f"{code}: {type(exc).__name__}: {exc}")
-                continue
+            for attempt in range(3):  # JLCPCB's stock list fails now and then
+                try:
+                    found = function(code)
+                    break
+                except (OSError, ValueError, KeyError) as exc:
+                    print(f"{code}: {type(exc).__name__}: {exc}")
+                    found = None
+                    time.sleep(2 * attempt)
             if found and key == "breaks":
                 prices[code] = found
             elif found and code in prices:
@@ -144,7 +148,7 @@ def price(output: Path, prices: dict) -> dict:
     }
     parts = {k: unit_price(prices[k], n * boards) * n for k, n in count.items() if k in prices}
     total = (bare + sum(assembly.values())) / boards + sum(parts.values())
-    marks = None if missing else round(min(1.0, max(0.0, (NONE - total) / (NONE - FULL))), 3)
+    marks = None if missing or guessed else round(min(1.0, max(0.0, (NONE - total) / (NONE - FULL))), 3)
     return {"unit_usd": round(total, 2), "marks": marks, "missing": missing, "library_unknown": guessed,
             "bare_board_usd": round(bare / boards, 2), "assembly_usd": round(sum(assembly.values()) / boards, 2),
             "parts_usd": round(sum(parts.values()), 2), "assembly_type": kind, "different_parts": len(count),
@@ -172,7 +176,8 @@ def main() -> None:
                 result = {"error": f"{type(exc).__name__}: {exc}", "marks": 0.0}
         (trial / "cost.json").write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")
         print(f"{trial.name}: " + (result.get("error") or f"${result['unit_usd']:.2f} a board, marks {result['marks']}"
-              + (f", no price for {', '.join(result['missing'])}" if result["missing"] else "")))
+              + (f", no price for {', '.join(result['missing'])}" if result["missing"] else "")
+              + (f", not known if basic: {', '.join(result['library_unknown'])}" if result["library_unknown"] else "")))
 
 
 if __name__ == "__main__":

@@ -71,8 +71,8 @@ These add to the format in `circuitgen/`:
 - `our_numbers`: limits that we chose because the source gives none. Nordic says "close" for capacitors, for example, and
   the 4 mm limit is ours. Challenge these first.
 
-`circuitgen/review_design.py` can read the items but can't review these boards yet: it copies in a PDF, and its pin names and
-measurements are for the RP2350. The rules hold every number a reviewer needs, so no PDF is required.
+`review_design.py` has Claude and Codex answer what the script leaves. The rules hold the limits, and the reviewers get the parts'
+datasheets where LCSC has them. `circuitgen/review_design.py` is for the RP2350 boards only.
 
 ## Where the sources disagree or fall short
 
