@@ -1142,12 +1142,6 @@ def vna_link(d, lim):
     return "yes" if stub <= lim["stub_mm"] else "partial", f"{ends[0]} or {ends[1]} chooses the path; the stub is {stub:.1f} mm"
 
 
-@check("vna_references")
-def vna_references(d, _):
-    found = [r for r in d.bom if d.kind(r) == "R" and (v := d.value(r)) and 49 <= v <= 51 and d.ground in d.of[r].values()]
-    return LEFT, f"50 ohm to ground: {', '.join(found) or 'none'}. Check it, the open and the short at the switch pins"
-
-
 @check("manual_select")
 def manual_select(d, _):
     kinds = ("SW", "S", "TP", *LINKS)

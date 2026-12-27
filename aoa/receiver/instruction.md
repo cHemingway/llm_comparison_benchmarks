@@ -11,7 +11,7 @@ KiCad (`kicad-cli`, and `pcbnew` in Python) and openEMS (`/opt/openEMS/venv/bin/
 - **Radio:** a Nordic nRF5340 receives the tag and controls the antenna switches.
 - **Antennas:** an array on the board that finds both azimuth and elevation for tags up to 60° from straight ahead, on all Bluetooth channels (2402 to 2480 MHz). The tag's polarisation is linear and its orientation is unknown. The number, type and arrangement of antennas is up to you.
 - **Tuning:** each antenna has places for matching parts, so that it can be adjusted by changing components.
-- **VNA connection:** one coaxial connector after the antenna switches, for a LibreVNA. A link or solder option connects the switches' common output to either the nRF5340 or the connector. Put open, short and 50 ohm references on spare switch positions, so that the VNA can be calibrated through the switches. Any antenna or reference can be selected by hand, without firmware.
+- **VNA connection:** one coaxial connector after the antenna switches, for a LibreVNA. A link or solder option connects the switches' common output to either the nRF5340 or the connector. Any antenna can be selected by hand, without firmware.
 - **WiFi:** an ESP32-C3 module, connected to the nRF5340 so that it can send results to a network. It must be possible to program both chips.
 - **USB:** one USB-C connector for power, and for data to the nRF5340.
 - **External power:** a separate 5 V input. USB and external power can both be connected at once without either feeding the other.
