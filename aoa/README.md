@@ -100,7 +100,7 @@ system packages.
 
 ```powershell
 docker build -t bench-agents:local agents-image
-docker build -t bench-openems:local aoa/openems-image
+docker build -t bench-openems-gpu:local aoa/openems-gpu-image
 docker build -t bench-aoa:local aoa/image
 ```
 
@@ -121,16 +121,20 @@ harbor run -c aoa/bench.yaml
 uv run aoa/cost.py jobs/<name>
 ```
 
-To score one board by hand. It simulates 4 antennas at once unless `SIM_WORKERS` says otherwise. On a Ryzen 7 5800X, 9 at
-once was slower than 4 (269 s against 202 s):
+To score one board by hand. `SIM_WORKERS` sets how many antennas it simulates at once. The good board took 48 s
+with 2 at once on an RTX 4070 and 110 s with 4 at once on a Ryzen 7 5800X, with the same score:
 
 ```powershell
-docker build -t bench-openems:local aoa/openems-image
+docker build -t bench-openems-gpu:local aoa/openems-gpu-image
 docker build -t aoa-scorer:local aoa/receiver/tests
-docker run --rm -v ${PWD}/board:/board aoa-scorer:local /opt/openEMS/venv/bin/python /tests/angle_score.py /board /board/angles.json
+docker run --rm --gpus all -v ${PWD}/board:/board aoa-scorer:local /opt/openEMS/venv/bin/python /tests/angle_score.py /board /board/angles.json
 ```
 
-On trial: `aoa/openems-gpu-image` builds an unreleased openEMS with a GPU engine as `bench-openems-gpu:local`. `SIM_ENGINE=gpu` picks that engine and `SIM_ENGINE=cpu` the new CPU one. `SIM_EXACT=1` stops at the same time step whatever the speed of the machine. v0.37.0 ignores engine names it doesn't know. `aoa/fixtures/convert_locator.py` turns the two boards of llm-ble-aoa-locator into scorer input.
+On a computer with no NVIDIA card, leave out `--gpus all` and add `-e SIM_ENGINE=cpu -e SIM_WORKERS=4`.
+
+openEMS is a development version, fixed to one commit in `aoa/openems-gpu-image`, because v0.37.0 has no GPU engine.
+
+`aoa/fixtures/convert_locator.py` turns the two boards of llm-ble-aoa-locator into scorer input.
 
 The estimator's own tests need no openEMS:
 

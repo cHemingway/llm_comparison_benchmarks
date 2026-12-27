@@ -27,6 +27,7 @@ build_timeout_sec = 900.0
 os = "linux"
 cpus = 4
 memory_mb = 6144
+gpus = 1  # for openEMS, in both the agent's container and the scorer's
 mcp_servers = []
 
 [environment.env]
