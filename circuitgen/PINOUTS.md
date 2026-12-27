@@ -36,3 +36,16 @@ eight saved boards.
 - **Not checked:** other parts that the patterns also accept, such as a 74HC34 or a 1G04. No saved board uses one.
 - **Isolator LED current:** the script flags less than 0.3 mA. Datasheet maximum thresholds are 1.6 mA for the TLP2361 and 5 mA for the
   TLP2362, so an LED run at 0.3 to 5 mA can be marginal and still pass. That is left to the reviews.
+
+## Other figures the script relies on
+
+| Figure | Source |
+|---|---|
+| 11 decoupling capacitors by the MCU, 3 pF of stray capacitance | Raspberry Pi's "Hardware design with RP2350", pages 9, 14 and 21 (in `guide/`) |
+| The USB loader assumes a 12 MHz crystal | [RP2350 register description](https://docs.embassy.dev/rp-pac/git/rp235x/otp_data/regs/struct.BootselPllCfg.html). Another frequency has to be set in the chip's one-time memory first |
+| ABM8-272-T3: 10 pF load | [Abracon](https://abracon.com/datasheets/ABM8-272-T3.pdf) |
+| X322512MSB4SI: 20 pF load | [LCSC](https://www.lcsc.com/product-detail/C9002.html) |
+| 74HC165 reads 3.15 V as high at 4.5 V, 4.2 V at 6 V (0.7 of the supply); 74HCT165 reads 2.0 V | [Nexperia](https://assets.nexperia.com/documents/data-sheet/74HC_HCT165.pdf) |
+| The meter's high is 2.4 V to 6 V | Solartron manual, page 9.1 (in `guide/`) |
+
+The limits of 4 capacitors and 3 times the crystal's load are our judgement, not datasheet figures.

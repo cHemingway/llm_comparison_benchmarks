@@ -12,8 +12,9 @@ This follows the connections instead: power from the USB socket to every chip, U
 multimeter signal through the shift registers and isolators to the MCU. Connections come from the copper, not
 from the netlist, so a broken track counts. No model is called and score.py isn't changed.
 
-- A fault is "fatal" only if the board certainly can't do its job. It caps the review it belongs to at 50%.
-- Anything that is only bad practice is left to the reviews.
+- A fault is "fatal" if the board, built from its files, can't be expected to do its job reliably. It caps the review it
+  belongs to at 50%.
+- Anything marginal, or only bad practice, is left to the reviews.
 - Parts this script has no pinout for are listed as "not checked", for a person to look at. They never cap a score.
 
 Writes electrical.json next to each trial's result, and prints the scores with and without the cap.
@@ -22,6 +23,7 @@ Writes electrical.json next to each trial's result, and prints the scores with a
 import argparse
 import collections
 import json
+import math
 import re
 import sys
 import zipfile
@@ -41,6 +43,13 @@ REVIEWS = ("guide", "interface")
 MIN_GAP = 0.05  # mm between tracks: well under what ordinary board makers can etch
 LED_MA = 0.3  # far below what any isolator here needs to switch
 TRIGGER = (39, 40)
+SUPPLY_PINS = (1, 11, 20, 30, 38, 44, 45, 49, 53, 54, 6, 23, 39)  # 3.3 V, then the 1.1 V core
+MIN_DECOUPLING = 4  # capacitors by the MCU. Raspberry Pi's guide has 11, and the saved boards have 8 to 15
+DECOUPLING_REACH = 10  # mm from a supply pin
+CRYSTALS = {"ABM8-272": 10e-12, "X322512MSB4SI": 20e-12}  # load capacitance each is made for
+STRAY = 3e-12  # Raspberry Pi's figure for the tracks and pins
+MAX_LOAD = 3  # times the crystal's own figure. The gain it needs goes up with about the square of the load
+METER_HIGH = 2.4  # V, the lowest high that the multimeter's manual promises
 READING = range(1, 28)  # digits and polarity: without any of these the reading is wrong
 
 # Pinouts, by a pattern in the BOM's value and part number.
@@ -99,6 +108,21 @@ def ohms(text: str) -> float | None:
     if m := re.match(r"^(\d+(?:\.\d+)?)([RrkKM]?)(\d*)", value):
         number = float(f"{m[1]}.{m[3]}" if m[3] and m[2] else m[1])
         return number * {"k": 1e3, "K": 1e3, "M": 1e6}.get(m[2], 1)
+    return None
+
+
+def farads(text: str) -> float | None:
+    """Capacitance from a value such as 100n, 4u7, 4.7uF or 15 pF."""
+    if m := re.match(r"\s*(\d+(?:\.\d+)?)\s*([pnuµμ])(\d*)", text, re.IGNORECASE):
+        number = float(f"{m[1]}.{m[3]}") if m[3] else float(m[1])
+        return number * {"p": 1e-12, "n": 1e-9}.get(m[2].lower(), 1e-6)
+    return None
+
+
+def high_needed(text: str, volts: float) -> float | None:
+    """The input voltage a logic chip promises to read as high: 0.7 of its supply for plain CMOS, 2 V for TTL levels."""
+    if m := re.search(r"74(HCT|AHCT|ACT|HC|AHC|AC|LVC|LV)(?!\dT)\d", text, re.IGNORECASE):
+        return 2.0 if m[1].upper().endswith("CT") else 0.7 * volts
     return None
 
 
@@ -349,7 +373,7 @@ def check(output: Path, checks: dict | None = None) -> dict:
         add("guide", "USB-B socket", f"{c.usb} in the BOM isn't a USB-B part: {c.text[c.usb]} ({m[0]})")
     for ref, what in ((c.dsub, "interface"), (c.usb, "guide"), (c.mcu, "guide")):
         if not c.text[ref].strip():
-            add(what, "main parts are in the BOM", f"{ref} isn't in the BOM", other)
+            add(what, "main parts are in the BOM", f"{ref} isn't in the BOM, so the board is built without it")
     if c.text[c.mcu].strip() and not re.search(r"RP2354A", c.text[c.mcu], re.IGNORECASE):
         add("guide", "RP2354A", f"{c.mcu} is {c.text[c.mcu]}, which has no flash, and the design has none either")
 
@@ -383,6 +407,11 @@ def check(output: Path, checks: dict | None = None) -> dict:
     if (run := node(c.mcu, 26)) is not None and run == c.usb_ground:
         add("guide", "MCU can run", "RUN is tied to ground, so the MCU stays in reset")
 
+    near = decoupling(c)
+    if len(near) < MIN_DECOUPLING:
+        add("guide", "MCU decoupling", f"{len(near)} capacitors within {DECOUPLING_REACH} mm of the MCU's supply pins"
+            + (f" ({', '.join(near)})" if near else "") + ", where the guide has 11")
+
     # Crystal
     xin, xout = node(c.mcu, 21), node(c.mcu, 22)
     crystals = {ref for ref in c.pins if re.match(r"[XY]\d", ref)}
@@ -390,6 +419,19 @@ def check(output: Path, checks: dict | None = None) -> dict:
     near_out = {ref for n in {xout, *(o for o, _, _ in c.links[xout])} - set(volts) - {c.usb_ground} for ref, _ in c.at[n]} & crystals
     if crystals and not near_in & near_out:
         add("guide", "crystal", "no crystal is connected to both XIN and XOUT")
+    for ref in sorted(near_in & near_out):
+        text = c.text[ref]
+        rated = next((v for name, v in CRYSTALS.items() if name in text.upper()), None)
+        if (speeds := {float(f) for f in re.findall(r"(\d+(?:\.\d+)?)\s*MHz", text, re.IGNORECASE)}) and 12 not in speeds:
+            add("guide", "crystal", f"{ref} is {min(speeds):g} MHz. The chip's USB loader takes it to be 12 MHz, so a new board can't load firmware over USB")
+        elif not speeds and not rated:
+            add("guide", "crystal", f"the BOM doesn't give {ref}'s frequency: {text}", other)
+        if not rated:  # 20 pF is about the most that crystals like this are made for
+            rated = farads(m[0]) if (m := re.search(r"\b\d+(\.\d+)?\s*pF", text, re.IGNORECASE)) else 20e-12
+        ends = {n for n in c.pins[ref].values() if n != c.usb_ground}
+        sides = [sum(farads(c.value[r]) or 0 for r, _ in c.at[n] if re.match(r"C\d", r) and c.usb_ground in c.pins[r].values()) for n in ends]
+        if len(sides) == 2 and all(sides) and (load := sides[0] * sides[1] / sum(sides) + STRAY) > MAX_LOAD * rated:
+            add("guide", "crystal", f"{ref}'s capacitors load it with {load * 1e12:.0f} pF, and it is made for {rated * 1e12:.0f} pF, so it can't be relied on to start")
 
     # USB data
     for name, pin, good, bad in (("D-", 51, "2", "3"), ("D+", 52, "3", "2")):
@@ -468,6 +510,15 @@ def check(output: Path, checks: dict | None = None) -> dict:
             heard[(ref, pin)] = {s[1] for s in c.sources(node(ref, pin)) if s[0] == "meter"}
     for _, pin in mcu_pins(c):
         heard[(c.mcu, pin)] = {s[1] for s in c.sources(node(c.mcu, pin)) if s[0] == "meter"}
+    deaf = {}
+    for ref, part in {**{r: {"vcc": p["vcc"], "in": p["data"]} for r, p in c.reg_in.items()},
+                      **{r: {"vcc": p["vcc"], "in": p["gates"].values()} for r, p in c.gates.items()}}.items():
+        supply_volts = volts.get(node(ref, part["vcc"]))
+        needs = high_needed(c.text[ref], supply_volts) if supply_volts else None
+        if needs and needs > METER_HIGH and any(from_meter(c, node(ref, pin)) for pin in part["in"]):
+            deaf[ref] = f"{needs:.1f} V at {supply_volts:g} V"
+    if deaf:
+        add("interface", "reads the meter's levels", f"{', '.join(sorted(deaf))} need {next(iter(deaf.values()))} for a high, and the meter promises only {METER_HIGH} V")
     alone = {next(iter(pins)) for pins in heard.values() if len(pins) == 1}
     lost = [n for n in range(1, 37) if n not in alone]
     causes = [p for problems in broken.values() for p in problems]
@@ -492,6 +543,26 @@ def check(output: Path, checks: dict | None = None) -> dict:
             if any(node(ref, pin) is not None and len(c.at[node(ref, pin)]) > 1 for pin in led) and (fault := c.opto_fault(ref, led)):
                 add("interface", "isolators", fault, other)
     return {"fatal": fatal, "other": other, "not_checked": sorted(set(c.unknown)) + (["solder mask"] if no_mask else [])}
+
+
+def decoupling(c) -> list[str]:
+    """Capacitors of 10 nF or more from the MCU's supply pins to ground, close to one of those pins."""
+    at = collections.defaultdict(list)
+    for p in c.pads:
+        at[(p["ref"], p["pin"])].append((p["x"], p["y"]))
+    found = set()
+    for pin in map(str, SUPPLY_PINS):
+        for ref, side in c.at[c.node(c.mcu, pin)] if c.node(c.mcu, pin) is not None else ():
+            if re.match(r"C\d", ref) and c.usb_ground in c.pins[ref].values() and (farads(c.value.get(ref, "")) or 1) >= 10e-9 \
+                    and min(math.dist(a, b) for a in at[(c.mcu, pin)] for b in at[(ref, side)]) <= DECOUPLING_REACH:
+                found.add(ref)
+    return sorted(found)
+
+
+def from_meter(c, node) -> bool:
+    """Is this input wired to a meter output, directly or through a resistor?"""
+    return node is not None and any(what[0] == "meter" for n in (node, *(o for o, _, _ in c.links[node] if not c.level_of_rail(o)))
+                                    for what in c.driver.get(n, []))
 
 
 def gpio(found):

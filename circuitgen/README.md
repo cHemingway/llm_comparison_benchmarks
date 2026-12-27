@@ -57,15 +57,21 @@ uv run circuitgen/electrical_checks.py jobs/<name>
 
 - **A fatal fault caps its review at 50%,** as in the AoA benchmark (`aoa/REVIEW.md`). Faults in the whole board, such as a bridged isolation
   barrier, cap both reviews. Unlike there, this script decides, not the reviewers.
-- **Fatal means that the board certainly can't do its job.** Missing decoupling capacitors, a shorted filter or the wrong crystal are
-  left to the guide review.
-- **Our choices, to challenge first:** any lost digit or polarity bit is fatal, a lost status output isn't, and up to two undriven
-  command pins aren't. Copper pieces closer than 0.05 mm count as impossible to make.
+- **Fatal means that the board, built from its files, can't be expected to work reliably.** Marginal faults are left to the reviews.
+- **Limits, set so that ordinary good designs pass:**
+  - Fewer than 4 capacitors of 10 nF or more within 10 mm of the MCU's supply pins. Raspberry Pi's guide has 11, and the saved boards
+    have 8 to 15.
+  - A crystal marked other than 12 MHz, which the chip's USB loader assumes, or one loaded with over 3 times the capacitance it is made for.
+  - Meter inputs that need more than 2.4 V for a high, the least that the meter promises. That rules out plain CMOS on a 5 V supply.
+  - The MCU, D-sub or USB socket missing from the BOM.
+- **Our choices, to challenge first:** the 2.4 V rule, since the interface checklist calls that fault "partial"; any lost digit or
+  polarity bit is fatal, a lost status output isn't, and up to two undriven command pins aren't. Copper pieces closer than 0.05 mm
+  count as impossible to make.
 - **Parts it has no pinout for** are listed as not checked and never cap a score, so look at those by hand. The pinouts are in tables
   at the top of the script. `PINOUTS.md` lists the source each one was checked against.
 - It writes `electrical.json` beside each result. The report doesn't show it yet.
 
-`break_boards.py` tests it: 43 faults and 6 harmless changes on copies of two saved boards. Run it after changing either set of checks:
+`break_boards.py` tests it: 43 faults, 6 harmless changes and 3 marginal designs on copies of two saved boards. Run it after changing either set of checks:
 
 ```powershell
 uv run circuitgen/break_boards.py <circuitgen_benchmarks folder> <work folder>

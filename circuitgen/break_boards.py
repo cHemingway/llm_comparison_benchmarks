@@ -6,7 +6,7 @@
 
     uv run circuitgen/break_boards.py <circuitgen_benchmarks folder> <work folder> [words in fault names...]
 
-Two kinds of fault are made:
+Two kinds of fault are made, besides harmless changes and marginal designs that must not be fatal:
 - design: the netlist and the copper agree with each other, but the circuit is wrong.
 - layout: the netlist is right, but the copper, drills or outline differ from it.
 Each copy goes through the ten checks in score.py and through electrical_checks.py. Every fault in CANT_WORK must be
@@ -237,6 +237,21 @@ def _(c, b):
 def _(c, b):
     c.link("1nF Y1 safety capacitor")
     c.design["isolators"].append("R99")
+
+
+# Marginal designs, to show where the limits are. These must not be fatal.
+@fault("Half the MCU decoupling capacitors missing", "margin", "guide: decoupling_count")
+def _(c, b): c.remove(b["decaps"][::2])
+
+
+@fault("Crystal load capacitors 27 pF instead of 15 pF", "margin", "guide: crystal_circuit")
+def _(c, b):
+    for ref in b["loads"]:
+        c.part(ref, value="27p", mpn="0402CG270J500NT", lcsc="C1557")
+
+
+@fault("12 MHz crystal of a make the script doesn't know", "margin", "guide: crystal_part")
+def _(c, b): c.part("Y1", value="12MHz", mpn="generic 3225", lcsc="")
 
 
 # Design faults
@@ -498,7 +513,7 @@ def _(c, b):
     c.outline([(x0, y0), (x1, y0), (x1, y1), (x0, y1)])
 
 
-# What certainly stops the board working. The rest is left to the reviews, or breaks a rule without stopping it.
+# What leaves a board that can't be expected to work reliably. The rest is left to the reviews, or breaks a rule without stopping it.
 CANT_WORK = {
     "USB D+ and D- swapped at the connector", "1.8 V regulator on the 3.3 V rail", "Regulator output not connected to the 3.3 V rail",
     "Optocoupler LED resistor 100 times too big", "Clock optocoupler wired backwards", "MCU clock pin not connected to anything",
@@ -509,6 +524,8 @@ CANT_WORK = {
     "USB-C connector in the BOM instead of vertical USB-B", "RP2350A (no flash) instead of RP2354A", "Broken track at an MCU pin",
     "Two MCU pins shorted by copper", "Two MCU pins 0.03 mm apart", "Inner ground layer missing from the Gerbers",
     "One D-sub hole not drilled", "Solder mask covers every top pad", "Board edge cuts off the D-sub",
+    "All MCU decoupling capacitors missing", "8 MHz crystal instead of 12 MHz", "Crystal load capacitors 100 pF instead of 15 pF",
+    "Meter-side registers can't read the meter's 2.4 V high (74HC at 5 V)", "D-sub missing from the BOM",
 }
 LOADED: dict = {}
 
