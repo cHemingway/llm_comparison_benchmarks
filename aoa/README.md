@@ -13,7 +13,7 @@ ESP32-C3 WiFi, USB-C, and a case. Firmware is out of scope. The brief is
 | Unit cost at 5 off | 20% | one frozen price list, full marks at $25 and none at $40 | to do |
 
 `receiver/tests/score.py` also runs basic pass or fail checks. Its reward is the angle marks times the share of
-checks passed. The rules and marks must be fixed before the first run.
+checks passed. Any dead antenna halves the marks. The rules and marks must be fixed before the first run.
 
 ### How the angle error is found
 
@@ -31,7 +31,22 @@ The score is the mean error, counting any error above 30 degrees as 30. A mean o
 
 `fixtures/make_boards.py` makes 3 x 3 arrays with one known fault each, to show that the scorer tells good from bad.
 
-RESULTS
+| Board | Mean error, degrees | Dead antennas | Marks |
+| --- | --- | --- | --- |
+| Middle antenna shorted to ground | 4.7 | 1 | 0.36 |
+| Circularly polarised patches, 50 mm apart | 4.9 | 0 | 0.71 |
+| Three feeds 5 to 9 mm too long | 6.1 | 0 | 0.62 |
+| Linearly polarised patches, all the same way round | 7.6 | 0 | 0.52 |
+| Linear patches, every other one turned by 90 degrees, in two groups | 9.5 | 0 | 0.39 |
+| Patches 9.5% too large | 10.5 | 0 | 0.32 |
+| Two antennas declared in each other's place | 15.1 | 0 | 0.00 |
+| 2 x 2 antennas, 100 mm apart | 19.1 | 0 | 0.00 |
+| Ground plane missing under two thirds of the board | 22.3 | 6 | 0.00 |
+
+The shorted antenna shows why angle error isn't enough: the other eight still find the direction. So an antenna more
+than 10 dB weaker than the array's best one counts as dead, and any dead antenna halves the marks. The boards with
+unequal feeds and swapped antennas reuse the good board's simulation, as only their feeds or `array.json` differ.
+One board takes 5 to 7 minutes on 4 cores.
 
 ## Limits
 
@@ -53,6 +68,7 @@ docker build -t bench-aoa:local aoa/image
 To score one board by hand:
 
 ```powershell
+docker build -t bench-openems:local aoa/openems-image
 docker build -t aoa-scorer:local aoa/receiver/tests
 docker run --rm -v ${PWD}/board:/board aoa-scorer:local /opt/openEMS/venv/bin/python /tests/angle_score.py /board /board/angles.json
 ```

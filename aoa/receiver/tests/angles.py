@@ -22,7 +22,7 @@ VIEW = 60.0  # degrees from straight ahead that tags may be at
 DIRECTIONS = 150
 POLARISATIONS = 4
 SNR = 20.0  # dB per sample for an ideal isotropic antenna of the right polarisation
-DEAD = 10.0  # dB below the array's median gain at which an antenna counts as not working
+DEAD = 10.0  # dB below the array's best antenna at which an antenna counts as not working
 CAP = 30.0  # degrees: errors above this count as this
 GRID = 0.1  # mm, for tracing feed tracks
 REFERENCE_SAMPLES, SLOTS, SLOT_US = 8, 37, 4  # a 160 us tone with 2 us switching and 2 us sampling slots
@@ -339,5 +339,5 @@ def score_angles(em: dict, circuits: np.ndarray, places: np.ndarray, order: list
                         "median_error": float(np.median(e)), "p90_error": float(np.percentile(e, 90)),
                         "antenna_gain_db": [round(float(g), 1) for g in gain],
                         # An array can lose an antenna and still find angles, so this has to be looked for.
-                        "dead_antennas": [int(n) for n in np.flatnonzero(gain < np.median(gain) - DEAD)]})
+                        "dead_antennas": [int(n) for n in np.flatnonzero(gain < gain.max() - DEAD)]})
     return min(results, key=lambda r: r["mean_error"]) | {"all_shifts": [r["mean_error"] for r in results]}

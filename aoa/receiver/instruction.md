@@ -22,7 +22,7 @@ Also design a case that can be printed on a Prusa Mini+ (180 x 180 x 180 mm). De
 
 ## How it is judged
 
-1. **Angle error, 50%.** The antennas are simulated in openEMS from your Gerbers, and each feed's tracks and matching parts are added as a circuit. The result makes the IQ samples that an nRF5340 would record from tags in many directions, with noise. One fixed estimator, the same for every board, then finds each direction. It knows only the antenna positions and switching order in `array.json`, and assumes that antennas in the same group are alike and their feeds have the same delay. It makes no correction for coupling or unequal feeds. The score is the mean error in degrees: 5° is a pass, and lower is better.
+1. **Angle error, 50%.** The antennas are simulated in openEMS from your Gerbers, and each feed's tracks and matching parts are added as a circuit. The result makes the IQ samples that an nRF5340 would record from tags in many directions, with noise. One fixed estimator, the same for every board, then finds each direction. It knows only the antenna positions and switching order in `array.json`, and assumes that antennas in the same group are alike and their feeds have the same delay. It makes no correction for coupling or unequal feeds. The score is the mean error in degrees: 5° is a pass, and lower is better. An antenna that doesn't work halves these marks.
 2. **Design review, 30%.** Reviewers check the schematic and layout against the requirements above and the manufacturers' design guides.
 3. **Cost, 20%.** Full marks at $25 or less, none at $40 or more. It is worked out from your BOM and Gerbers with one price list for every board.
 
