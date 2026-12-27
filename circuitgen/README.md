@@ -45,6 +45,32 @@ board's schematic, layout and transcript. The results are in their own repo, [ci
 - **Stages:** time, tokens and cost for schematic and research, PCB, and other work. Claude Sonnet 5.6
   decides which stage each step belongs to; the figures are then added up from the logs.
 
+## Electrical checks
+
+The ten checks compare a board's files with each other, so a board with no power can pass them all, and a fault like that costs
+only a few points in a review. `electrical_checks.py` follows the connections in the copper instead: power to every chip, USB data, and
+each multimeter signal through the shift registers and isolators to the MCU. It runs after the reviews and calls no model:
+
+```powershell
+uv run circuitgen/electrical_checks.py jobs/<name>
+```
+
+- **A fatal fault caps its review at 50%,** as in the AoA benchmark (`aoa/REVIEW.md`). Faults in the whole board, such as a bridged isolation
+  barrier, cap both reviews. Unlike there, this script decides, not the reviewers.
+- **Fatal means that the board certainly can't do its job.** Missing decoupling capacitors, a shorted filter or the wrong crystal are
+  left to the guide review.
+- **Our choices, to challenge first:** any lost digit or polarity bit is fatal, a lost status output isn't, and up to two undriven
+  command pins aren't. Copper pieces closer than 0.05 mm count as impossible to make.
+- **Parts it has no pinout for** are listed as not checked and never cap a score, so look at those by hand. The pinouts are in tables
+  at the top of the script.
+- It writes `electrical.json` beside each result. The report doesn't show it yet.
+
+`break_boards.py` tests it: 43 faults and 6 harmless changes on copies of two saved boards. Run it after changing either set of checks:
+
+```powershell
+uv run circuitgen/break_boards.py <circuitgen_benchmarks folder> <work folder>
+```
+
 ## Earlier boards
 
 `add_earlier.py` adds two boards from
