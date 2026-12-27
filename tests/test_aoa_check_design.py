@@ -193,8 +193,7 @@ def test_unused_usb_is_fine_only_where_the_brief_does_not_need_it():
 
 
 def test_kicads_nets_for_open_pins_are_no_nets(tmp_path, monkeypatch):
-    import copper
-    monkeypatch.setattr(copper, "Board", lambda path: type("Empty", (), {})())
+    monkeypatch.setattr(check_design, "Board", lambda path: type("Empty", (), {})())
     monkeypatch.setattr(check_design, "read_tracks", lambda path: [])
     (tmp_path / "netlist.csv").write_text("ref,pin,net,x_mm,y_mm,side\nU5,13,unconnected-(U5-D+-Pad13),0,0,top\nU5,8,3V3,0,0,top\n", encoding="utf-8")
     (tmp_path / "bom.csv").write_text("ref,value,mpn,lcsc,footprint\nU5,nRF52833,,,\n", encoding="utf-8")
