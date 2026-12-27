@@ -12,7 +12,7 @@ sys.path.insert(0, str(ROOT))
 from pcb_checks import parts, scoring, values  # noqa: E402
 
 COPIES = sorted(ROOT.glob("*/*/tests/copper.py"))
-SCRIPTS = ["aoa/check_design.py", "aoa/cost.py", "aoa/review_score.py", "circuitgen/electrical_checks.py", "circuitgen/review_design.py"]
+SCRIPTS = ["aoa/check_design.py", "aoa/cost.py", "aoa/review_design.py", "aoa/review_score.py", "circuitgen/electrical_checks.py", "circuitgen/review_design.py"]
 
 
 def test_the_copies_are_found():

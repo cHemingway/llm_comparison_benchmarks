@@ -76,3 +76,25 @@ def test_look_up_keeps_what_it_finds(tmp_path, monkeypatch):
     cost.update_prices({"C77", ""}, prices)
     saved = json.loads((tmp_path / "prices.json").read_text())
     assert saved["C77"]["breaks"] == [[1, 0.5]] and saved["C77"]["library"] == "basic"
+
+
+def test_part_not_known_to_be_basic_gives_no_marks(tmp_path):
+    prices = {**PRICES, "C2": {k: v for k, v in PRICES["C2"].items() if k != "library"}}
+    result = cost.price(board(tmp_path, SIMPLE, BOM), prices)
+    assert result["marks"] is None and result["library_unknown"] == ["C2"]
+
+
+def test_failed_lookup_is_tried_again(tmp_path, monkeypatch):
+    calls = []
+
+    def library(code):
+        calls.append(code)
+        if len(calls) < 3:
+            raise OSError("HTTP Error 500")
+        return "basic"
+    monkeypatch.setattr(cost, "library", library)
+    monkeypatch.setattr(cost.time, "sleep", lambda seconds: None)
+    monkeypatch.setattr(cost, "PRICES", tmp_path / "prices.json")
+    prices = {"C77": {"breaks": [[1, 0.5]]}}
+    cost.update_prices({"C77"}, prices)
+    assert prices["C77"]["library"] == "basic"
