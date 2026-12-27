@@ -18,6 +18,7 @@ artifacts:
       - "codex-secrets"
       - "harbor-*"
       - "claude-*"
+      - "*.h5"  # openEMS fields: a model can leave more than 20 GB of them
       - "node-compile-cache"  # noise
       - "__pycache__"
       - "node_modules"
