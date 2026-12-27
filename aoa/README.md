@@ -128,8 +128,12 @@ All three models (paid, takes hours):
 ```powershell
 harbor run -c aoa/bench.yaml
 uv run aoa/cost.py jobs/<name>
-python aoa/total.py jobs/<name>/<trial>  # after the design review
+uv run aoa/review_design.py jobs/<name>/<trial>
+python aoa/total.py jobs/<name>/<trial>
 ```
+
+The reviewers are Claude and Codex, through their own command line tools and logins, so they use subscriptions and no API
+credit. They answer only what `check_design.py` leaves.
 
 To score one board by hand. `SIM_WORKERS` sets how many antennas it simulates at once. The good board took 48 s
 with 2 at once on an RTX 4070 and 110 s with 4 at once on a Ryzen 7 5800X, with the same score:
