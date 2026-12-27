@@ -23,6 +23,11 @@ Opus and Gemini had the earlier brief, and each figure rests on a single run.
 - **Limits:** the Claude subscription carries the most, about $142 at API prices with scoring. A usage limit may well interrupt the
   job; see [If it stops](#if-it-stops). Have about $70 of OpenRouter credit, to leave some margin.
 
+## Before starting
+
+- **OpenRouter key limit:** the job needs about $53, so check that the key's monthly limit has at least $70 left.
+- **Sleep:** stop the PC from sleeping while idle. The job takes about 6 hours.
+
 ## Commands
 
 In PowerShell, from the root of this repo, with Docker Desktop running and the logins from `set-bench-credentials.ps1`.
@@ -55,16 +60,19 @@ Bring in the two earlier boards with their saved reviews, so they aren't paid fo
 Copy-Item ../circuitgen_benchmarks/results/jobs/circuitgen-merged/earlier-* jobs/circuitgen-3x -Recurse
 ```
 
-Score:
+Score. [Pull request 5](https://github.com/cHemingway/llm_comparison_benchmarks/pull/5) must be merged and pulled first: without it,
+the report ignores the caps from `electrical_checks.py`, which is free and calls no model.
 
 ```powershell
 uv run circuitgen/review_design.py jobs/circuitgen-3x --runs 3
+uv run circuitgen/electrical_checks.py jobs/circuitgen-3x
 uv run circuitgen/board_facts.py jobs/circuitgen-3x
 uv run summarise.py jobs/circuitgen-3x --stages --stage-names circuitgen/stages.json
 ```
 
 `board_facts.py` adds new parts to `prices.json` and lists any it can't price. Add those by hand with their source, run it again,
-and commit the file.
+and commit the file. `electrical_checks.py` lists parts it has no pinout for as "not checked": look at those by hand, because they
+never cap a score.
 
 ## If it stops
 
