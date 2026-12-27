@@ -34,7 +34,7 @@ def main(output: Path, saved: Path | None = None) -> dict:
     if len(antennas) < 3 or len(set(names)) != len(names):
         raise ValueError("at least three antennas are needed, each with its own name")
     order = [names.index(n) for n in array["order"]]
-    at = {(p["ref"], p["pin"]): p for p in pads}
+    at = angles.pads_by_pin(pads)
     feeds = []
     for a in antennas:
         if tuple(a["feed"]) not in at:

@@ -137,14 +137,22 @@ def track_line(board, layer: str, stackup: list[dict]) -> tuple[float, float]:
     return 50.0, 0.5 * (near + 1) + 0.25 * (near - 1) if outer else float(np.mean(er))
 
 
+def pads_by_pin(pads: list[dict]) -> dict[tuple, dict]:
+    """One pad for each reference and pin. Where a pin has several, a plated hole is the one that feeds."""
+    return {(p["ref"], p["pin"]): p for p in sorted(pads, key=lambda p: p["side"] == "through")}
+
+
 def feed_circuit(board, stackup, pads: list[dict], values: dict[str, str], feed: tuple, switch: tuple,
                  f: np.ndarray) -> np.ndarray:
-    """ABCD matrices from the antenna to the switch, through the parts and tracks in between."""
+    """ABCD matrices from the antenna to the switch, through the parts and tracks in between.
+
+    A part that isn't in the BOM isn't fitted.
+    """
     by_net, by_ref = {}, {}
     for pad in pads:
         by_net.setdefault(pad["net"], []).append(pad)
         by_ref.setdefault(pad["ref"], []).append(pad)
-    at = {(p["ref"], p["pin"]): p for p in pads}
+    at = pads_by_pin(pads)
     for name in (feed, switch):
         if name not in at:
             raise ValueError(f"pad {name[0]}.{name[1]} isn't in the netlist")
@@ -153,7 +161,7 @@ def feed_circuit(board, stackup, pads: list[dict], values: dict[str, str], feed:
     pad, target, seen = at[feed], at[switch], set()
 
     def two_pin(ref):
-        return len({p["pin"] for p in by_ref[ref]}) == 2 and re.match(r"[RCL]\d", ref)
+        return ref in values and len({p["pin"] for p in by_ref[ref]}) == 2 and re.match(r"[RCL]\d", ref)
 
     for _ in range(12):
         net = pad["net"]
@@ -164,7 +172,7 @@ def feed_circuit(board, stackup, pads: list[dict], values: dict[str, str], feed:
             if ends & grounds and net not in grounds:
                 seen.add(other["ref"])
                 shunt = np.tile(np.eye(2, dtype=complex), (len(f), 1, 1))
-                shunt[:, 1, 0] = 1 / impedance(other["ref"], values.get(other["ref"], ""), f)
+                shunt[:, 1, 0] = 1 / impedance(other["ref"], values[other["ref"]], f)
                 total = total @ shunt
         if net == target["net"]:
             total = total @ tracks(board, stackup, pad, target, f)
@@ -178,7 +186,7 @@ def feed_circuit(board, stackup, pads: list[dict], values: dict[str, str], feed:
         total = total @ tracks(board, stackup, pad, part, f)
         seen.add(part["ref"])
         through = np.tile(np.eye(2, dtype=complex), (len(f), 1, 1))
-        through[:, 0, 1] = impedance(part["ref"], values.get(part["ref"], ""), f)
+        through[:, 0, 1] = impedance(part["ref"], values[part["ref"]], f)
         total = total @ through
         pad = next(p for p in by_ref[part["ref"]] if p["net"] != net)
     raise ValueError("too many parts in a feed")

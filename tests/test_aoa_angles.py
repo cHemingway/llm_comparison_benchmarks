@@ -5,8 +5,12 @@
 
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
+from shapely.geometry import Point, box
+from shapely.ops import unary_union
+from shapely.strtree import STRtree
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "aoa/receiver/tests"))
 import angles  # noqa: E402
@@ -86,3 +90,27 @@ def test_dead_antenna_is_reported():
 def test_values():
     for text, number in (("1.5pF", 1.5e-12), ("0R", 0), ("3n9", 3.9e-9), ("100nF", 1e-7), ("33", 33), ("4k7", 4700)):
         assert np.isclose(angles.value(text), number)
+
+
+def test_part_missing_from_the_bom_is_not_fitted(monkeypatch):
+    monkeypatch.setattr(angles, "tracks", lambda *_: np.tile(np.eye(2, dtype=complex), (len(F), 1, 1)))
+    pads = [{"ref": r, "pin": p, "net": n, "side": "top"} for r, p, n in (
+        ("AE1", "1", "ANT"), ("C1", "1", "ANT"), ("C1", "2", "RF"), ("U1", "5", "RF"),
+        ("C9", "1", "ANT"), ("C9", "2", "GND"))]
+    route = [None, [], pads]
+    fitted = angles.feed_circuit(*route, {"C1": "22p", "C9": "1p"}, ("AE1", "1"), ("U1", "5"), F)
+    open_ = angles.feed_circuit(*route, {"C1": "22p"}, ("AE1", "1"), ("U1", "5"), F)
+    assert np.allclose(open_[:, 1, 0], 0) and np.all(np.abs(fitted[:, 1, 0]) > 0.01)
+
+
+def test_hole_feeds_the_patch_through_the_plane():
+    plane = box(0, 0, 50, 50).difference(Point(20, 20).buffer(0.6))
+    nodes = [("top", box(19.8, 19.8, 30, 20.2)), ("inner1", plane), ("bottom", box(10, 10, 40, 40))]
+    board = SimpleNamespace(nodes=nodes, group=[0, 1, 0], holes=[(20, 20, 0.3)], tree=STRtree([p for _, p in nodes]),
+                            copper={"top": 0, "inner1": 0, "bottom": 0})
+    assert em.on_hole(board, 20, 20) and not em.on_hole(board, 25, 20)
+    layers = em.probe_layers(board, 0, 20, 20, {"top": 0, "inner1": -0.2, "bottom": -1.5})
+    assert layers == ("bottom", "inner1")
+    copper = em.kept_copper(board, {0}, [(0, 20, 20, *layers)])
+    # The port takes the place of the hole: no track above, and no clearance left in the plane.
+    assert not copper["top"] and unary_union(copper["inner1"]).contains(Point(20, 20))
