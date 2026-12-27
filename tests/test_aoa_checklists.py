@@ -65,3 +65,17 @@ def test_missing_answer_is_an_error():
 
 def test_agreement():
     assert review_score.agreement([answers(a="yes", b="no"), answers(a="yes", b="yes")]) == 0.5
+
+
+@pytest.mark.parametrize("path", FILES, ids=lambda p: p.stem)
+def test_limits_are_written_into_the_rules(path):
+    raw = {i["id"]: i for i in json.loads(path.read_text(encoding="utf-8"))["items"]}
+    for item in review_score.load(path)["items"]:
+        assert "{" not in item["rule"]
+        assert all("{" + name in raw[item["id"]]["rule"] for name in item.get("limits", {}))
+
+
+def test_script_answers_stand_and_reviewers_answer_the_rest():
+    result = review_score.score(SMALL, [answers(b="yes"), answers(a="yes", b="yes")], answers(a="no"))
+    assert result["fatal"] == ["a"]
+    assert result["final"]

@@ -1,15 +1,16 @@
 """Turn several reviewers' answers to an AoA checklist into one score, and show where they disagree.
 
-    python aoa/review_score.py aoa/checklist-nrf5340.json reviewer-a.json reviewer-b.json
+    python aoa/review_score.py aoa/checklist-nrf5340.json reviewer-a.json reviewer-b.json --script answers.json
 
 Each review is {"items": [{"id": "...", "answer": "yes|partial|no|n/a|unclear", "evidence": "..."}, ...]}, the same as
-the circuit benchmark's reviewers write. The rules are in REVIEW.md beside this script.
+the circuit benchmark's reviewers write. answers.json comes from check_design.py. The
+rules are in REVIEW.md beside this script.
 """
 
+import argparse
 import itertools
 import json
 import statistics
-import sys
 from pathlib import Path
 
 POINTS = {"yes": 1.0, "partial": 0.5, "no": 0.0}
@@ -17,11 +18,22 @@ OTHER = ("n/a", "unclear")
 FATAL_CAP = 0.5
 
 
-def score(checklist: dict, reviews: list[dict]) -> dict:
-    """The weighted score, and the items a person must settle before it is final."""
+def load(path: Path) -> dict:
+    """A checklist, with each item's limits written into its rule."""
+    checklist = json.loads(Path(path).read_text(encoding="utf-8"))
+    for item in checklist["items"]:
+        if "limits" in item:
+            item["rule"] = item["rule"].format(**item["limits"])
+    return checklist
+
+
+def score(checklist: dict, reviews: list[dict], script: dict | None = None) -> dict:
+    """The weighted score, and the items a person must settle before it is final. The script's answers stand:
+    reviewers only need to answer what it left."""
     if not reviews:
         raise ValueError("no reviews")
-    answers = [{a["id"]: a["answer"] for a in review["items"]} for review in reviews]
+    settled = {a["id"]: a["answer"] for a in script["items"]} if script else {}
+    answers = [{a["id"]: a["answer"] for a in review["items"]} | settled for review in reviews]
     earned = possible = 0.0
     settle, fatal = {}, []
     for item in checklist["items"]:
@@ -52,10 +64,14 @@ def agreement(reviews: list[dict]) -> float | None:
 
 
 def main() -> None:
-    if len(sys.argv) < 3:
-        sys.exit(__doc__)
-    checklist, *reviews = (json.loads(Path(p).read_text(encoding="utf-8")) for p in sys.argv[1:])
-    print(json.dumps({**score(checklist, reviews), "agreement": agreement(reviews)}, indent=2))
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("checklist", type=Path)
+    parser.add_argument("reviews", type=Path, nargs="+")
+    parser.add_argument("--script", type=Path, help="answers from check_design.py")
+    args = parser.parse_args()
+    reviews = [json.loads(p.read_text(encoding="utf-8")) for p in args.reviews]
+    script = json.loads(args.script.read_text(encoding="utf-8"))[args.checklist.stem.removeprefix("checklist-")] if args.script else None
+    print(json.dumps({**score(load(args.checklist), reviews, script), "agreement": agreement(reviews)}, indent=2))
 
 
 if __name__ == "__main__":

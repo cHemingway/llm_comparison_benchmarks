@@ -2,10 +2,10 @@
 
 The review is 30% of a board's total. Two checklists each make half of it, so 15% each:
 
-| Checklist | Covers | Items | Weight | A script could check | Script plus a datasheet |
-| --- | --- | --- | --- | --- | --- |
-| [checklist-nrf5340.json](checklist-nrf5340.json) | supply, clocks, matching network, USB, ground, debug and antenna control of the nRF5340 | 22 | 48 | 19 | 3 |
-| [checklist-system.json](checklist-system.json) | ESP32-C3, power, USB-C, antenna switches, VNA connection | 20 | 44 | 15 | 5 |
+| Checklist | Covers | Items | Weight | Script settles | Script, then reviewers | Reviewers only |
+| --- | --- | --- | --- | --- | --- | --- |
+| [checklist-nrf5340.json](checklist-nrf5340.json) | supply, clocks, matching network, USB, ground, debug and antenna control of the nRF5340 | 22 | 48 | 18 | 4 | 0 |
+| [checklist-system.json](checklist-system.json) | ESP32-C3, power, USB-C, antenna switches, VNA connection | 20 | 44 | 10 | 4 | 6 |
 
 The antennas' performance and the board's cost are scored elsewhere, so no item covers them.
 
@@ -13,7 +13,7 @@ The antennas' performance and the board's cost are scored elsewhere, so no item 
 
 1. Each item earns its weight for *yes*, half for *partial* and nothing for *no*. *n/a* items are left out, and only
    some items allow it.
-2. At least two reviewers from different vendors answer every item, without seeing each other's answers or which model
+2. The script's answers stand. At least two reviewers from different vendors answer every item that it leaves, without seeing each other's answers or which model
    made the board. An item's points are the average of theirs.
 3. **A person settles an item** when one reviewer says yes and another no, when only some say n/a, or when none can tell.
    The score isn't final until then.
@@ -23,12 +23,36 @@ The antennas' performance and the board's cost are scored elsewhere, so no item 
 
 `review_score.py` does this and reports how often the reviewers agreed.
 
+## The script
+
+```
+uv run aoa/check_design.py <output folder> --json answers.json
+python aoa/review_score.py aoa/checklist-system.json reviewer-a.json reviewer-b.json --script answers.json
+```
+
+`check_design.py` reads the netlist, BOM, `design.json`, `array.json` and Gerbers. It gives each answer with what it measured, and
+leaves an item to the reviewers when it can't tell. For a board made to another brief, `--skip nrf5340,two_supplies` answers a
+checklist or single items *n/a*.
+
+**To change a limit, edit `limits` in the checklist.** The rule that reviewers read and the script both take the number from there.
+
+What it has been tried on:
+
+- A made-up nRF5340 board that passes everything, and copies with one known fault each (`fixtures/review_board.py`). Every fault is
+  caught, and each scripted item has at least one. The board only exercises the checks: it isn't a design to build.
+- Two real boards from an older brief, one with an nRF52833 and one with an ESP32-S3. They only exercise the system checklist.
+- No finished nRF5340 board yet, so expect to correct the nRF5340 checks when the first one arrives.
+
+It assumes an aQFN94 nRF5340, an ESP32-C3-WROOM-02 or MINI-1 module, and RF lines drawn as tracks. Anything else goes to the reviewers.
+If `feed` in `array.json` is beside the switch, the feed line counts as part of the antenna and `feed_lines` also goes to them.
+
 ## The fields
 
 These add to the format in `circuitgen/`:
 
-- `check`: `script` if the netlist, BOM, Gerbers and `array.json` are enough to decide it. `part` if a script can check the connections but
-  someone must read a part's datasheet. No such script exists yet.
+- `check`: `script` if the design files are enough to decide it. `part` if the script can reject it or measure something, but a reviewer
+  must finish, usually with a datasheet. `reviewer` if the script doesn't look at it.
+- `limits`: the numbers in the rule, which the script uses too.
 - `sources`: where the rule comes from, with links at the top of the file. `page` is empty because the sources are web pages.
 - `our_numbers`: limits that we chose because the source gives none. Nordic says "close" for capacitors, for example, and
   the 4 mm limit is ours. Challenge these first.
@@ -48,6 +72,6 @@ measurements are for the RP2350. The rules hold every number a reviewer needs, s
 
 ## Before the first run
 
-- Try both checklists on a good board and on copies with one known fault each. Every fault should be caught.
+- Have reviewers answer the items that the script leaves, on a good board and on faulty copies.
 - Rewrite any item on which reviewers disagree. No board has been reviewed with these yet, so their agreement is untested.
 - Then freeze the files. Changing them afterwards makes scores differ.
