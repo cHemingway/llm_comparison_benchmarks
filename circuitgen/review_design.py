@@ -36,8 +36,8 @@ TESTS = next(HERE.glob("solartron/tests"), None) or next(ROOT.glob("variants/sol
 sys.path[:0] = [str(TESTS), str(ROOT)]
 
 import stages  # noqa: E402
-from circuitlib.parts import RP2350_PINS  # noqa: E402
-from circuitlib.scoring import NO_POINTS, POINTS, weighted_mean  # noqa: E402
+from pcb_checks.parts import RP2350_PINS  # noqa: E402
+from pcb_checks.scoring import NO_POINTS, POINTS, weighted_mean  # noqa: E402
 
 REVIEWS = ("guide", "interface")
 MAX_NEIGHBOURS = 14

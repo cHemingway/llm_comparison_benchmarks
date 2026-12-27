@@ -28,10 +28,10 @@ from shapely.ops import unary_union
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent)]
 
-from circuitlib.copper import Board, polygons  # noqa: E402
-from circuitlib.layout import nearest, read_tracks  # noqa: E402
-from circuitlib.parts import MODULES, logic_kind  # noqa: E402
-from circuitlib.values import number  # noqa: E402
+from pcb_checks.copper import Board, polygons  # noqa: E402
+from pcb_checks.layout import nearest, read_tracks  # noqa: E402
+from pcb_checks.parts import MODULES, logic_kind  # noqa: E402
+from pcb_checks.values import number  # noqa: E402
 from review_score import load  # noqa: E402
 
 KINDS = ("nrf5340", "system")

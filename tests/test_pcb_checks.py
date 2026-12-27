@@ -1,4 +1,4 @@
-"""uv run --with gerbonara==1.6.3 --with shapely==2.1.2 --with pytest pytest tests/test_circuitlib.py"""
+"""uv run --with gerbonara==1.6.3 --with shapely==2.1.2 --with pytest pytest tests/test_pcb_checks.py"""
 
 import subprocess
 import sys
@@ -9,7 +9,7 @@ import pytest
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from circuitlib import parts, scoring, values  # noqa: E402
+from pcb_checks import parts, scoring, values  # noqa: E402
 
 COPIES = sorted(ROOT.glob("*/*/tests/copper.py"))
 SCRIPTS = ["aoa/check_design.py", "aoa/cost.py", "aoa/review_score.py", "circuitgen/electrical_checks.py", "circuitgen/review_design.py"]
@@ -21,7 +21,7 @@ def test_the_copies_are_found():
 
 @pytest.mark.parametrize("copy", COPIES, ids=lambda p: p.relative_to(ROOT).as_posix())
 def test_task_copies_match_the_library(copy):
-    assert copy.read_text(encoding="utf-8") == (ROOT / "circuitlib/copper.py").read_text(encoding="utf-8")
+    assert copy.read_text(encoding="utf-8") == (ROOT / "pcb_checks/copper.py").read_text(encoding="utf-8")
 
 
 @pytest.mark.parametrize("script", SCRIPTS)

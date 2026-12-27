@@ -36,12 +36,12 @@ sys.path[:0] = [str(TESTS), str(ROOT)]
 import score  # noqa: E402
 from shapely.geometry import Point  # noqa: E402
 
-from circuitlib.copper import Board  # noqa: E402
-from circuitlib.layout import mask_covers, nearest, too_close  # noqa: E402
-from circuitlib.parts import (  # noqa: E402
+from pcb_checks.copper import Board  # noqa: E402
+from pcb_checks.layout import mask_covers, nearest, too_close  # noqa: E402
+from pcb_checks.parts import (  # noqa: E402
     CONVERTERS, CRYSTALS, FETS, LOGIC, OPTOS, REGISTER_IN, REGISTERS_OUT, REGULATORS, SINGLE_GATE, SWITCHES, USB_ESD, find, high_needed, rp2350_gpio)
-from circuitlib.scoring import FATAL_CAP, cap  # noqa: E402
-from circuitlib.values import farads, ohms  # noqa: E402
+from pcb_checks.scoring import FATAL_CAP, cap  # noqa: E402
+from pcb_checks.values import farads, ohms  # noqa: E402
 
 REVIEWS = ("guide", "interface")
 MIN_GAP = 0.05  # mm between tracks: well under what ordinary board makers can etch

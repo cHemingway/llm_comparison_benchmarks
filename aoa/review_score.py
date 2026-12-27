@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from circuitlib.scoring import NO_POINTS, POINTS, cap, weighted_mean  # noqa: E402
+from pcb_checks.scoring import NO_POINTS, POINTS, cap, weighted_mean  # noqa: E402
 
 
 def load(path: Path) -> dict:

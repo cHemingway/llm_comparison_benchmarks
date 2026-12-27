@@ -22,10 +22,10 @@ from pathlib import Path
 
 SAVED, WORK = (Path(a).resolve() for a in sys.argv[1:3])
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import electrical_checks  # noqa: E402  (puts score.py and circuitlib on the path)
+import electrical_checks  # noqa: E402  (puts score.py and pcb_checks on the path)
 import score  # noqa: E402
-from circuitlib.copper import Board  # noqa: E402
-from circuitlib.faults import BoardCopy  # noqa: E402
+from pcb_checks.copper import Board  # noqa: E402
+from pcb_checks.faults import BoardCopy  # noqa: E402
 from shapely.ops import nearest_points, unary_union  # noqa: E402
 
 JOBS = SAVED / "results/jobs/circuitgen-merged"

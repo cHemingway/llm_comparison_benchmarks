@@ -29,8 +29,8 @@ HERE = Path(__file__).resolve().parent
 PRICES = HERE / "prices.json"
 FEES = json.loads((HERE / "fabrication.json").read_text(encoding="utf-8"))
 sys.path.insert(0, str(HERE.parent))
-from circuitlib.copper import Board  # noqa: E402
-from circuitlib.files import read_csv  # noqa: E402
+from pcb_checks.copper import Board  # noqa: E402
+from pcb_checks.files import read_csv  # noqa: E402
 
 FULL, NONE = 25.0, 40.0  # dollars a board
 LCSC = "https://wmsc.lcsc.com/ftps/wm/product/detail?productCode="
