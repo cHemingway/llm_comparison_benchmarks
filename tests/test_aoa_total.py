@@ -22,7 +22,7 @@ def test_weights():
 
 
 def test_a_fatal_fault_fails_the_board_and_keeps_its_parts():
-    result = total.total(1.0, 2.0, [GOOD, {**GOOD, "score": 0.5, "before_cap": 0.9, "fatal": ["wifi_supply"]}], 1.0)
+    result = total.total(1.0, 2.0, [GOOD, {**GOOD, "fatal": ["wifi_supply"]}], 1.0)
     assert result["total"] == 0
     assert result["failed"] == ["fatal fault: wifi_supply"]
     assert result["without_failing"] == pytest.approx(0.96) and result["parts"]["review"] == pytest.approx(0.9)

@@ -19,8 +19,7 @@ USELESS = 15.0  # degrees of mean error, where score.py gives no marks
 
 def total(angle: float, error: float, reviews: list[dict], cost: float | None) -> dict:
     """angle and cost are marks from 0 to 1. There is no total until the cost is known and the reviews are final."""
-    # before_cap is there while review_score.py still caps a checklist with a fatal fault
-    scores = [r.get("before_cap", r["score"]) for r in reviews]
+    scores = [r["score"] for r in reviews]
     parts = {"angle": angle, "review": None if None in scores else sum(scores) / len(scores), "cost": cost}
     failed = [f"fatal fault: {item}" for review in reviews for item in review["fatal"]]
     if error >= USELESS:
