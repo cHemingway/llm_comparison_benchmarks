@@ -35,7 +35,7 @@ from review_score import load  # noqa: E402
 KINDS = ("nrf5340", "system")
 LEFT = "left"  # for the reviewers
 
-# nRF5340 pins by name: aQFN94 (QKAA) first, then WLCSP (CLAA and CMAA).
+# nRF5340 pins by name, aQFN94 (QKAA).
 VDD = "A19 B8 B28 C1 E31 L1 N31 U1 AC1 AG1 AJ31 AL3 AL7 AL11 AL17 AL25".split()
 AQFN = {"VDDH": "E1", "VBUS": "A5", "DECUSB": "B6", "DECN": "A23", "DECA": "A13", "DECD": "A15", "DECR": "A27", "DECRF": "G31",
         "DCC": "A21", "DCCD": "B10", "DCCH": "J1", "D+": "B2", "D-": "B4", "XC1": "C31", "XC2": "B30", "XL1": "N1", "XL2": "R1",
@@ -44,7 +44,34 @@ AQFN_GPIO = ("N1 R1 W1 AA1 V2 Y2 AB2 AD2 AH2 AJ1 AK2 AK4 AK6 AL5 AK8 AK10 AL9 AK
              "AE31 U31 B24 B22 M2 P2 AE1 AF2 AL19 AK22 AL21 AK24 AL23 AK26 R31 B20 B18 A17 B16 B14").split()
 TO_GROUND = "A25 B12 B26 G1 H2 J31".split()
 DIE_PAD = ("104", "VSS_PAD", "EP", "95", "99", "0")
-DEC_VALUES = {"DECN": 100e-9, "DECA": 1e-6, "DECD": 1e-6, "DECR": 1e-6, "DECRF": 2.2e-9, "DECUSB": 4.7e-6}
+
+# What the checks need to know about each chip. To cover another one, add its pins and Nordic's reference circuit here.
+#   dec: internal supply pins that share a net, and the capacitors that net needs
+#   dcdc: each DC/DC output, the net its inductor leads to and the inductance
+#   match: matching parts from ANT outwards, a C to ground or an L in series, with limits in pF or nH. None uses the checklist's.
+#   limits: replaces the checklist's numbers, which are for the nRF5340
+CHIPS = {
+    "nRF5340": {
+        "vdd": VDD, "pins": AQFN, "gpio": AQFN_GPIO, "die_pad": DIE_PAD, "to_ground": TO_GROUND, "match_ground": "J31",
+        "dec": [(("DECN",), [100e-9]), (("DECA",), [1e-6]), (("DECD",), [1e-6]), (("DECR", "DECRF"), [1e-6, 2.2e-9]), (("DECUSB",), [4.7e-6])],
+        "optional": (), "dcdc": {"DCC": ("DECR", 10e-6), "DCCD": ("DECD", 10e-6), "DCCH": ("VDD", 10e-6)},
+        "crystal_capacitors_inside": True, "match": None, "limits": {},
+    },
+    # nRF52833 product specification: pin assignments, and QDAA circuit configurations 3, 5 and 6. The published parts list
+    # doesn't say which net each capacitor is on, so that and the order of the matching parts are our reading of it.
+    "nRF52833": {
+        "vdd": ["8", "18", "30", "40"],
+        "pins": {"VDDH": "9", "VBUS": "10", "DECUSB": "11", "D-": "12", "D+": "13", "DEC1": "1", "DEC3": "27", "DEC4": "38", "DEC5": "21", "DEC6": "26",
+                 "DCC": "39", "XC1": "28", "XC2": "29", "XL1": "2", "XL2": "3", "ANT": "24", "SWDCLK": "20", "SWDIO": "19", "RESET": "16"},
+        "gpio": "2 3 4 5 6 7 14 15 16 17 22 23 31 32 33 34 35 36".split(), "die_pad": ("41", "EP", "0"), "to_ground": (), "match_ground": None,
+        "dec": [(("DEC1",), [100e-9]), (("DEC3",), [100e-12]), (("DEC4", "DEC6"), [1e-6]), (("DEC5",), [820e-12]), (("DECUSB",), [4.7e-6])],
+        "optional": ("DEC5",),  # not connected from build code Bxx
+        "dcdc": {"DCC": ("DEC4", 10e-6)}, "crystal_capacitors_inside": False,
+        "match": [("C", 0.9, 1.1), ("L", 4.2, 5.2), ("C", 1.1, 1.3), ("L", 2.0, 2.4)],
+        "limits": {"vdd_capacitors": {"yes_100nf": 2, "yes_1uf": 2, "partial_100nf": 1}, "capacitor_placement": {"yes_pins": 4, "partial_pins": 3},
+                   "die_pad_vias": {"yes": 9, "partial": 5}},
+    },
+}
 # ESP32-C3 modules, from Espressif's datasheets.
 MODULES = {
     "wroom02": {"3V3": "1", "EN": "2", "IO4": "3", "IO5": "4", "IO6": "5", "IO7": "6", "IO8": "7", "IO9": "8", "IO10": "10", "RXD": "11",
@@ -88,6 +115,9 @@ class Design:
         self.ground = max(grounds, key=lambda n: len(self.on[n]), default="")
         self.mcu, self.wifi, self.usb = (roles.get(k) for k in ("mcu", "wifi", "usb"))
         self.switches = set(roles.get("switches", []))
+        # Only a package whose pin names are in the table counts, as the same chip is sold in others.
+        self.chip_name = next((n for n, c in CHIPS.items() if n.lower() in self.text(self.mcu).lower() and {*c["vdd"], *c["pins"].values()} <= set(self.of[self.mcu])), "")
+        self.chip = CHIPS.get(self.chip_name, {})
         self._pieces = {}
 
     # parts
@@ -211,20 +241,20 @@ def check(item: str):
     return add
 
 
-# ---- nRF5340 ----
+# ---- the radio chip ----
 
 def nrf(d: Design, name: str) -> str:
-    return d.of[d.mcu].get(AQFN[name], "")
+    return d.of[d.mcu].get(d.chip["pins"].get(name), "")
 
 
 def vdd(d: Design) -> str:
-    return collections.Counter(d.of[d.mcu].get(p, "") for p in VDD).most_common(1)[0][0]
+    return collections.Counter(d.of[d.mcu].get(p, "") for p in d.chip["vdd"]).most_common(1)[0][0]
 
 
 @check("supply_mode")
 def supply_mode(d, _):
     rail, high = vdd(d), nrf(d, "VDDH")
-    loose = [p for p in VDD if d.of[d.mcu].get(p, "") != rail or not rail]
+    loose = [p for p in d.chip["vdd"] if d.of[d.mcu].get(p, "") != rail or not rail]
     if loose or not high:
         return "no", f"not on the VDD rail: {', '.join(loose) or 'none'}; VDDH is on {high or 'nothing'}"
     volts = d.volts(high)
@@ -247,56 +277,70 @@ def vregh_load(d, _):
         return "n/a", "not in high voltage mode"
     reach = {rail} | {o for _, o in d.across(rail, "R L FB")}
     if d.wifi and any(d.wifi in d.ends(n) for n in reach):
-        return "no", f"the ESP32-C3 is on {rail}, the nRF5340's own output"
+        return "no", f"the ESP32-C3 is on {rail}, the {d.chip_name}'s own output"
     chips = sorted({r for r in d.ends(rail, d.mcu) if d.kind(r) in ("U", "IC")})
-    return (LEFT, f"on the nRF5340's output: {', '.join(chips)}") if chips else ("yes", f"nothing else is on {rail}")
+    return (LEFT, f"on the {d.chip_name}'s output: {', '.join(chips)}") if chips else ("yes", f"nothing else is on {rail}")
+
+
+def dec_groups(d: Design) -> list[tuple]:
+    """The internal supplies that this board has to decouple."""
+    usb = nrf(d, "VBUS") not in ("", d.ground) or nrf(d, "D+") or nrf(d, "D-")
+    return [(names, needs) for names, needs in d.chip["dec"]
+            if not (names == ("DECUSB",) and not usb) and not (names[0] in d.chip["optional"] and len(d.ends(nrf(d, names[0]))) < 2)]
 
 
 @check("dec_pins")
 def dec_pins(d, lim):
-    wrong, off = [], []
-    if nrf(d, "DECR") != nrf(d, "DECRF"):
-        wrong.append("DECR and DECRF aren't joined")
+    wrong, off, taken = [], [], {}
     supplies = {d.ground, vdd(d), nrf(d, "VDDH"), nrf(d, "VBUS")}
-    allowed = {nrf(d, "DECR"): {"DECR", "DECRF"}}
-    for name, wanted in DEC_VALUES.items():
-        net = nrf(d, name)
-        same = [n for n in DEC_VALUES if nrf(d, n) == net and n not in allowed.get(net, {name})]
-        strangers = [r for r in d.ends(net, d.mcu) if d.kind(r) not in ("C", "TP", "L")]
-        strangers += [r for r, o in d.across(net, "L") if o not in (nrf(d, "DCC"), nrf(d, "DCCD"))]
-        if not net or net in supplies or same or strangers:
-            wrong.append(f"{name} is on {net or 'nothing'} with {', '.join(same + strangers) or 'a supply'}")
+    outputs = {nrf(d, n) for n in d.chip["dcdc"]}
+    far = lim["tolerance_percent"] / 100
+    for names, needs in dec_groups(d):
+        name, nets = " and ".join(names), {nrf(d, n) for n in names}
+        if len(nets) > 1:
+            wrong.append(f"{name} aren't joined")
             continue
-        values = d.farads(net)
-        if not d.caps(net):
-            wrong.append(f"{name} has no capacitor")
-        elif name in ("DECR", "DECRF") and nrf(d, "DECR") == nrf(d, "DECRF"):
-            if not any(abs(v / wanted - 1) <= lim["tolerance_percent"] / 100 for v in values.values()):
-                off.append(f"{name} has no {wanted * 1e9:g} nF")
-        elif abs(sum(values.values()) / wanted - 1) > lim["tolerance_percent"] / 100:
-            off.append(f"{name} has {sum(values.values()) * 1e9:g} nF, not {wanted * 1e9:g}")
-    if len(d.caps(nrf(d, "DECR"))) < 2 and nrf(d, "DECR"):
-        wrong.append("DECR and DECRF don't each have a capacitor")
-    return "no" if wrong else "partial" if off else "yes", "; ".join(wrong + off) or "all six have the right capacitor"
+        net = nets.pop()
+        strangers = [taken[net]] if net in taken else []
+        strangers += [r for r in d.ends(net, d.mcu) if d.kind(r) not in ("C", "TP", "L")]
+        strangers += [r for r, o in d.across(net, "L") if not outputs & {o, *(n for _, n in d.across(o, "L"))}]
+        if not net or net in supplies or strangers:
+            wrong.append(f"{name} is on {net or 'nothing'} with {', '.join(strangers) or 'a supply'}")
+            continue
+        taken[net] = name
+        values = d.farads(net).values()
+        if len(d.caps(net)) < len(needs):
+            wrong.append(f"{name} has {len(d.caps(net))} capacitors of {len(needs)}")
+        elif len(needs) == 1:
+            if abs(sum(values) / needs[0] - 1) > far:
+                off.append(f"{name} has {sum(values) * 1e9:g} nF, not {needs[0] * 1e9:g}")
+        else:
+            off += [f"{name} has no {need * 1e9:g} nF" for need in needs if not any(abs(v / need - 1) <= far for v in values)]
+    return "no" if wrong else "partial" if off else "yes", "; ".join(wrong + off) or f"all {len(dec_groups(d))} internal supplies have the right capacitors"
 
 
 @check("dcdc")
 def dcdc(d, lim):
     wrong, off, seen = [], [], []
-    for name, target in (("DCC", nrf(d, "DECR")), ("DCCD", nrf(d, "DECD")), ("DCCH", vdd(d))):
-        net = nrf(d, name)
+    for name, (target, wanted) in d.chip["dcdc"].items():
+        net, goal = nrf(d, name), vdd(d) if target == "VDD" else nrf(d, target)
         if not d.ends(net, d.mcu):
             seen.append(f"{name} open")
             continue
-        coils = dict(d.across(net, "L"))
-        if list(coils.values()) != [target] or d.ends(net, d.mcu) - set(coils) - {r for r in d.ends(net) if d.kind(r) == "TP"}:
+        used, here = [], net
+        while here != goal:  # Nordic puts two inductors in series on some chips
+            step = [(r, o) for r, o in d.across(here, "L") if r not in used]
+            if len(step) != 1 or {r for r in d.ends(here, d.mcu) if d.kind(r) != "TP"} - {step[0][0], *used}:
+                break
+            used.append(step[0][0])
+            here = step[0][1]
+        if here != goal or not used:
             wrong.append(f"{name} goes to {', '.join(sorted(d.ends(net, d.mcu)))}")
         elif name == "DCCH" and nrf(d, "VDDH") == vdd(d):
             wrong.append("DCCH is used in normal voltage mode")
         else:
-            ref = next(iter(coils))
-            value = d.value(ref)
-            (seen if value and abs(value / 10e-6 - 1) <= lim["tolerance_percent"] / 100 else off).append(f"{name} through {ref}, {d.text(ref)}")
+            good = abs(sum(d.value(r) or 0 for r in used) / wanted - 1) <= lim["tolerance_percent"] / 100
+            (seen if good else off).append(f"{name} through {', '.join(f'{r}, {d.text(r)}' for r in used)}")
     if wrong:
         return "no", "; ".join(wrong)
     return "partial" if off else "yes", "; ".join(off + seen) + ". Inductor current ratings were not checked"
@@ -326,8 +370,12 @@ def capacitor_placement(d, lim):
     def reach(pin):
         net = d.of[d.mcu].get(pin, "")
         return d.nearest(d.at[d.mcu, pin], [d.pad(c, net) for c in d.caps(net)])
-    dec = {n: reach(AQFN[n]) for n in DEC_VALUES}
-    supply = [reach(p) for p in (*VDD, AQFN["VDDH"])]
+    dec = {}
+    for names, needs in dec_groups(d):
+        each = {n: reach(d.chip["pins"][n]) for n in names}
+        # Joined pins that share one capacitor only need it beside one of them.
+        dec |= each if len(needs) > 1 else {" and ".join(names): min(each.values())}
+    supply = [reach(p) for p in (*d.chip["vdd"], d.chip["pins"]["VDDH"])]
     worst = max(dec, key=dec.get)
     found = f"furthest DEC pin: {worst}, {dec[worst]:.1f} mm; supply pins: " + ", ".join(f"{s:.1f}" for s in sorted(supply)) + " mm"
     for level in ("yes", "partial"):
@@ -384,7 +432,7 @@ def usb_data(d, lim):
 
 
 def crystal(d: Design, a: str, b: str) -> str | None:
-    return next((r for r in sorted(d.ends(nrf(d, a), d.mcu) & d.ends(nrf(d, b), d.mcu)) if d.kind(r) in ("X", "Y", "XTAL", "U", "Q")), None)
+    return next((r for r in sorted(d.ends(nrf(d, a), d.mcu) & d.ends(nrf(d, b), d.mcu)) if d.kind(r) in ("X", "Y", "XTAL") or (d.kind(r) in ("U", "Q") and re.search(r"\d\s*[Mk]Hz|32[.,]?768", d.text(r), re.IGNORECASE))), None)
 
 
 @check("hfxo_crystal")
@@ -402,7 +450,7 @@ def hfxo_crystal(d, _):
 def hfxo_load(d, lim):
     values = [sum(d.farads(nrf(d, n)).values()) * 1e12 for n in ("XC1", "XC2")]
     if values == [0, 0]:
-        return "yes", "no external capacitors"
+        return ("yes", "no external capacitors") if d.chip["crystal_capacitors_inside"] else ("no", f"no capacitors, and the {d.chip_name} has none inside")
     if abs(values[0] - values[1]) > 0.1 * max(values):
         return "no", f"unequal: {values[0]:g} and {values[1]:g} pF"
     ref = crystal(d, "XC1", "XC2")
@@ -420,10 +468,10 @@ def hfxo_layout(d, lim):
         return "no", "no crystal between XC1 and XC2"
     nets = [nrf(d, "XC1"), nrf(d, "XC2")]
     pads = [d.pad(ref, n) for n in nets]
-    far = max(d.nearest([p], d.at[d.mcu, AQFN[n]]) for p, n in zip(pads, ("XC1", "XC2")))
+    far = max(d.nearest([p], d.at[d.mcu, d.chip["pins"][n]]) for p, n in zip(pads, ("XC1", "XC2")))
     own = [d.copper(n, pads[0]["side"]) for n in nets]
     faults = []
-    if pads[0]["side"] != d.at[d.mcu, AQFN["XC1"]][0]["side"] or any(c.intersects(Point(x, y)) for c in own for x, y, _ in d.board.holes):
+    if pads[0]["side"] != d.at[d.mcu, d.chip["pins"]["XC1"]][0]["side"] or any(c.intersects(Point(x, y)) for c in own for x, y, _ in d.board.holes):
         faults.append("changes layer")
     body = MultiPoint([(p["x"], p["y"]) for p in d.pads if p["ref"] == ref]).envelope.buffer(0.01)
     side = pads[0]["side"]
@@ -447,80 +495,99 @@ def lfxo(d, _):
 
 
 def matching(d: Design) -> dict:
-    """The first capacitor, inductor and last place, and the RF line's net."""
-    first_net = nrf(d, "ANT")
-    first = next((r for r, o in d.across(first_net, "C") if o == d.ground), None)
-    coil, line = next(((r, o) for r, o in d.across(first_net, "L") if o != d.ground), (None, None))
-    last = next((r for r, o in d.across(line, "C", fitted=False) if o == d.ground), None) if line else None
-    return {"first": first, "coil": coil, "last": last, "ant": first_net, "line": line}
+    """The matching parts from ANT outwards (None where one is missing), and the nets from ANT to the RF line."""
+    kinds = [k for k, *_ in d.chip["match"] or [("C",), ("L",), ("C",)]]
+    parts, nets = [], [nrf(d, "ANT")]
+    for i, kind in enumerate(kinds):
+        if kind == "C":  # the last place may be empty
+            parts.append(next((r for r, o in d.across(nets[-1], "C", fitted=i < len(kinds) - 1) if o == d.ground), None))
+            continue
+        coil, beyond = next(((r, o) for r, o in d.across(nets[-1], "L") if o not in (d.ground, *nets)), (None, None))
+        parts.append(coil)
+        if not coil:
+            return {"parts": parts + [None] * (len(kinds) - i - 1), "kinds": kinds, "nets": nets, "complete": False}
+        nets.append(beyond)
+    needed = parts if d.chip["match"] else parts[:-1]
+    return {"parts": parts, "kinds": kinds, "nets": nets, "complete": None not in needed}
 
 
 @check("rf_match")
 def rf_match(d, lim):
     m = matching(d)
-    if not m["first"] or not m["coil"]:
-        return "no", f"first capacitor {m['first'] or 'missing'}, series inductor {m['coil'] or 'missing'}"
-    c, coil = (d.value(m["first"]) or 0) * 1e12, (d.value(m["coil"]) or 0) * 1e9
-    last = (d.value(m["last"]) or 0) * 1e12 if m["last"] and d.fitted(m["last"]) else 0
-    slack = 1e-6
-    good = lim["c_min_pf"] - slack <= c <= lim["c_max_pf"] + slack and lim["l_min_nh"] - slack <= coil <= lim["l_max_nh"] + slack
-    return "yes" if good and m["last"] and last <= lim["last_max_pf"] + slack else "partial", (
-        f"{m['first']} {c:g} pF, {m['coil']} {coil:g} nH, last place {m['last'] or 'missing'}" + (f" with {last:g} pF" if last else ""))
+    listed = ", ".join(r or f"{'capacitor' if k == 'C' else 'inductor'} missing" for r, k in zip(m["parts"], m["kinds"]))
+    if not m["complete"]:
+        return "no", f"from ANT: {listed}"
+    limits = d.chip["match"] or [("C", lim["c_min_pf"], lim["c_max_pf"]), ("L", lim["l_min_nh"], lim["l_max_nh"]), ("C", 0, lim["last_max_pf"])]
+    values = [(d.value(r) or 0) * (1e12 if k == "C" else 1e9) if r and d.fitted(r) else 0 for r, k in zip(m["parts"], m["kinds"])]
+    good = all(low - 1e-6 <= v <= high + 1e-6 for v, (_, low, high) in zip(values, limits))
+    return "yes" if good and None not in m["parts"] else "partial", f"from ANT: {listed}, with " + ", ".join(
+        f"{v:g} {'pF' if k == 'C' else 'nH'}" for v, k in zip(values, m["kinds"]))
 
 
 @check("rf_match_ground")
 def rf_match_ground(d, lim):
-    first = matching(d)["first"]
+    name = d.chip["match_ground"]
+    if not name:
+        return "n/a", f"Nordic asks for no such pin on the {d.chip_name}"
+    first = matching(d)["parts"][0]
     if not first:
         return "no", "no first capacitor"
-    end, j31 = d.pad(first, d.ground), d.at[d.mcu, "J31"]
+    end, j31 = d.pad(first, d.ground), d.at[d.mcu, name]
     here = Point(end["x"], end["y"])
     piece = next((p for p in d.board.copper[end["side"]] if p.intersects(here)), None)
     if not j31 or piece is None or not piece.intersects(Point(j31[0]["x"], j31[0]["y"])) or j31[0]["net"] != d.ground:
-        return "no", f"{first}'s ground doesn't join J31 on the chip's layer"
+        return "no", f"{first}'s ground doesn't join {name} on the chip's layer"
     rest = piece.difference(die_box(d).buffer(0.05)).difference(Point(j31[0]["x"], j31[0]["y"]).buffer(0.3))
     local = next((p for p in getattr(rest, "geoms", [rest]) if p.intersects(here)), None)
     if local is None:
-        return LEFT, "the copper at J31 couldn't be separated"
+        return LEFT, f"the copper at {name} couldn't be separated"
     vias = sum(local.intersects(Point(x, y)) for x, y, _ in d.board.holes)
-    return "partial" if vias or local.area > lim["local_mm2"] else "yes", f"{first} joins J31; its local copper is {local.area:.1f} mm2 with {vias} vias"
+    return "partial" if vias or local.area > lim["local_mm2"] else "yes", f"{first} joins {name}; its local copper is {local.area:.1f} mm2 with {vias} vias"
 
 
 @check("rf_match_layout")
 def rf_match_layout(d, lim):
     m = matching(d)
-    if not m["first"] or not m["coil"]:
+    if not m["complete"]:
         return "no", "the matching network isn't complete"
-    c, a, b = d.pad(m["first"], m["ant"]), d.pad(m["coil"], m["ant"]), d.pad(m["coil"], m["line"])
-    steps = [d.nearest([c], d.at[d.mcu, AQFN["ANT"]]), d.nearest([a], [c])]
-    if m["last"]:
-        steps.append(d.nearest([b], [d.pad(m["last"], m["line"])]))
-    near = LineString([(p["x"], p["y"]) for p in (c, a, b, *([d.pad(m["last"], m["line"])] if m["last"] else []))]).buffer(0.5)
-    vias = [1 for x, y, _ in d.board.holes for n in (m["ant"], m["line"]) if d.copper(n, c["side"]).intersects(Point(x, y)) and near.contains(Point(x, y))]
-    found = "steps of " + ", ".join(f"{s:.1f}" for s in steps) + f" mm, {len(vias)} vias" + ("" if m["last"] else ", no last place")
-    if vias or len({p["side"] for p in (c, a, d.at[d.mcu, AQFN["ANT"]][0])}) > 1:
+    chip = d.at[d.mcu, d.chip["pins"]["ANT"]]
+    pads, steps, at, last = [], [], chip, 0
+    for ref, kind in zip(m["parts"], m["kinds"]):
+        if ref:
+            near = d.pad(ref, m["nets"][last])
+            steps.append(d.nearest([near], at))
+            last += kind == "L"
+            at = [d.pad(ref, m["nets"][last])]
+            pads += [near, *at]
+    near = LineString([(p["x"], p["y"]) for p in pads]).buffer(0.5)
+    vias = [1 for x, y, _ in d.board.holes for n in m["nets"] if d.copper(n, pads[0]["side"]).intersects(Point(x, y)) and near.contains(Point(x, y))]
+    whole = None not in m["parts"]
+    found = "steps of " + ", ".join(f"{s:.1f}" for s in steps) + f" mm, {len(vias)} vias" + ("" if whole else ", no last place")
+    if vias or len({p["side"] for p in (*pads, chip[0])}) > 1:
         return "no", found
-    return next((level for level in ("yes", "partial") if max(steps) <= lim[f"{level}_mm"] and (level == "partial" or m["last"])), "no"), found
+    return next((level for level in ("yes", "partial") if max(steps) <= lim[f"{level}_mm"] and (level == "partial" or whole)), "no"), found
 
 
 def rf_nets(d: Design) -> list[str]:
-    """From ANT through series parts to the first switch."""
-    line = matching(d)["line"]
-    path, queue = [nrf(d, "ANT")], [[line]] if line else []
+    """The RF line: from the end of the matching network through series parts to the first switch."""
+    m = matching(d)
+    if not m["complete"]:
+        return []
+    queue = [[m["nets"][-1]]]
     while queue:
         nets = queue.pop(0)
         if d.ends(nets[-1]) & d.switches:
-            return path + nets
-        queue += [nets + [o] for _, o in d.across(nets[-1], "C R L") if o not in (d.ground, *nets, *path)]
-    return path + ([line] if line else [])
+            return nets
+        queue += [nets + [o] for _, o in d.across(nets[-1], "C R L") if o not in (d.ground, *nets, *m["nets"])]
+    return m["nets"][-1:]
 
 
 @check("rf_clear_below")
 def rf_clear_below(d, _):
-    nets = rf_nets(d)
-    if len(nets) < 2:
+    if not rf_nets(d):
         return "no", "no RF line from ANT"
-    side = d.at[d.mcu, AQFN["ANT"]][0]["side"]
+    nets = [*matching(d)["nets"][:-1], *rf_nets(d)]
+    side = d.at[d.mcu, d.chip["pins"]["ANT"]][0]["side"]
     path = unary_union([d.copper(n, side) for n in nets])
     parts = [r for n in nets for r, _ in d.across(n, "C L R", fitted=False)]
     path = path.union(unary_union([LineString([(p["x"], p["y"]) for p in d.pads if p["ref"] == r]).buffer(0.2) for r in set(parts)]))
@@ -584,6 +651,7 @@ def follow(d: Design, lines: list[tuple], lim: dict, necks: list[dict]) -> dict:
     lengths = collections.Counter()
     ohms, bare, vias = [], 0, []
     holes = d.ground_holes()
+    drawn = {n: unary_union([LineString([t[1:3], t[3:5]]).buffer(t[5] / 2) for t in lines if t[0] == n]) for n in ("top", "bottom")}
     for layer, x1, y1, x2, y2, width in lines:
         length = math.dist((x1, y1), (x2, y2))
         if length < 0.05:
@@ -599,6 +667,8 @@ def follow(d: Design, lines: list[tuple], lim: dict, necks: list[dict]) -> dict:
             gaps = []
             for sign in (1, -1):
                 ray = LineString([(x, y), (x - sign * uy * (width / 2 + 3), y + sign * ux * (width / 2 + 3))])
+                if drawn[layer].covers(LineString([(x, y), (x - sign * uy * (width / 2 + 0.1), y + sign * ux * (width / 2 + 0.1))])):
+                    continue  # a bend: the line itself is on this side, so judge by the other
                 # A shorted stub makes the line and ground one piece of copper, so look for the first gap along the ray.
                 edge = width / 2
                 for start, end in sorted(tuple(sorted(Point(x, y).distance(Point(c)) for c in (p.coords[0], p.coords[-1]))) for p in parts_of(ray.intersection(ground))):
@@ -608,13 +678,14 @@ def follow(d: Design, lines: list[tuple], lim: dict, necks: list[dict]) -> dict:
                     edge = max(edge, end)
                 else:
                     gaps.append(3.0)
+            gaps = gaps or [3.0]
             depth = next((heights[n] for n in d.below(layer) if n in heights and d.copper(d.ground, n).buffer(0.6).buffer(-0.6).contains(Point(x, y))), None)
             weight = length / count
             lengths["all"] += weight
             if depth is None:
                 bare += weight
                 continue
-            ohms.append((sum(impedance(width, gap, *depth) for gap in gaps) / 2, weight))
+            ohms.append((sum(impedance(width, gap, *depth) for gap in gaps) / len(gaps), weight))
             side = max(gaps) < 3.0
             near = [min((math.dist(h, (x, y)) for h in holes if ((h[0] - x) * -uy + (h[1] - y) * ux) * sign > 0), default=99) for sign in (1, -1)]
             vias.append((side and max(near) <= lim.get("via_mm", 5) / math.sqrt(2), weight))
@@ -645,20 +716,21 @@ def judge_line(d: Design, lines: list[tuple], lim: dict, guarded: bool, necks: l
 @check("rf_line")
 def rf_line(d, lim):
     nets = rf_nets(d)
-    return judge_line(d, tracks_of(d, nets[1:]), lim, True) if len(nets) > 1 else ("no", "no RF line from ANT")
+    parts = {r for n in nets for r, _ in d.across(n, fitted=False)} | d.switches
+    return judge_line(d, tracks_of(d, nets), lim, True, [p for p in d.pads if p["ref"] in parts and p["net"] in nets]) if nets else ("no", "no RF line from ANT")
 
 
 def die_box(d: Design):
     """The die pad, taken to end just inside the inner row of pins."""
     pads = [p for p in d.pads if p["ref"] == d.mcu]
-    centre = next(p for p in pads if p["pin"] in DIE_PAD)
-    half = min(max(abs(p["x"] - centre["x"]), abs(p["y"] - centre["y"])) for p in pads if re.match(r"[A-Z]+\d+$", p["pin"])) - 0.35
+    centre = next(p for p in pads if p["pin"] in d.chip["die_pad"])
+    half = min(max(abs(p["x"] - centre["x"]), abs(p["y"] - centre["y"])) for p in pads if p["pin"] not in d.chip["die_pad"]) - 0.35
     return box(centre["x"] - half, centre["y"] - half, centre["x"] + half, centre["y"] + half)
 
 
 @check("die_pad_vias")
 def die_pad_vias(d, lim):
-    pad = next((p for p in d.pads if p["ref"] == d.mcu and p["pin"] in DIE_PAD), None)
+    pad = next((p for p in d.pads if p["ref"] == d.mcu and p["pin"] in d.chip["die_pad"]), None)
     if not pad or pad["net"] != d.ground:
         return "no", "the die pad isn't on ground"
     count = sum(die_box(d).contains(Point(h)) for h in d.ground_holes())
@@ -667,14 +739,16 @@ def die_pad_vias(d, lim):
 
 @check("nc_pins")
 def nc_pins(d, lim):
-    loose = [p for p in TO_GROUND if d.of[d.mcu].get(p) != d.ground]
+    if not d.chip["to_ground"]:
+        return "n/a", f"the {d.chip_name} has no such pins"
+    loose = [p for p in d.chip["to_ground"] if d.of[d.mcu].get(p) != d.ground]
     return "yes" if not loose else "partial" if len(loose) <= lim["partial_missing"] else "no", f"not on ground: {', '.join(loose) or 'none'}"
 
 
 @check("ground_plane")
 def ground_plane(d, lim):
     m, refs = matching(d), {d.mcu, crystal(d, "XC1", "XC2")}
-    refs |= {m["first"], m["coil"], m["last"]} | {r for n in (*DEC_VALUES, "VDDH") for r in d.caps(nrf(d, n))}
+    refs |= set(m["parts"]) | {r for names, _ in dec_groups(d) for n in (*names, "VDDH") for r in d.caps(nrf(d, n))}
     area = MultiPoint([(p["x"], p["y"]) for p in d.pads if p["ref"] in refs]).envelope
     best, plane = 0.0, None
     for layer in d.layers():
@@ -685,7 +759,7 @@ def ground_plane(d, lim):
         if not tracks and cover > best:
             best, plane = cover, layer
     if best < lim["cover_percent"] / 100:
-        return "no", f"no layer without tracks has ground over more than {best:.0%} of the area"
+        return "no", f"ground without tracks covers at most {best:.0%} of the area" if best else "tracks cross the area on every layer"
     holes = MultiPoint(d.ground_holes())
     x0, y0, x1, y1 = d.board.outline.bounds
     copper, points = [d.copper(d.ground, n) for n in d.layers()], []
@@ -736,11 +810,11 @@ def antenna_control(d, lim):
         return "no", "no chip drives the antenna switches"
     others = {n: r for n, r in lines.items() if d.mcu not in r}
     if others:
-        return "no", "not driven by the nRF5340: " + ", ".join(f"{n} ({', '.join(sorted(r))})" for n, r in sorted(others.items()))
+        return "no", f"not driven by the {d.chip_name}: " + ", ".join(f"{n} ({', '.join(sorted(r))})" for n, r in sorted(others.items()))
     gpio = set()
     for net in lines:
         nets = {net} | {o for _, o in d.across(net, "R")}
-        gpio |= {p for p, n in d.of[d.mcu].items() if n in nets and p in AQFN_GPIO}
+        gpio |= {p for p, n in d.of[d.mcu].items() if n in nets and p in d.chip["gpio"]}
     shared = sorted(r for rs in lines.values() for r in rs - {d.mcu})
     if shared:
         return LEFT, f"{', '.join(set(shared))} shares these lines: can it drive them?"
@@ -793,7 +867,7 @@ def wifi_enable(d, lim):
     if not net or (up is None and net != rail):
         drivers = [r for r in d.ends(net, d.wifi) if r == d.mcu] if net else []
         resistor = any(d.kind(r) == "R" for r in d.ends(net)) if net else False
-        return "partial" if drivers and resistor else "no", "no pull-up on EN" + (", but the nRF5340 drives it" if drivers else "")
+        return "partial" if drivers and resistor else "no", "no pull-up on EN" + (", but the radio chip drives it" if drivers else "")
     if up is None:
         return "partial", "EN is tied straight to 3.3 V, with no delay"
     delay = up * total * 1e3
@@ -828,7 +902,7 @@ def wifi_programming(d, _):
         return "yes", "U0TXD and U0RXD reach a connector"
     if all(d.mcu in s for s in reach):
         ready = all(esp(d, n) and d.mcu in d.ends(esp(d, n)) for n in ("IO9", "EN"))
-        return "yes" if ready else "partial", "U0TXD and U0RXD reach the nRF5340" + ("" if ready else ", but not GPIO9 and EN")
+        return "yes" if ready else "partial", "U0TXD and U0RXD reach the radio chip" + ("" if ready else ", but not GPIO9 and EN")
     if all(any(d.kind(r) == "TP" for r in s) for s in reach):
         return LEFT, "U0TXD and U0RXD are only on test points: are they labelled?"
     return "no", "no way to program the ESP32-C3"
@@ -967,9 +1041,9 @@ def vna_link(d, lim):
     if not vna or vna not in d.of:
         return "no", "no VNA connector"
     centre = next((n for n in d.of[vna].values() if n and n != d.ground), "")
-    ant = nrf(d, "ANT") if d.mcu and "5340" in d.text(d.mcu) else ""
+    ant = nrf(d, "ANT") if d.chip else ""
     if not ant:
-        return LEFT, "the radio isn't an nRF5340, so trace this by hand"
+        return LEFT, "the radio chip isn't in this script's table, so trace this by hand"
 
     def paths(start):
         queue, found = [([start], [])], []
@@ -983,7 +1057,7 @@ def vna_link(d, lim):
     radio, port = paths(ant), paths(centre)
     if not radio or not port:
         return "no", f"no path from the {'radio' if not radio else 'VNA connector'} to the switches"
-    own = [[r for r in a[1] if r not in b[1] and d.kind(r) in ("R", "C", "JP", "SB")] for a, b in ((radio, port), (port, radio))]
+    own = [[r for r in a[1] if r not in b[1] and d.kind(r) in ("R", "C", "L", "JP", "SB")] for a, b in ((radio, port), (port, radio))]
     if not all(own):
         return "no", f"no separate link for {'the radio' if not own[0] else 'the VNA connector'}"
     if all(d.fitted(r) for side in own for r in side):
@@ -1016,7 +1090,6 @@ def manual_select(d, _):
 
 def answer(design: Design, checklists: dict[str, dict], skip: set[str] = frozenset()) -> dict[str, dict]:
     """{kind: {"items": [...], "left": {...}}}: settled answers, and measurements for what is left to reviewers."""
-    is_nrf = "5340" in design.text(design.mcu) and AQFN["VDDH"] in design.of[design.mcu]
     results = {}
     for kind, checklist in checklists.items():
         items, left = [], {}
@@ -1024,15 +1097,15 @@ def answer(design: Design, checklists: dict[str, dict], skip: set[str] = frozens
             name = item["id"]
             if name in skip or kind in skip:
                 given = "n/a", "not part of this board's brief"
-            elif kind == "nrf5340" and not is_nrf:
-                given = LEFT, "no aQFN94 nRF5340 found, so trace its pins by hand"
+            elif kind == "nrf5340" and not design.chip:
+                given = LEFT, f"no chip with known pins found ({', '.join(CHIPS)}), so trace this by hand"
             elif name.startswith("wifi_") and name in CHECKS and not (design.wifi and module(design)):
                 given = LEFT, "not a module whose pins this script knows"
             elif name not in CHECKS:
                 given = LEFT, "needs a datasheet or a judgement"
             else:
                 try:
-                    given = CHECKS[name](design, item.get("limits", {}))
+                    given = CHECKS[name](design, item.get("limits", {}) | design.chip.get("limits", {}).get(name, {}))
                 except Exception as exc:  # leave it to a person rather than mark a board down for our fault
                     given = LEFT, f"the check failed: {type(exc).__name__}: {exc}"
             if given[0] == LEFT:

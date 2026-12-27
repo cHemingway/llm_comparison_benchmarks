@@ -40,10 +40,17 @@ What it has been tried on:
 
 - A made-up nRF5340 board that passes everything, and copies with one known fault each (`fixtures/review_board.py`). Every fault is
   caught, and each scripted item has at least one. The board only exercises the checks: it isn't a design to build.
-- Two real boards from an older brief, one with an nRF52833 and one with an ESP32-S3. They only exercise the system checklist.
+- Two real boards from an older brief. One has an nRF52833, so it exercises the chip checks too. The other has an ESP32-S3 and
+  exercises only the system checklist.
 - No finished nRF5340 board yet, so expect to correct the nRF5340 checks when the first one arrives.
 
-It assumes an aQFN94 nRF5340, an ESP32-C3-WROOM-02 or MINI-1 module, and RF lines drawn as tracks. Anything else goes to the reviewers.
+**Chips.** The chip checks work for the nRF5340 (aQFN94) and nRF52833 (QFN40). Pins, capacitors, matching parts and any different limits are
+in the `CHIPS` table, so another nRF52 or nRF53 needs an entry there and no new checks. 20 of the 22 items carry over to the
+nRF52833: the other two are about nRF5340 pins. The wording in `checklist-nrf5340.json`, which reviewers read, still names the nRF5340's pins
+and values. For the nRF52833, the net of each capacitor and the order of the matching parts are our reading of Nordic's parts list,
+and the die pad's 9 vias are our number.
+
+It also assumes an ESP32-C3-WROOM-02 or MINI-1 module, and RF lines drawn as tracks. Anything else goes to the reviewers.
 If `feed` in `array.json` is beside the switch, the feed line counts as part of the antenna and `feed_lines` also goes to them.
 
 ## The fields

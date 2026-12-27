@@ -77,7 +77,7 @@ def test_high_voltage_mode_with_the_esp32_on_the_chips_output():
 
 def test_a_board_with_another_chip_is_left_to_reviewers_unless_skipped():
     spec = review_board.good()
-    spec.parts["U1"][0] = "nRF52833"
+    spec.parts["U1"][0] = "ESP32-S3"
     design = spec.design()
     assert not check_design.answer(design, LISTS)["nrf5340"]["items"]
     assert {i["answer"] for i in check_design.answer(design, LISTS, {"nrf5340"})["nrf5340"]["items"]} == {"n/a"}
@@ -87,3 +87,46 @@ def test_changing_a_limit_in_the_checklist_changes_the_answer():
     design = review_board.good().design()
     strict = {"nrf5340": {"items": [dict(i, limits={**i["limits"], "yes": 40, "partial": 20}) for i in LISTS["nrf5340"]["items"] if i["id"] == "die_pad_vias"]}}
     assert check_design.answer(design, strict)["nrf5340"]["items"][0]["answer"] == "no"
+
+
+def test_chip_table_is_complete():
+    keys = {"vdd", "pins", "gpio", "die_pad", "to_ground", "match_ground", "dec", "optional", "dcdc", "crystal_capacitors_inside", "match", "limits"}
+    for chip in check_design.CHIPS.values():
+        assert set(chip) == keys
+        assert {n for names, _ in chip["dec"] for n in names} | set(chip["dcdc"]) <= set(chip["pins"])
+        for item, limits in chip["limits"].items():
+            assert set(limits) <= set(next(i for i in LISTS["nrf5340"]["items"] if i["id"] == item)["limits"])
+
+
+def nrf52833(**changed) -> check_design.Design:
+    """The chip and the parts that hang on its pins, with no copper."""
+    pins = {str(n): "" for n in range(1, 41)} | dict.fromkeys(("8", "9", "18", "30", "40"), "3V0") | dict.fromkeys(("25", "37", "41"), "GND")
+    pins |= {"1": "DEC1", "27": "DEC3", "26": "DEC4", "38": "DEC4", "39": "DCC", "28": "XC1", "29": "XC2", "24": "ANT"}
+    pins |= changed.pop("pins", {})
+    parts = {"C1": ("100nF", "DEC1", "GND"), "C2": ("100pF", "DEC3", "GND"), "C3": ("1uF", "DEC4", "GND"), "L3": ("10uH", "DCC", "MID"), "L4": ("15nH", "MID", "DEC4"),
+             "C4": ("1.0pF", "ANT", "GND"), "L1": ("4.7nH", "ANT", "M1"), "C5": ("1.2pF", "M1", "GND"), "L2": ("2.2nH", "M1", "RF"),
+             "Y1": ("32MHz 8pF", "XC1", "XC2"), "C6": ("12pF", "XC1", "GND"), "C7": ("12pF", "XC2", "GND")} | changed
+    parts = {ref: p for ref, p in parts.items() if p}
+    pads = [{"ref": "U1", "pin": p, "net": n, "x": 0, "y": 0, "side": "top"} for p, n in pins.items()]
+    pads += [{"ref": ref, "pin": str(i), "net": n, "x": 0, "y": 0, "side": "top"} for ref, p in parts.items() for i, n in enumerate(p[1:], 1)]
+    bom = {ref: {"ref": ref, "value": p[0]} for ref, p in parts.items()} | {"U1": {"ref": "U1", "value": "nRF52833-QDAA"}}
+    return check_design.Design(pads, bom, {"mcu": "U1"})
+
+
+@pytest.mark.parametrize("item, changed, expected", [
+    ("dec_pins", {}, "yes"), ("dec_pins", {"C1": None}, "no"), ("dec_pins", {"C2": ("100nF", "DEC3", "GND")}, "partial"),
+    ("dec_pins", {"pins": {"26": "DEC6"}}, "no"), ("dec_pins", {"pins": {"10": "VBUS"}}, "no"),
+    ("dcdc", {}, "yes"), ("dcdc", {"L4": ("15nH", "MID", "3V0")}, "no"), ("dcdc", {"L3": ("1uH", "DCC", "MID")}, "partial"),
+    ("hfxo_load", {}, "yes"), ("hfxo_load", {"C6": None, "C7": None}, "no"),
+    ("rf_match", {}, "yes"), ("rf_match", {"L2": None}, "no"), ("rf_match", {"C5": None}, "no"), ("rf_match", {"L1": ("10nH", "ANT", "M1")}, "partial"),
+    ("supply_mode", {}, "yes"), ("supply_mode", {"pins": {"18": ""}}, "no"),
+])
+def test_nrf52833(item, changed, expected):
+    one = {"nrf5340": {"items": [i for i in LISTS["nrf5340"]["items"] if i["id"] == item]}}
+    result = check_design.answer(nrf52833(**changed), one)["nrf5340"]
+    assert [i["answer"] for i in result["items"]] == [expected], result
+
+
+def test_a_chip_beside_the_crystal_pins_is_not_a_crystal():
+    design = nrf52833(U2=("ESP32-C3-MINI-1", "XL1", "XL2"), pins={"2": "XL1", "3": "XL2"})
+    assert check_design.crystal(design, "XL1", "XL2") is None
