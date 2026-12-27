@@ -8,6 +8,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
+import pytest
 from shapely.geometry import Point, box
 from shapely.ops import unary_union
 from shapely.strtree import STRtree
@@ -103,6 +104,29 @@ def test_part_missing_from_the_bom_is_not_fitted(monkeypatch):
     assert np.allclose(open_[:, 1, 0], 0) and np.all(np.abs(fitted[:, 1, 0]) > 0.01)
 
 
+def test_fine_lines_only_where_the_antenna_is_fine():
+    strip, ground = box(0, 0, 40, 1.5), box(0, 1.8, 40, 5)
+    along, across = em.fine_lines([strip], [strip, ground])
+    assert not along and any(abs(y - 1.65) < 0.01 for y, _ in across)  # one in the middle of the gap
+    assert em.fine_lines([box(0, 0, 40, 30)], [box(0, 0, 40, 30), box(0, 40, 40, 50)]) == ([], [])
+
+
+def test_grounded_antenna_stops_at_its_ground():
+    # A strip whose far end goes through a hole to the plane, where it meets the board's other ground.
+    nodes = [("top", box(0, 0, 30, 1.5)), ("bottom", box(-5, -5, 60, 20)), ("top", box(40, 0, 50, 10))]
+    board = SimpleNamespace(nodes=nodes, group=[0, 0, 0], holes=[(29, 0.7, 0.3), (45, 5, 0.3)],
+                            tree=STRtree([p for _, p in nodes]))
+    assert em.own_pieces(board, [{"x": 1, "y": 0.7, "side": "top"}], [0], [1]) == {0}
+
+
+def test_mesh_keeps_a_gap_open():
+    pytest.importorskip("CSXCAD")
+    strip, ground = box(0, 0, 40, 1.5), box(0, 1.8, 40, 10)
+    lines = [0.0, 40.0], [0.0, 1.4, 10.0]
+    assert em.open_gaps([strip], [strip, ground], lines)
+    assert any(1.5 < y < 1.8 for y in em.full_mesh(lines[1], em.CELL))
+
+
 def test_hole_feeds_the_patch_through_the_plane():
     plane = box(0, 0, 50, 50).difference(Point(20, 20).buffer(0.6))
     nodes = [("top", box(19.8, 19.8, 30, 20.2)), ("inner1", plane), ("bottom", box(10, 10, 40, 40))]
@@ -110,7 +134,7 @@ def test_hole_feeds_the_patch_through_the_plane():
                             copper={"top": 0, "inner1": 0, "bottom": 0})
     assert em.on_hole(board, 20, 20) and not em.on_hole(board, 25, 20)
     layers = em.probe_layers(board, 0, 20, 20, {"top": 0, "inner1": -0.2, "bottom": -1.5})
-    assert layers == ("bottom", "inner1", False)
-    copper = em.kept_copper(board, {0}, [(0, 20, 20, *layers)])
+    assert layers == ("bottom", "inner1", 1)
+    copper = em.kept_copper(board, {0, 2}, [(0, 20, 20, *layers)])
     # The port takes the place of the hole: no track above, and no clearance left in the plane.
     assert not copper["top"] and unary_union(copper["inner1"]).contains(Point(20, 20))

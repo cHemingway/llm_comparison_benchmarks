@@ -54,10 +54,10 @@ def main(output: Path, saved: Path | None = None) -> dict:
                                              fields["frequencies"]) for a in antennas])
     places = np.array([[a["x_mm"], a["y_mm"]] for a in antennas]) - fields["centre"]
     result = angles.score_angles(fields, circuits, places, order, facing, [a.get("group", "") for a in antennas])
-    # An antenna that takes in almost nothing is either faulty or too finely drawn for the mesh, so a person should
-    # look before the score is used.
+    # An antenna that takes in almost nothing is probably faulty, but a person should look before the score is used.
+    # The same goes for a board whose gaps the mesh couldn't keep open.
     reflected = np.abs(np.einsum("fii->fi", fields["s"])).min(axis=0)
-    result["check_by_hand"] = [n for n, r in zip(names, reflected) if r > 0.9]
+    result["check_by_hand"] = [n for n, r in zip(names, reflected) if r > 0.9 or fields.get("unresolved", False)]
     return result
 
 

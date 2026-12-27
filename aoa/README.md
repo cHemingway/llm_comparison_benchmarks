@@ -33,35 +33,40 @@ The score is the mean error, counting any error above 30 degrees as 30. A mean o
 
 | Board | Mean error, degrees | Dead antennas | Marks |
 | --- | --- | --- | --- |
-| Middle antenna shorted to ground | 4.7 | 1 | 0.36 |
+| Middle antenna shorted to ground | 4.9 | 1 | 0.36 |
 | Circularly polarised patches, 50 mm apart | 4.9 | 0 | 0.71 |
 | Three feeds 5 to 9 mm too long | 6.1 | 0 | 0.62 |
-| Linearly polarised patches, all the same way round | 7.6 | 0 | 0.52 |
-| Linear patches, every other one turned by 90 degrees, in two groups | 9.5 | 0 | 0.39 |
+| Linearly polarised patches, all the same way round | 7.7 | 0 | 0.51 |
+| Linear patches, every other one turned by 90 degrees, in two groups | 9.4 | 0 | 0.39 |
 | Patches 9.5% too large | 10.5 | 0 | 0.32 |
 | Two antennas declared in each other's place | 15.1 | 0 | 0.00 |
-| 2 x 2 antennas, 100 mm apart | 19.1 | 0 | 0.00 |
-| Ground plane missing under two thirds of the board | 22.3 | 6 | 0.00 |
+| 2 x 2 antennas, 100 mm apart | 19.2 | 0 | 0.00 |
+| Ground plane missing under two thirds of the board | 22.2 | 6 | 0.00 |
 
 The shorted antenna shows why angle error isn't enough: the other eight still find the direction. So an antenna more
 than 10 dB weaker than the array's best one counts as dead, and any dead antenna halves the marks. The boards with
 unequal feeds and swapped antennas reuse the good board's simulation, as only their feeds or `array.json` differ.
-One board takes 5 to 7 minutes on 4 cores.
+One board takes 2 to 4 minutes on 4 cores.
 
 ### Earlier receivers
 
 Two boards from [llm-ble-aoa-locator](https://github.com/cHemingway/llm-ble-aoa-locator) were converted to the brief's
 format by hand. They were designed to a different brief, so this tests the scorer and doesn't compare the models.
 
-| Board | This scorer | The board's own published simulation, through the same estimator |
-| --- | --- | --- |
-| astra6.3 | 7.3 | 7.4 |
-| opus5.5 | failed | 6.8 |
+| Board | This scorer | The board's own published simulation, through the same estimator | Time on 4 cores |
+| --- | --- | --- | --- |
+| astra6.3 | 7.3 | 7.4 | 2 minutes |
+| opus5.5 | 24.2, with 5 of 8 antennas dead | 6.8 | 31 minutes |
 
-The opus5.5 board matches its patches with a stub and coplanar lines that have 0.3 mm gaps, on the antenna's own net.
-The mesh closes those gaps, so the one antenna that was run reflects everything. The brief now says where to put the
-feed pad and that such matching isn't seen, and `check_by_hand` in the result lists antennas that look like this. A
-board with that much fine copper also takes about 9 minutes an antenna using all 4 cores.
+The opus5.5 board matches its patches with a stub and coplanar lines that have 0.3 mm gaps. The mesh puts fine lines
+across such gaps only. For one antenna the result settled as the mesh got finer: cells of 2, 1.4 and 1 mm put the best
+match at 2.22, 2.25 and 2.25 GHz.
+
+The disagreement comes from the board. In its own simulation the end of each stub runs into solid ground. In the
+Gerbers the ground beside seven of the eight stubs stops about 2 mm short, so the stub is 1.4 mm longer and is grounded
+by one via. Those seven are tuned to about 2.25 GHz. The eighth, E, does reach the ground and is matched at 2.44 GHz.
+Two checks support this: the board's own model of one antenna, run through this scorer's mesh, is matched at 2.45 GHz,
+and so is the finished board's antenna once the end of its stub is joined to ground.
 
 ### How the cost is worked out
 
@@ -81,7 +86,7 @@ under `library_unknown` in `cost.json`.
 ## Limits
 
 - Nothing has been compared with a measured board.
-- Gaps under about 1 mm in an antenna's own copper aren't resolved, nor are stubs between the feed pad and switch.
+- Gaps under 0.15 mm in an antenna's own copper aren't resolved. Stubs between the feed pad and switch aren't seen.
 - Feed tracks are taken to be 50 ohm. Their length counts, but their width and any coupling between them don't.
 - The antenna switches are perfect 50 ohm, with no loss or leakage.
 - There are no reflections from walls, which usually limit accuracy indoors.
