@@ -87,5 +87,6 @@ measurements are for the RP2350. The rules hold every number a reviewer needs, s
 ## Before the first run
 
 - Have reviewers answer the items that the script leaves, on a good board and on faulty copies.
-- Rewrite any item on which reviewers disagree. No board has been reviewed with these yet, so their agreement is untested.
+- Rewrite any item on which reviewers disagree. In the first review, of the nRF52833 board, Claude and Codex agreed on 7 of 11 items. Two rules
+  have been cleared up since, and the review hasn't been repeated.
 - Then freeze the files. Changing them afterwards makes scores differ.

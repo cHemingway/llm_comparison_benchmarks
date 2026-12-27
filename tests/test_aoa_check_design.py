@@ -95,7 +95,7 @@ def test_changing_a_limit_in_the_checklist_changes_the_answer():
 
 
 def test_chip_table_is_complete():
-    keys = {"vdd", "pins", "gpio", "die_pad", "to_ground", "match_ground", "dec", "optional", "dcdc", "crystal_capacitors_inside", "match", "limits"}
+    keys = {"vdd", "pins", "gpio", "die_pad", "to_ground", "match_ground", "dec", "optional", "dcdc", "crystal_capacitors_inside", "usb_needed", "match", "limits"}
     for chip in check_design.CHIPS.values():
         assert set(chip) == keys
         assert {n for names, _ in chip["dec"] for n in names} | set(chip["dcdc"]) <= set(chip["pins"])
@@ -178,3 +178,25 @@ def test_logic_families():
     design = check_design.Design([], {n: {"ref": n, "value": n} for n in (
         "74HC238", "SN74LVC1G04DBVR", "NC7SZ08", "74HC595", "74LVC1G74", "MCP23017", "74AHC1G4210", "FPGA", "CD74HC238E", "CD4017BE")}, {})
     assert [check_design.logic(design, n) for n in design.bom] == ["plain", "plain", "plain", "clocked", "clocked", "clocked", "", "", "plain", "clocked"]
+
+
+def test_unused_usb_is_fine_only_where_the_brief_does_not_need_it():
+    one = {"nrf5340": {"items": [i for i in LISTS["nrf5340"]["items"] if i["id"] in ("dec_pins", "usb_supply", "usb_data")]}}
+
+    def found(design):
+        return {i["id"]: i["answer"] for i in check_design.answer(design, one)["nrf5340"]["items"]}
+    assert found(nrf52833(pins={"10": "GND"})) == {"dec_pins": "yes", "usb_supply": "n/a", "usb_data": "n/a"}
+    spec = review_board.good()
+    for name in ("VBUS", "D+", "D-"):
+        spec.parts["U1"][2][check_design.AQFN[name]][0] = ""
+    assert found(spec.design()) == {"dec_pins": "yes", "usb_supply": "no", "usb_data": "no"}
+
+
+def test_kicads_nets_for_open_pins_are_no_nets(tmp_path, monkeypatch):
+    import copper
+    monkeypatch.setattr(copper, "Board", lambda path: type("Empty", (), {})())
+    monkeypatch.setattr(check_design, "read_tracks", lambda path: [])
+    (tmp_path / "netlist.csv").write_text("ref,pin,net,x_mm,y_mm,side\nU5,13,unconnected-(U5-D+-Pad13),0,0,top\nU5,8,3V3,0,0,top\n", encoding="utf-8")
+    (tmp_path / "bom.csv").write_text("ref,value,mpn,lcsc,footprint\nU5,nRF52833,,,\n", encoding="utf-8")
+    (tmp_path / "design.json").write_text('{"mcu": "U5"}', encoding="utf-8")
+    assert check_design.read(tmp_path).of["U5"] == {"13": "", "8": "3V3"}
