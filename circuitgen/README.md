@@ -62,7 +62,7 @@ uv run circuitgen/electrical_checks.py jobs/<name>
 - **Our choices, to challenge first:** any lost digit or polarity bit is fatal, a lost status output isn't, and up to two undriven
   command pins aren't. Copper pieces closer than 0.05 mm count as impossible to make.
 - **Parts it has no pinout for** are listed as not checked and never cap a score, so look at those by hand. The pinouts are in tables
-  at the top of the script.
+  at the top of the script. `PINOUTS.md` lists the source each one was checked against.
 - It writes `electrical.json` beside each result. The report doesn't show it yet.
 
 `break_boards.py` tests it: 43 faults and 6 harmless changes on copies of two saved boards. Run it after changing either set of checks:
