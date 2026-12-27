@@ -30,13 +30,6 @@ def test_script_starts_from_another_folder(script, tmp_path):
     assert done.returncode == 0, done.stderr
 
 
-def test_a_fatal_fault_caps_but_never_raises():
-    assert scoring.cap(0.9, True) == scoring.FATAL_CAP
-    assert scoring.cap(0.9, []) == 0.9
-    assert scoring.cap(0.3, ["a"]) == 0.3
-    assert scoring.cap(None, True) is None
-
-
 def test_weighted_mean():
     assert scoring.weighted_mean([(3, 1.0), (1, 0.0)]) == 0.75
     assert scoring.weighted_mean([]) is None

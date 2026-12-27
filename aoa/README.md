@@ -8,12 +8,18 @@ ESP32-C3 WiFi, USB-C, and a case. Firmware is out of scope. The brief is
 
 | Part | Weight | How | State |
 | --- | --- | --- | --- |
-| Angle error | 50% | openEMS simulation of the Gerbers, then one fixed estimator | working prototype |
-| Design review | 30% | checklists from Nordic's and Espressif's guides, reviewers from at least two vendors | checklists in [pull request 2](https://github.com/cHemingway/llm_comparison_benchmarks/pull/2) |
+| Angle error | 40% | openEMS simulation of the Gerbers, then one fixed estimator | working prototype |
+| Design review | 40% | checklists from Nordic's and Espressif's guides, reviewers from at least two vendors | checklists in [pull request 2](https://github.com/cHemingway/llm_comparison_benchmarks/pull/2) |
 | Unit cost at 5 off | 20% | `cost.py`: one price list for every board, full marks at $25 and none at $40 | working |
 
 `receiver/tests/score.py` also runs basic pass or fail checks. Its reward is the angle marks times the share of
 checks passed. Any dead antenna halves the marks. The rules and marks must be fixed before the first run.
+
+**A board fails, with a total of 0,** if the review confirms a fatal fault or its mean angle error is 15 degrees or more.
+Its three parts are still shown. A fatal fault is confirmed by the checking script or by all the reviewers. `total.py`
+puts the parts together.
+
+With these weights, one degree of angle error is worth about $2 of unit cost.
 
 ### How the angle error is found
 
@@ -122,6 +128,7 @@ All three models (paid, takes hours):
 ```powershell
 harbor run -c aoa/bench.yaml
 uv run aoa/cost.py jobs/<name>
+python aoa/total.py jobs/<name>/<trial>  # after the design review
 ```
 
 To score one board by hand. `SIM_WORKERS` sets how many antennas it simulates at once. The good board took 48 s

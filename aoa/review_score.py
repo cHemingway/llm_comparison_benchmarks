@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from pcb_checks.scoring import NO_POINTS, POINTS, cap, weighted_mean  # noqa: E402
+from pcb_checks.scoring import NO_POINTS, POINTS, weighted_mean  # noqa: E402
 
 
 def load(path: Path) -> dict:
@@ -29,7 +29,8 @@ def load(path: Path) -> dict:
 
 def score(checklist: dict, reviews: list[dict], script: dict | None = None) -> dict:
     """The weighted score, and the items a person must settle before it is final. The script's answers stand:
-    reviewers only need to answer what it left."""
+    reviewers only need to answer what it left. The score leaves out what a fatal fault does, which is to fail the whole
+    board: total.py does that from the fatal list."""
     if not reviews:
         raise ValueError("no reviews")
     settled = {a["id"]: a["answer"] for a in script["items"]} if script else {}
@@ -40,17 +41,17 @@ def score(checklist: dict, reviews: list[dict], script: dict | None = None) -> d
         if bad := [g for g in given if g not in (*POINTS, *NO_POINTS)]:
             raise ValueError(f"{item['id']}: no usable answer ({bad[0]})")
         points = [POINTS[g] for g in given if g in POINTS]
-        # yes against no, n/a against an answer, or nobody could tell
-        if (points and max(points) - min(points) == 1) or ("n/a" in given and set(given) != {"n/a"}) or set(given) == {"unclear"}:
+        sunk = bool(item.get("fatal")) and "no" in given
+        # yes against no, n/a against an answer, nobody could tell, or only some say that a fatal fault is there
+        if (sunk and set(given) != {"no"}) or (points and max(points) - min(points) == 1) or ("n/a" in given and set(given) != {"n/a"}) or set(given) == {"unclear"}:
             settle[item["id"]] = given
         if not points:
             continue
         counted.append((item["weight"], statistics.mean(points)))
-        if item.get("fatal") and max(points) == 0:
+        if sunk and set(given) == {"no"}:
             fatal.append(item["id"])
-    raw = weighted_mean(counted)
-    return {"score": None if raw is None else round(cap(raw, fatal), 3), "before_cap": None if raw is None else round(raw, 3),
-            "fatal": fatal, "settle": settle, "final": not settle}
+    share = weighted_mean(counted)
+    return {"score": None if share is None else round(share, 3), "fatal": fatal, "settle": settle, "final": not settle}
 
 
 def agreement(reviews: list[dict]) -> float | None:

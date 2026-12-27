@@ -1,6 +1,6 @@
 # The AoA receiver's design review
 
-The review is 30% of a board's total. Two checklists each make half of it, so 15% each:
+The review is 40% of a board's total. Two checklists each make half of it, so 20% each:
 
 | Checklist | Covers | Items | Weight | Script settles | Script, then reviewers | Reviewers only |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -15,12 +15,13 @@ The antennas' performance and the board's cost are scored elsewhere, so no item 
    some items allow it.
 2. The script's answers stand. At least two reviewers from different vendors answer every item that it leaves, without seeing each other's answers or which model
    made the board. An item's points are the average of theirs.
-3. **A person settles an item** when one reviewer says yes and another no, when only some say n/a, or when none can tell.
+3. **A person settles an item** when one reviewer says yes and another no, when only some say n/a, when none can tell, or when only some
+   say no to a fatal item.
    The score isn't final until then.
-4. **A fatal fault caps that checklist at 50%.** The rule is the Solartron benchmark's: a fault is fatal if the board, built from its files,
+4. **A fatal fault fails the whole board**, so its total is 0. The part scores are still shown. The rule for what is fatal is the Solartron benchmark's: a fault is fatal if the board, built from its files,
    can't be expected to work reliably. Eleven items are marked `fatal`, and a *no* on them means just that: a supply pin left off, fewer
    than 4 supply capacitors near the nRF5340, no way to program a chip. Marginal faults, such as half of those capacitors missing, only cost
-   points. All reviewers must say no, or the script. Without the cap such a board could still score over 90%.
+   points. All reviewers must say no, or the script. Without this rule such a board could still score over 90% here.
 5. Something missing from the design's own files counts against the board. *Unclear* is only for a fault in the review files.
 
 `review_score.py` does this and reports how often the reviewers agreed.

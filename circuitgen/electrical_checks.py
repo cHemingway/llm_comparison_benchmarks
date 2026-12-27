@@ -40,9 +40,9 @@ from pcb_checks.copper import Board  # noqa: E402
 from pcb_checks.layout import mask_covers, nearest, too_close  # noqa: E402
 from pcb_checks.parts import (  # noqa: E402
     CONVERTERS, CRYSTALS, FETS, LOGIC, OPTOS, REGISTER_IN, REGISTERS_OUT, REGULATORS, SINGLE_GATE, SWITCHES, USB_ESD, find, high_needed, rp2350_gpio)
-from pcb_checks.scoring import FATAL_CAP, cap  # noqa: E402
 from pcb_checks.values import farads, ohms  # noqa: E402
 
+CAP = 0.5  # what a fatal fault limits a review to. An AoA board with one fails outright instead
 REVIEWS = ("guide", "interface")
 MIN_GAP = 0.05  # mm between tracks: well under what ordinary board makers can etch
 LED_MA = 0.3  # far below what any isolator here needs to switch
@@ -529,7 +529,7 @@ def across(c, isolators) -> bool:
 
 def capped(result: dict, review: str, value: float | None) -> float | None:
     hit = any(f["review"] in (review, "both") for f in result["fatal"])
-    return cap(value, hit)
+    return value if value is None else min(value, CAP) if hit else value
 
 
 def main() -> None:
@@ -554,7 +554,7 @@ def main() -> None:
             path = trial / f"review-{review}.json"
             before = json.loads(path.read_text(encoding="utf-8"))["score"] if path.is_file() else None
             scores[review] = {"before": before, "after": capped(result, review, before)}
-        result |= {"cap": FATAL_CAP, "scores": scores}
+        result |= {"cap": CAP, "scores": scores}
         (trial / "electrical.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
         shown = ", ".join(f"{k} {v['before']:.0%} -> {v['after']:.0%}" for k, v in scores.items() if v["before"] is not None)
         print(f"{trial.name}: {len(result['fatal'])} fatal faults. {shown}")

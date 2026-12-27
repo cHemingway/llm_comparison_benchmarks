@@ -7,6 +7,6 @@ Rules about one board stay with its benchmark.
 - files.py: the CSV tables and the Gerber archive.
 - layout.py: distances, tracks, gaps between copper, and solder mask.
 - parts.py: pinouts, and what a part is. values.py: component values.
-- scoring.py: points for each answer, weighted scores and the cap for a fatal fault.
+- scoring.py: points for each answer, and weighted scores.
 - faults.py: an editable copy of a board's files, for testing that checks catch a known fault.
 """
