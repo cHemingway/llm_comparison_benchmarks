@@ -67,8 +67,8 @@ uv run circuitgen/electrical_checks.py jobs/<name>
 - **Our choices, to challenge first:** the 2.4 V rule, since the interface checklist calls that fault "partial"; any lost digit or
   polarity bit is fatal, a lost status output isn't, and up to two undriven command pins aren't. Copper pieces closer than 0.05 mm
   count as impossible to make.
-- **Parts it has no pinout for** are listed as not checked and never cap a score, so look at those by hand. The pinouts are in tables
-  at the top of the script. `PINOUTS.md` lists the source each one was checked against.
+- **Parts it has no pinout for** are listed as not checked and never cap a score, so look at those by hand. The pinouts are in
+  `circuitlib/parts.py`. `PINOUTS.md` lists the source each one was checked against.
 - It writes `electrical.json` beside each result. Run `summarise.py` afterwards: the report's scores, graphs and averages then use the
   capped scores, and it lists the fatal faults. `summary.csv` also has the scores before the cap (`guide_uncapped`, `interface_uncapped`).
 

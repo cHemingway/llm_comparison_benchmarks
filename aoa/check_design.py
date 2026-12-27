@@ -20,17 +20,18 @@ import json
 import math
 import re
 import sys
-import zipfile
 from pathlib import Path
 
 from shapely.geometry import LineString, MultiPoint, Point, Polygon, box
 from shapely.ops import unary_union
 
 HERE = Path(__file__).resolve().parent
-TESTS = next((p for p in (HERE / "receiver" / "tests", HERE.parent / "circuitgen" / "solartron" / "tests") if (p / "copper.py").is_file()), None)
-sys.path[:0] = [str(HERE), str(TESTS)]
+sys.path[:0] = [str(HERE), str(HERE.parent)]
 
-from copper import polygons  # noqa: E402
+from circuitlib.copper import Board, polygons  # noqa: E402
+from circuitlib.layout import nearest, read_tracks  # noqa: E402
+from circuitlib.parts import MODULES, logic_kind  # noqa: E402
+from circuitlib.values import number  # noqa: E402
 from review_score import load  # noqa: E402
 
 KINDS = ("nrf5340", "system")
@@ -73,36 +74,11 @@ CHIPS = {
                    "die_pad_vias": {"yes": 9, "partial": 5}},
     },
 }
-# ESP32-C3 modules, from Espressif's datasheets.
-MODULES = {
-    "wroom02": {"3V3": "1", "EN": "2", "IO4": "3", "IO5": "4", "IO6": "5", "IO7": "6", "IO8": "7", "IO9": "8", "IO10": "10", "RXD": "11",
-                "TXD": "12", "IO18": "13", "IO19": "14", "IO3": "15", "IO2": "16", "IO1": "17", "IO0": "18"},
-    "mini1": {"3V3": "3", "IO2": "5", "IO3": "6", "EN": "8", "IO0": "12", "IO1": "13", "IO10": "16", "IO4": "18", "IO5": "19", "IO6": "20",
-              "IO7": "21", "IO8": "22", "IO9": "23", "IO18": "26", "IO19": "27", "RXD": "30", "TXD": "31"},
-}
 LINKS = ("JP", "SB", "SJ")
 HEADERS = ("J", "P", "CN", "CON", "CONN", "X", "H", "HDR", "TC")
 CONNECTOR = re.compile(r"SWD|JTAG|DBG|DEBUG|CONN|HEADER|HDR|SOCKET|TAG-?CONNECT|POGO|JST|MOLEX", re.IGNORECASE)
 OTHER_PARTS = ("", "R", "RN", "C", "L", "FB", "F", "D", "LED", "Q", "U", "IC", "Y", "XTAL", "SW", "S", "K", "TP", "TVS", "ESD", "BT", "ANT", "AE", "FID", "MH", *LINKS)
-# Logic by the number in its name. Reviewers judge what is in neither list.
-PLAIN = set("00 02 04 05 06 07 08 10 11 14 17 20 21 27 30 32 34 86 97 98 57 58 125 126 138 139 153 157 158 237 238 240 241 244 245 251 257 541".split())
-CLOCKED = set("73 74 79 80 109 112 160 161 163 164 165 166 173 174 175 191 193 194 195 259 273 299 373 374 377 573 574 590 594 595 4017 4094".split())
-EXPANDER = re.compile(r"MCP23|PCA95|PCAL|TCA95|TCAL|PCF857|MAX73|SX150|TPIC6", re.IGNORECASE)
-SCALE = {"p": 1e-12, "n": 1e-9, "u": 1e-6, "m": 1e-3, "": 1.0, "r": 1.0, "k": 1e3, "meg": 1e6}
 GROUND = re.compile(r"^/?(.*/)?(P|A|D)?GND\w*$|^VSS$", re.IGNORECASE)
-
-
-def number(text: str, kind: str) -> float | None:
-    """'2R2', '4.7uF', '100 nF', '5.1k', '0R' in farads, henries or ohms."""
-    text = text.replace("µ", "u").replace("μ", "u").replace("Ω", "R").replace("ohm", "R").strip()
-    unit = {"C": "F", "L": "H", "R": "R"}[kind]
-    if match := re.match(r"(\d+)([pnumkKRrM])(\d+)", text):
-        value, prefix = float(f"{match[1]}.{match[3]}"), match[2]
-    elif match := re.match(rf"(\d+(?:\.\d+)?)\s*([pnumkKRrM]{'?' if kind == 'R' else ''})\s*{unit}?(?![A-Za-z0-9])", text):
-        value, prefix = float(match[1]), match[2]
-    else:
-        return None
-    return value * (1e6 if prefix == "M" else SCALE[prefix.lower() if prefix in "KRr" else prefix])
 
 
 def pin_names(pin: str) -> list[str]:
@@ -198,9 +174,6 @@ class Design:
     # places
     def pad(self, ref: str, net: str) -> dict:
         return next(p for p in self.pads if p["ref"] == ref and p["net"] == net)
-
-    def nearest(self, pads: list[dict], others: list[dict]) -> float:
-        return min((math.dist((a["x"], a["y"]), (b["x"], b["y"])) for a in pads for b in others), default=math.inf)
 
     # copper
     def copper(self, net: str, layer: str):
@@ -423,7 +396,7 @@ def vdd_capacitors(d, lim):
 def capacitor_placement(d, lim):
     def reach(pin):
         net = d.of[d.mcu].get(pin, "")
-        return d.nearest(d.at[d.mcu, pin], [d.pad(c, net) for c in d.caps(net)])
+        return nearest(d.at[d.mcu, pin], [d.pad(c, net) for c in d.caps(net)])
     dec = {}
     for names, needs in dec_groups(d):
         each = {n: reach(d.chip["pins"][n]) for n in names}
@@ -528,7 +501,7 @@ def hfxo_layout(d, lim):
         return "no", "no crystal between XC1 and XC2"
     nets = [nrf(d, "XC1"), nrf(d, "XC2")]
     pads = [d.pad(ref, n) for n in nets]
-    far = max(d.nearest([p], d.at[d.mcu, d.chip["pins"][n]]) for p, n in zip(pads, ("XC1", "XC2")))
+    far = max(nearest([p], d.at[d.mcu, d.chip["pins"][n]]) for p, n in zip(pads, ("XC1", "XC2")))
     own = [d.copper(n, pads[0]["side"]) for n in nets]
     faults = []
     if pads[0]["side"] != d.at[d.mcu, d.chip["pins"]["XC1"]][0]["side"] or any(c.intersects(Point(x, y)) for c in own for x, y, _ in d.board.holes):
@@ -617,7 +590,7 @@ def rf_match_layout(d, lim):
     for ref, kind in zip(m["parts"], m["kinds"]):
         if ref:
             near = d.pad(ref, m["nets"][last])
-            steps.append(d.nearest([near], at))
+            steps.append(nearest([near], at))
             last += kind == "L"
             at = [d.pad(ref, m["nets"][last])]
             pads += [near, *at]
@@ -881,13 +854,8 @@ def controls(d: Design) -> dict[str, set[str]]:
 
 
 def logic(d: Design, ref: str) -> str:
-    """'plain' for gates and decoders, 'clocked' for registers and expanders, otherwise ''."""
-    text = d.text(ref)
-    if ref == d.wifi or EXPANDER.search(text):
-        return "clocked"
-    numbers = re.findall(r"(?:74|54)[A-Z]{1,5}(?:\dG)?(\d{2,4})|NC7[A-Z]{1,3}(\d{2,4})|(?:CD|HEF)(4\d{3})", text, re.IGNORECASE)
-    kinds = {"clocked" if n in CLOCKED else "plain" if n in PLAIN else "" for n in map("".join, numbers)}
-    return kinds.pop() if len(kinds) == 1 else ""
+    """logic_kind of a part. The ESP32-C3 counts as clocked."""
+    return "clocked" if ref == d.wifi else logic_kind(d.text(ref))
 
 
 @check("antenna_control")
@@ -947,7 +915,7 @@ def wifi_supply(d, _):
 def wifi_capacitors(d, lim):
     rail = esp(d, "3V3")
     pin = d.at[d.wifi, module(d)["3V3"]]
-    away = {r: d.nearest(pin, [d.pad(r, rail)]) for r in d.farads(rail)}
+    away = {r: nearest(pin, [d.pad(r, rail)]) for r in d.farads(rail)}
     large = min((away[r] for r, v in d.farads(rail).items() if v >= 9e-6), default=math.inf)
     small = min((away[r] for r, v in d.farads(rail).items() if 0.08e-6 <= v <= 1.1e-6), default=math.inf)
     found = f"nearest 10 uF is {large:.1f} mm away, nearest 100 nF to 1 uF is {small:.1f} mm"
@@ -1048,7 +1016,7 @@ def usb_protection(d, lim):
         return "no", "nothing protects D+ and D-"
     guards = pair[0] & pair[1] or pair[0] | pair[1]
     usb_pads = [p for p in d.pads if p["ref"] == d.usb]
-    far = max(d.nearest([p for p in d.pads if p["ref"] == r], usb_pads) for r in guards)
+    far = max(nearest([p for p in d.pads if p["ref"] == r], usb_pads) for r in guards)
     covered = any(on[r] & power for r in guards) or any(d.kind(r) in ("D", "TVS") and len(d.of[r]) == 2 and on[r] & power for r in chips)
     rails = power | {o for n in power for r in d.ends(n) if len(d.of[r]) in (2, 3) and d.kind(r) in ("D", "Q", "F", "FB", "L") for o in d.of[r].values() if o != d.ground}
     bulk = max((sum(d.farads(n).values()) for n in rails), default=0)
@@ -1065,7 +1033,7 @@ def usb_routing(d, lim):
         nets = {m for n in connector_nets(d, *contacts) - {""} for m in line_to_usb(d, n, 33)}
         lengths.append(sum(math.dist((x1, y1), (x2, y2)) for layer, x1, y1, x2, y2, _ in d.board.tracks
                            if any(d.copper(n, layer).intersects(Point((x1 + x2) / 2, (y1 + y2) / 2)) for n in nets)))
-    straight = d.nearest([p for p in d.pads if p["ref"] == d.usb], [p for p in d.pads if p["ref"] == host])
+    straight = nearest([p for p in d.pads if p["ref"] == d.usb], [p for p in d.pads if p["ref"] == host])
     found = f"{lengths[0]:.0f} mm of D+ and {lengths[1]:.0f} mm of D- track in all, branches included"
     return ("no", f"{found}; the connector is {straight:.0f} mm away") if straight > lim["max_mm"] else (LEFT, f"{found}: judge the pair's spacing and ground")
 
@@ -1170,7 +1138,7 @@ def vna_link(d, lim):
     joint = set(d.of[ends[0]].values()) & set(d.of[ends[1]].values()) - {d.ground}
     if not joint:
         return LEFT, f"links {ends[0]} and {ends[1]} don't meet at one net"
-    stub = d.nearest([d.pad(ends[0], next(iter(joint)))], [d.pad(ends[1], next(iter(joint)))])
+    stub = nearest([d.pad(ends[0], next(iter(joint)))], [d.pad(ends[1], next(iter(joint)))])
     return "yes" if stub <= lim["stub_mm"] else "partial", f"{ends[0]} or {ends[1]} chooses the path; the stub is {stub:.1f} mm"
 
 
@@ -1220,25 +1188,7 @@ def answer(design: Design, checklists: dict[str, dict], skip: set[str] = frozens
     return results
 
 
-def read_tracks(archive: Path) -> list[tuple]:
-    from copper import MM, GerberFile, layer_role
-    found = []
-    with zipfile.ZipFile(archive) as z:
-        for info in z.infolist():
-            text = "" if info.is_dir() else z.read(info).decode("utf-8", "replace")
-            layer = layer_role(info.filename, text) if text else None
-            if not layer or layer in ("outline", "drill", "npth"):
-                continue
-            for item in GerberFile.from_string(text).objects:
-                if type(item).__name__ in ("Line", "Arc") and item.polarity_dark:
-                    line = item.converted(MM)
-                    found.append((layer, line.x1, line.y1, line.x2, line.y2, line.aperture.equivalent_width(MM)))
-    return found
-
-
 def read(output: Path) -> Design:
-    from copper import Board
-
     def rows(name):
         with (output / name).open(encoding="utf-8-sig", newline="") as file:
             return list(csv.DictReader(file))

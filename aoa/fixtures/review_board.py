@@ -14,7 +14,7 @@ from shapely.ops import unary_union
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from check_design import AQFN, AQFN_GPIO, MODULES, TO_GROUND, VDD, Design  # noqa: E402
-from copper import Board, polygons  # noqa: E402
+from circuitlib.copper import Board, polygons  # noqa: E402
 
 LETTERS = "A B C D E F G H J K L M N P R T U V W Y AA AB AC AD AE AF AG AH AJ AK AL".split()
 STACK = [{"copper": "top"}, {"mm": 0.2104, "er": 4.4}, {"copper": "inner1"}, {"mm": 1.065, "er": 4.6}, {"copper": "inner2"},

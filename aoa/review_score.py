@@ -11,11 +11,11 @@ import argparse
 import itertools
 import json
 import statistics
+import sys
 from pathlib import Path
 
-POINTS = {"yes": 1.0, "partial": 0.5, "no": 0.0}
-OTHER = ("n/a", "unclear")
-FATAL_CAP = 0.5
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from circuitlib.scoring import NO_POINTS, POINTS, cap, weighted_mean  # noqa: E402
 
 
 def load(path: Path) -> dict:
@@ -34,11 +34,10 @@ def score(checklist: dict, reviews: list[dict], script: dict | None = None) -> d
         raise ValueError("no reviews")
     settled = {a["id"]: a["answer"] for a in script["items"]} if script else {}
     answers = [{a["id"]: a["answer"] for a in review["items"]} | settled for review in reviews]
-    earned = possible = 0.0
-    settle, fatal = {}, []
+    counted, settle, fatal = [], {}, []
     for item in checklist["items"]:
         given = [a.get(item["id"]) for a in answers]
-        if bad := [g for g in given if g not in (*POINTS, *OTHER)]:
+        if bad := [g for g in given if g not in (*POINTS, *NO_POINTS)]:
             raise ValueError(f"{item['id']}: no usable answer ({bad[0]})")
         points = [POINTS[g] for g in given if g in POINTS]
         # yes against no, n/a against an answer, or nobody could tell
@@ -46,13 +45,11 @@ def score(checklist: dict, reviews: list[dict], script: dict | None = None) -> d
             settle[item["id"]] = given
         if not points:
             continue
-        earned += item["weight"] * statistics.mean(points)
-        possible += item["weight"]
+        counted.append((item["weight"], statistics.mean(points)))
         if item.get("fatal") and max(points) == 0:
             fatal.append(item["id"])
-    raw = earned / possible if possible else None
-    capped = min(raw, FATAL_CAP) if fatal else raw
-    return {"score": None if raw is None else round(capped, 3), "before_cap": None if raw is None else round(raw, 3),
+    raw = weighted_mean(counted)
+    return {"score": None if raw is None else round(cap(raw, fatal), 3), "before_cap": None if raw is None else round(raw, 3),
             "fatal": fatal, "settle": settle, "final": not settle}
 
 

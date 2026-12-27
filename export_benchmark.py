@@ -190,6 +190,7 @@ def main() -> None:
     for name in SCRIPTS:
         shutil.copy2(ROOT / name, out)
     if support:
+        shutil.copytree(ROOT / "circuitlib", out / "circuitlib", ignore=SKIP)  # the scripts below import it
         # Everything beside the config except the config, the template and its CSV.
         for path in support.iterdir():
             target = out / path.relative_to(ROOT)

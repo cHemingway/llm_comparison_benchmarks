@@ -36,19 +36,12 @@ TESTS = next(HERE.glob("solartron/tests"), None) or next(ROOT.glob("variants/sol
 sys.path[:0] = [str(TESTS), str(ROOT)]
 
 import stages  # noqa: E402
+from circuitlib.parts import RP2350_PINS  # noqa: E402
+from circuitlib.scoring import NO_POINTS, POINTS, weighted_mean  # noqa: E402
 
 REVIEWS = ("guide", "interface")
-POINTS = {"yes": 1.0, "partial": 0.5, "no": 0.0}
 MAX_NEIGHBOURS = 14
 AT_ONCE = BoundedSemaphore(6)  # reviewers running together, over all boards
-# RP2350A pin names, QFN-60 (the RP2354A is the same package with flash inside).
-PIN_NAMES = (
-    "IOVDD GPIO0 GPIO1 GPIO2 GPIO3 DVDD GPIO4 GPIO5 GPIO6 GPIO7 IOVDD GPIO8 GPIO9 GPIO10 GPIO11 GPIO12 GPIO13 "
-    "GPIO14 GPIO15 IOVDD XIN XOUT DVDD SWCLK SWDIO RUN GPIO16 GPIO17 GPIO18 IOVDD GPIO19 GPIO20 GPIO21 GPIO22 "
-    "GPIO23 GPIO24 GPIO25 IOVDD DVDD GPIO26 GPIO27 GPIO28 GPIO29 ADC_AVDD IOVDD VREG_AVDD VREG_PGND VREG_LX "
-    "VREG_VIN VREG_FB USB_DM USB_DP USB_OTP_VDD QSPI_IOVDD QSPI_SD3 QSPI_SCLK QSPI_SD0 QSPI_SD2 QSPI_SD1 QSPI_SS GND"
-).split()
-
 SYSTEM = """You are an experienced electronics engineer checking a finished board: an RP2354A USB interface
 that plugs into a Solartron 7075 multimeter. You check it against a reference document. Be strict and
 literal: judge what is there, not what was meant.
@@ -105,7 +98,7 @@ def interface_facts(design: dict, pads: list[dict], bom: list[dict]) -> str:
     for ref in sorted(pins):
         if ref == dsub:
             continue
-        named = (f"{p}{'/' + PIN_NAMES[int(p) - 1] if ref == mcu and p.isdigit() and 0 < int(p) <= len(PIN_NAMES) else ''}={pins[ref][p] or '-'}"
+        named = (f"{p}{'/' + RP2350_PINS[int(p) - 1] if ref == mcu and p.isdigit() and 0 < int(p) <= len(RP2350_PINS) else ''}={pins[ref][p] or '-'}"
                  for p in sorted(pins[ref], key=order))
         lines.append(f"- {ref} [{parts.get(ref, 'not in BOM')}]: {', '.join(named)}")
     return "\n".join(lines) + "\n"
@@ -124,7 +117,7 @@ def facts(design: dict, pads: list[dict], bom: list[dict]) -> str:
     passives, seen_pins = set(), set()
     for pad in chip:
         number = int(pad["pin"])
-        if number in seen_pins or number > len(PIN_NAMES):
+        if number in seen_pins or number > len(RP2350_PINS):
             continue
         seen_pins.add(number)
         others = sorted(
@@ -133,7 +126,7 @@ def facts(design: dict, pads: list[dict], bom: list[dict]) -> str:
         near = [f"{ref}.{pin} {d:.1f}{'' if side == pad['side'] else ' (' + side + ')'}" for d, ref, pin, side in others]
         passives.update(ref for d, ref, _, _ in others if d < 15 or pad["net"] not in big)
         more = f", and {len(near) - MAX_NEIGHBOURS} more" if len(near) > MAX_NEIGHBOURS else ""
-        lines.append(f"- pin {number} {PIN_NAMES[number - 1]}: net `{pad['net'] or 'not connected'}`"
+        lines.append(f"- pin {number} {RP2350_PINS[number - 1]}: net `{pad['net'] or 'not connected'}`"
                      + (f" -> {', '.join(near[:MAX_NEIGHBOURS])}{more}" if near else ""))
     lines += ["", "# Parts on those nets, and what each of their pads connects to", ""]
     refs = collections.defaultdict(dict)
@@ -250,12 +243,12 @@ def measurements(design: dict, pads: list[dict], bom: list[dict], board, archive
         pin = chip[number]
         choices = sorted((math.dist((pin["x"], pin["y"]), (c["x"], c["y"])), c["ref"], c) for c in caps if c["net"] == pin["net"])
         if not choices:
-            lines.append(f"- pin {number} {PIN_NAMES[int(number) - 1]}: none on its net")
+            lines.append(f"- pin {number} {RP2350_PINS[int(number) - 1]}: none on its net")
             continue
         distance, ref, cap = choices[0]
         a, b = Point(pin["x"], pin["y"]), Point(cap["x"], cap["y"])
         direct = any(layer == pin["side"] == cap["side"] and p.intersects(a) and p.intersects(b) for layer, p in board.nodes)
-        lines.append(f"- pin {number} {PIN_NAMES[int(number) - 1]}: {ref} [{parts.get(ref, '?')}] {distance:.1f} mm, "
+        lines.append(f"- pin {number} {RP2350_PINS[int(number) - 1]}: {ref} [{parts.get(ref, '?')}] {distance:.1f} mm, "
                      + ("joined by copper on the same layer" if direct else "joined only through vias"))
     return "\n".join(lines) + "\n"
 
@@ -321,13 +314,12 @@ def prepare(output: Path, folder: Path, kind: str, reference: str) -> None:
 
 def grade(reply: str, items: list[dict]) -> dict:
     answers = {a["id"]: a for a in json.loads(reply[reply.index("{") : reply.rindex("}") + 1])["items"]}
-    if missing := [i["id"] for i in items if answers.get(i["id"], {}).get("answer") not in (*POINTS, "n/a", "unclear")]:
+    if missing := [i["id"] for i in items if answers.get(i["id"], {}).get("answer") not in (*POINTS, *NO_POINTS)]:
         raise ValueError(f"no usable answer for {missing}")
     graded = [{"id": i["id"], "weight": i["weight"], "answer": answers[i["id"]]["answer"],
                "evidence": str(answers[i["id"]].get("evidence", ""))} for i in items]
-    known = [g for g in graded if g["answer"] in POINTS]
-    total = sum(g["weight"] for g in known)
-    return {"score": round(sum(POINTS[g["answer"]] * g["weight"] for g in known) / total, 3) if total else None,
+    share = weighted_mean([(g["weight"], POINTS[g["answer"]]) for g in graded if g["answer"] in POINTS])
+    return {"score": None if share is None else round(share, 3),
             "unclear": sum(g["answer"] == "unclear" for g in graded), "items": graded}
 
 

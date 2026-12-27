@@ -1,0 +1,60 @@
+"""Measurements on a board's pads and Gerber files that don't depend on what the board does."""
+
+import math
+import re
+from pathlib import Path
+
+from shapely.geometry import Point
+
+from .copper import MM, GerberFile, flatten, layer_role
+from .files import gerber_texts
+
+
+def read_tracks(archive: Path) -> list[tuple]:
+    """Every line drawn in copper: layer, x1, y1, x2, y2, width."""
+    found = []
+    for name, text in gerber_texts(archive):
+        layer = layer_role(name, text) if text else None
+        if not layer or layer in ("outline", "drill", "npth"):
+            continue
+        for item in GerberFile.from_string(text).objects:
+            if type(item).__name__ in ("Line", "Arc") and item.polarity_dark:
+                line = item.converted(MM)
+                found.append((layer, line.x1, line.y1, line.x2, line.y2, line.aperture.equivalent_width(MM)))
+    return found
+
+
+def nearest(pads: list[dict], others: list[dict]) -> float:
+    """The shortest distance between a pad of one group and a pad of the other, centre to centre."""
+    return min((math.dist((a["x"], a["y"]), (b["x"], b["y"])) for a in pads for b in others), default=math.inf)
+
+
+def too_close(board, used: set, limit: float) -> str | None:
+    """Two pieces of copper with pads on them that nearly touch. Stray slivers with no pad don't matter."""
+    shapes = [p for _, p in board.nodes]
+    if not shapes:
+        return None
+    left, right = board.tree.query(shapes, predicate="dwithin", distance=limit)
+    for i, j in zip(left, right):
+        (a, p), (b, q) = board.nodes[i], board.nodes[j]
+        if i < j and a == b and board.group[i] != board.group[j] and {board.group[i], board.group[j]} <= used:
+            at = p.intersection(q.buffer(limit + 0.001)).representative_point()
+            return f"separate pieces of {a} copper only {p.distance(q):.3f} mm apart near ({at.x:.1f}, {at.y:.1f})"
+    return None
+
+
+def mask_covers(archive: Path, pads: list[dict]) -> tuple[list[str], bool]:
+    """The pads that the solder mask covers, and whether a mask file was missing."""
+    openings = {}
+    for name, text in gerber_texts(archive):
+        low = Path(name).name.lower()
+        function = re.search(r"TF\.FileFunction,Soldermask,(Top|Bot)", text)
+        side = function[1].lower() if function else "top" if re.search(r"f[_.]mask|\.gts$", low) else "bot" if re.search(r"b[_.]mask|\.gbs$", low) else None
+        if side:
+            openings["top" if side == "top" else "bottom"] = flatten(GerberFile.from_string(text))
+    covered = []
+    for pad in pads:
+        sides = [s for s in (("top", "bottom") if pad["side"] == "through" else (pad["side"],)) if s in openings]
+        if sides and not any(openings[s].distance(Point(pad["x"], pad["y"])) < 0.05 for s in sides):
+            covered.append(f"{pad['ref']}.{pad['pin']}")
+    return covered, len(openings) < 2

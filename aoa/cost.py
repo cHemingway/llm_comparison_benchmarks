@@ -17,7 +17,6 @@ price is listed under "missing" and must be added to prices.json by hand: until 
 
 import argparse
 import collections
-import csv
 import datetime
 import json
 import re
@@ -29,19 +28,13 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 PRICES = HERE / "prices.json"
 FEES = json.loads((HERE / "fabrication.json").read_text(encoding="utf-8"))
-TESTS = next(HERE.glob("receiver/tests"), None) or next(HERE.parent.glob("variants/receiver/*/tests"))
-sys.path.insert(0, str(TESTS))
-from copper import Board  # noqa: E402
+sys.path.insert(0, str(HERE.parent))
+from circuitlib.copper import Board  # noqa: E402
+from circuitlib.files import read_csv  # noqa: E402
 
 FULL, NONE = 25.0, 40.0  # dollars a board
 LCSC = "https://wmsc.lcsc.com/ftps/wm/product/detail?productCode="
 STOCK = "https://jlcsearch.tscircuit.com/components/list.json?full=true&search="
-
-
-def read_csv(path: Path) -> list[dict]:
-    with path.open(newline="", encoding="utf-8-sig") as f:
-        return [{(k or "").strip().lower(): (v or "").strip() for k, v in row.items() if isinstance(v, str)}
-                for row in csv.DictReader(f)]
 
 
 def fetch(url: str) -> dict:

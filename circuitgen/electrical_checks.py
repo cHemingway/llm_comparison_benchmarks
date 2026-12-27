@@ -24,22 +24,25 @@ the cap, so run this before it.
 import argparse
 import collections
 import json
-import math
 import re
 import sys
-import zipfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 TESTS = next(HERE.glob("solartron/tests"), None) or next(ROOT.glob("variants/solartron/*/tests"))
-sys.path.insert(0, str(TESTS))
+sys.path[:0] = [str(TESTS), str(ROOT)]
 
 import score  # noqa: E402
-from copper import Board, GerberFile, flatten  # noqa: E402
 from shapely.geometry import Point  # noqa: E402
 
-CAP = 0.5  # the same as aoa/review_score.py
+from circuitlib.copper import Board  # noqa: E402
+from circuitlib.layout import mask_covers, nearest, too_close  # noqa: E402
+from circuitlib.parts import (  # noqa: E402
+    CONVERTERS, CRYSTALS, FETS, LOGIC, OPTOS, REGISTER_IN, REGISTERS_OUT, REGULATORS, SINGLE_GATE, SWITCHES, USB_ESD, find, high_needed, rp2350_gpio)
+from circuitlib.scoring import FATAL_CAP, cap  # noqa: E402
+from circuitlib.values import farads, ohms  # noqa: E402
+
 REVIEWS = ("guide", "interface")
 MIN_GAP = 0.05  # mm between tracks: well under what ordinary board makers can etch
 LED_MA = 0.3  # far below what any isolator here needs to switch
@@ -47,85 +50,10 @@ TRIGGER = (39, 40)
 SUPPLY_PINS = (1, 11, 20, 30, 38, 44, 45, 49, 53, 54, 6, 23, 39)  # 3.3 V, then the 1.1 V core
 MIN_DECOUPLING = 4  # capacitors by the MCU. Raspberry Pi's guide has 11, and the saved boards have 8 to 15
 DECOUPLING_REACH = 10  # mm from a supply pin
-CRYSTALS = {"ABM8-272": 10e-12, "X322512MSB4SI": 20e-12}  # load capacitance each is made for
 STRAY = 3e-12  # Raspberry Pi's figure for the tracks and pins
 MAX_LOAD = 3  # times the crystal's own figure. The gain it needs goes up with about the square of the load
 METER_HIGH = 2.4  # V, the lowest high that the multimeter's manual promises
 READING = range(1, 28)  # digits and polarity: without any of these the reading is wrong
-
-# Pinouts, by a pattern in the BOM's value and part number.
-GATE6 = {"vcc": "14", "gnd": ["7"], "gates": {"2": "1", "4": "3", "6": "5", "8": "9", "10": "11", "12": "13"}}
-LOGIC = [  # gates: output pin -> input pin
-    (r"(HCT?|LV|LVC|AHCT?|AC|ACT)\d?G?(04|06|07|14|17|34)(?!\d)", GATE6),
-    (r"(HCT?|LV|LVC|AHCT?|AC|ACT)125", {"vcc": "14", "gnd": ["7"], "gates": {"3": "2", "6": "5", "8": "9", "11": "12"},
-                                        "enable": {"3": "1", "6": "4", "8": "10", "11": "13"}}),
-]
-SINGLE_GATE = {"vcc": "5", "gnd": ["3"], "gates": {"4": "2"}}
-REGISTER_IN = {"vcc": "16", "gnd": ["8"], "clock": "2", "inhibit": "15", "latch": "1", "serial": "10", "out": ["9", "7"],
-               "data": ["11", "12", "13", "14", "3", "4", "5", "6"]}
-REGISTERS_OUT = [
-    (r"TPIC6B595", {"vcc": "2", "gnd": ["10", "11", "19"], "clock": "13", "latch": "12", "enable": "9", "clear": "8",
-                    "serial": "3", "out": ["18"], "data": ["4", "5", "6", "7", "14", "15", "16", "17"]}),
-    (r"TPIC6C595", {"vcc": "1", "gnd": ["16"], "clock": "15", "latch": "10", "enable": "8", "clear": "7",
-                    "serial": "2", "out": ["9"], "data": ["3", "4", "5", "6", "11", "12", "13", "14"]}),
-    (r"(HCT?|LV|LVC|AHCT?)595", {"vcc": "16", "gnd": ["8"], "clock": "11", "latch": "12", "enable": "13", "clear": "10",
-                                 "serial": "14", "out": ["9"], "data": ["15", "1", "2", "3", "4", "5", "6", "7"]}),
-]
-OPTOS = [  # channels: output pin -> (LED anode, LED cathode)
-    (r"TLP236[12]", {"vcc": "6", "gnd": ["4"], "channels": {"5": ("1", "3")}}),
-    (r"HCPL-?[0-9]63[01]", {"vcc": "8", "gnd": ["5"], "channels": {"7": ("1", "2"), "6": ("4", "3")}}),
-]
-CONVERTERS = [  # isolated: +in, -in, +out, -out, volts out
-    (r"I[BF]0505L?S", ("1", "2", "6", "4", 5.0)),
-    (r"(?<![IF])B0505S", ("2", "1", "4", "3", 5.0)),
-    (r"(?<![IF])B0509S", ("2", "1", "4", "3", 9.0)),
-    (r"F0512S", ("1", "2", "7", "5", 12.0)),
-    (r"TMR ?1-0511", ("2", "1", "4", "6", 5.0)),
-]
-SOT25 = ("1", "2", "5", "3")  # in, ground, out, enable
-REGULATORS = [  # pins, and volts as a number or as a pattern that finds them
-    (r"AP2112K", SOT25, r"AP2112K[-_](\d)[._](\d)"),
-    (r"ME6211C", SOT25, r"ME6211C(\d)(\d)"),
-    (r"TLV7[35]\d\d\d", SOT25, r"TLV7[35]\d(\d)(\d)"),
-    (r"LTP3311", SOT25, r"LTP33(\d)(\d)"),
-    (r"HT75\d\d", ("2", "1", "3", None), r"HT75(\d)(\d)"),
-    (r"78L05", ("3", "2", "1", None), 5.0),
-    (r"78M05", ("1", "2", "3", None), 5.0),
-]
-SWITCHES = [(r"TPS22919", ("1", "2", "6", "3"))]  # load switches: in, ground, out, enable
-FETS = r"AO340[01]"  # gate 1, source 2, drain 3
-USB_ESD = [(r"USBLC6-2", (("1", "6"), ("3", "4")))]
-
-
-def find(table, text):
-    return next((row[1] if len(row) == 2 else row[1:] for row in table if re.search(row[0], text, re.IGNORECASE)), None)
-
-
-def ohms(text: str) -> float | None:
-    """Resistance from a value such as 4k7, 27R, 4x 100k or 470, or from a part number such as 4D03WGJ0103T5E."""
-    if m := re.search(r"(?:W[A-Z]*[FJ]|^4D03\w*?J)0?(\d{2,3})(\d)T", text):
-        return int(m[1]) * 10.0 ** int(m[2])
-    value = re.sub(r"^\d+\s*x\s*", "", text.strip().split(" ")[0] if not re.match(r"^\d+x ", text.strip()) else text.strip()[2:].strip())
-    if m := re.match(r"^(\d+(?:\.\d+)?)([RrkKM]?)(\d*)", value):
-        number = float(f"{m[1]}.{m[3]}" if m[3] and m[2] else m[1])
-        return number * {"k": 1e3, "K": 1e3, "M": 1e6}.get(m[2], 1)
-    return None
-
-
-def farads(text: str) -> float | None:
-    """Capacitance from a value such as 100n, 4u7, 4.7uF or 15 pF."""
-    if m := re.match(r"\s*(\d+(?:\.\d+)?)\s*([pnuµμ])(\d*)", text, re.IGNORECASE):
-        number = float(f"{m[1]}.{m[3]}") if m[3] else float(m[1])
-        return number * {"p": 1e-12, "n": 1e-9}.get(m[2].lower(), 1e-6)
-    return None
-
-
-def high_needed(text: str, volts: float) -> float | None:
-    """The input voltage a logic chip promises to read as high: 0.7 of its supply for plain CMOS, 2 V for TTL levels."""
-    if m := re.search(r"74(HCT|AHCT|ACT|HC|AHC|AC|LVC|LV)(?!\dT)\d", text, re.IGNORECASE):
-        return 2.0 if m[1].upper().endswith("CT") else 0.7 * volts
-    return None
-
 
 class Circuit:
     """The board as parts joined by pieces of copper. A node is a piece's number."""
@@ -284,7 +212,7 @@ class Circuit:
         return pulls.pop() if len(pulls) == 1 else None
 
     def driven(self, node) -> bool:
-        return node in self.driver or any(ref == self.mcu and is_gpio(pin) for ref, pin in self.at[node])
+        return node in self.driver or any(ref == self.mcu and rp2350_gpio(pin) for ref, pin in self.at[node])
 
     def level_of_rail(self, node):
         return "high" if node in self.volts else "low" if node in (self.usb_ground, self.meter_ground) else None
@@ -295,7 +223,7 @@ class Circuit:
         if node is None or node in seen or self.level_of_rail(node):
             return set()
         seen.add(node)
-        found = {("gpio", pin) for ref, pin in self.at[node] if ref == self.mcu and is_gpio(pin)}
+        found = {("gpio", pin) for ref, pin in self.at[node] if ref == self.mcu and rp2350_gpio(pin)}
         for what in self.driver.get(node, []):
             if what[0] == "gate":
                 part = self.gates.get(what[1])
@@ -335,11 +263,6 @@ class Circuit:
         return None
 
 
-def is_gpio(pin: str) -> bool:
-    n = int(pin) if pin.isdigit() else 0
-    return n in {2, 3, 4, 5, 7, 8, 9, 10, *range(12, 20), 27, 28, 29, *range(31, 38), 40, 41, 42, 43}
-
-
 def check(output: Path, checks: dict | None = None) -> dict:
     """{"fatal": [{review, check, detail}], "other": [...], "not_checked": [refs]}"""
     fatal, other = [], []
@@ -359,9 +282,9 @@ def check(output: Path, checks: dict | None = None) -> dict:
         outside = sorted({p["ref"] for p in c.pads if not c.board.outline.contains(Point(p["x"], p["y"]))})
         if outside:
             add("both", "all pads are on the board", f"outside the outline: {', '.join(outside[:8])}")
-    if close := too_close(c.board, set(c.name)):
+    if close := too_close(c.board, set(c.name), MIN_GAP):
         add("both", "copper can be made", close)
-    covered, no_mask = mask_covers(output, c)
+    covered, no_mask = mask_covers(output / "gerbers.zip", [p for p in c.pads if p["ref"] in (c.mcu, c.dsub, c.usb)])
     if covered:
         add("both", "pads can be soldered", f"solder mask covers {covered[:5]}")
     text = c.text[c.dsub]
@@ -550,12 +473,12 @@ def decoupling(c) -> list[str]:
     """Capacitors of 10 nF or more from the MCU's supply pins to ground, close to one of those pins."""
     at = collections.defaultdict(list)
     for p in c.pads:
-        at[(p["ref"], p["pin"])].append((p["x"], p["y"]))
+        at[(p["ref"], p["pin"])].append(p)
     found = set()
     for pin in map(str, SUPPLY_PINS):
         for ref, side in c.at[c.node(c.mcu, pin)] if c.node(c.mcu, pin) is not None else ():
             if re.match(r"C\d", ref) and c.usb_ground in c.pins[ref].values() and (farads(c.value.get(ref, "")) or 1) >= 10e-9 \
-                    and min(math.dist(a, b) for a in at[(c.mcu, pin)] for b in at[(ref, side)]) <= DECOUPLING_REACH:
+                    and nearest(at[(c.mcu, pin)], at[(ref, side)]) <= DECOUPLING_REACH:
                 found.add(ref)
     return sorted(found)
 
@@ -571,7 +494,7 @@ def gpio(found):
 
 
 def mcu_pins(c):
-    return [(c.mcu, pin) for pin in c.pins[c.mcu] if is_gpio(pin)]
+    return [(c.mcu, pin) for pin in c.pins[c.mcu] if rp2350_gpio(pin)]
 
 
 def follow_back(first, c, broken):
@@ -604,42 +527,9 @@ def across(c, isolators) -> bool:
     return bool(seen & set(c.pins[c.usb].values()))
 
 
-def too_close(board, used: set) -> str | None:
-    """Two pieces of copper with pads on them that nearly touch. Stray slivers with no pad don't matter."""
-    shapes = [p for _, p in board.nodes]
-    if not shapes:
-        return None
-    left, right = board.tree.query(shapes, predicate="dwithin", distance=MIN_GAP)
-    for i, j in zip(left, right):
-        (a, p), (b, q) = board.nodes[i], board.nodes[j]
-        if i < j and a == b and board.group[i] != board.group[j] and {board.group[i], board.group[j]} <= used:
-            at = p.intersection(q.buffer(MIN_GAP + 0.001)).representative_point()
-            return f"separate pieces of {a} copper only {p.distance(q):.3f} mm apart near ({at.x:.1f}, {at.y:.1f})"
-    return None
-
-
-def mask_covers(output: Path, c) -> tuple[list[str], bool]:
-    """Pads of the MCU and the two connectors that the solder mask covers, and whether a mask file was missing."""
-    openings = {}
-    with zipfile.ZipFile(output / "gerbers.zip") as z:
-        for info in z.infolist():
-            low = Path(info.filename).name.lower()
-            text = "" if info.is_dir() else z.read(info).decode("utf-8", "replace")
-            function = re.search(r"TF\.FileFunction,Soldermask,(Top|Bot)", text)
-            side = function[1].lower() if function else "top" if re.search(r"f[_.]mask|\.gts$", low) else "bot" if re.search(r"b[_.]mask|\.gbs$", low) else None
-            if side:
-                openings["top" if side == "top" else "bottom"] = flatten(GerberFile.from_string(text))
-    covered = []
-    for pad in c.pads:
-        sides = [s for s in (("top", "bottom") if pad["side"] == "through" else (pad["side"],)) if s in openings]
-        if pad["ref"] in (c.mcu, c.dsub, c.usb) and sides and not any(openings[s].distance(Point(pad["x"], pad["y"])) < 0.05 for s in sides):
-            covered.append(f"{pad['ref']}.{pad['pin']}")
-    return covered, len(openings) < 2
-
-
 def capped(result: dict, review: str, value: float | None) -> float | None:
     hit = any(f["review"] in (review, "both") for f in result["fatal"])
-    return value if value is None else min(value, CAP) if hit else value
+    return cap(value, hit)
 
 
 def main() -> None:
@@ -664,7 +554,7 @@ def main() -> None:
             path = trial / f"review-{review}.json"
             before = json.loads(path.read_text(encoding="utf-8"))["score"] if path.is_file() else None
             scores[review] = {"before": before, "after": capped(result, review, before)}
-        result |= {"cap": CAP, "scores": scores}
+        result |= {"cap": FATAL_CAP, "scores": scores}
         (trial / "electrical.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
         shown = ", ".join(f"{k} {v['before']:.0%} -> {v['after']:.0%}" for k, v in scores.items() if v["before"] is not None)
         print(f"{trial.name}: {len(result['fatal'])} fatal faults. {shown}")
