@@ -45,3 +45,13 @@ def test_the_two_value_readers_agree_on_ordinary_values():
         assert values.farads(text) == pytest.approx(values.number(text, "C"))
     for text in ("4k7", "27R", "470", "5.1k", "1M"):
         assert values.ohms(text) == pytest.approx(values.number(text, "R"))
+
+
+def test_solartron_cap_applies_to_the_review_with_the_fault_and_never_raises():
+    sys.path.insert(0, str(ROOT / "circuitgen"))
+    from electrical_checks import capped
+
+    fatal = {"fatal": [{"review": "guide"}]}
+    assert (capped(fatal, "guide", 0.9), capped(fatal, "guide", 0.3), capped(fatal, "guide", None)) == (0.5, 0.3, None)
+    assert capped(fatal, "interface", 0.9) == 0.9
+    assert capped({"fatal": [{"review": "both"}]}, "interface", 0.9) == 0.5

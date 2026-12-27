@@ -56,7 +56,7 @@ uv run circuitgen/electrical_checks.py jobs/<name>
 ```
 
 - **A fatal fault caps its review at 50%.** In the AoA benchmark it fails the board instead. Faults in the whole board, such as a bridged isolation
-  barrier, cap both reviews. Unlike there, this script decides, not the reviewers.
+  barrier, cap both reviews. The script alone decides what is fatal, and the reviewers have no say.
 - **Fatal means that the board, built from its files, can't be expected to work reliably.** Marginal faults are left to the reviews.
 - **Limits, set so that ordinary good designs pass:**
   - Fewer than 4 capacitors of 10 nF or more within 10 mm of the MCU's supply pins. Raspberry Pi's guide has 11, and the saved boards
