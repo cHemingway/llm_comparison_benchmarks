@@ -12,6 +12,7 @@ The mesh is coarse, with fine lines only across the antennas' own narrow tracks 
 
 import json
 import math
+import os
 import subprocess
 import sys
 import tempfile
@@ -369,10 +370,15 @@ def simulate(job: dict) -> dict:
     z = SmoothMeshLines(np.array(job["mesh_z"]), near, 2.0)
     grid.SetLines("z", SmoothMeshLines(np.r_[z[0] - AIR, z[0] - near, z, z[-1] + near, z[-1] + AIR], FAR_CELL, ratio))
 
+    options = {}
+    if engine := os.environ.get("SIM_ENGINE"):  # one of those listed by openEMS --help
+        options["engine"] = engine
+    if os.environ.get("SIM_EXACT"):  # stop at the same step whatever the speed of the machine
+        options["exact_endcriteria"] = True
     theta = THETA if job["facing"] == "top" else 180 - THETA
     far = fdtd.CreateNF2FFBox(frequency=list(frequencies))  # far less to write than every time step
     with tempfile.TemporaryDirectory() as folder:
-        fdtd.Run(folder, cleanup=False, numThreads=job.get("threads", 1), verbose=job.get("verbose", 0))
+        fdtd.Run(folder, cleanup=False, numThreads=job.get("threads", 1), verbose=job.get("verbose", 0), **options)
         for port in ports:
             port.CalcPort(folder, frequencies)
         field = far.CalcNF2FF(folder, frequencies, theta, PHI, center=[0, 0, 0])
