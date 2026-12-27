@@ -7,7 +7,10 @@ Needs KiCad's Python module, as in the bench-aoa image. Only reads the repositor
 
 import csv
 import json
+import shutil
+import subprocess
 import sys
+import tempfile
 import zipfile
 from pathlib import Path
 
@@ -30,7 +33,7 @@ def pads(path: Path) -> list[dict]:
     return rows
 
 
-def write(folder: Path, rows: list[dict], bom: Path, gerbers: Path, array: dict) -> None:
+def write(folder: Path, rows: list[dict], bom: Path, gerbers: Path, array: dict, roles: dict) -> None:
     folder.mkdir(parents=True, exist_ok=True)
     values = {r["ref"]: r["value"].replace(" C0G", "") for r in rows}
     with (folder / "netlist.csv").open("w", newline="", encoding="utf-8") as f:
@@ -47,6 +50,7 @@ def write(folder: Path, rows: list[dict], bom: Path, gerbers: Path, array: dict)
         for path in sorted(gerbers.iterdir()):
             z.write(path, path.name)
     (folder / "array.json").write_text(json.dumps(array, indent=1), encoding="utf-8")
+    (folder / "design.json").write_text(json.dumps(roles, indent=1), encoding="utf-8")
 
 
 def find(rows: list[dict], net: str, letter: str) -> list[str]:
@@ -63,7 +67,9 @@ def astra(repository: Path, folder: Path) -> None:
     write(folder, rows, repository / "astra6.3/hardware/fab/BOM.csv", repository / "astra6.3/hardware/fab/gerbers", {
         "facing": "bottom", "antennas": antennas, "order": ["AE6", "AE4", "AE2", "AE1", "AE8", "AE7", "AE5", "AE3"],
         "stackup": [{"copper": "top"}, prepreg, {"copper": "inner1"}, core, {"copper": "inner2"}, prepreg,
-                    {"copper": "bottom"}]})
+                    {"copper": "bottom"}]},
+        {"mcu": "U1", "usb": "J1", "vna": "J2", "switches": ["U2", "U4", "U5"]})
+    shutil.copy2(repository / "astra6.3/hardware/schematic.pdf", folder / "schematic.pdf")
 
 
 def opus(repository: Path, folder: Path) -> None:
@@ -76,7 +82,11 @@ def opus(repository: Path, folder: Path) -> None:
                          "feed": find(rows, f"ANT_{name}", "C"), "switch": find(rows, f"/Switch/LEAFOUT_{name}", "U")})
     write(folder, rows, repository / "opus5.5/hw/fab/aoa-bom.csv", repository / "opus5.5/hw/fab/gerbers", {
         "facing": "top", "antennas": antennas, "order": [a["name"] for a in antennas],
-        "stackup": [{"copper": "top"}, {"mm": 1.6, "er": 4.4, "tan_d": 0.018}, {"copper": "bottom"}]})
+        "stackup": [{"copper": "top"}, {"mm": 1.6, "er": 4.4, "tan_d": 0.018}, {"copper": "bottom"}]},
+        {"mcu": "U5", "wifi": "U4", "usb": "J1", "vna": "J2", "switches": ["U6", "U7", "U8", "U9", "U10"]})
+    with tempfile.TemporaryDirectory() as name:  # kicad-cli may write beside the schematic
+        copy = Path(shutil.copytree(repository / "opus5.5/hw", Path(name) / "hw"))
+        subprocess.run(["kicad-cli", "sch", "export", "pdf", "-o", str(folder.resolve() / "schematic.pdf"), str(copy / "aoa.kicad_sch")], check=True)
 
 
 if __name__ == "__main__":
