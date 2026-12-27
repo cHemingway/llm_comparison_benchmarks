@@ -52,9 +52,9 @@ for each item. The other files are in the current folder. Look at all the pictur
 - schematic-*.png: the schematic.
 - board-*.png: the whole board, one picture per copper layer, with the silkscreen in blue on the outer layers.
 - near-*.png: the copper around the radio chip, the WiFi module, the USB connector and each antenna switch.
-- datasheet-*.txt: the text of the datasheets that could be downloaded, with page numbers. Search them for what you need.
+- datasheet-*: the datasheets that could be downloaded, as text with page numbers, or as pictures if they have no text.
 
-Many items need a part's datasheet. Use the text files first. If a part has none, or it lacks a figure, find the maker's
+Many items need a part's datasheet. Use these files first. If a part has none, or it lacks a figure, find the maker's
 datasheet on the web: a search result's summary isn't enough. Give the figure you used, with its page or table. If you
 can't open a datasheet, say in the evidence where the figure is from.
 
@@ -152,11 +152,17 @@ def datasheets(design: check_design.Design, folder: Path) -> str:
             with urllib.request.urlopen(request, timeout=60) as reply:
                 data = reply.read(40_000_000)
             with pymupdf.open(stream=data, filetype="pdf") as document:
-                text = "\n".join(f"--- page {n} ---\n{page.get_text()}" for n, page in enumerate(document, start=1))
-            if len(text) < 500 + 20 * text.count("--- page "):
-                raise ValueError("the PDF has no text")
-            (folder / f"datasheet-{refs[0]}.txt").write_text(text, encoding="utf-8")
-            lines.append(f"- {name}: LCSC sells {code} as {sold_as}. Its datasheet is in datasheet-{refs[0]}.txt")
+                pages = [page.get_text() for page in document]
+                if sum(map(len, pages)) > 100 * len(pages):
+                    text = "\n".join(f"--- page {n} ---\n{page}" for n, page in enumerate(pages, start=1))
+                    (folder / f"datasheet-{refs[0]}.txt").write_text(text, encoding="utf-8")
+                    where = f"datasheet-{refs[0]}.txt"
+                else:  # scanned, or drawn without text
+                    for n, page in zip(range(1, 9), document):
+                        scale = 1600 / max(page.rect.width, page.rect.height)
+                        page.get_pixmap(matrix=pymupdf.Matrix(scale, scale)).save(folder / f"datasheet-{refs[0]}-{n}.png")
+                    where = f"datasheet-{refs[0]}-1.png onwards, as pictures"
+            lines.append(f"- {name}: LCSC sells {code} as {sold_as}. Its datasheet is in {where}")
         except Exception as exc:  # a reviewer can still look for it
             print(f"no datasheet for {name} ({code}): {type(exc).__name__}: {exc}")
             lines.append(f"- {name}: LCSC sells {code} as {sold_as}. Its datasheet couldn't be downloaded, so look for it on the web")

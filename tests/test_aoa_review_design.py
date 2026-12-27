@@ -63,6 +63,20 @@ def test_a_missing_answer_is_an_error():
         review_design.read_reply('{"items": [{"id": "switch_speed", "answer": "yes"}]}', ["switch_speed", "switch_dc"])
 
 
+def test_a_datasheet_without_text_becomes_pictures(tmp_path, monkeypatch):
+    import io
+
+    import pymupdf
+    document = pymupdf.open()
+    document.new_page()
+    document.new_page()
+    design = check_design.Design([{"ref": "Y1", "pin": "1", "net": "A", "x": 0.0, "y": 0.0, "side": "top"}], {"Y1": {"lcsc": "C3"}}, {})
+    monkeypatch.setattr(review_design.cost, "fetch", lambda url: {"result": {"productModel": "X", "pdfUrl": "https://example.test/x.pdf"}})
+    monkeypatch.setattr(review_design.urllib.request, "urlopen", lambda request, timeout: io.BytesIO(document.tobytes()))
+    assert "datasheet-Y1-1.png onwards" in review_design.datasheets(design, tmp_path)
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["datasheet-Y1-1.png", "datasheet-Y1-2.png"]
+
+
 def test_datasheets_become_text_and_a_missing_one_is_named(tmp_path, monkeypatch):
     import io
 
