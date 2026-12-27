@@ -130,3 +130,11 @@ def test_nrf52833(item, changed, expected):
 def test_a_chip_beside_the_crystal_pins_is_not_a_crystal():
     design = nrf52833(U2=("ESP32-C3-MINI-1", "XL1", "XL2"), pins={"2": "XL1", "3": "XL2"})
     assert check_design.crystal(design, "XL1", "XL2") is None
+
+
+@pytest.mark.parametrize("ref", ["U1", "U2"])
+def test_a_main_chip_missing_from_the_bom_is_fatal(ref):
+    spec = review_board.good()
+    spec.empty.add(ref)
+    assert answers(spec.design())["wifi_link"] == "no"
+    assert next(i for i in LISTS["system"]["items"] if i["id"] == "wifi_link")["fatal"]

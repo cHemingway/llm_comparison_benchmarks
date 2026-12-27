@@ -17,8 +17,10 @@ The antennas' performance and the board's cost are scored elsewhere, so no item 
    made the board. An item's points are the average of theirs.
 3. **A person settles an item** when one reviewer says yes and another no, when only some say n/a, or when none can tell.
    The score isn't final until then.
-4. **A fatal fault caps that checklist at 50%.** Seven items are marked `fatal`, because a *no* means the board can't do its job, such
-   as a supply pin left off. All reviewers must say no. Without the cap such a board could still score over 90%.
+4. **A fatal fault caps that checklist at 50%.** The rule is the Solartron benchmark's: a fault is fatal if the board, built from its files,
+   can't be expected to work reliably. Eleven items are marked `fatal`, and a *no* on them means just that: a supply pin left off, fewer
+   than 4 supply capacitors near the nRF5340, no way to program a chip. Marginal faults, such as half of those capacitors missing, only cost
+   points. All reviewers must say no, or the script. Without the cap such a board could still score over 90%.
 5. Something missing from the design's own files counts against the board. *Unclear* is only for a fault in the review files.
 
 `review_score.py` does this and reports how often the reviewers agreed.

@@ -68,7 +68,7 @@ CHIPS = {
         "optional": ("DEC5",),  # not connected from build code Bxx
         "dcdc": {"DCC": ("DEC4", 10e-6)}, "crystal_capacitors_inside": False,
         "match": [("C", 0.9, 1.1), ("L", 4.2, 5.2), ("C", 1.1, 1.3), ("L", 2.0, 2.4)],
-        "limits": {"vdd_capacitors": {"yes_100nf": 2, "yes_1uf": 2, "partial_100nf": 1}, "capacitor_placement": {"yes_pins": 4, "partial_pins": 3},
+        "limits": {"vdd_capacitors": {"yes_100nf": 2, "yes_1uf": 2, "partial_count": 2}, "capacitor_placement": {"yes_pins": 4, "partial_pins": 3},
                    "die_pad_vias": {"yes": 9, "partial": 5}},
     },
 }
@@ -362,7 +362,8 @@ def vdd_capacitors(d, lim):
     found = f"{small} x 100 nF and {len(large)} of 1 uF or more near the chip" + ("" if extra else "; the high voltage mode capacitors fall short")
     if small >= lim["yes_100nf"] and len(large) >= lim["yes_1uf"] and extra:
         return "yes", found
-    return "partial" if small >= lim["partial_100nf"] and large else "no", found
+    count = sum(v >= lim["smallest_nf"] * 0.99e-9 for v in values.values())
+    return "partial" if count >= lim["partial_count"] else "no", f"{found}, {count} capacitors in all"
 
 
 @check("capacitor_placement")
@@ -436,13 +437,17 @@ def crystal(d: Design, a: str, b: str) -> str | None:
 
 
 @check("hfxo_crystal")
-def hfxo_crystal(d, _):
+def hfxo_crystal(d, lim):
     ref = crystal(d, "XC1", "XC2")
     if not ref or nrf(d, "XC1") == nrf(d, "XC2"):
         return "no", "no crystal between XC1 and XC2"
     match = re.search(r"(\d+(?:\.\d+)?)\s*MHz", d.text(ref), re.IGNORECASE)
     if match and float(match[1]) != 32:
         return "no", f"{ref} is {match[0]}"
+    rated = re.search(r"(\d+(?:\.\d+)?)\s*pF", d.text(ref), re.IGNORECASE)
+    load = max(sum(d.farads(nrf(d, n)).values()) for n in ("XC1", "XC2")) * 1e12 / 2 + 2
+    if rated and load > lim["overload"] * float(rated[1]):
+        return "no", f"{ref} is made for {rated[0]} and its capacitors load it with {load:g} pF"
     return LEFT, f"{ref} [{d.text(ref)}] is connected correctly: read its load, tolerance and resistance from the datasheet"
 
 
@@ -910,6 +915,9 @@ def wifi_programming(d, _):
 
 @check("wifi_link")
 def wifi_link(d, _):
+    absent = [r for r in (d.mcu, d.wifi) if not d.fitted(r)]
+    if absent:
+        return "no", f"not in the BOM: {', '.join(map(str, absent))}"
     skip = {d.ground, esp(d, "EN"), esp(d, "3V3"), ""}
     joined = {}
     for name in module(d):
@@ -1099,7 +1107,7 @@ def answer(design: Design, checklists: dict[str, dict], skip: set[str] = frozens
                 given = "n/a", "not part of this board's brief"
             elif kind == "nrf5340" and not design.chip:
                 given = LEFT, f"no chip with known pins found ({', '.join(CHIPS)}), so trace this by hand"
-            elif name.startswith("wifi_") and name in CHECKS and not (design.wifi and module(design)):
+            elif name.startswith("wifi_") and name in CHECKS and not (design.wifi and module(design)) and not (name == "wifi_link" and design.wifi in design.of and not design.fitted(design.wifi)):
                 given = LEFT, "not a module whose pins this script knows"
             elif name not in CHECKS:
                 given = LEFT, "needs a datasheet or a judgement"
