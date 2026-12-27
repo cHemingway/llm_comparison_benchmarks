@@ -50,8 +50,9 @@ The files are in the current folder. Read all of these before answering:
 - board-*.png: the whole board, one picture per copper layer, with the silkscreen in blue on the outer layers.
 - near-*.png: the copper around the radio chip, the WiFi module, the USB connector and each antenna switch.
 
-Many items need a part's datasheet. Look it up on the web by its part number, prefer the maker's own, and give the
-figure you used and where it is from. Answer from memory only if you can't find it, and say so in the evidence.
+Many items need a part's datasheet. Find it on the web by its part number, prefer the maker's own, and open the datasheet
+itself: a search result's summary isn't enough. Give the figure you used, with its page or table. If you can't open one,
+say in the evidence where the figure is from.
 
 For each checklist item answer:
 - "yes": the design follows the rule.
@@ -175,14 +176,14 @@ def prepare(output: Path, design: check_design.Design, notes: dict[str, str], fo
 
 def ask_codex(model: str, prompt: str, folder: Path) -> str:
     """Ask through the codex CLI and its ChatGPT login, in a sandbox that can't write or reach the network. Web searches
-    are made by OpenAI's servers."""
+    are made by OpenAI's servers. The user's own settings are left out, as they can add tool servers."""
     codex = shutil.which("codex")
     if not codex:
         raise RuntimeError("the codex command isn't installed")
     env = {k: v for k, v in os.environ.items() if k not in ("OPENAI_API_KEY", "CODEX_API_KEY", "OPENAI_BASE_URL")}
     with tempfile.TemporaryDirectory() as name:
         last = Path(name) / "reply.txt"
-        done = subprocess.run([codex, "exec", "--skip-git-repo-check", "--ephemeral", "--sandbox", "read-only", "--cd", str(folder), "--model", model,
+        done = subprocess.run([codex, "exec", "--skip-git-repo-check", "--ephemeral", "--ignore-user-config", "--sandbox", "read-only", "--cd", str(folder), "--model", model,
                                "-c", 'model_reasoning_effort="high"', "-c", 'web_search="live"', "--output-last-message", str(last), "-"],
                               input=prompt, capture_output=True, text=True, encoding="utf-8", env=env, timeout=TIMEOUT)
         if done.returncode or not last.is_file():
