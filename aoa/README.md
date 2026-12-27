@@ -121,12 +121,12 @@ harbor run -c aoa/bench.yaml
 uv run aoa/cost.py jobs/<name>
 ```
 
-To score one board by hand:
+To score one board by hand, with as many antennas at once as `SIM_WORKERS` says (4 if left out, one core each):
 
 ```powershell
 docker build -t bench-openems:local aoa/openems-image
 docker build -t aoa-scorer:local aoa/receiver/tests
-docker run --rm -v ${PWD}/board:/board aoa-scorer:local /opt/openEMS/venv/bin/python /tests/angle_score.py /board /board/angles.json
+docker run --rm -e SIM_WORKERS=9 -v ${PWD}/board:/board aoa-scorer:local /opt/openEMS/venv/bin/python /tests/angle_score.py /board /board/angles.json
 ```
 
 The estimator's own tests need no openEMS:

@@ -8,6 +8,11 @@ datasets:
 
 # The excludes keep agent credentials and config out: do not remove them.
 artifacts:
+  # A second copy of the finished board. Harbor stops unpacking /app at the first link to an absolute path, such as the
+  # python3 in a virtual environment that isn't called venv, and the board would then be lost and score 0.
+  # In logs/, so that it stays apart from the agent's own files.
+  - source: /app/output
+    destination: logs/output-copy
   - source: /tmp
     exclude:
       - "codex-secrets"

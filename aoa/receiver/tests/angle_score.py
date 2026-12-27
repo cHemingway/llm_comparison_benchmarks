@@ -2,11 +2,13 @@
 
     python angle_score.py <output folder> <result.json> [em.npz]
 
-Keeps the slow openEMS result in em.npz when one is named, and reuses it if it is there.
+Keeps the slow openEMS result in em.npz when one is named, and reuses it if it is there. Simulates 4 antennas at a time,
+or as many as the environment variable SIM_WORKERS says.
 """
 
 import csv
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -47,7 +49,8 @@ def main(output: Path, saved: Path | None = None) -> dict:
         em.rename_layers(board, stackup)
         fields = dict(np.load(saved))
     else:
-        fields = em.simulate_board(board, stackup, feeds, angles.FREQUENCIES, facing)
+        fields = em.simulate_board(board, stackup, feeds, angles.FREQUENCIES, facing,
+                                   int(os.environ.get("SIM_WORKERS", "4")))
         if saved:
             np.savez(saved, **fields)
     circuits = np.stack([angles.feed_circuit(board, stackup, pads, values, tuple(a["feed"]), tuple(a["switch"]),
