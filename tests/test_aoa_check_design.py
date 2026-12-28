@@ -210,7 +210,7 @@ def test_32_khz_crystal(crystal, capacitors, new, old):
     assert one_answer(nrf52833(pins={"2": "XL1", "3": "XL2"}, **parts), "lfxo") == old
     spec = review_board.good()
     for i, name in enumerate(("XL1", "XL2")):
-        spec.parts["U1"][2][check_design.AQFN[name]][0] = name
+        spec.parts["U1"][2][review_board.AQFN[name]][0] = name
         if capacitors:
             spec.two(f"C6{i}", capacitors[i], name, "GND", -8, -4 - i, 1.0)
     spec.two("X2", crystal, "XL1", "XL2", -6, -4, 1.0)
@@ -247,7 +247,7 @@ def test_unused_usb_is_fine_only_where_the_brief_does_not_need_it():
     assert found(nrf52833(pins={"10": "GND"})) == {"dec_pins": "yes", "usb_supply": "n/a", "usb_data": "n/a"}
     spec = review_board.good()
     for name in ("VBUS", "D+", "D-"):
-        spec.parts["U1"][2][check_design.AQFN[name]][0] = ""
+        spec.parts["U1"][2][review_board.AQFN[name]][0] = ""
     assert found(spec.design()) == {"dec_pins": "yes", "usb_supply": "no", "usb_data": "no"}
 
 
