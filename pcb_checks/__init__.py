@@ -12,7 +12,7 @@ The board
 
 Checks, which take their limits from the benchmark
 - decoupling.py, crystal.py, usb.py, mcu.py (ground, debug port): for any chip whose pins are in a table.
-- lines.py and impedance.py: RF tracks and other controlled-impedance lines.
+- rf.py: a radio's matching network and RF line. lines.py and impedance.py: any controlled-impedance line.
 - nordic.py, rp2350.py, esp32c3.py: one maker's chip or module.
 
 Scoring
