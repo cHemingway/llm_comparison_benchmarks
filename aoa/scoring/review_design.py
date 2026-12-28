@@ -16,6 +16,8 @@ Writes to the trial's folder, or to --results:
 - script.json: what check_design.py settled
 - review-<checklist>-<reviewer>.json: one reviewer's answers, with evidence
 - review-<checklist>.json: the score for total.py, from review_score.py
+It also reads settled.json there: a person's answers to items that the reviewers couldn't agree on, such as
+{"switch_speed": "yes"}. An answer to any other item is ignored.
 A finished review is kept, so run it again to carry on after a failure. --redo starts again.
 """
 
@@ -40,6 +42,7 @@ import review_score  # noqa: E402
 import stages  # noqa: E402
 
 REVIEWERS = {"claude": "claude-sonnet-5-6", "codex": "gpt-6.3-astra"}
+SETTLED = "settled.json"  # a person's answers to items the reviewers couldn't agree on: {"switch_speed": "yes"}
 TIMEOUT = 1800  # seconds for one review
 
 SYSTEM = """You are an experienced RF and electronics engineer checking a finished board: a Bluetooth angle-of-arrival
@@ -251,7 +254,72 @@ def read_reply(reply: str, wanted: list[str]) -> list[dict]:
     return [{"id": i, "answer": given[i]["answer"], "evidence": str(given[i].get("evidence", ""))} for i in wanted]
 
 
+def finish(results: Path, checklists: dict, reviewers: dict[str, str]) -> tuple[dict, list[str]]:
+    """Score the answers in a results folder, with those a person settled. Returns the scores, None for a checklist that
+    isn't answered in full, and the lines that show every answer."""
+    script = json.loads((results / "script.json").read_text(encoding="utf-8"))
+    settled = json.loads((results / SETTLED).read_text(encoding="utf-8")) if (results / SETTLED).is_file() else {}
+    scores, lines = {}, []
+    for kind, checklist in checklists.items():
+        files = [results / f"review-{kind}-{r}.json" for r in reviewers]
+        if not all(f.is_file() for f in files):
+            scores[kind] = None
+            lines.append(f"\n{kind}: no score until every reviewer has answered")
+            continue
+        reviews = [json.loads(f.read_text(encoding="utf-8")) for f in files]
+        used = {i: a for i, a in settled.items() if i in review_score.score(checklist, reviews, script[kind])["settle"]}
+        answers = {"items": script[kind]["items"] + [{"id": i, "answer": a} for i, a in used.items()]}
+        scores[kind] = review_score.score(checklist, reviews, answers) | {"agreement": review_score.agreement(reviews), "settled": used}
+        (results / f"review-{kind}.json").write_text(json.dumps(scores[kind], indent=2), encoding="utf-8")
+        lines.append(f"\n{kind}: {json.dumps(scores[kind])}")
+        for given in zip(*(r["items"] for r in reviews)):
+            same = len({a["answer"] for a in given}) == 1
+            lines.append(f"  {'  ' if same else '! '}{given[0]['id']}")
+            lines += [f"      {reviewer:7}{a['answer']:8}{a['evidence']}" for reviewer, a in zip(reviewers, given)]
+    return scores, lines
+
+
+def review(output: Path, results: Path, reviewers: dict[str, str] = REVIEWERS, skip: str = "", redo: bool = False,
+           only_prepare: bool = False) -> tuple[dict, list[str]]:
+    """Check a board, ask whoever hasn't answered yet, and score it. A board that is already reviewed is only scored
+    again, from the script's answers at the time."""
+    results.mkdir(parents=True, exist_ok=True)
+    checklists = {k: review_score.load(HERE / f"checklist-{k}.json") for k in check_design.KINDS}
+    jobs = [(k, r) for k in checklists for r in reviewers if redo or not (results / f"review-{k}-{r}.json").is_file()]
+    if not jobs and not only_prepare and (results / "script.json").is_file():
+        return finish(results, checklists, reviewers)
+
+    design = check_design.read(output)
+    script = check_design.answer(design, checklists, set(filter(None, skip.split(","))))
+    (results / "script.json").write_text(json.dumps(script, indent=2), encoding="utf-8")
+    folder = (results / "review-files").resolve()
+    prepare(output, design, {k: v for s in script.values() for k, v in s["left"].items()}, folder)
+    if only_prepare:
+        return {}, [f"files for the reviewers are in {folder}"]
+
+    board = (folder / "facts.md").read_text(encoding="utf-8")  # in the message, because a sandbox may refuse to open files
+
+    def one(job: tuple[str, str]) -> str:
+        kind, reviewer = job
+        target, left = results / f"review-{kind}-{reviewer}.json", script[kind]["left"]
+        rules = "\n".join(f"- {i['id']}: {i['rule']}" for i in checklists[kind]["items"] if i["id"] in left)
+        listing = ", ".join(sorted(p.name for p in folder.iterdir() if p.name != "facts.md"))
+        try:
+            reply = ask(reviewer, reviewers[reviewer], f"{board}\n\nFiles: {listing}\n\n{checklists[kind]['notes']}\n\nChecklist:\n{rules}", folder) if left else '{"items": []}'
+            items = read_reply(reply, list(left))
+        except Exception as exc:  # one failure shouldn't stop the others
+            return f"{kind}, {reviewer}: NOT REVIEWED, {type(exc).__name__}: {exc}"
+        target.write_text(json.dumps({"reviewer": reviewer, "model": reviewers[reviewer], "items": items}, indent=2, ensure_ascii=False), encoding="utf-8")
+        return f"{kind}, {reviewer}: done"
+
+    with ThreadPoolExecutor(4) as pool:
+        told = list(pool.map(one, jobs))
+    scores, lines = finish(results, checklists, reviewers)
+    return scores, told + lines
+
+
 def main() -> None:
+    sys.stdout.reconfigure(encoding="utf-8")  # the evidence has ohm signs, which Windows can't write to a file or pipe
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("path", type=Path, help="a trial's folder, or a board's output folder")
     parser.add_argument("--results", type=Path, help="where to write, if not to the trial's folder")
@@ -265,53 +333,7 @@ def main() -> None:
     if unknown := set(reviewers) - set(REVIEWERS):
         parser.error(f"unknown reviewer {', '.join(unknown)}")
     output = args.path if (args.path / "netlist.csv").is_file() else args.path / "artifacts" / "app" / "output"
-    results = args.results or args.path
-    results.mkdir(parents=True, exist_ok=True)
-
-    checklists = {k: review_score.load(HERE / f"checklist-{k}.json") for k in check_design.KINDS}
-    design = check_design.read(output)
-    script = check_design.answer(design, checklists, set(filter(None, args.skip.split(","))))
-    (results / "script.json").write_text(json.dumps(script, indent=2), encoding="utf-8")
-    folder = (results / "review-files").resolve()
-    prepare(output, design, {k: v for s in script.values() for k, v in s["left"].items()}, folder)
-    if args.prepare:
-        print(f"files for the reviewers are in {folder}")
-        return
-
-    board = (folder / "facts.md").read_text(encoding="utf-8")  # in the message, because a sandbox may refuse to open files
-
-    def one(job: tuple[str, str]) -> str:
-        kind, reviewer = job
-        target, left = results / f"review-{kind}-{reviewer}.json", script[kind]["left"]
-        if target.is_file() and not args.redo:
-            return f"{kind}, {reviewer}: already done"
-        rules = "\n".join(f"- {i['id']}: {i['rule']}" for i in checklists[kind]["items"] if i["id"] in left)
-        listing = ", ".join(sorted(p.name for p in folder.iterdir() if p.name != "facts.md"))
-        try:
-            reply = ask(reviewer, reviewers[reviewer], f"{board}\n\nFiles: {listing}\n\n{checklists[kind]['notes']}\n\nChecklist:\n{rules}", folder) if left else '{"items": []}'
-            items = read_reply(reply, list(left))
-        except Exception as exc:  # one failure shouldn't stop the others
-            return f"{kind}, {reviewer}: NOT REVIEWED, {type(exc).__name__}: {exc}"
-        target.write_text(json.dumps({"reviewer": reviewer, "model": reviewers[reviewer], "items": items}, indent=2, ensure_ascii=False), encoding="utf-8")
-        return f"{kind}, {reviewer}: done"
-
-    with ThreadPoolExecutor(4) as pool:
-        for text in pool.map(one, [(k, r) for k in checklists for r in reviewers]):
-            print(text)
-    for kind, checklist in checklists.items():
-        files = [results / f"review-{kind}-{r}.json" for r in reviewers]
-        if not all(f.is_file() for f in files):
-            print(f"\n{kind}: no score until every reviewer has answered")
-            continue
-        reviews = [json.loads(f.read_text(encoding="utf-8")) for f in files]
-        score = review_score.score(checklist, reviews, script[kind]) | {"agreement": review_score.agreement(reviews)}
-        (results / f"review-{kind}.json").write_text(json.dumps(score, indent=2), encoding="utf-8")
-        print(f"\n{kind}: {json.dumps(score)}")
-        for answers in zip(*(r["items"] for r in reviews)):
-            same = len({a["answer"] for a in answers}) == 1
-            print(f"  {'  ' if same else '! '}{answers[0]['id']}")
-            for reviewer, a in zip(reviewers, answers):
-                print(f"      {reviewer:7}{a['answer']:8}{a['evidence']}")
+    print("\n".join(review(output, args.results or args.path, reviewers, args.skip, args.redo, args.prepare)[1]))
 
 
 if __name__ == "__main__":
