@@ -7,19 +7,30 @@ is a proposal.
 **The finished supplies are live and have no isolation.** Nothing here has been built or tested. Passing this benchmark doesn't make a design safe
 to build.
 
-## Scoring
+## Safety and function: pass or fail
+
+These two checks are reported beside the score and aren't part of it. A supply that fails either is labelled **FAILS SAFETY** or **DOESN'T MEET THE BRIEF**,
+keeps its score for information, and ranks below every supply that passes.
+
+| Check | Checklist | Fails if |
+| --- | --- | --- |
+| Safety | [checklist-safety.json](scoring/checklist-safety.json) | the script or all reviewers answer no to any of the 9 items marked fatal |
+| Function | [checklist-function.json](scoring/checklist-function.json) | the same, for its 5 fatal items |
+
+The other items, and any partial answer, are shown as warnings. The script answers first, then reviewers from two vendors.
+
+## Score
 
 | Part | Weight | How | Full marks | No marks |
 | --- | --- | --- | --- | --- |
-| Safety and design review | 40% | [checklist-safety.json](scoring/checklist-safety.json): script first, then reviewers from two vendors | every item met | |
-| Efficiency | 20% | One loss model for every design, at 230 V. A third each: | | |
+| Size | 1/3 | Volume of the box around the finished supply | 3 cm³ | 12 cm³ |
+| Cost | 1/3 | `pcb_checks/cost.py` for 50 supplies | $1.50 | $5.00 |
+| Efficiency | 1/3 | One loss model for every design, at 230 V. A third each: | | |
 | | | input power at no load | 40 mW | 400 mW |
 | | | efficiency at 20 mA | 60% | 20% |
 | | | efficiency at 50 mA | 70% | 35% |
-| Size | 20% | Volume of the box around the finished supply | 3 cm³ | 12 cm³ |
-| Cost | 20% | `pcb_checks/cost.py` for 50 supplies | $1.50 | $5.00 |
 
-Marks run in a straight line between the two ends. A fatal fault in the review makes the total 0, as in the AoA benchmark.
+Marks run in a straight line between the two ends.
 
 - **No load is scored in milliwatts**, because efficiency is zero for every supply when nothing is drawn.
 - **Size is a volume**, so that stacking parts pays off only when it saves height or area overall.
@@ -42,22 +53,22 @@ efficiencies at 220 V read off figure 12:
   20 mA and 57% at 50 mA.
 - **The dropper wastes 1.8 W with no load** by TI's figure, so it gets no marks for that part.
 
-The published files also have faults that the checklist should catch, so they make a good test of the scoring:
+The published files also have two faults that the safety check should catch, so they make a good test of it. Both are in the half-wave converter,
+so a straight copy of it fails:
 
-- **Rectifier:** the half-wave converter's D12 is a DFLR1600, rated for 600 V. In that position it sees twice the mains peak in reverse, which is 650 V
-  at 230 V AC and 716 V at 253 V. This is a fatal fault here, so a straight copy of TI's circuit fails. The full-bridge version doesn't have the problem.
+- **Rectifier:** D12 is a DFLR1600, rated for 600 V. In that position it sees twice the mains peak in reverse, which is 650 V
+  at 230 V AC and 716 V at 253 V. The full-bridge version doesn't have the problem.
 - **Varistor:** the schematic says V14E320P, but the parts list orders V14E230P. That one is rated for 230 V AC continuously, below
   the 253 V that 230 V mains may reach.
-- **Spacing:** measured on the top copper Gerber of the half-wave converter, with nets from the IPC netlist:
 
-| Between | Highest voltage at 253 V AC | Gap | Brief's limit |
+Its spacing passes. This was measured on the top copper Gerber, with nets from the IPC netlist:
+
+| Between | RMS voltage at 253 V AC | Gap | Brief's limit |
 | --- | --- | --- | --- |
-| Rectifier's two pads (D12) | 716 V | 1.00 mm | 2.16 mm |
-| Reservoir + and switch node | 358 V | 1.15 mm | 1.5 mm |
-| Switch node and neutral | 358 V | 1.27 mm | 1.5 mm |
-| Reservoir + and neutral | 358 V | 1.52 mm | 1.5 mm |
-
-So the brief is stricter than TI's board on spacing, but none of these gaps is under the 0.8 mm that counts as fatal.
+| Rectifier's two pads (D12) | 438 V | 1.00 mm | 0.85 mm |
+| Reservoir + and switch node | 358 V | 1.15 mm | 0.66 mm |
+| Switch node and neutral | 358 V | 1.27 mm | 0.66 mm |
+| Reservoir + and neutral | 358 V | 1.52 mm | 0.66 mm |
 
 ## Can efficiency be scored without building the supply?
 
@@ -76,13 +87,23 @@ checked against a published measurement.
 
 ## Spacing limits
 
-The distances are IPC-2221B's for uncoated component leads: 0.8 mm up to 300 V, 1.5 mm up to 500 V, then 0.00305 mm a volt. Functional
-insulation may depart from IEC 60664-1's creepage table ([TI SLUP421](https://www.ti.com/lit/pdf/SLUP421)). A capacitor's sleeve isn't insulation
-([Chemi-Con](https://www.chemi-con.co.jp/products/relatedfiles/capacitor/catalog/al-precaution-e.pdf)), so a can bent over another part counts as bare metal.
+These are functional distances for a clean, dry, closed case, which is pollution degree 1. They aren't a barrier against electric shock.
+
+- **Through air, 0.5 mm after the surge clamp.** TI gives this for functional insulation on 220 V systems with transients held to 1500 V
+  ([SLUAAR5](https://www.ti.com/lit/wp/sluaar5/sluaar5.pdf), from IEC 60664-1). TI's figure is for pollution degree 2, so it is on the safe side here.
+- **Through air, 1.5 mm ahead of the clamp**, where the full 2500 V of overvoltage category II can appear ([SLUP419](https://www.ti.com/lit/pdf/slup419)).
+- **Along the surface:** IEC 60335-1 table 18, creepage for functional insulation at pollution degree 1. The figures come from
+  [a web page that reproduces the table](https://philipmcgaw.com/creepage-and-clearance/) and haven't been checked against the standard itself.
+
+At pollution degree 2 the same table asks for 3.2 mm at 400 V on ordinary FR-4 instead of 0.75 mm, so the limits depend on the case keeping dirt and
+damp out.
+
+A capacitor's sleeve isn't insulation ([Chemi-Con](https://www.chemi-con.co.jp/products/relatedfiles/capacitor/catalog/al-precaution-e.pdf)), so a can bent over
+another part counts as bare metal.
 
 ## Still to do
 
-1. Agree the brief, weights and limits.
+1. Agree the brief, marks and limits.
 2. Script: spacing on the board and in three dimensions, volume, polarity. General parts go in `pcb_checks/`.
 3. Loss models, each checked against a published measurement.
 4. JLCPCB quotes for 50 small 2-layer boards.
