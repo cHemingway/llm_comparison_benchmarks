@@ -39,23 +39,30 @@ The score is the mean error, counting any error above 30 degrees as 30. A mean o
 
 | Board | Mean error, degrees | Dead antennas | Marks |
 | --- | --- | --- | --- |
-| Middle antenna shorted to ground | 4.8 | 1 | 0.36 |
-| Circularly polarised patches, 50 mm apart | 4.9 | 0 | 0.71 |
-| Three feeds 5 to 9 mm too long | 6.1 | 0 | 0.63 |
-| Linearly polarised patches, all the same way round | 7.7 | 0 | 0.51 |
-| Linear patches, every other one turned by 90 degrees, in two groups | 9.3 | 0 | 0.40 |
-| Patches 9.5% too large | 10.4 | 0 | 0.32 |
+| Middle antenna shorted to ground | 4.6 | 1 | 0.37 |
+| Circularly polarised patches, 50 mm apart | 4.6 | 0 | 0.74 |
+| Three feeds 5 to 9 mm too long | 5.8 | 0 | 0.64 |
+| Linearly polarised patches, all the same way round | 7.4 | 0 | 0.53 |
+| Linear patches, every other one turned by 90 degrees, in two groups | 9.2 | 0 | 0.41 |
+| Patches 9.5% too large | 9.9 | 0 | 0.35 |
 | Two antennas declared in each other's place | 15.1 | 0 | 0.00 |
-| 2 x 2 antennas, 100 mm apart | 19.2 | 0 | 0.00 |
-| Ground plane missing under two thirds of the board | 22.3 | 6 | 0.00 |
+| 2 x 2 antennas, 100 mm apart | 18.8 | 0 | 0.00 |
+| Ground plane missing under two thirds of the board | 22.4 | 6 | 0.00 |
 
 The shorted antenna shows why angle error isn't enough: the other eight still find the direction. So an antenna more
 than 10 dB weaker than the array's best one counts as dead, and any dead antenna halves the marks. The boards with
 unequal feeds and swapped antennas reuse the good board's simulation, as only their feeds or `array.json` differ.
-One board takes 20 to 50 seconds on an RTX 4070.
+One board takes 30 seconds to 4 minutes on an RTX 4070, or about 11 minutes for eight antennas on 4 CPU cores.
 
-The GPU engine comes from a development version of openEMS. It scored every board here within 0.07 degrees of the released
-v0.37.0, with the same dead antennas.
+The GPU engine comes from a development version of openEMS. On a 2 mm grid it scored every board here within 0.07
+degrees of the released v0.37.0, with the same dead antennas.
+
+### Grid
+
+The simulation uses cells of 1 mm along the board. At first they were 2 mm, and a rounding fault left some patch edges
+without grid lines, so the Opus 5.6 pilot board scored 11.9 degrees. With the fault fixed it scored 4.7 at 2 mm, 3.7 at
+1 mm and 3.5 at 0.5 mm. The Astra pilot board scored 4.3, 4.2 and 4.3. So small gaps between boards can come from the
+grid. Check a board at 0.5 mm if its error is near 15 degrees or an antenna is near the 10 dB limit.
 
 ### Earlier receivers
 
@@ -64,11 +71,12 @@ format with `fixtures/convert_locator.py`. They were designed to a different bri
 
 | Board | This scorer | The board's own published simulation, through the same estimator | Time on an RTX 4070 |
 | --- | --- | --- | --- |
-| astra6.3 | 7.2 | 7.4 | 42 seconds |
-| opus5.5 | 24.2, with 5 of 8 antennas dead | 6.8 | 4 minutes |
+| astra6.3 | 7.1 | 7.4 | 70 seconds |
+| opus5.5 | fails on every grid, at 20 to 25 | 6.8 | 4 minutes |
 
 The opus5.5 board matches its patches with a stub and coplanar lines that have 0.3 mm gaps. The mesh puts fine lines
-across such gaps only. For one antenna the result settled as the mesh got finer: cells of 2, 1.4 and 1 mm put the best
+across such gaps only. Seven of its antennas are badly mistuned on every grid. How many count as dead ranges from 1 to 7,
+because they sit close to the limit. For one antenna the result settled as the mesh got finer: cells of 2, 1.4 and 1 mm put the best
 match at 2.22, 2.25 and 2.25 GHz.
 
 The disagreement comes from the board. In its own simulation the end of each stub runs into solid ground. In the
