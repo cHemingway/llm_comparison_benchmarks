@@ -19,7 +19,8 @@ import statistics
 import zipfile
 from pathlib import Path
 
-from gerbonara import GerberFile
+from gerbonara import ExcellonFile, GerberFile
+from gerbonara.utils import MM
 
 NAME = "TIDA-010060E1"
 NETS = {"NetJ17_1": "LINE_IN", "NetD12_2": "LINE", "NetC44_2": "N", "NetC44_1": "BULK", "NetC42_2": "SW", "NetC42_1": "VDD", "NetR12_1": "FB",
@@ -76,6 +77,17 @@ def outline(x0: float, y0: float, x1: float, y1: float) -> str:
     return f"%TF.FileFunction,Profile,NP*%\n%FSLAX46Y46*%\n%MOMM*%\n%ADD10C,0.100000*%\nD10*\nG01*\n{moves}M02*\n"
 
 
+def drill(path: Path, x0: float, y0: float, x1: float, y1: float) -> str:
+    """The holes inside this circuit's edge only, as the others can be smaller and cost more."""
+    tools = {}
+    for hole in ExcellonFile.open(path).objects:
+        hole = hole.converted(MM)
+        if x0 <= hole.x <= x1 and y0 <= hole.y <= y1:
+            tools.setdefault(round(hole.tool.equivalent_width(MM), 4), []).append(f"X{hole.x:.4f}Y{hole.y:.4f}")
+    sizes = [f"T{n}C{size}" for n, size in enumerate(tools, 1)]
+    return "\n".join(["M48", "METRIC", *sizes, "%", *(line for n, at in enumerate(tools.values(), 1) for line in (f"T{n}", *at)), "M30", ""])
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("folder", type=Path)
@@ -93,8 +105,9 @@ def main() -> None:
     x0, y0 = (min(min(b[n] for b in bodies), min(p[k] for p in found) - 1) - EDGE for n, k in ((2, "x"), (3, "y")))
     x1, y1 = (max(max(b[n] + b[n + 3] for b in bodies), max(p[k] for p in found) + 1) + EDGE for n, k in ((2, "x"), (3, "y")))
     with zipfile.ZipFile(args.output / "gerbers.zip", "w", zipfile.ZIP_DEFLATED) as z:
-        for end in ("GTL", "GBL", "TXT"):
+        for end in ("GTL", "GBL"):
             z.write(args.folder / f"{NAME}.{end}", f"{NAME}.{end}")
+        z.writestr("holes.drl", drill(args.folder / f"{NAME}.TXT", x0, y0, x1, y1))
         z.writestr("edge.gbr", outline(x0, y0, x1, y1))
     write(args.output / "netlist.csv", "ref,pin,net,x_mm,y_mm,side", [[p[k] for k in ("ref", "pin", "net", "x", "y", "side")] for p in found])
     write(args.output / "bom.csv", "ref,value,mpn,lcsc,footprint,hand_formed", [[r, v, m, "", f, "no"] for r, (v, m, f, _) in PARTS.items()])

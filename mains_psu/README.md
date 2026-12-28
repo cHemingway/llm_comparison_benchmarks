@@ -2,7 +2,7 @@
 
 Each model designs a small non-isolated supply: 230 V AC in, +5 V at 50 mA out, with 0 V on the mains neutral. The brief is
 [supply/instruction.md](supply/instruction.md). No model has run it. The scoring scripts are written and were tried on one
-of TI's boards, but cost can't be scored yet and the brief, marks and limits are still a proposal.
+of TI's boards, but no reviewer has been asked yet and the brief, marks and limits are still a proposal.
 
 **The finished supplies are live and have no isolation.** Nothing here has been built or tested. Passing this benchmark doesn't make a design safe
 to build.
@@ -35,8 +35,9 @@ Marks run in a straight line between the two ends. Weights, marks and spacing li
 
 - **No load is scored in milliwatts**, because efficiency is zero for every supply when nothing is drawn.
 - **Size is a volume**, so that stacking parts pays off only when it saves height or area overall.
-- **50 supplies**, because that is the most JLCPCB makes with its cheaper Economic assembly. At 5, fixed fees would swamp the parts. Bare board
-  prices for 50 still have to be quoted, and the two cost figures should be checked against a priced design.
+- **50 supplies**, because that is the most JLCPCB makes with its cheaper Economic assembly. At 5, fixed fees would swamp the parts. Bare boards come to
+  $0.23 each at 30 x 20 mm and $0.30 at 60 x 25 mm, from JLCPCB's quote page on 2026-12-28. X-ray is charged only for packages with hidden joints, such as QFN.
+  Neither cost figure in the table has been checked against a fully priced design yet.
 
 ## What TI's reference design shows
 
@@ -103,7 +104,8 @@ Somebody has to enter each design's datasheet values in a losses.json, described
 
 [convert_tida.py](fixtures/convert_tida.py) makes this benchmark's files from TI's Gerbers, which have to be downloaded from TI. TI's half-wave converter
 measures 60.9 x 25.0 x 23.6 mm, or 35.9 cm³, so it gets no marks for size. Its terminal blocks and 14 mm varistor account for much of that.
-It draws 31 mW with no load by the model and is 38% and 43% efficient at 20 and 50 mA, which earns 0.55 for efficiency.
+It draws 31 mW with no load by the model and is 38% and 43% efficient at 20 and 50 mA, which earns 0.55 for efficiency. The bare board and assembly
+come to $2.16 each if every part is an extended one. Its parts aren't priced.
 
 [plant_faults.py](fixtures/plant_faults.py) then changes one thing at a time. The script caught all nine faults that copper, bodies or the output's declared
 voltage show, and raised no false alarm on three harmless changes. Four faults are left to reviewers, and they haven't been tried on them:
@@ -132,14 +134,18 @@ another part counts as bare metal.
 
 ```
 uv run mains_psu/scoring/check_supply.py <output folder>
-uv run mains_psu/scoring/total_supply.py <output folder> --losses <losses.json>
+uv run mains_psu/scoring/review_supply.py <output folder> --results <folder>
+uv run mains_psu/scoring/total_supply.py <output folder> --losses <losses.json> --results <folder>
 ```
+
+The second command asks Claude and Codex for two reviews each, on their subscriptions. Add `--prepare` to make their files and stop. They see the
+schematic, copper, bodies, calculations, notes and datasheets, but not which model made the design.
 
 total_supply.py lists what is still needed, and gives no score until it has everything.
 
 ## Still to do
 
 1. Agree the brief, marks and limits.
-2. JLCPCB quotes for 50 small 2-layer boards, in `pcb_checks/fabrication.json`. Cost can't be scored without them.
-3. Reviewers: the script that asks them, then a trial on TI's converter.
+2. Run the reviewers on TI's converter, to see whether they find its rectifier and varistor.
+3. Check the cost marks against a design with every part priced.
 4. Harbor task, image and config.

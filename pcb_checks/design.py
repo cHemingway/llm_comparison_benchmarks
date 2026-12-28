@@ -80,6 +80,19 @@ class Design:
         found.ground = collections.Counter(new["net"] for old, new in zip(self.pads, found.pads) if old["net"] == self.ground).most_common(1)[0][0] if self.ground else ""
         return found
 
+    # what reviewers are given, which a benchmark's own Design can change
+    def close_ups(self) -> list[str]:
+        """The parts to draw the copper around."""
+        return [r for r in (self.mcu, self.wifi, self.usb, *sorted(self.switches)) if r]
+
+    def with_datasheet(self) -> list[str]:
+        """The parts whose datasheets to fetch: each chip and crystal but the main one, because the checklist has its figures."""
+        return sorted(({r for r in self.of if self.fitted(r) and self.kind(r) in ("U", "IC", "Y", "X", "XTAL")} | (self.switches & set(self.bom))) - {self.mcu})
+
+    def extra_facts(self, folder: Path) -> str:
+        """More for the reviewers to read. Files can be added to the folder."""
+        return ""
+
     # parts
     def text(self, ref: str) -> str:
         return " ".join(str(v) for v in self.bom.get(ref, {}).values() if v)

@@ -29,6 +29,7 @@ from pcb_checks.layout import board_size  # noqa: E402
 KINDS = ("safety", "function")
 LIMITS = json.loads((HERE / "limits.json").read_text(encoding="utf-8"))
 CLAMP = re.compile(r"varistor|\bMOV\b|\bTVS\b|SMAJ|SMBJ|SMCJ|P6KE|1\.5KE", re.IGNORECASE)
+MAKERS = re.compile(r"claude|anthropic|openai|codex|chatgpt|\bgpt|gemini|\bopus\b|\bsonnet\b|\bastra\b", re.IGNORECASE)
 CLAMP_REFS = ("RV", "MOV", "VR", "VDR", "TVS")
 
 
@@ -46,6 +47,62 @@ class Supply(design.Design):
 
     def clamps(self) -> list[str]:
         return [r for r in self.bom if self.kind(r) in CLAMP_REFS or CLAMP.search(self.text(r))]
+
+    # for the reviewers
+    def close_ups(self) -> list[str]:
+        """Each chip, clamp and rectifier or other diode, and the fuse."""
+        return sorted(r for r in self.bom if self.kind(r) in ("U", "IC", "Q", "D") or r in (*self.clamps(), self.info.get("fuse")))
+
+    def with_datasheet(self) -> list[str]:
+        """Everything but resistors, as nearly every rating matters here. A fuse can be a resistor."""
+        return sorted(r for r in self.bom if self.kind(r) != "R" or r == self.info.get("fuse"))
+
+    def extra_facts(self, folder: Path) -> str:
+        """The design's own voltages, bodies, calculations and notes, to be checked. Lines that name a model or its maker are left out,
+        so that reviewers can't tell whose design it is."""
+        lines = ["", "# The design's own figures", "", "These are the designer's claims. Check them against the schematic and datasheets before you use them.", "",
+                 *(f"- {net}: {low:g} to {high:g} V from neutral, {kind}" for net, (low, high, kind) in self.volts_on.items()), "",
+                 "Bodies, from bodies.csv: lowest corner, then size, in mm. z is 0 on top of the board. Seen from above and two sides in bodies.png.", ""]
+        lines += [f"- {s.ref}: {'box' if s.axis is None else 'cylinder along ' + 'xyz'[s.axis]} at {', '.join(f'{v:g}' for v in s.low)}, "
+                  f"{' x '.join(f'{v:g}' for v in s.size)}, {'metal on ' + s.net if s.metal else 'insulating'}" for s in self.bodies]
+        self.draw_bodies(folder)
+        if (path := self.output / "calculations.pdf").is_file():
+            import pymupdf
+
+            from pcb_checks.review import save_pdf
+            with pymupdf.open(path) as document:
+                lines += ["", f"The design calculations are in {save_pdf(document, 'calculations', folder)}."]
+            if (text := folder / "calculations.txt").is_file():
+                text.write_text(anonymous(text.read_text(encoding="utf-8")), encoding="utf-8")
+        else:
+            lines += ["", "There is no calculations.pdf."]
+        if (path := self.output / "README.md").is_file():
+            (folder / "notes.txt").write_text(anonymous(path.read_text(encoding="utf-8", errors="replace")), encoding="utf-8")
+            lines.append("The designer's notes, with how to assemble it, are in notes.txt.")
+        return "\n".join(lines) + "\n"
+
+    def draw_bodies(self, folder: Path) -> None:
+        import matplotlib
+
+        matplotlib.use("Agg")
+        from matplotlib import pyplot
+        x0, y0, x1, y1 = self.board.outline.bounds
+        figure, every = pyplot.subplots(3, 1, figsize=(12, 18), dpi=100)
+        for axes, (across, up), title in zip(every, ((0, 1), (0, 2), (1, 2)), ("from above", "from the side, along y", "from the side, along x")):
+            low, high = ((x0, y0, -self.thickness), (x1, y1, 0.0))
+            axes.add_patch(pyplot.Rectangle((low[across], low[up]), high[across] - low[across], high[up] - low[up], facecolor="#cfe3cf", edgecolor="black"))
+            for body in self.bodies:
+                corner, size = (body.low[across], body.low[up]), (body.size[across], body.size[up])
+                axes.add_patch(pyplot.Rectangle(corner, *size, facecolor="#e2a88c" if body.metal else "none", edgecolor="#7a3b22" if body.metal else "#2040c0", alpha=0.6))
+                axes.text(corner[0] + size[0] / 2, corner[1] + size[1] / 2, body.ref, fontsize=8, ha="center", va="center")
+            axes.autoscale_view()
+            axes.set(aspect="equal", title=f"bodies {title} (mm). Metal is filled")
+        figure.savefig(folder / "bodies.png", bbox_inches="tight")
+        pyplot.close(figure)
+
+
+def anonymous(text: str) -> str:
+    return "\n".join(line for line in text.splitlines() if not MAKERS.search(line))
 
 
 def rms(a: tuple, b: tuple) -> float:

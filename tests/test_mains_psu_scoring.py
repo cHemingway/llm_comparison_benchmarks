@@ -176,11 +176,14 @@ def test_a_failing_supply_ranks_below_every_passing_one(tmp_path):
 def test_cost_waits_for_quotes_and_prices(make, monkeypatch):
     d = make()
     monkeypatch.setattr(total.cost, "update_prices", lambda *_: None)
-    monkeypatch.setitem(cost.FEES, "bare", {"5": cost.FEES["bare"]["5"]})
-    assert "quotes for 50" in total.price(d.output, {})["needs"]
-    monkeypatch.setitem(cost.FEES["bare"], "50", cost.FEES["bare"]["5"])
+    with monkeypatch.context() as m:
+        m.setitem(cost.FEES, "bare", {"5": cost.FEES["bare"]["5"]})
+        assert "quotes for 50" in total.price(d.output, {})["needs"]
     assert "prices for" in total.price(d.output, {})["needs"]
     known = {"RV1": {"breaks": [[1, 0.1]], "library": "basic"}}
     table(d.output / "bom.csv", "ref,value,mpn,lcsc,footprint,hand_formed", [("RV1", "", "RV1", "", "", "yes")])
     priced = total.price(d.output, known)
     assert priced["mark"] is not None and priced["with_hand_forming_usd"] == pytest.approx(priced["unit_usd"] + 0.30)
+    assert priced["bare_board_usd"] == pytest.approx((9.10 + 2.50) / 50, abs=0.01)  # 30 x 20 mm, as quoted
+    table(d.output / "bom.csv", "ref,value,mpn,lcsc,footprint,hand_formed", [("RV1", "", "RV1", "", "QFN-16", "no")])
+    assert total.price(d.output, known)["unit_usd"] == pytest.approx(priced["unit_usd"] + 0.82, abs=0.02)  # an X-ray

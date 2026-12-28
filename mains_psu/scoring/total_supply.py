@@ -13,6 +13,7 @@ them the script's answers alone can fail a supply but never pass one.
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -27,6 +28,7 @@ from pcb_checks.files import read_csv  # noqa: E402
 from pcb_checks.scoring import weighted_mean  # noqa: E402
 
 PRICES = HERE / "prices.json"
+HIDDEN_JOINTS = re.compile(r"QFN|DFN|BGA|LGA|\b[A-Z]*SON\b", re.IGNORECASE)  # packages that JLCPCB charges to X-ray
 FAILS = {"safety": "FAILS SAFETY", "function": "DOESN'T MEET THE BRIEF"}
 
 
@@ -49,8 +51,9 @@ def price(output: Path, prices: dict) -> dict:
     if str(boards) not in cost.FEES["bare"]:
         return {"mark": None, "needs": f"JLCPCB quotes for {boards} bare boards in pcb_checks/fabrication.json"}
     cost.update_prices({row.get("lcsc", "") for row in read_csv(output / "bom.csv")}, prices, PRICES)
-    result = cost.price(output, prices, boards)
-    by_hand = sum(row.get("hand_formed", "").lower() == "yes" for row in read_csv(output / "bom.csv"))
+    rows = read_csv(output / "bom.csv")
+    result = cost.price(output, prices, boards, xray=any(HIDDEN_JOINTS.search(" ".join(row.values())) for row in rows))
+    by_hand = sum(row.get("hand_formed", "").lower() == "yes" for row in rows)
     dollars = result["unit_usd"] + by_hand * LIMITS["hand_formed_usd"]
     known = not (result["missing"] or result["library_unknown"])
     return result | {"formed_by_hand": by_hand, "with_hand_forming_usd": round(dollars, 2), "mark": mark("cost_usd", dollars) if known else None,
