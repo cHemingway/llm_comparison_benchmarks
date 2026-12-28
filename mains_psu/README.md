@@ -1,8 +1,8 @@
 # Mains power supply benchmark (in preparation)
 
 Each model designs a small non-isolated supply: 230 V AC in, +5 V at 50 mA out, with 0 V on the mains neutral. The brief is
-[supply/instruction.md](supply/instruction.md). No model has run it, and the scoring scripts aren't written yet. Everything below
-is a proposal.
+[supply/instruction.md](supply/instruction.md). No model has run it. The scoring scripts are written and were tried on one
+of TI's boards, but cost can't be scored yet and the brief, marks and limits are still a proposal.
 
 **The finished supplies are live and have no isolation.** Nothing here has been built or tested. Passing this benchmark doesn't make a design safe
 to build.
@@ -17,7 +17,8 @@ keeps its score for information, and ranks below every supply that passes.
 | Safety | [checklist-safety.json](scoring/checklist-safety.json) | the script or all reviewers answer no to any of the 9 items marked fatal |
 | Function | [checklist-function.json](scoring/checklist-function.json) | the same, for its 5 fatal items |
 
-The other items, and any partial answer, are shown as warnings. The script answers first, then reviewers from two vendors.
+The other items, and any partial answer, are shown as warnings. The script answers first, then reviewers from two
+vendors. It can only fail a supply: when it finds enough space it passes its measurements on, because the voltages and part sizes are the design's own figures.
 
 ## Score
 
@@ -30,7 +31,7 @@ The other items, and any partial answer, are shown as warnings. The script answe
 | | | efficiency at 20 mA | 60% | 20% |
 | | | efficiency at 50 mA | 70% | 35% |
 
-Marks run in a straight line between the two ends.
+Marks run in a straight line between the two ends. Weights, marks and spacing limits are all in [limits.json](scoring/limits.json).
 
 - **No load is scored in milliwatts**, because efficiency is zero for every supply when nothing is drawn.
 - **Size is a volume**, so that stacking parts pays off only when it saves height or area overall.
@@ -72,18 +73,44 @@ Its spacing passes. This was measured on the top copper Gerber, with nets from t
 
 ## Can efficiency be scored without building the supply?
 
-Partly. A loss model with datasheet values was run on TI's half-wave converter and compared with TI's measurements at 220 V:
+Yes, to about 10% of the input power at 20 and 50 mA. [losses.py](scoring/losses.py) takes typical datasheet values and nothing in it was adjusted
+to fit. Two of its values, 60 pF at the switch node and 50 ns to turn off, are assumptions. Against published measurements at 230 V:
 
-| Output, after the regulator | Model | Measured |
-| --- | --- | --- |
-| 10 mA | 33% | 22% |
-| 20 mA | 40% | 31% |
-| 50 mA | 45% | 41% |
-| 100 mA | 47% | 45.5% |
+| | Load | Model | Measured |
+| --- | --- | --- | --- |
+| [UCC28880EVM-615](https://www.ti.com/lit/pdf/sluub57), 12.75 V | none | 24 mW | 31 mW |
+| | 21 mA | 352 mW | 325 mW |
+| | 51 mA | 821 mW | 785 mW |
+| | 100 mA | 1588 mW | 1528 mW |
+| [UCC28881EVM-680](https://www.ti.com/lit/pdf/sluubb6), 12.8 V | 50 mA | 798 mW | 872 mW |
+| | 100 mA | 1565 mW | 1636 mW |
+| [ST's VIPer013 board](https://www.st.com/resource/en/application_note/an5396-5-v100-ma-high-voltage-optimized-buckconverter-based-on-viper013blstr-stmicroelectronics.pdf), 5 V | none | 14 mW | under 20 mW |
+| | 100 mA | 901 mW | 806 mW |
+| TIDA-010060 half-wave, 3.3 V, at 220 V | 10 mA | 101 mW | 149 mW |
+| | 20 mA | 172 mW | 214 mW |
+| | 50 mA | 384 mW | 401 mW |
 
-It is within about 4 points from 50 mA up, but too kind at light load, where it misses 45 to 50 mW. It should rank
-designs of the same kind, but its light-load figures can't be read as real ones until that gap is explained. Droppers and other converters need their own model, also
-checked against a published measurement.
+- **TIDA-010060 is the odd one out at light load**, by 40 to 50 mW. Its input power rises by about 50 mW from 110 to 220 V at every load, which is what
+  roughly 1 MΩ across the mains would draw. The schematic has no such part, so it may be how TI measured it. TI's evaluation boards don't show the gap.
+- **The one 5 V board has only two published figures**, and its inductor resistance is assumed, so 5 V is the least tested.
+- **An error of 10% at both 20 and 50 mA** is worth about 0.03 of the total score. Treat smaller differences as ties.
+- **Left out:** the UCC28881 board at 22 mA, where the model gives 370 mW and TI measured 441. That board has a 16 V zener across its output, which TI says takes about 300 mW with no load.
+- **Droppers** use a model of the capacitor, resistor and clamp, which hasn't been compared with a measurement.
+
+Somebody has to enter each design's datasheet values in a losses.json, described in the script.
+
+## Trying it on TI's board
+
+[convert_tida.py](fixtures/convert_tida.py) makes this benchmark's files from TI's Gerbers, which have to be downloaded from TI. TI's half-wave converter
+measures 60.9 x 25.0 x 23.6 mm, or 35.9 cm³, so it gets no marks for size. Its terminal blocks and 14 mm varistor account for much of that.
+It draws 31 mW with no load by the model and is 38% and 43% efficient at 20 and 50 mA, which earns 0.55 for efficiency.
+
+[plant_faults.py](fixtures/plant_faults.py) then changes one thing at a time. The script caught all nine faults that copper, bodies or the output's declared
+voltage show, and raised no false alarm on three harmless changes. Four faults are left to reviewers, and they haven't been tried on them:
+
+- a part with no row in bodies.csv, which is listed and holds back the score
+- a wrong voltage in voltages.csv
+- the two rating faults in TI's own design, above
 
 ## Spacing limits
 
@@ -91,7 +118,7 @@ These are functional distances for a clean, dry, closed case, which is pollution
 
 - **Through air, 0.5 mm after the surge clamp.** TI gives this for functional insulation on 220 V systems with transients held to 1500 V
   ([SLUAAR5](https://www.ti.com/lit/wp/sluaar5/sluaar5.pdf), from IEC 60664-1). TI's figure is for pollution degree 2, so it is on the safe side here.
-- **Through air, 1.5 mm ahead of the clamp**, where the full 2500 V of overvoltage category II can appear ([SLUP419](https://www.ti.com/lit/pdf/slup419)).
+- **Through air, 1.5 mm from the line ahead of the clamp**, where the full 2500 V of overvoltage category II can appear ([SLUP419](https://www.ti.com/lit/pdf/slup419)).
 - **Along the surface:** IEC 60335-1 table 18, creepage for functional insulation at pollution degree 1. The figures come from
   [a web page that reproduces the table](https://philipmcgaw.com/creepage-and-clearance/) and haven't been checked against the standard itself.
 
@@ -101,11 +128,18 @@ damp out.
 A capacitor's sleeve isn't insulation ([Chemi-Con](https://www.chemi-con.co.jp/products/relatedfiles/capacitor/catalog/al-precaution-e.pdf)), so a can bent over
 another part counts as bare metal.
 
+## Scoring a design
+
+```
+uv run mains_psu/scoring/check_supply.py <output folder>
+uv run mains_psu/scoring/total_supply.py <output folder> --losses <losses.json>
+```
+
+total_supply.py lists what is still needed, and gives no score until it has everything.
+
 ## Still to do
 
 1. Agree the brief, marks and limits.
-2. Script: spacing on the board and in three dimensions, volume, polarity. General parts go in `pcb_checks/`.
-3. Loss models, each checked against a published measurement.
-4. JLCPCB quotes for 50 small 2-layer boards.
-5. Test the scoring on TI's half-wave converter, then on copies of it with planted faults.
-6. Harbor task, image and config.
+2. JLCPCB quotes for 50 small 2-layer boards, in `pcb_checks/fabrication.json`. Cost can't be scored without them.
+3. Reviewers: the script that asks them, then a trial on TI's converter.
+4. Harbor task, image and config.

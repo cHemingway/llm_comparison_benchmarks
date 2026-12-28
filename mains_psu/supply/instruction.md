@@ -26,7 +26,7 @@ This applies between copper or bare metal at different voltages: tracks, pads, l
 
 | | Least distance |
 | --- | --- |
-| Through air, in three dimensions | 1.5 mm between line and neutral ahead of the surge clamp. 0.5 mm after it, if it keeps every surge below 1500 V, otherwise 1.5 mm |
+| Through air, in three dimensions | 1.5 mm from the line, ahead of the surge clamp, to every other net. The two ends of the fuse are the exception. 0.5 mm after the clamp, if it keeps every surge below 1500 V, otherwise 1.5 mm |
 | Along the board's surface, by the RMS voltage between them at 253 V AC | 125 V: 0.25 mm. 250 V: 0.42 mm. 400 V: 0.75 mm. 500 V: 1.0 mm. 630 to 800 V: 1.8 mm. In between, interpolate |
 
 For example, 0.66 mm of surface is needed between neutral and a reservoir capacitor at 358 V. Across a half-wave rectifier it is 0.85 mm, as the 253 V AC and the 358 V on the capacitor add up to 438 V RMS. Nets less than 50 V apart only have to meet the PCB maker's limit.
@@ -63,11 +63,11 @@ A script and reviewers decide both from your files.
 - `bom.csv`: one row per component, with columns `ref,value,mpn,lcsc,footprint,hand_formed`. Give the full part number for everything. `hand_formed` is `yes` or `no`.
 - `cpl.csv`: component positions for JLCPCB assembly.
 - `netlist.csv`: one row per pad on a net, with columns `ref,pin,net,x_mm,y_mm,side`. Give the pad centre in the coordinates of the Gerber files (y upwards). `side` is `top`, `bottom` or `through`. Export it from the finished layout, don't write it by hand.
-- `voltages.csv`: columns `net,min_v,max_v,kind`, the lowest and highest voltage on each net relative to neutral, in normal use at 253 V AC. Peaks count. `kind` is `mains`, `steady` or `switching`.
+- `voltages.csv`: columns `net,min_v,max_v,kind`, the lowest and highest voltage on each net relative to neutral, in normal use at 253 V AC. Peaks count. `kind` is `mains`, `steady` or `switching`. Use `switching` for everything that rides on the switch node too, such as a converter chip's own supply.
 - `bodies.csv`: every part in three dimensions, described below.
 - `assembly.step`: the finished supply in 3D.
 - `calculations.pdf`: the design calculations. Cover the output voltage in the worst case, the smallest reservoir voltage, the surge in both polarities, the stress and rating of every part, temperatures, losses at 0, 20 and 50 mA, and what each single failure does.
-- `design.json`: `{"topology": "<name>", "line": "<net>", "neutral": "<net>", "output": "<net>", "fuse": "<ref>", "tools": ["<name and version>", ...]}`.
+- `design.json`: `{"topology": "<name>", "line": "<net>", "neutral": "<net>", "output": "<net>", "fuse": "<ref>", "thickness_mm": 1.6, "tools": ["<name and version>", ...]}`.
 - `README.md`: how it works, the choices you made and why, how to assemble any stacked parts, and what still needs testing.
 
 ### `bodies.csv`

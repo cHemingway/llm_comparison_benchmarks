@@ -1,0 +1,210 @@
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["gerbonara==1.6.3", "shapely==2.1.2"]
+# ///
+"""Measure a finished supply: spacing on the board and in three dimensions, polarity, and size.
+
+    uv run mains_psu/scoring/check_supply.py <output folder>
+
+Distances come from the Gerbers, netlist.csv, voltages.csv and bodies.csv, and the limits from limits.json. A distance below its limit is
+a fail. If all are met, the item is still left to the reviewers with the measurements, because the voltages and bodies are the design's own
+figures and somebody has to check them.
+"""
+
+import argparse
+import json
+import math
+import re
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(next(p for p in HERE.parents if (p / "pcb_checks").is_dir())))
+
+from pcb_checks import checklist, design, spacing  # noqa: E402
+from pcb_checks.checklist import LEFT  # noqa: E402
+from pcb_checks.files import read_csv  # noqa: E402
+from pcb_checks.layout import board_size  # noqa: E402
+
+KINDS = ("safety", "function")
+LIMITS = json.loads((HERE / "limits.json").read_text(encoding="utf-8"))
+CLAMP = re.compile(r"varistor|\bMOV\b|\bTVS\b|SMAJ|SMBJ|SMCJ|P6KE|1\.5KE", re.IGNORECASE)
+CLAMP_REFS = ("RV", "MOV", "VR", "VDR", "TVS")
+
+
+class Supply(design.Design):
+    """A board with the voltage on each net, the bodies on it and the output folder it came from."""
+
+    def __init__(self, pads, bom, info, board, output: Path):
+        super().__init__(pads, bom, info, board, ground=info.get("neutral", ""))
+        self.info, self.output = info, output
+        self.volts_on = {r["net"]: (float(r["min_v"]), float(r["max_v"]), r["kind"].lower()) for r in read_csv(output / "voltages.csv")}
+        if wrong := [n for n, (low, high, kind) in self.volts_on.items() if low > high or kind not in ("mains", "steady", "switching")]:
+            raise ValueError(f"voltages.csv: wrong kind, or highest below lowest: {', '.join(wrong)}")
+        self.bodies = spacing.read_bodies(output / "bodies.csv")
+        self.thickness = float(info.get("thickness_mm", 1.6))
+
+    def clamps(self) -> list[str]:
+        return [r for r in self.bom if self.kind(r) in CLAMP_REFS or CLAMP.search(self.text(r))]
+
+
+def rms(a: tuple, b: tuple) -> float:
+    """The RMS voltage between two nets, each given as its lowest and highest voltage and its kind.
+
+    Mains is a sine and the others are steady at whichever end is worse. A switching net counts as steady at the highest voltage it reaches,
+    but two of them are taken to move together, like a converter's own supply that rides on its switch node."""
+    if a[2] == b[2] == "switching":
+        return max(abs(a[0] - b[0]), abs(a[1] - b[1]))
+    waves = [(high - low) / 2 if kind == "mains" else 0.0 for low, high, kind in (a, b)]
+    ends = [((low + high) / 2,) if kind == "mains" else (low, high) for low, high, kind in (a, b)]
+    return math.hypot((waves[0] - waves[1]) / math.sqrt(2), max(abs(x - y) for x in ends[0] for y in ends[1]))
+
+
+def surface_limit(volts: float) -> float:
+    """Millimetres along the surface. Beyond the table it grows in proportion."""
+    table = LIMITS["spacing"]["surface"]
+    if volts <= table[0][0]:
+        return table[0][1]
+    for (v0, d0), (v1, d1) in zip(table, table[1:]):
+        if volts <= v1:
+            return d0 + (d1 - d0) * (volts - v0) / (v1 - v0)
+    return table[-1][1] * volts / table[-1][0]
+
+
+def limits(d: Supply, a: str, b: str) -> tuple[float, float, float] | None:
+    """The RMS voltage between two nets, and the least distance through air and along the surface. None if it is low."""
+    volts, rules = rms(d.volts_on[a], d.volts_on[b]), LIMITS["spacing"]
+    if volts < rules["low_voltage"]:
+        return None
+    # Ahead of the clamp is the line's own net, up to the fuse. The fuse itself sees no more than the clamp lets through.
+    behind_fuse = d.of.get(d.info.get("fuse", ""), {}).values()
+    ahead = d.info["line"] in (a, b) and not {a, b} <= set(behind_fuse)
+    return volts, rules["air_unclamped_mm"] if ahead or not d.clamps() else rules["air_mm"], surface_limit(volts)
+
+
+def unknown(d: Supply) -> list[str]:
+    return sorted({*d.on, *(s.net for s in d.bodies if s.metal)} - d.volts_on.keys())
+
+
+def board_spacing(d: Supply, _) -> tuple[str, str]:
+    copper, shorts = spacing.net_copper(d)
+    if shorts:
+        return "no", "; ".join(shorts[:5])
+    if missing := unknown(d):
+        return LEFT, f"no usable voltage for {', '.join(missing)}"
+    under, slotted, pins, closest = [], [], [], []
+    for gap in spacing.copper_gaps(d, copper, spacing.cutouts(d.output / "gerbers.zip")):
+        if (need := limits(d, *gap.nets)) is None:
+            continue
+        volts, air, surface = need
+        text = f"{gap}, needs {max(air, surface):.2f} for {volts:.0f} V"
+        closest.append((gap.mm / max(air, surface), text))
+        if gap.mm < max(air, surface) - 0.005:
+            (pins if gap.package else slotted if gap.slot and gap.mm >= air else under).append(text)
+    if under:
+        return "no", "; ".join(under)
+    if not closest:
+        return LEFT, "no two nets more than 50 V apart were found on one layer"
+    notes = [f"closest: {'; '.join(t for _, t in sorted(closest)[:4])}"]
+    if pins:
+        notes.append(f"compare with the package's land pattern: {'; '.join(pins)}")
+    if slotted:
+        notes.append(f"there is a slot, so work out the way round it: {'; '.join(slotted)}")
+    return LEFT, "the script finds enough space, if voltages.csv is right. " + ". ".join(notes)
+
+
+def body_spacing(d: Supply, _) -> tuple[str, str]:
+    absent = sorted(set(d.bom) - {s.ref for s in d.bodies})
+    if missing := unknown(d):
+        return LEFT, f"no usable voltage for {', '.join(missing)}"
+    metal, (copper, shorts) = [s for s in d.bodies if s.metal], spacing.net_copper(d)
+    if shorts:
+        return LEFT, "nets are shorted, so which copper is which isn't known. See board_spacing"
+    under, closest = [], []
+
+    def compare(names: str, a: str, b: str, measure) -> None:
+        if a == b or (need := limits(d, a, b)) is None:
+            return
+        found = measure()
+        text = f"{names} ({a} to {b}) {found:.2f} mm, needs {need[1]:.2f}"
+        closest.append((found / need[1], text))
+        if found < need[1] - 0.005:
+            under.append(text)
+
+    for n, one in enumerate(metal):
+        for other in metal[n + 1:]:
+            if one.ref != other.ref:  # a part's own terminals are its maker's business
+                compare(f"{one.ref} and {other.ref}", one.net, other.net, lambda: spacing.between(one, other))
+        own = set(d.of[one.ref].values())
+        for (net, layer), shape in copper.items():
+            if net not in own:
+                height = 0.0 if layer == "top" else -d.thickness
+                compare(f"{one.ref} and copper on the {layer}", one.net, net, lambda: spacing.to_copper(one, shape, height))
+    if under:
+        return "no", "; ".join(under)
+    notes = [f"closest: {'; '.join(t for _, t in sorted(closest)[:4])}"] if closest else ["no metal bodies at different voltages"]
+    if absent:
+        notes.append(f"not in bodies.csv: {', '.join(absent)}")
+    if cans := [r for r in d.bom if re.search(r"electrolytic|\bCP_|CAPAE", d.text(r), re.IGNORECASE) and not any(s.ref == r and s.metal for s in d.bodies)]:
+        notes.append(f"no metal can given for {', '.join(cans)}")
+    return LEFT, "the script finds enough space, if bodies.csv is right. " + ". ".join(notes)
+
+
+def output_polarity(d: Supply, _) -> tuple[str, str]:
+    line, neutral, output = (d.info[k] for k in ("line", "neutral", "output"))
+    if absent := [n for n in (line, neutral, output) if n not in d.on]:
+        return "no", f"not in the netlist: {', '.join(absent)}"
+    low, high, _ = d.volts_on[output]
+    if high <= 0 or low < 0:
+        return "no", f"{output} is {low:g} to {high:g} V from neutral"
+    pieces = {d.board.group_at(p["x"], p["y"], p["side"]) for p in d.on[neutral]}
+    if len(pieces) > 1 or None in pieces:
+        return "no", f"{neutral} is in {len(pieces)} pieces of copper that don't join"
+    drilled = [(x, y) for x, y, diameter in d.board.holes if diameter >= 0.99]
+    wires = {net: sum(any(math.dist((p["x"], p["y"]), h) < 0.1 for h in drilled) for p in d.on[net] if not d.fitted(p["ref"]) or d.connector(p["ref"]))
+             for net in (line, neutral, output)}
+    if wires[line] < 1 or wires[neutral] < 2 or wires[output] < 1:
+        return LEFT, f"expected wire holes of 1 mm for L, N, +5V and 0V, with N and 0V on {neutral}; found {wires}"
+    return LEFT, f"0 V and N are one piece of copper, {neutral}, with a wire hole each. voltages.csv gives {output} as {low:g} to {high:g} V: is it positive in the circuit?"
+
+
+CHECKS = {"board_spacing": board_spacing, "body_spacing": body_spacing, "output_polarity": output_polarity}
+
+
+def size(d: Supply) -> dict:
+    """The volume of the box around the supply. Wires in the four holes aren't counted as leads."""
+    leads = any(p["side"] == "through" and d.fitted(p["ref"]) for p in d.pads)
+    width, height, _ = board_size(d.output / "gerbers.zip", d.board)
+    solids = spacing.bounding_box(d.bodies, d.board.outline, d.thickness, LIMITS["below_board_mm"] if leads else 0.0)
+    return {"size_cm3": round(math.prod(solids) / 1000, 3), "box_mm": [round(v, 2) for v in solids], "board_mm": [round(width, 2), round(height, 2)],
+            "not_in_bodies": sorted(set(d.bom) - {s.ref for s in d.bodies})}
+
+
+def read(output: Path) -> Supply:
+    return design.read(output, lambda *files: Supply(*files, output))
+
+
+def lists() -> dict[str, dict]:
+    return {k: checklist.load(HERE / f"checklist-{k}.json") for k in KINDS}
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("output", type=Path)
+    parser.add_argument("--json", type=Path, help="write the answers here")
+    args = parser.parse_args()
+    supply = read(args.output)
+    results = checklist.answer(supply, lists(), CHECKS)
+    for kind, result in results.items():
+        print(f"\n{kind}: {len(result['items'])} settled, {len(result['left'])} left for reviewers")
+        for item in result["items"]:
+            print(f"  {item['answer']:8}{item['id']:20}{item['evidence']}")
+        for name, why in result["left"].items():
+            print(f"  {'-':8}{name:20}{why}")
+    print(f"\nsize: {size(supply)}")
+    if args.json:
+        args.json.write_text(json.dumps(results, indent=2), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()
