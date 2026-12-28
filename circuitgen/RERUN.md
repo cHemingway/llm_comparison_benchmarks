@@ -1,29 +1,34 @@
-# Rerun with tscircuit, once per model
+# Rerun: three own-choice runs and one tscircuit run per model
 
-In the published results only GPT-6.3 Astra had the brief that names the SKB connector. This plan runs all three models once on
-that brief with tscircuit: 3 trials. The own-choice task isn't run again.
+In the published results only GPT-6.3 Astra had the brief that names the SKB connector. This plan runs all three models on that brief:
+three times each with their own choice of tools, and once each with tscircuit. That is 9 + 3 = 12 trials.
 
-The task made from this repo has the same Harbor digest as the one Astra ran (`971eed88…`), so the brief, inputs and checks are
-unchanged. Astra still runs again, so that all three trials come from one job.
+- **Own choice:** the task has the same Harbor digest as the one Astra ran (`cc4e194c…`), so the brief, inputs and checks are unchanged.
+  Astra still runs three new times, so that every trial comes from one job.
+- **tscircuit:** the brief now also says to route with tscircuit's own autorouter and no other. In the published runs Astra turned
+  tscircuit's routing off and wrote its own router, while Opus and Gemini used tscircuit's. The digest is new, so these runs
+  don't compare directly with the published tscircuit runs.
 
 ## Expected cost and time
 
-From the saved tscircuit runs in [circuitgen_benchmarks](https://github.com/cHemingway/circuitgen_benchmarks). Opus and Gemini had the
-earlier brief, and each figure rests on a single run.
+From the saved run of each combination in [circuitgen_benchmarks](https://github.com/cHemingway/circuitgen_benchmarks). Opus and Gemini
+had the earlier brief, and each figure rests on a single run. Naming the router may change Astra's tscircuit time and cost most.
 
-| Model | Cost | Time | Billed to |
-| --- | ---: | ---: | --- |
-| Claude Opus 5.6 | $12.31 | 50 min | Claude subscription (API-price equivalent) |
-| GPT-6.3 Astra | $5.17 | 18 min | ChatGPT subscription (API-price equivalent) |
-| Gemini 4 Neon | **$9.46** | 46 min | **OpenRouter, real money** |
+| Model | Own choice, each | tscircuit | All four runs | Billed to |
+| --- | ---: | ---: | ---: | --- |
+| Claude Opus 5.6 | $10.54, 44 min | $12.31, 50 min | $43.92 | Claude subscription (API-price equivalent) |
+| GPT-6.3 Astra | $5.69, 19 min | $5.17, 18 min | $22.23 | ChatGPT subscription (API-price equivalent) |
+| Gemini 4 Neon | $8.16, 45 min | $9.46, 46 min | **$33.95** | **OpenRouter, real money** |
 
-- **Scoring** adds about $12 at API prices to the Claude subscription, for three guide and three interface reviews of each board, and
+- **Scoring** adds about $49 at API prices to the Claude subscription, for three guide and three interface reviews of each board, and
   the stages.
-- **Time:** about 1 hour 10 minutes at two at a time, then the reviews. How long those take wasn't recorded.
+- **Time:** 7.4 hours of trials, so about 4 hours at two at a time, then the reviews. How long those take wasn't recorded.
+- **Limits:** the Claude subscription carries about $93 at API prices with scoring. A usage limit may interrupt the job; see
+  [If it stops](#if-it-stops).
 
 ## Before starting
 
-- **OpenRouter key limit:** check that the key has at least $20 left this month, to leave some margin.
+- **OpenRouter key limit:** check that the key has at least $45 left this month, to leave some margin.
 - **Sleep:** stop the PC from sleeping while idle.
 
 ## Commands
@@ -37,25 +42,25 @@ docker build -t bench-agents:local agents-image
 docker build -t bench-circuitgen:local circuitgen/image
 ```
 
-Make the tasks, then check the config and the sandboxes. This is free. The `nop` trial should score 0:
+Make the tasks, then check the config and the sandboxes. This is free. The four `nop` trials should score 0:
 
 ```powershell
 uv run make_variants.py circuitgen/solartron circuitgen/tools.csv --force
 harbor run -c circuitgen/bench.yaml --dry-run
-harbor run -c circuitgen/bench.yaml -a nop --job-name circuitgen-nop
+harbor run -c circuitgen/bench.yaml -a nop --job-name circuitgen-nop-12
 ```
 
-**Paid from here.** Run the 3 trials:
+**Paid from here.** Run the 12 trials:
 
 ```powershell
-harbor run -c circuitgen/bench.yaml --job-name circuitgen-tscircuit
+harbor run -c circuitgen/bench.yaml --job-name circuitgen-rerun
 ```
 
 Check that every board was saved. This lists the trials where Harbor couldn't unpack all of `/app`, which happens if the agent
 left a link to an absolute path in it:
 
 ```powershell
-Get-ChildItem jobs/circuitgen-tscircuit/*/artifacts/manifest.json | Where-Object { (Get-Content $_ -Raw | ConvertFrom-Json) | Where-Object { $_.source -eq '/app' -and $_.status -ne 'ok' } }
+Get-ChildItem jobs/circuitgen-rerun/*/artifacts/manifest.json | Where-Object { (Get-Content $_ -Raw | ConvertFrom-Json) | Where-Object { $_.source -eq '/app' -and $_.status -ne 'ok' } }
 ```
 
 For each one, copy `artifacts/logs/output-copy` over `artifacts/app/output`. The automatic checks have already used that copy, but the
@@ -66,10 +71,10 @@ it" is harmless: Harbor writes its archive into `/tmp` while packing it.
 Score. `electrical_checks.py` is free and calls no model, and the report applies its caps:
 
 ```powershell
-uv run circuitgen/review_design.py jobs/circuitgen-tscircuit --runs 3
-uv run circuitgen/electrical_checks.py jobs/circuitgen-tscircuit
-uv run circuitgen/board_facts.py jobs/circuitgen-tscircuit
-uv run summarise.py jobs/circuitgen-tscircuit --stages --stage-names circuitgen/stages.json
+uv run circuitgen/review_design.py jobs/circuitgen-rerun --runs 3
+uv run circuitgen/electrical_checks.py jobs/circuitgen-rerun
+uv run circuitgen/board_facts.py jobs/circuitgen-rerun
+uv run summarise.py jobs/circuitgen-rerun --stages --stage-names circuitgen/stages.json
 ```
 
 `board_facts.py` adds new parts to `prices.json` and lists any it can't price. Add those by hand with their source, run it again,
@@ -81,7 +86,7 @@ never cap a score.
 Resume keeps every finished trial and runs what is missing. After a usage limit has reset:
 
 ```powershell
-harbor job resume -p jobs/circuitgen-tscircuit -f ApiUsageLimitError -f ApiRateLimitError
+harbor job resume -p jobs/circuitgen-rerun -f ApiUsageLimitError -f ApiRateLimitError
 ```
 
 `-f` deletes the trials that ended with that error and runs them again. A limit can also show up as
@@ -92,17 +97,24 @@ Don't edit `circuitgen/solartron/` or remake the tasks from a changed template u
 
 ## Before publishing
 
-1. Search the trajectories for `llm_circuitgen_tests` and `circuitgen_benchmarks`, in case an agent found an earlier design.
-2. Copy the full published job, `circuitgen-merged` (the one with the raw agent logs, not the copy in `circuitgen_benchmarks`), to
-   `jobs/circuitgen-merged-2`. Replace its three `solartron-tscircuit__*` trials with the new ones. Its own-choice and earlier boards
-   keep their reviews, but bring them up to the current rules with `review_design.py jobs/circuitgen-merged-2 --rescore`, which
-   calls no model, then run `electrical_checks.py` and `summarise.py` on it.
-3. Update its `notes.md`. All three tscircuit boards now have the same brief, but the own-choice boards of Opus and Gemini still have
-   the earlier one. There is still one run per combination.
+1. Search the trajectories for `llm_circuitgen_tests` and `circuitgen_benchmarks`, in case an agent found an earlier design. For
+   the tscircuit trials, also check that the final routing came from tscircuit's autorouter: look for `routingDisabled`,
+   `algorithmFn` and router scripts in `app/design`. Nothing enforces that part of the brief.
+2. Bring in the two earlier boards with their saved reviews, so they aren't paid for again. This expects an up-to-date
+   `circuitgen_benchmarks` beside this repo:
+
+```powershell
+Copy-Item ../circuitgen_benchmarks/results/jobs/circuitgen-merged/earlier-* jobs/circuitgen-rerun -Recurse
+uv run circuitgen/electrical_checks.py jobs/circuitgen-rerun
+```
+
+3. Write `jobs/circuitgen-rerun/notes.md` with the caveats, starting from the earlier one. "Astra had a clearer brief" no longer
+   applies. tscircuit still has one run per model. Say which trials were run again and why. Then run `summarise.py` again.
 4. Delete `results/` in `circuitgen_benchmarks` except for `board-renders.png`, export to a new folder, and copy it in:
 
 ```powershell
-uv run export_benchmark.py --results-only --job jobs/circuitgen-merged-2 --out ../circuitgen-new-results
+uv run export_benchmark.py --results-only --job jobs/circuitgen-rerun --out ../circuitgen-new-results
 ```
 
-The summary table in that repo's own README is written by hand and needs the new figures.
+The report then has a "Mean and spread" table: the mean of each combination with its lowest and highest run, and how many runs could be
+scored. The summary table in that repo's own README is written by hand and needs the new figures.

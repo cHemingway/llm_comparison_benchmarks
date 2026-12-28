@@ -11,7 +11,8 @@ using one model. This compares models instead.
 | GPT-6.3 Astra | high | Codex | ChatGPT subscription |
 | Gemini 4 Neon | high | Antigravity CLI | OpenRouter, per token |
 
-There are two tasks: `solartron-tscircuit` says to use tscircuit, and `solartron-own-choice` lets the model
+There are two tasks: `solartron-tscircuit` says to use tscircuit with its own autorouter (the published results came before the
+router was named), and `solartron-own-choice` lets the model
 pick. No circuit design tools are installed in either, so the sandbox doesn't steer the choice.
 
 Each agent uses its own web search and can look at PDFs and images. Antigravity needs help for that with an
@@ -115,8 +116,8 @@ Run it before `review_design.py` and `board_facts.py`. The report marks these bo
 - The netlist comes from the agent, so a part whose footprint has the wrong pin numbers can go unnoticed.
 - Each model runs in a different agent, so results are for the pair, not the model alone.
 - The published results have one run per combination, which shows what can happen but isn't a reliable ranking.
-  With `-k 3` each combination runs three times, and the report then gives the mean and spread.
-- `bench.yaml` now runs only the tscircuit task, once per model. [RERUN.md](RERUN.md) has the plan, cost and commands.
+  `bench.yaml` now runs each model three times with its own choice of tools, for a mean and spread, and once with tscircuit.
+  [RERUN.md](RERUN.md) has the plan, cost and commands.
 - The reviewer is a Claude model and so is one of the contestants. Check its evidence before relying
   on small differences.
 - The sandbox has internet access and the earlier designs are online. The brief forbids using them, but

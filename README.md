@@ -305,7 +305,7 @@ That has the report, graphs, designs, reviews and readable transcripts, but not 
 `circuitgen/` compares Opus 5.6, GPT-6.3 Astra and Gemini 4 Neon at designing a PCB, with tscircuit and with
 tools of their own choice. See [the results](https://github.com/cHemingway/circuitgen_benchmarks),
 and [its README](circuitgen/README.md) for the scoring and limits. To run it here
-instead of from an exported folder (paid, 3 trials, about an hour; costs and how to resume are in
+instead of from an exported folder (paid, 12 trials, about 4 hours; costs and how to resume are in
 [RERUN.md](circuitgen/RERUN.md)):
 
 ```powershell
