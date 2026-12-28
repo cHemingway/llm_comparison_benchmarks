@@ -56,6 +56,28 @@ In high voltage mode, firmware sets VDD, so the script compares VDDH with the vo
 none, and any allowed VDDH is enough for the lowest setting. A 32.768 kHz crystal's shunt capacitance and resistance
 are rarely in the design files, so reviewers read them from the datasheet.
 
+## Examples
+
+The checks that depend on layout are easier to see than to read. These are drawn by `aoa/fixtures/draw_examples.py`, which runs the real
+check on each made-up board, and a test fails if a check stops agreeing with its picture. Reviewers answer the last two, so
+their answers are ours, by the rule.
+
+| Check | Pass and fail |
+|---|---|
+| `capacitor_placement` | [Decoupling capacitors](examples/decoupling.png) |
+| `hfxo_layout` | [32 MHz crystal](examples/crystal.png) |
+| `rf_clear_below` | [Under the RF line](examples/rf-path.png) |
+| `rf_match_ground` | [First matching capacitor's ground](examples/matching-ground.png) |
+| `vna_link` | [Choosing the radio or the VNA](examples/vna-link.png) |
+| `usb_routing` | [USB data pair](examples/usb-pair.png) |
+| `wifi_antenna` | [ESP32-C3 module's antenna](examples/wifi-antenna.png) |
+
+![Decoupling examples](examples/decoupling.png)
+
+**Decoupling on other boards.** `judge_decoupling` in `check_design.py` takes any chip and its supply pins. The limits in
+`capacitor_placement` suit a four-layer embedded board. An FPGA needs stricter ones, and a two-layer board such as a power supply can have
+looser ones. Pass different `limits` for those: none are set here yet.
+
 **Chips.** The chip checks work for the nRF5340 (aQFN94) and nRF52833 (QFN40). Pins, capacitors, matching parts and any different limits are
 in the `CHIPS` table, so another nRF52 or nRF53 needs an entry there and no new checks. 20 of the 22 items carry over to the
 nRF52833: the other two are about nRF5340 pins. The wording in `checklist-nrf5340.json`, which reviewers read, still names the nRF5340's pins
@@ -74,7 +96,7 @@ These add to the format in `circuitgen/`:
 - `limits`: the numbers in the rule, which the script uses too.
 - `sources`: where the rule comes from, with links at the top of the file. `page` is empty because the sources are web pages.
 - `our_numbers`: limits that we chose because the source gives none. Nordic says "close" for capacitors, for example, and
-  the 4 mm limit is ours. Challenge these first.
+  the 3.5 mm limit is ours. Challenge these first.
 
 `circuitgen/review_design.py` can read the items but can't review these boards yet: it copies in a PDF, and its pin names and
 measurements are for the RP2350. The rules hold every number a reviewer needs, so no PDF is required.

@@ -37,6 +37,8 @@ class Spec:
         self.lines = []  # net, x1, y1, x2, y2, width, layer
         self.vias = []  # ground vias
         self.no_ground = []  # layer, shape
+        self.planes = []  # net, layer, shape
+        self.power_vias = []  # net, x, y
         self.array = {}
         self.join_j31 = True
 
@@ -54,7 +56,7 @@ class Spec:
         board = Board.__new__(Board)
         board.outline, board.npth = box(-20, -50, 90, 30), []
         board.tracks = [(layer, x1, y1, x2, y2, w) for _, x1, y1, x2, y2, w, layer in self.lines]
-        board.holes = [(x, y, 0.3) for x, y in self.vias]
+        board.holes = [(x, y, 0.3) for x, y in [*self.vias, *(v[1:] for v in self.power_vias)]]
         signals = {layer: [] for layer in ("top", "inner1", "inner2", "bottom")}
         for net in {line[0] for line in self.lines}:
             for layer in signals:
@@ -63,6 +65,9 @@ class Spec:
                     shapes += [Point(p["x"], p["y"]).buffer(0.12) for p in pads if p["net"] == net]
                 if shapes:
                     signals[layer].append(unary_union(shapes))
+        for net, layer, shape in self.planes:
+            others = [*self.vias, *(v[1:] for v in self.power_vias if v[0] != net)]
+            signals[layer].append(shape.difference(unary_union([Point(v).buffer(0.45) for v in others])))
         board.copper = {}
         for layer, shapes in signals.items():
             ground = board.outline.buffer(-0.3)
@@ -80,6 +85,8 @@ class Spec:
 
     def matching_ground(self, ground):
         """The first matching capacitor's ground pad joins J31 and nothing else."""
+        if "C1" not in self.parts or "J31" not in self.parts.get("U1", ["", "", {}])[2]:
+            return ground
         _, x, y = self.parts["C1"][2]["2"]
         jx, jy = place("J31")
         island = Point(x, y).buffer(0.2)
@@ -100,10 +107,14 @@ def good() -> Spec:
     pins = {p: (chip.get(p, ""), *place(p)) for p in (*VDD, *TO_GROUND, *AQFN.values(), *AQFN_GPIO)}
     s.add("U1", "nRF5340-QKAA", pins | {"104": ("GND", 0, 0)}, "aQFN94")
 
+    beside_capacitors = []
+
     def beside(ref, value, pin, net, other="GND", out=1.6, footprint="0402"):
         x, y = place(pin)
         dx, dy = (0, 1) if y > 2.7 else (0, -1) if y < -2.7 else (1, 0) if x > 0 else (-1, 0)
         s.two(ref, value, net, other, x + dx * out, y + dy * out, dx * 0.6, dy * 0.6, footprint)
+        s.lines.append((net, x, y, x + dx * out, y + dy * out, 0.15, "top"))
+        beside_capacitors.append((round(x + dx * (out + 1.2), 3), round(y + dy * (out + 1.2), 3)))
     for ref, value, pin, net in (
             ("C2", "1.0uF", "A19", "3V3"), ("C16", "1.0uF", "B8", "3V3"), ("C8", "100nF", "B28", "3V3"), ("C9", "100nF", "E31", "3V3"), ("C10", "100nF", "AL25", "3V3"),
             ("C11", "100nF", "AL11", "3V3"), ("C12", "100nF", "AG1", "3V3"), ("C13", "100nF", "U1", "3V3"), ("C14", "100nF", "C1", "3V3"),
@@ -173,10 +184,11 @@ def good() -> Spec:
     s.roles = {"mcu": "U1", "wifi": "U2", "usb": "J1", "power_input": "J2", "vna": "J3", "switches": ["U3"]}
     keep = unary_union([LineString([(x1, y1), (x2, y2)]).buffer(w / 2 + GAP + 0.35) for _, x1, y1, x2, y2, w, _ in s.lines])
     keep = keep.union(box(-3.6, -3.6, 5.0, 3.6))
+    keep = keep.union(unary_union([Point(x, y).buffer(0.7) for _, _, pins in s.parts.values() for net, x, y in pins.values() if net != "GND"]))
     grid = [(x, y) for i in range(37) for j in range(27) if not keep.contains(Point(x := -19 + 3 * i, y := -49 + 3 * j))]
     beside_line = [(6.5 + 2.5 * i, ay + side * (WIDTH / 2 + GAP + 0.4)) for i in range(10) for side in (1, -1)]
     beside_line = [(x, y) for x, y in beside_line if not 19.4 < x < 21.6 and math.dist((x, y), (7.0, ay - 0.9)) > 0.4]
-    s.vias = grid + beside_line + [(-1.5 + i, -1.5 + j) for i in range(4) for j in range(4)]
+    s.vias = beside_capacitors + grid + beside_line + [(-1.5 + i, -1.5 + j) for i in range(4) for j in range(4)]
     return s
 
 
@@ -231,6 +243,23 @@ def line(*entry):
 def widen(name, width):
     def edit(s):
         s.lines = [(*l[:5], width, l[6]) if l[0].startswith(name) else l for l in s.lines]
+    return edit
+
+
+def no_line(name):
+    def edit(s):
+        s.lines = [l for l in s.lines if l[0] != name]
+    return edit
+
+
+def power_plane(vias):
+    """3.3 V under the chip on the third layer, with a via at each capacitor or only at one."""
+    def edit(s):
+        s.planes.append(("3V3", "inner2", box(-7, -7, 2.6, 7)))
+        for ref in ("C2", "C16", *(f"C{i}" for i in range(8, 16))) if vias else ("C2",):
+            x, y = s.parts[ref][2]["1"][1:]
+            s.power_vias.append(("3V3", x * 0.9, y * 0.9))
+            s.no_ground += [(layer, Point(x * 0.9, y * 0.9).buffer(0.45)) for layer in ("inner1", "bottom")]
     return edit
 
 
@@ -387,10 +416,14 @@ FAULTS = {
     "DC/DC inductor of 1 uH": (value("L2", "1uH"), {"dcdc": "partial"}),
     "DC/DC outputs swapped": (each(net("L2", 2, "DECD"), net("L3", 2, "DECR")), {"dcdc": "no"}),
     "two capacitors short on VDD": (remove("C11", "C12"), {"vdd_capacitors": "partial"}),
-    "half the VDD capacitors missing": (remove("C8", "C9", "C10", "C11", "C12"), {"vdd_capacitors": "partial"}),
-    "most VDD capacitors missing": (remove("C8", "C9", "C10", "C11", "C12", "C13", "C14"), {"vdd_capacitors": "no", "capacitor_placement": "partial"}),
+    "half the VDD capacitors missing": (remove("C8", "C9", "C10", "C11", "C12"), {"vdd_capacitors": "partial", "capacitor_placement": "partial"}),
+    "most VDD capacitors missing": (remove("C8", "C9", "C10", "C11", "C12", "C13", "C14"), {"vdd_capacitors": "no", "capacitor_placement": "no"}),
     "crystal capacitors of 100 pF": (lambda s: [s.two(f"C6{i}", "100pF", f"XC{i}", "GND", 9, 3 + i, 1.0) for i in (1, 2)], {"hfxo_crystal": "no", "hfxo_load": "no"}),
-    "DEC capacitor 6 mm away": (move("C5", 0, 5), {"capacitor_placement": "partial"}),
+    "DEC capacitor 6 mm away": (move("C5", 0, 5), {"capacitor_placement": "no"}),
+    "DEC capacitor joined by no track": (no_line("DECA"), {"capacitor_placement": "partial"}),
+    "VDD capacitors joined by no track": (no_line("3V3"), {"capacitor_placement": "partial"}),
+    "capacitors share ground vias": (lambda s: setattr(s, "vias", s.vias[:17:4] + [v for v in s.vias[17:] if math.hypot(*v) > 9 or max(map(abs, v)) < 2]), {"capacitor_placement": "partial"}),
+    "3.3 V plane with one via for all the capacitors": (power_plane(vias=False), {"capacitor_placement": "partial"}),
     "DEC capacitor 12 mm away": (move("C5", 0, 11), {"capacitor_placement": "no"}),
     "no resistor on VBUS": (each(rail("NRF_VBUS", "VBUS"), remove("R1")), {"usb_supply": "partial"}),
     "VBUS pin open": (net("U1", "A5", ""), {"usb_supply": "no"}),
@@ -412,7 +445,7 @@ FAULTS = {
     "track between the RF line and its ground": (line("CTL2", 12, -4, 12, 8, 0.2, "inner1"), {"rf_clear_below": "no"}),
     "one track beyond the RF line's ground": (line("CTL2", 12, -4, 12, 8, 0.2, "bottom"), {"rf_clear_below": "partial"}),
     "RF line too wide": (widen("RF", 1.0), {"rf_line": "no"}),
-    "no ground vias beside the RF line": (lambda s: setattr(s, "vias", [v for v in s.vias if abs(v[1] - ANT_Y) > 3.6 or v[0] < 3]), {"rf_line": "partial"}),
+    "no ground vias beside the RF line": (lambda s: setattr(s, "vias", [v for v in s.vias if abs(v[1] - ANT_Y) > 3.6 or v[0] < 6]), {"rf_line": "partial"}),
     "ten vias in the die pad": (fewer_pad_vias(10), {"die_pad_vias": "partial"}),
     "four vias in the die pad": (fewer_pad_vias(4), {"die_pad_vias": "no"}),
     "one N.C. pin not grounded": (net("U1", "H2", ""), {"nc_pins": "partial"}),
@@ -462,6 +495,7 @@ VARIANTS = {
     "DC/DC inductors not fitted": (fit_none("L2", "L3"), {}),
     "inductors without a current rating": (each(value("L2", "10uH"), value("L3", "10uH")), {"dcdc": "left"}),
     "ferrite in the USB supply": (each(net("R1", 1, "VBUS_F"), lambda s: s.two("FB1", "600R", "VBUS", "VBUS_F", -6.0, 6.0, 1.0)), {}),
+    "3.3 V plane with a via at each capacitor": (power_plane(vias=True), {}),
     "pull-up to the chip's own supply": (lambda s: s.two("R60", "10k", "3V3", "RESET", 14, 14, 1.0), {}),
 }
 
