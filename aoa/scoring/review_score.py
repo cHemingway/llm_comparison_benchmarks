@@ -1,6 +1,6 @@
 """Turn several reviewers' answers to an AoA checklist into one score, and show where they disagree.
 
-    python aoa/review_score.py aoa/checklist-nrf5340.json reviewer-a.json reviewer-b.json --script answers.json
+    python aoa/scoring/review_score.py aoa/scoring/checklist-nrf5340.json reviewer-a.json reviewer-b.json --script answers.json
 
 Each review is {"items": [{"id": "...", "answer": "yes|partial|no|n/a|unclear", "evidence": "..."}, ...]}, the same as
 the circuit benchmark's reviewers write. answers.json comes from check_design.py. The
