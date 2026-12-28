@@ -7,11 +7,13 @@
     uv run circuitgen/review_design.py jobs/<name>            # every trial in a job
     uv run circuitgen/review_design.py path/to/output --runs 2
     uv run circuitgen/review_design.py jobs/<name> --only interface
+    uv run circuitgen/review_design.py jobs/<name> --rescore  # redo only what the script settles, with no model
 
 There are two reviews: "guide" checks the RP2354A circuit against "Hardware design with RP2350", and
 "interface" checks the multimeter side against section 9 of the Solartron manual. The reviewer sees the
 schematic, tables of what connects to what, and for the guide pictures of the copper. It never sees the
-model, agent, tools or README. Each checklist item needs evidence. Writes review-guide.json and
+model, agent, tools or README. Each checklist item needs evidence. Items that the design files settle, on decoupling, the crystal
+and USB, are answered by the checks in pcb_checks instead, and the reviewer isn't asked about them. Writes review-guide.json and
 review-interface.json next to the trial's result (or in the output folder), and summarise.py shows the
 scores. Weights and rules are in checklist-*.json beside this script.
 """
@@ -31,10 +33,12 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 # An exported benchmark has only the finished tasks, not the template they were made from.
 TESTS = next(HERE.glob("solartron/tests"), None) or next(ROOT.glob("variants/solartron/*/tests"))
-sys.path[:0] = [str(TESTS), str(ROOT)]
+sys.path[:0] = [str(TESTS), str(HERE), str(ROOT)]
 
 import stages  # noqa: E402
-from pcb_checks.rp2350 import RP2350_PINS  # noqa: E402
+from electrical_checks import by_netlist  # noqa: E402
+from pcb_checks import checklist  # noqa: E402
+from pcb_checks.rp2350 import CHECKS, RP2350_PINS  # noqa: E402
 from pcb_checks.rp2350_facts import MAX_NEIGHBOURS, facts, measurements, part_names  # noqa: E402
 from pcb_checks.scoring import NO_POINTS, POINTS, weighted_mean  # noqa: E402
 
@@ -153,36 +157,56 @@ def prepare(output: Path, folder: Path, kind: str, reference: str) -> None:
             page.get_pixmap(matrix=pymupdf.Matrix(scale, scale)).save(folder / f"schematic-{number}.png")
 
 
-def grade(reply: str, items: list[dict]) -> dict:
-    answers = {a["id"]: a for a in json.loads(reply[reply.index("{") : reply.rindex("}") + 1])["items"]}
+def by_script(output: Path, kind: str, rules: dict) -> tuple[list[dict], dict[str, str]]:
+    """The items that the design files settle, and what was measured for others that need a reviewer."""
+    if kind != "guide":
+        return [], {}
+    found = checklist.answer(by_netlist(output), {kind: rules}, CHECKS)[kind]
+    return [i | {"by": "script"} for i in found["items"]], {name: why for name, why in found["left"].items() if name in CHECKS}
+
+
+def grade(answers: list[dict], items: list[dict]) -> dict:
+    answers = {a["id"]: a for a in answers}
     if missing := [i["id"] for i in items if answers.get(i["id"], {}).get("answer") not in (*POINTS, *NO_POINTS)]:
         raise ValueError(f"no usable answer for {missing}")
     graded = [{"id": i["id"], "weight": i["weight"], "answer": answers[i["id"]]["answer"],
-               "evidence": str(answers[i["id"]].get("evidence", ""))} for i in items]
+               "evidence": str(answers[i["id"]].get("evidence", "")), **{k: v for k, v in answers[i["id"]].items() if k == "by"}} for i in items]
     share = weighted_mean([(g["weight"], POINTS[g["answer"]]) for g in graded if g["answer"] in POINTS])
     return {"score": None if share is None else round(share, 3),
             "unclear": sum(g["answer"] == "unclear" for g in graded), "items": graded}
 
 
 def review(output: Path, kind: str, model: str, runs: int) -> dict:
-    checklist = json.loads((HERE / f"checklist-{kind}.json").read_text(encoding="utf-8"))
-    rules = "\n".join(f"- {i['id']}{' (reference.pdf page ' + str(i['page']) + ')' if i['page'] else ''}: {i['rule']}" for i in checklist["items"])
+    source = checklist.load(HERE / f"checklist-{kind}.json")
+    settled, measured = by_script(output, kind, source)
+    done = {i["id"] for i in settled}
+    rules = "\n".join(f"- {i['id']}{' (reference.pdf page ' + str(i['page']) + ')' if i['page'] else ''}: {i['rule']}"
+                      + (f" Measured: {measured[i['id']]}." if i["id"] in measured else "") for i in source["items"] if i["id"] not in done)
     with tempfile.TemporaryDirectory() as name:
         folder = Path(name)
-        prepare(output, folder, kind, checklist["reference"])
+        prepare(output, folder, kind, source["reference"])
         listing = ", ".join(sorted(p.name for p in folder.iterdir()))
 
         def once(_: int) -> tuple[dict, float]:
             with AT_ONCE:
-                reply, spent = stages.ask_claude_code(model, SYSTEM, f"Files: {listing}\n\nReference: {checklist['source']}. {checklist['notes']}\n\nChecklist:\n{rules}",
+                reply, spent = stages.ask_claude_code(model, SYSTEM, f"Files: {listing}\n\nReference: {source['source']}. {source['notes']}\n\nChecklist:\n{rules}",
                                                       folder=folder, timeout=1500)
-            return grade(reply, checklist["items"]), spent or 0.0
+            answers = json.loads(reply[reply.index("{") : reply.rindex("}") + 1])["items"]
+            return grade([*answers, *settled], source["items"]), spent or 0.0
 
         with ThreadPoolExecutor(runs) as pool:
             done = list(pool.map(once, range(runs)))
         results, cost = [result for result, _ in done], sum(spent for _, spent in done)
-    return {"model": model, "title": checklist["title"], "source": checklist["source"], "cost_usd": cost,
+    return {"model": model, "title": source["title"], "source": source["source"], "cost_usd": cost,
             "score": round(statistics.mean(r["score"] for r in results), 3), "runs": results}
+
+
+def rescore(output: Path, kind: str, saved: dict) -> dict:
+    """A saved review with the script's answers in place of the reviewer's, wherever it has one now."""
+    source = checklist.load(HERE / f"checklist-{kind}.json")
+    settled, _ = by_script(output, kind, source)
+    runs = [grade([*run["items"], *settled], source["items"]) for run in saved["runs"]]
+    return saved | {"score": round(statistics.mean(r["score"] for r in runs), 3), "runs": runs}
 
 
 def main() -> None:
@@ -192,6 +216,7 @@ def main() -> None:
     parser.add_argument("--runs", type=int, default=1, help="reviews per board; the score is their mean")
     parser.add_argument("--only", choices=REVIEWS, help="do one of the two reviews")
     parser.add_argument("--redo", action="store_true", help="review again even if it has been done")
+    parser.add_argument("--rescore", action="store_true", help="put the script's answers into finished reviews, without a model")
     args = parser.parse_args()
 
     if (args.path / "design.json").is_file():
@@ -205,6 +230,18 @@ def main() -> None:
     def one(job: tuple[Path, Path, str]) -> str:
         folder, output, kind = job
         target, label = folder / f"review-{kind}.json", f"{folder.name} {kind}"
+        if args.rescore:
+            if not target.is_file():
+                return f"{label}: not reviewed yet"
+            saved = json.loads(target.read_text(encoding="utf-8"))
+            try:
+                result = rescore(output, kind, saved)
+            except Exception as exc:  # leave this board's review as it was
+                return f"{label}: NOT RESCORED, {type(exc).__name__}: {exc}"
+            target.write_text(json.dumps(result, indent=2), encoding="utf-8")
+            was, now = ({i["id"]: i for i in r["runs"][0]["items"]} for r in (saved, result))
+            changed = [f"  {name:22} {was[name]['answer']} -> {i['answer']}: {i['evidence']}" for name, i in now.items() if was[name]["answer"] != i["answer"]]
+            return "\n".join([f"{label}: {saved['score']:.1%} -> {result['score']:.1%}", *changed])
         if target.is_file() and not args.redo:
             return f"{label}: already reviewed (use --redo)"
         try:

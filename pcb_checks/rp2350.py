@@ -1,12 +1,9 @@
-"""An RP2350A or RP2354A, from the copper: supplies, decoupling, crystal and USB. Each fault here stops a board from working reliably."""
+"""An RP2350A or RP2354A: faults that stop a board from working reliably, and checks of what Raspberry Pi's hardware design guide asks for."""
 
-import collections
-import re
-
+from . import crystal, decoupling, usb
 from .circuit import Circuit
+from .design import Design
 from .layout import nearest
-from .parts import find
-from .values import farads
 
 # RP2350A pin names, QFN-60 (the RP2354A is the same package with flash inside).
 RP2350_PINS = (
@@ -26,19 +23,19 @@ def rp2350_gpio(pin: str) -> bool:
 CHIP = {"RP2350": {
     "vdd": [str(n) for n, name in enumerate(RP2350_PINS, 1) if name in ("IOVDD", "QSPI_IOVDD", "USB_OTP_VDD", "ADC_AVDD")],
     "pins": {"XIN": "21", "XOUT": "22", "D-": "51", "D+": "52", "SWDCLK": "24", "SWDIO": "25", "VREG_VIN": "49", "VREG_AVDD": "46"}, "die_pad": ("61", "EP"),
+    "usb_needed": True,  # its boards here are USB devices
 }}
 CHIP["RP2354"] = CHIP["RP2350"]  # the same package with flash inside
 
-SUPPLY_PINS = (1, 11, 20, 30, 38, 44, 45, 49, 53, 54, 6, 23, 39)  # 3.3 V, then the 1.1 V core
-MIN_DECOUPLING = 4  # capacitors by the MCU. Raspberry Pi's guide has 11, and the saved boards have 8 to 15
-DECOUPLING_REACH = 10  # mm from a supply pin
-STRAY = 3e-12  # Raspberry Pi's figure for the tracks and pins
-MAX_LOAD = 3  # times the crystal's own figure. The gain it needs goes up with about the square of the load
+SUPPLIES = [(str(n),) for n, name in enumerate(RP2350_PINS, 1) if name in ("IOVDD", "ADC_AVDD", "DVDD")] + [("53", "54")]  # the last two may share a capacitor
+# For faults that stop a board from working. Raspberry Pi's guide has 11 capacitors, and the saved boards have 8 to 15. The gain a crystal
+# needs goes up with about the square of its load, and 20 pF is about the most that crystals like this are made for.
+FAULT_LIMITS = {"decoupling": {"count": 4, "max_mm": 10, "via_mm": 3}, "crystal": {"overload": 3, "unrated_pf": 20}, "usb": {"max_ohm": 100}}
 
 
-def faults(c: Circuit, usb: str) -> tuple[list[tuple], list[tuple]]:
+def faults(c: Circuit, d: Design) -> tuple[list[tuple], list[tuple]]:
     """What is wrong around the chip, as (check, detail): faults that stop it working, and other things to note.
-    usb: the ref of a USB-A or USB-B connector, with pins 1 to 4."""
+    c follows its power through the copper, and d is the same board by its netlist."""
     fatal, other = [], []
 
     # MCU power
@@ -77,61 +74,60 @@ def faults(c: Circuit, usb: str) -> tuple[list[tuple], list[tuple]]:
     if (run := c.node(c.mcu, 26)) is not None and run == c.ground:
         fatal.append(("MCU can run", "RUN is tied to ground, so the MCU stays in reset"))
 
-    near = decoupling(c)
-    if len(near) < MIN_DECOUPLING:
-        fatal.append(("MCU decoupling", f"{len(near)} capacitors within {DECOUPLING_REACH} mm of the MCU's supply pins"
+    # Decoupling, crystal and USB, by the checks that take any chip
+    if not d.chip:
+        other.append(("MCU pins", "the MCU's pins aren't connected like an RP2350A's, so its decoupling, crystal and USB weren't checked"))
+        return fatal, other
+    near = decoupling.decoupling(d, d.mcu, SUPPLIES, FAULT_LIMITS["decoupling"])["capacitors"]
+    if len(near) < FAULT_LIMITS["decoupling"]["count"]:
+        fatal.append(("MCU decoupling", f"{len(near)} capacitors within {FAULT_LIMITS['decoupling']['max_mm']} mm of the MCU's supply pins"
             + (f" ({', '.join(near)})" if near else "") + ", where the guide has 11"))
-
-    # Crystal
-    xin, xout = c.node(c.mcu, 21), c.node(c.mcu, 22)
-    crystals = {ref for ref in c.pins if re.match(r"[XY]\d", ref)}
-    near_in = {ref for ref, _ in c.at[xin]} & crystals
-    near_out = {ref for n in {xout, *(o for o, _, _ in c.links[xout])} - set(c.volts) - {c.ground} for ref, _ in c.at[n]} & crystals
-    if crystals and not near_in & near_out:
-        fatal.append(("crystal", "no crystal is connected to both XIN and XOUT"))
-    for ref in sorted(near_in & near_out):
-        text = c.text[ref]
-        rated = next((v for name, v in c.parts.crystals.items() if name in text.upper()), None)
-        if (speeds := {float(f) for f in re.findall(r"(\d+(?:\.\d+)?)\s*MHz", text, re.IGNORECASE)}) and 12 not in speeds:
-            fatal.append(("crystal", f"{ref} is {min(speeds):g} MHz. The chip's USB loader takes it to be 12 MHz, so a new board can't load firmware over USB"))
-        elif not speeds and not rated:
-            other.append(("crystal", f"the BOM doesn't give {ref}'s frequency: {text}"))
-        if not rated:  # 20 pF is about the most that crystals like this are made for
-            rated = farads(m[0]) if (m := re.search(r"\b\d+(\.\d+)?\s*pF", text, re.IGNORECASE)) else 20e-12
-        ends = {n for n in c.pins[ref].values() if n != c.ground}
-        sides = [sum(farads(c.value[r]) or 0 for r, _ in c.at[n] if re.match(r"C\d", r) and c.ground in c.pins[r].values()) for n in ends]
-        if len(sides) == 2 and all(sides) and (load := sides[0] * sides[1] / sum(sides) + STRAY) > MAX_LOAD * rated:
-            fatal.append(("crystal", f"{ref}'s capacitors load it with {load * 1e12:.0f} pF, and it is made for {rated * 1e12:.0f} pF, so it can't be relied on to start"))
-
-    # USB data
-    for name, pin, good, bad in (("D-", 51, "2", "3"), ("D+", 52, "3", "2")):
-        reached, queue = set(), [c.node(c.mcu, pin)]
-        while queue:
-            n = queue.pop()
-            if n is None or n in reached or c.level_of_rail(n):
-                continue
-            reached.add(n)
-            queue += [o for o, r, _ in c.links[n] if r is None or r <= 100]
-            for ref, p in c.at[n]:
-                for pair in find(c.parts.usb_esd, c.text[ref]) or ():
-                    if p in pair:
-                        queue += [c.node(ref, q) for q in pair]
-        if c.node(usb, bad) in reached:
-            fatal.append(("USB data", f"the MCU's USB {name} reaches pin {bad} of the USB socket, not pin {good}"))
-        elif c.node(usb, good) not in reached:
-            fatal.append(("USB data", f"the MCU's USB {name} doesn't reach the USB socket"))
+    if any(d.kind(ref) in ("X", "Y", "XTAL") for ref in d.of):  # another clock may drive XIN
+        answer, found = crystal.fast(d, FAULT_LIMITS["crystal"], "XIN", "XOUT", 12)
+        if answer == "no":
+            fatal.append(("crystal", found))
+    answer, found = usb.data(d, FAULT_LIMITS["usb"])
+    if answer == "no":
+        fatal.append(("USB data", found))
     return fatal, other
 
 
-def decoupling(c) -> list[str]:
-    """Capacitors of 10 nF or more from the MCU's supply pins to ground, close to one of those pins."""
-    at = collections.defaultdict(list)
-    for p in c.pads:
-        at[(p["ref"], p["pin"])].append(p)
-    found = set()
-    for pin in map(str, SUPPLY_PINS):
-        for ref, side in c.at[c.node(c.mcu, pin)] if c.node(c.mcu, pin) is not None else ():
-            if re.match(r"C\d", ref) and c.ground in c.pins[ref].values() and (farads(c.value.get(ref, "")) or 1) >= 10e-9 \
-                    and nearest(at[(c.mcu, pin)], at[(ref, side)]) <= DECOUPLING_REACH:
-                found.add(ref)
-    return sorted(found)
+# The guide's own points, for the parts of its checklist that these files settle.
+def decoupling_placement(d, lim):
+    return decoupling.judge_decoupling(d, d.mcu, {}, SUPPLIES, lim)
+
+
+def crystal_circuit(d, lim):
+    """Two equal capacitors that suit the crystal, and the resistor from XOUT that limits its drive."""
+    answer, found = crystal.load(d, lim, "XIN", "XOUT")
+    ref, nets = crystal.placed(d, "XIN", "XOUT")
+    ohms = next((d.value(r) for r, o in d.across(d.net("XOUT"), "R") if ref and o == nets[1] != d.net("XOUT")), None)
+    good = ohms is not None and lim["min_ohm"] <= ohms <= lim["max_ohm"]
+    found += f"; {f'{ohms:g} ohm' if ohms is not None else 'no resistor'} in series with XOUT"
+    return "partial" if answer == "yes" and not good else answer, found
+
+
+def usb_resistors(d, lim):
+    """A series resistor on each line, near the chip, and nothing pulling either of them."""
+    answer, found = usb.data(d, {"max_ohm": lim["max_ohm"]})
+    if answer == "no":
+        return answer, found
+    seen, far = [], 0.0
+    for name in ("D-", "D+"):
+        net = d.net(name)
+        series = [(r, o) for r, o in d.across(net, "R") if o not in ("", d.ground, d.vdd())]
+        if len(series) != 1 or not lim["min_ohm"] <= (d.value(series[0][0]) or 0) <= lim["max_ohm"]:
+            return "no", f"{name} has {', '.join(f'{r} [{d.text(r)}]' for r, _ in series) or 'no resistor'} in series"
+        ref, other = series[0]
+        if extra := usb.pulls(d, {net, other}):
+            return "no", f"{', '.join(extra)} pulls {name}"
+        away = nearest(d.at[d.mcu, d.chip["pins"][name]], [d.pad(ref, net)])
+        far = max(far, away)
+        seen.append(f"{ref} on {name} is {d.value(ref):g} ohm and {away:.1f} mm from its pin")
+    return "yes" if far <= lim["yes_mm"] else "partial", "; ".join(seen)
+
+
+CHECKS = {
+    "decoupling_placement": decoupling_placement, "crystal_circuit": crystal_circuit,
+    "crystal_layout": lambda d, lim: crystal.layout(d, lim, "XIN", "XOUT"), "usb_resistors": usb_resistors, "usb_routing": usb.routing,
+}

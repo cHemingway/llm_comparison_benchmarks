@@ -1,4 +1,5 @@
-"""USB data, protection and supply, for any chip whose D+ and D- pins are in its table. The connector is a USB-C one, with contacts named A1 to B12."""
+"""USB data, protection and supply, for any chip whose D+ and D- pins are in its table. The connector is a USB-C one, with contacts named A1 to B12.
+data and routing also take a USB-A or USB-B one, with pins 1 to 4."""
 
 import math
 import re
@@ -22,9 +23,34 @@ def connector_nets(d: Design, *contacts: str) -> set[str]:
     return {net for pin, net in d.of[d.usb].items() if set(pin_names(pin)) & set(contacts)}
 
 
+def contacts(d: Design) -> dict[str, tuple[str, ...]]:
+    """The connector's contacts for each line."""
+    if {"A6", "A7", "B6", "B7"} & {name for pin in d.of[d.usb] for name in pin_names(pin)}:
+        return {"D+": ("A6", "B6"), "D-": ("A7", "B7")}
+    return {"D+": ("3",), "D-": ("2",)}
+
+
+def pulls(d: Design, nets: set[str]) -> list[str]:
+    """Resistors from these nets to anywhere else."""
+    return [r for n in nets for r, o in d.across(n, "R") if o not in nets]
+
+
 def line_to_usb(d: Design, net: str, max_ohm: float) -> set[str]:
-    """The net and what lies beyond a small series resistor or a choke."""
-    return {net} | {o for r, o in d.across(net, "R L FB") if o != d.ground and (d.kind(r) != "R" or (d.value(r) or 0) <= max_ohm)}
+    """The net and what lies beyond a small series resistor or a choke, and beyond protection parts that the line goes through."""
+    found, queue = set(), [(net, True)]
+    while queue:
+        here, more = queue.pop()
+        if here in found or here in ("", d.ground):
+            continue
+        found.add(here)
+        beyond = [(o, False) for r, o in d.across(here, "R L FB") if d.kind(r) != "R" or (d.value(r) or 0) <= max_ohm] if more else []
+        for ref in d.ends(here):
+            pins = d.of[ref]
+            for pair in next((pairs for pattern, pairs in d.through if re.search(pattern, d.text(ref), re.IGNORECASE)), ()):
+                if here in (joined := {pins.get(p, "") for p in pair}):
+                    beyond += [(o, more) for o in joined]
+        queue += beyond
+    return found | {net}
 
 
 def unused(d: Design) -> bool:
@@ -34,21 +60,19 @@ def unused(d: Design) -> bool:
 def data(d, lim):
     if unused(d) and not d.chip.get("usb_needed"):
         return "n/a", f"the {d.chip_name}'s USB isn't used"
-    contacts = {"D+": ("A6", "B6"), "D-": ("A7", "B7")}
-    state = []
+    ends, state = contacts(d), []
     for name, other in (("D+", "D-"), ("D-", "D+")):
         nets = line_to_usb(d, d.net(name), lim["max_ohm"]) if d.net(name) else set()
-        if nets & connector_nets(d, *contacts[other]):
+        if nets & connector_nets(d, *ends[other]):
             return "no", f"{name} goes to the connector's {other}"
-        joined = [c for c in contacts[name] if nets & connector_nets(d, c)]
+        joined = [c for c in ends[name] if nets & connector_nets(d, c)]
         if not joined:
             chips = sorted({r for n in nets for r in d.ends(n, d.mcu)})
             return (LEFT, f"{name} reaches {', '.join(chips)}, which may pass it on") if chips else ("no", f"{name} is open")
-        pulls = [r for n in nets for r, o in d.across(n, "R") if o not in nets]
-        if pulls:
-            return "no", f"{', '.join(pulls)} pulls {name}"
+        if extra := pulls(d, nets):
+            return "no", f"{', '.join(extra)} pulls {name}"
         state.append(len(joined))
-    return "yes" if state == [2, 2] else "partial", f"contacts joined: {state[0]} for D+, {state[1]} for D-"
+    return "yes" if state == [len(ends["D+"]), len(ends["D-"])] else "partial", f"contacts joined: {state[0]} for D+, {state[1]} for D-"
 
 
 def cc(d, lim):
@@ -82,7 +106,7 @@ def protection(d, lim):
 def pair_along(d: Design, neck: float = 0.0, reach: float = 1.0) -> dict | None:
     """Where D+ and D- run side by side, no more than reach apart, and the impedance there, sampled each 0.25 mm.
     What is within neck mm of a pad on these nets is left out."""
-    plus, minus = ([m for n in connector_nets(d, *c) - {""} for m in line_to_usb(d, n, 33)] for c in (("A6", "B6"), ("A7", "B7")))
+    plus, minus = ([m for n in connector_nets(d, *c) - {""} for m in line_to_usb(d, n, 33)] for c in contacts(d).values())
     pads = [(p["x"], p["y"]) for n in (*plus, *minus) for p in d.on[n]]
     total = beside = bare = 0.0
     ohms = []
@@ -126,11 +150,13 @@ def pair_along(d: Design, neck: float = 0.0, reach: float = 1.0) -> dict | None:
 
 
 def routing(d, lim):
-    near = {m for n in connector_nets(d, "A6", "B6") - {""} for m in line_to_usb(d, n, 33)}
-    host = d.mcu if set(d.of[d.mcu].values()) & near else d.wifi
+    near = {m for n in connector_nets(d, *contacts(d)["D+"]) - {""} for m in line_to_usb(d, n, 33)}
+    if not any(d.ends(n, d.usb) for n in near):
+        return "no", "nothing is connected to the connector's D+"
+    host = d.mcu if set(d.of[d.mcu].values()) & near or not d.wifi else d.wifi
     lengths = []
-    for contacts in (("A6", "B6"), ("A7", "B7")):
-        nets = {m for n in connector_nets(d, *contacts) - {""} for m in line_to_usb(d, n, 33)}
+    for ends in contacts(d).values():
+        nets = {m for n in connector_nets(d, *ends) - {""} for m in line_to_usb(d, n, 33)}
         lengths.append(sum(math.dist((x1, y1), (x2, y2)) for layer, x1, y1, x2, y2, _ in d.board.tracks
                            if any(d.copper(n, layer).intersects(Point((x1 + x2) / 2, (y1 + y2) / 2)) for n in nets)))
     pair = pair_along(d, lim["neck_mm"]) or pair_along(d)  # a very short route may be all ends
