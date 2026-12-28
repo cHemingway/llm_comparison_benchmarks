@@ -1369,6 +1369,23 @@ def tuning_parts(d, lim):
     return ("no", "partial", "yes")[worst], "; ".join(notes[:4]) or f"all {len(antennas)} have a series part and one to ground"
 
 
+@check("unused_antennas")
+def unused_antennas(d, _):
+    antennas = d.array.get("antennas", [])
+    if not d.switches or not antennas:
+        return LEFT, "design.json lists no switches, or array.json no antennas"
+
+    def joined(net):
+        """The switches on a net, or beyond one part in series with it."""
+        return {r for n in {net, *(o for _, o in d.across(net, "C R L") if o != d.ground)} for r in d.ends(n)} & d.switches
+    notes = []
+    for ref in sorted(d.switches, key=lambda r: (len(r), r)):
+        names = [a["name"] for a in antennas if a["switch"][0] == ref]
+        others = {o for net in d.of[ref].values() if net not in ("", d.ground) and not d.volts(net) and net not in controls(d) for o in joined(net)} - {ref}
+        notes.append(f"{ref} [{d.text(ref)}] has {', '.join(names) or 'no antennas'}" + (f" and is joined to {', '.join(sorted(others))}" if others else ""))
+    return LEFT, "; ".join(notes) + ": what do the unselected ports of each do?"
+
+
 @check("vna_link")
 def vna_link(d, lim):
     vna = d.roles.get("vna")
