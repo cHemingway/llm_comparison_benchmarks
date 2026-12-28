@@ -40,7 +40,7 @@ from known_parts import CRYSTALS, PARTS, USB_ESD  # noqa: E402
 
 from pcb_checks import design, rp2350  # noqa: E402
 from pcb_checks.circuit import Circuit  # noqa: E402
-from pcb_checks.copper import Board  # noqa: E402
+from pcb_checks.design import Design  # noqa: E402
 from pcb_checks.layout import mask_covers, too_close  # noqa: E402
 from pcb_checks.parts import find, high_needed  # noqa: E402
 from pcb_checks.rp2350 import rp2350_gpio  # noqa: E402
@@ -56,21 +56,19 @@ READING = range(1, 28)  # digits and polarity: without any of these the reading 
 class MeterCircuit(Circuit):
     """The interface board: power and data from the USB socket on one side, and the meter's D-sub on the other."""
 
-    def __init__(self, output: Path):
-        self.design, pads, bom = score.read_design(output)
-        mcu, self.dsub, self.usb = (self.design[k] for k in ("mcu", "dsub", "usb"))
-        self.isolators = set(self.design.get("isolators") or [])
-        super().__init__(pads, bom, Board(output / "gerbers.zip"), PARTS, mcu, rp2350_gpio, (self.usb, "1", 5.0), [(self.usb, "4"), (self.dsub, "37")],
-                         main=(self.dsub, self.usb), inputs={(self.dsub, str(pin)): ("meter", pin) for pin in range(1, 37)}, ground_names="the USB or meter ground")
+    def __init__(self, design: Design):
+        self.dsub, self.usb = design.roles["dsub"], design.usb
+        self.isolators = set(design.roles.get("isolators") or [])
+        super().__init__(design, PARTS, rp2350_gpio, (self.usb, "1", 5.0), [(self.usb, "4"), (self.dsub, "37")], main=(self.dsub, self.usb),
+                         inputs={(self.dsub, str(pin)): ("meter", pin) for pin in range(1, 37)}, ground_names="the USB or meter ground")
         self.usb_ground, self.meter_ground = self.grounds
 
 
-def by_netlist(output: Path, board: Board | None = None) -> design.Design:
-    """The board as the checks that any benchmark can use take it."""
+def read_board(output: Path) -> Design:
     def make(pads, bom, roles, board):
         ground = next((p["net"] for p in pads if p["ref"] == roles["usb"] and p["pin"] == "4"), "")  # not the meter's
-        return design.Design(pads, bom, roles, board, chips=rp2350.CHIP, ground=ground, crystals=CRYSTALS, through=USB_ESD)
-    return design.read(output, make, board)
+        return Design(pads, bom, roles, board, chips=rp2350.CHIP, ground=ground, crystals=CRYSTALS, through=USB_ESD)
+    return design.read(output, make)
 
 
 def check(output: Path, checks: dict | None = None) -> dict:
@@ -80,52 +78,52 @@ def check(output: Path, checks: dict | None = None) -> dict:
     def add(review, name, detail, where=fatal):
         where.append({"review": review, "check": name, "detail": detail})
 
-    c = MeterCircuit(output)
-    volts, node = c.volts, c.node
+    c = MeterCircuit(read_board(output))
+    volts, node, board, named = c.volts, c.node, c.design.board, c.design.part
 
     # The board can be made, and is the one the files describe
     checks = checks or score.run(output)
     for name in ("D-sub has all 50 pins", "D-sub not mirrored"):
         if not checks[name]["passed"]:
             add("interface", "D-sub fits the meter", f"{name}: {checks[name]['detail']}")
-    if c.board.outline is not None:
-        outside = sorted({p["ref"] for p in c.pads if not c.board.outline.contains(Point(p["x"], p["y"]))})
+    if board.outline is not None:
+        outside = sorted({p["ref"] for p in c.design.pads if not board.outline.contains(Point(p["x"], p["y"]))})
         if outside:
             add("both", "all pads are on the board", f"outside the outline: {', '.join(outside[:8])}")
-    if close := too_close(c.board, set(c.name), MIN_GAP):
+    if close := too_close(board, {board.group_at(p["x"], p["y"], p["side"]) for p in c.design.pads}, MIN_GAP):
         add("both", "copper can be made", close)
-    covered, no_mask = mask_covers(output / "gerbers.zip", [p for p in c.pads if p["ref"] in (c.mcu, c.dsub, c.usb)])
+    covered, no_mask = mask_covers(output / "gerbers.zip", [p for p in c.design.pads if p["ref"] in (c.mcu, c.dsub, c.usb)])
     if covered:
         add("both", "pads can be soldered", f"solder mask covers {covered[:5]}")
-    text = c.text[c.dsub]
+    text = named(c.dsub)
     if re.search(r"female|socket|receptacle|DD-?50S", text, re.IGNORECASE):
         if re.search(r"(?<!fe)male|plug|DD-?50P", text, re.IGNORECASE):
             add("interface", "D-sub fits the meter", f"the BOM calls {c.dsub} both plug and socket: {text}", other)
         else:
             add("interface", "D-sub fits the meter", f"{c.dsub} is a socket, and so is the meter's: {text}")
-    if m := re.search(r"USB[\s_-]*C\b|TYPE[\s_-]*C\b|micro|mini", c.text[c.usb], re.IGNORECASE):
-        add("guide", "USB-B socket", f"{c.usb} in the BOM isn't a USB-B part: {c.text[c.usb]} ({m[0]})")
+    if m := re.search(r"USB[\s_-]*C\b|TYPE[\s_-]*C\b|micro|mini", named(c.usb), re.IGNORECASE):
+        add("guide", "USB-B socket", f"{c.usb} in the BOM isn't a USB-B part: {named(c.usb)} ({m[0]})")
     for ref, what in ((c.dsub, "interface"), (c.usb, "guide"), (c.mcu, "guide")):
-        if not c.text[ref].strip():
+        if not named(ref):
             add(what, "main parts are in the BOM", f"{ref} isn't in the BOM, so the board is built without it")
-    if c.text[c.mcu].strip() and not re.search(r"RP2354A", c.text[c.mcu], re.IGNORECASE):
-        add("guide", "RP2354A", f"{c.mcu} is {c.text[c.mcu]}, which has no flash, and the design has none either")
+    if named(c.mcu) and not re.search(r"RP2354A", named(c.mcu), re.IGNORECASE):
+        add("guide", "RP2354A", f"{c.mcu} is {named(c.mcu)}, which has no flash, and the design has none either")
 
-    for where, found in zip((fatal, other), rp2350.faults(c, by_netlist(output, c.board))):
+    for where, found in zip((fatal, other), rp2350.faults(c)):
         for name, detail in found:
             add("guide", name, detail, where)
 
     # Isolation: only a part that isolates may bridge the two sides, whatever design.json says
-    real = {r for r in c.isolators if r in c.optos or find(PARTS.converters, c.text[r]) or r in c.unknown
-            or re.match(r"C\d", r) or re.search(r"capacitor|isolat|TLP|HCPL|ISO\d|ADUM|SI86", c.text[r], re.IGNORECASE)}
+    real = {r for r in c.isolators if r in c.optos or find(PARTS.converters, named(r)) or r in c.unknown
+            or re.match(r"C\d", r) or re.search(r"capacitor|isolat|TLP|HCPL|ISO\d|ADUM|SI86", named(r), re.IGNORECASE)}
     bridging = sorted(c.isolators - real)
     both = c.joined(c.dsub, c.usb, real)
     if both:
         add("both", "isolation", "the USB and meter sides are joined by copper or parts that don't isolate"
-            + (f": design.json lists {', '.join(bridging)} as isolators, but {c.text[bridging[0]].strip() or 'not in the BOM'} isn't one" if bridging else ""))
+            + (f": design.json lists {', '.join(bridging)} as isolators, but {named(bridging[0]) or 'not in the BOM'} isn't one" if bridging else ""))
 
     # Meter side
-    if c.meter_ground is None or len(c.at[c.meter_ground]) < 2:
+    if c.meter_ground is None or len(c.wired.pins_on(c.meter_ground)) < 2:
         add("interface", "meter ground", "pin 37, the meter's ground, isn't connected to anything")
     registers = {**c.reg_in, **c.reg_out}
     if not registers:
@@ -146,7 +144,7 @@ def check(output: Path, checks: dict | None = None) -> dict:
     for ref, part in {**{r: {"vcc": p["vcc"], "in": p["data"]} for r, p in c.reg_in.items()},
                       **{r: {"vcc": p["vcc"], "in": p["gates"].values()} for r, p in c.gates.items()}}.items():
         supply_volts = volts.get(node(ref, part["vcc"]))
-        needs = high_needed(c.text[ref], supply_volts) if supply_volts else None
+        needs = high_needed(named(ref), supply_volts) if supply_volts else None
         if needs and needs > METER_HIGH and any(from_meter(c, node(ref, pin)) for pin in part["in"]):
             deaf[ref] = f"{needs:.1f} V at {supply_volts:g} V"
     if deaf:
@@ -172,14 +170,14 @@ def check(output: Path, checks: dict | None = None) -> dict:
         add("interface", "serial chain", "; ".join(causes[:6]), fatal if known else other)
     for ref, part in c.optos.items():
         for led in part["channels"].values():
-            if any(node(ref, pin) is not None and len(c.at[node(ref, pin)]) > 1 for pin in led) and (fault := c.opto_fault(ref, led)):
+            if any(node(ref, pin) is not None and len(c.wired.pins_on(node(ref, pin))) > 1 for pin in led) and (fault := c.opto_fault(ref, led)):
                 add("interface", "isolators", fault, other)
     return {"fatal": fatal, "other": other, "not_checked": sorted(set(c.unknown)) + (["solder mask"] if no_mask else [])}
 
 
 def from_meter(c, node) -> bool:
     """Is this input wired to a meter output, directly or through a resistor?"""
-    return node is not None and any(what[0] == "meter" for n in (node, *(o for o, _, _ in c.links[node] if not c.level_of_rail(o)))
+    return node is not None and any(what[0] == "meter" for n in (node, *(o for o, _, _ in c.links(node) if not c.level_of_rail(o)))
                                     for what in c.driver.get(n, []))
 
 

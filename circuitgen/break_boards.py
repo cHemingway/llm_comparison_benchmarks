@@ -24,6 +24,7 @@ SAVED, WORK = (Path(a).resolve() for a in sys.argv[1:3])
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[1] / "tests")]
 import electrical_checks  # noqa: E402  (puts score.py and pcb_checks on the path)
 import score  # noqa: E402
+from pcb_checks import design  # noqa: E402
 from pcb_checks.copper import Board  # noqa: E402
 from boards.broken import BoardCopy  # noqa: E402
 from shapely.ops import nearest_points, unary_union  # noqa: E402
@@ -413,7 +414,7 @@ def load(archive: Path) -> Board:
 
 def one(job):
     board, name = job
-    score.Board = electrical_checks.Board = load
+    score.Board = design.Board = load
     b = BOARDS[board]
     kind, rule, function = FAULTS[name]
     c = Copy(JOBS / b["folder"] / "artifacts/app/output", WORK / board / "".join(ch if ch.isalnum() else "_" for ch in name))
