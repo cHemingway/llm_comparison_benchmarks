@@ -13,6 +13,7 @@ Runs several coding agents on the same tasks in Docker sandboxes, using
 | `export_benchmark.py` | Make a standalone folder of one benchmark to share, with or without results |
 | `circuitgen/` | Circuit design benchmark, with its own task template, config, image, scoring scripts and [README](circuitgen/README.md) |
 | `aoa/` | Bluetooth angle-of-arrival receiver benchmark, in preparation: task, images and a scorer that simulates the antennas. See its [README](aoa/README.md) |
+| `mains_psu/` | Non-isolated 230 V to 5 V supply benchmark, at the proposal stage: brief and safety checklist. See its [README](mains_psu/README.md) |
 | `pcb_checks/` | Checks of a finished PCB for any circuit benchmark: decoupling, crystals, USB, RF lines, some chips, cost, and reviews by two models. What is in it is listed in `pcb_checks/__init__.py` |
 | `tests/` | Test of the stage breakdown against hand-labelled sessions |
 | `solidcraft-image/` | Optional image with SolidCraft and PrusaSlicer, for CAD tasks |
