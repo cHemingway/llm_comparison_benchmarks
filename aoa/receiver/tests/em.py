@@ -27,7 +27,7 @@ from shapely.ops import split, unary_union
 from shapely.strtree import STRtree
 
 CENTRE, WIDTH = 2.45e9, 0.9e9  # Hz, the pulse
-CELL = 2.0  # mm, along the board
+CELL = 1.0  # mm, along the board: at 2.0 a resonance can be 50 MHz low and the mean error 1.2 degrees high
 GAP_CELL = 0.75  # cell size across a narrow gap, as a part of its width: puts one line in its middle
 WIDTH_CELL = 0.5  # the same across a narrow track
 LONG = 10.0  # mm, tracks shorter than this get no fine lines of their own
