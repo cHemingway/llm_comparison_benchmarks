@@ -14,18 +14,18 @@ sys.path[:0] = [str(ROOT / "aoa/scoring"), str(ROOT / "aoa/fixtures")]
 pytest.importorskip("check_design")  # until the checklists are merged
 import check_design  # noqa: E402
 import review_design  # noqa: E402
-import review_score  # noqa: E402
+from pcb_checks import checklist, review  # noqa: E402
 
 
 @pytest.fixture
 def trial(tmp_path, monkeypatch):
     left = {"nrf5340": {"hfxo_crystal": "read its datasheet"}, "system": {"switch_speed": "", "switch_dc": ""}}
-    items = {k: review_score.load(ROOT / f"aoa/scoring/checklist-{k}.json")["items"] for k in left}
+    items = {k: checklist.load(ROOT / f"aoa/scoring/checklist-{k}.json")["items"] for k in left}
     script = {k: {"items": [{"id": i["id"], "answer": "n/a", "evidence": ""} for i in items[k] if i["id"] not in left[k]], "left": left[k]} for k in left}
     (tmp_path / "netlist.csv").write_text("")
     monkeypatch.setattr(check_design, "read", lambda output: None)
     monkeypatch.setattr(check_design, "answer", lambda *args: script)
-    monkeypatch.setattr(review_design, "prepare", lambda output, design, notes, folder: (folder.mkdir(exist_ok=True), (folder / "facts.md").write_text("the facts")))
+    monkeypatch.setattr(review, "prepare", lambda output, design, notes, folder: (folder.mkdir(exist_ok=True), (folder / "facts.md").write_text("the facts")))
     monkeypatch.setattr(sys, "argv", ["review_design.py", str(tmp_path)])
     return tmp_path
 
@@ -36,7 +36,7 @@ def reply(prompt: str, answer: str) -> str:
 
 
 def test_two_reviewers_make_one_score(trial, monkeypatch):
-    monkeypatch.setattr(review_design, "ask", lambda reviewer, model, prompt, folder: reply(prompt, "yes" if reviewer == "claude" else "partial"))
+    monkeypatch.setattr(review, "ask", lambda reviewer, model, system, prompt, folder: reply(prompt, "yes" if reviewer == "claude" else "partial"))
     review_design.main()
     result = json.loads((trial / "review-system.json").read_text())
     assert result["score"] == 0.75 and result["final"] and result["agreement"] == 0
@@ -45,12 +45,12 @@ def test_two_reviewers_make_one_score(trial, monkeypatch):
 def test_no_score_until_both_have_answered_and_a_rerun_carries_on(trial, monkeypatch):
     asked = []
 
-    def ask(reviewer, model, prompt, folder):
+    def ask(reviewer, model, system, prompt, folder):
         asked.append(reviewer)
         if reviewer == "codex" and len(asked) <= 4:
             raise RuntimeError("no login")
         return reply(prompt, "yes")
-    monkeypatch.setattr(review_design, "ask", ask)
+    monkeypatch.setattr(review, "ask", ask)
     review_design.main()
     assert not (trial / "review-system.json").exists()
     review_design.main()
@@ -60,7 +60,7 @@ def test_no_score_until_both_have_answered_and_a_rerun_carries_on(trial, monkeyp
 
 def test_a_missing_answer_is_an_error():
     with pytest.raises(ValueError, match="switch_dc"):
-        review_design.read_reply('{"items": [{"id": "switch_speed", "answer": "yes"}]}', ["switch_speed", "switch_dc"])
+        review.read_reply('{"items": [{"id": "switch_speed", "answer": "yes"}]}', ["switch_speed", "switch_dc"])
 
 
 def test_a_datasheet_without_text_becomes_pictures(tmp_path, monkeypatch):
@@ -71,9 +71,9 @@ def test_a_datasheet_without_text_becomes_pictures(tmp_path, monkeypatch):
     document.new_page()
     document.new_page()
     design = check_design.Design([{"ref": "Y1", "pin": "1", "net": "A", "x": 0.0, "y": 0.0, "side": "top"}], {"Y1": {"lcsc": "C3"}}, {})
-    monkeypatch.setattr(review_design.cost, "fetch", lambda url: {"result": {"productModel": "X", "pdfUrl": "https://example.test/x.pdf"}})
-    monkeypatch.setattr(review_design.urllib.request, "urlopen", lambda request, timeout: io.BytesIO(document.tobytes()))
-    assert "datasheet-Y1-1.png onwards" in review_design.datasheets(design, tmp_path)
+    monkeypatch.setattr(review.cost, "fetch", lambda url: {"result": {"productModel": "X", "pdfUrl": "https://example.test/x.pdf"}})
+    monkeypatch.setattr(review.urllib.request, "urlopen", lambda request, timeout: io.BytesIO(document.tobytes()))
+    assert "datasheet-Y1-1.png onwards" in review.datasheets(design, tmp_path)
     assert sorted(p.name for p in tmp_path.iterdir()) == ["datasheet-Y1-1.png", "datasheet-Y1-2.png"]
 
 
@@ -86,14 +86,14 @@ def test_datasheets_become_text_and_a_missing_one_is_named(tmp_path, monkeypatch
     bom = {"U1": {"lcsc": "C1"}, "U2": {"lcsc": "C2"}, "U3": {"lcsc": "C2"}, "U4": {"lcsc": "C4"}, "R1": {"lcsc": "C5"}}
     pads = [{"ref": r, "pin": "1", "net": "A", "x": 0.0, "y": 0.0, "side": "top"} for r in bom]
     design = check_design.Design(pads, bom, {"mcu": "U1", "switches": ["U2", "U3"]})
-    monkeypatch.setattr(review_design.cost, "fetch", lambda url: {"result": {"productModel": "SKY" if url.endswith("C2") else "LDO", "pdfUrl": f"https://example.test/{url[-2:]}.pdf"}})
+    monkeypatch.setattr(review.cost, "fetch", lambda url: {"result": {"productModel": "SKY" if url.endswith("C2") else "LDO", "pdfUrl": f"https://example.test/{url[-2:]}.pdf"}})
 
     def urlopen(request, timeout):
         if "C4" in request.full_url:
             raise OSError("HTTP Error 403")
         return io.BytesIO(document.tobytes())
-    monkeypatch.setattr(review_design.urllib.request, "urlopen", urlopen)
-    lines = review_design.datasheets(design, tmp_path)
+    monkeypatch.setattr(review.urllib.request, "urlopen", urlopen)
+    lines = review.datasheets(design, tmp_path)
     assert [p.name for p in tmp_path.iterdir()] == ["datasheet-U2.txt"]
     assert "Switching time 500 ns max" in (tmp_path / "datasheet-U2.txt").read_text()
     assert "U2, U3: LCSC sells C2 as SKY" in lines and "U4: LCSC sells C4 as LDO. Its datasheet couldn't be downloaded" in lines

@@ -14,9 +14,8 @@ sys.path[:0] = [str(ROOT / "aoa/scoring"), str(ROOT / "aoa/fixtures")]
 pytest.importorskip("check_design")  # until the checklists are merged
 import check_design  # noqa: E402
 import cost  # noqa: E402
-import review_design  # noqa: E402
-import review_score  # noqa: E402
 import score_job  # noqa: E402
+from pcb_checks import checklist, review  # noqa: E402
 
 LEFT = {"nrf5340": {"hfxo_crystal": ""}, "system": {"switch_speed": "", "switch_dc": ""}}
 
@@ -24,7 +23,7 @@ LEFT = {"nrf5340": {"hfxo_crystal": ""}, "system": {"switch_speed": "", "switch_
 @pytest.fixture
 def job(tmp_path, monkeypatch):
     """Two finished trials, and one whose model left no board."""
-    items = {k: review_score.load(ROOT / f"aoa/scoring/checklist-{k}.json")["items"] for k in LEFT}
+    items = {k: checklist.load(ROOT / f"aoa/scoring/checklist-{k}.json")["items"] for k in LEFT}
     script = {k: {"items": [{"id": i["id"], "answer": "n/a", "evidence": ""} for i in items[k] if i["id"] not in LEFT[k]], "left": LEFT[k]} for k in LEFT}
     (tmp_path / "result.json").write_text("{}")
     for name in ("a", "b", "empty"):
@@ -41,9 +40,9 @@ def job(tmp_path, monkeypatch):
             (tmp_path / name / "hidden.json").write_text('{"marks": 0.2}')
     monkeypatch.setattr(check_design, "read", lambda output: None)
     monkeypatch.setattr(check_design, "answer", lambda *args: script)
-    monkeypatch.setattr(review_design, "prepare", lambda output, design, notes, folder: (folder.mkdir(exist_ok=True), (folder / "facts.md").write_text("facts")))
-    monkeypatch.setattr(cost, "update_prices", lambda codes, prices: None)
-    monkeypatch.setattr(cost, "price", lambda output, prices: {"unit_usd": 32.5, "marks": 0.5, "missing": [], "library_unknown": []})
+    monkeypatch.setattr(review, "prepare", lambda output, design, notes, folder: (folder.mkdir(exist_ok=True), (folder / "facts.md").write_text("facts")))
+    monkeypatch.setattr(cost.cost, "update_prices", lambda codes, prices, path: None)
+    monkeypatch.setattr(cost.cost, "price", lambda output, prices, marks: {"unit_usd": 32.5, "marks": 0.5, "missing": [], "library_unknown": []})
     return tmp_path
 
 
@@ -52,12 +51,12 @@ def asked(monkeypatch):
     """Both reviewers say yes to everything, except that they split on trial b's switch speed."""
     calls = []
 
-    def ask(reviewer, model, prompt, folder):
+    def ask(reviewer, model, system, prompt, folder):
         calls.append((folder.parent.name, reviewer))
         split = folder.parent.name == "b" and reviewer == "codex"
         names = [n for left in LEFT.values() for n in left if f"- {n}:" in prompt]
         return json.dumps({"items": [{"id": n, "answer": "no" if split and n == "switch_speed" else "yes", "evidence": f"{reviewer} looked"} for n in names]})
-    monkeypatch.setattr(review_design, "ask", ask)
+    monkeypatch.setattr(review, "ask", ask)
     return calls
 
 
@@ -106,16 +105,16 @@ def test_a_wrong_settlement_is_refused(job, asked, monkeypatch, text):
 
 
 def test_a_failed_review_is_asked_for_again(job, asked, monkeypatch, capsys):
-    works = review_design.ask
+    works = review.ask
 
-    def limited(reviewer, model, prompt, folder):
+    def limited(reviewer, model, system, prompt, folder):
         if reviewer == "codex":
             raise RuntimeError("usage limit")
-        return works(reviewer, model, prompt, folder)
-    monkeypatch.setattr(review_design, "ask", limited)
+        return works(reviewer, model, system, prompt, folder)
+    monkeypatch.setattr(review, "ask", limited)
     assert run(monkeypatch, job / "a") == 1
     assert "usage limit" in capsys.readouterr().out and not (job / "a/total.json").exists()
-    monkeypatch.setattr(review_design, "ask", works)
+    monkeypatch.setattr(review, "ask", works)
     assert run(monkeypatch, job / "a") == 0
     assert asked.count(("a", "claude")) == 2 and asked.count(("a", "codex")) == 2
 
@@ -139,8 +138,8 @@ def test_other_angle_scores_can_be_used(job, asked, monkeypatch):
 def test_output_with_symbols_can_be_redirected(job, asked, monkeypatch):
     import io
     piped = io.TextIOWrapper(io.BytesIO(), encoding="cp1252")  # as Python opens it on Windows
-    answer = review_design.ask
-    monkeypatch.setattr(review_design, "ask", lambda *args: answer(*args).replace("looked", "measured 50 \u03a9"))
+    answer = review.ask
+    monkeypatch.setattr(review, "ask", lambda *args: answer(*args).replace("looked", "measured 50 \u03a9"))
     monkeypatch.setattr(sys, "stdout", piped)
     assert run(monkeypatch, job) == 1
     piped.flush()

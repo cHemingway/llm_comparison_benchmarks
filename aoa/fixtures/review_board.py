@@ -13,16 +13,15 @@ from shapely.ops import unary_union
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scoring"))
 
-from check_design import Design  # noqa: E402
-from pcb_checks.copper import Board, polygons  # noqa: E402
-from pcb_checks.parts import MODULES, NRF_PINS  # noqa: E402
+from check_design import Design  # noqa: E402  (puts pcb_checks on the path)
+from pcb_checks import made_board  # noqa: E402
+from pcb_checks.made_board import (  # noqa: E402
+    GAP, STACK, WIDTH, cut, each, fit, fit_none, line, move, net, no_line, rail, remove, renamed, value, widen)
+from pcb_checks.parts import ESP32C3_MODULES, NRF_PINS  # noqa: E402
 
 AQFN, AQFN_GPIO, VDD, TO_GROUND = (NRF_PINS["nRF5340"][k] for k in ("pins", "gpio", "vdd", "to_ground"))
 
 LETTERS = "A B C D E F G H J K L M N P R T U V W Y AA AB AC AD AE AF AG AH AJ AK AL".split()
-STACK = [{"copper": "top"}, {"mm": 0.2104, "er": 4.4}, {"copper": "inner1"}, {"mm": 1.065, "er": 4.6}, {"copper": "inner2"},
-         {"mm": 0.2104, "er": 4.4}, {"copper": "bottom"}]
-WIDTH, GAP = 0.34, 0.3  # about 50 ohm on that stackup
 
 
 def place(pin: str) -> tuple[float, float]:
@@ -30,65 +29,18 @@ def place(pin: str) -> tuple[float, float]:
     return round((int(pin[len(letters):]) - 16) * 0.2, 3), round((15 - LETTERS.index(letters)) * 0.2, 3)
 
 
-class Spec:
-    """A board as plain data, so that a fault is a small edit."""
+class Spec(made_board.Spec):
+    """A receiver, with array.json's contents."""
 
     def __init__(self):
-        self.parts = {}  # ref: [value, footprint, {pin: [net, x, y]}]
-        self.empty = set()
-        self.roles = {}
-        self.lines = []  # net, x1, y1, x2, y2, width, layer
-        self.vias = []  # ground vias
-        self.no_ground = []  # layer, shape
-        self.planes = []  # net, layer, shape
-        self.power_vias = []  # net, x, y
+        super().__init__()
         self.array = {}
         self.join_j31 = True
 
-    def add(self, ref, value, pins, footprint="0402"):
-        self.parts[ref] = [value, footprint, {str(k): list(v) for k, v in pins.items()}]
+    def make(self, *files) -> Design:
+        return Design(*files, self.array)
 
-    def two(self, ref, value, a, b, x, y, dx=0.0, dy=0.0, footprint="0402"):
-        """A two-pin part with its first pad at x, y."""
-        self.add(ref, value, {1: (a, x, y), 2: (b, x + dx, y + dy)}, footprint)
-
-    def design(self) -> Design:
-        pads = [{"ref": ref, "pin": pin, "net": net, "x": x, "y": y, "side": "top"}
-                for ref, (_, _, pins) in self.parts.items() for pin, (net, x, y) in pins.items()]
-        bom = {ref: {"ref": ref, "value": value, "footprint": footprint} for ref, (value, footprint, _) in self.parts.items() if ref not in self.empty}
-        board = Board.__new__(Board)
-        board.outline, board.npth = box(-20, -50, 90, 30), []
-        board.tracks = [(layer, x1, y1, x2, y2, w) for _, x1, y1, x2, y2, w, layer in self.lines]
-        board.holes = [(x, y, 0.3) for x, y in [*self.vias, *(v[1:] for v in self.power_vias)]]
-        signals = {layer: [] for layer in ("top", "inner1", "inner2", "bottom")}
-        for net in {line[0] for line in self.lines}:
-            for layer in signals:
-                shapes = [LineString([(x1, y1), (x2, y2)]).buffer(w / 2) for n, x1, y1, x2, y2, w, where in self.lines if n == net and where == layer]
-                if layer == "top" and shapes:
-                    shapes += [Point(p["x"], p["y"]).buffer(0.12) for p in pads if p["net"] == net]
-                if shapes:
-                    signals[layer].append(unary_union(shapes))
-        for net, layer, shape in self.planes:
-            others = [*self.vias, *(v[1:] for v in self.power_vias if v[0] != net)]
-            signals[layer].append(shape.difference(unary_union([Point(v).buffer(0.45) for v in others])))
-        board.copper = {}
-        for layer, shapes in signals.items():
-            ground = board.outline.buffer(-0.3)
-            if shapes:
-                ground = ground.difference(unary_union(shapes).buffer(GAP))
-            if layer == "top":
-                ground = ground.difference(box(-3.2, -3.2, 3.2, 3.2)).union(box(-2.45, -2.45, 2.45, 2.45))
-                ground = self.matching_ground(ground)
-            for where, shape in self.no_ground:
-                if where == layer:
-                    ground = ground.difference(shape)
-            if self.power_vias:
-                ground = ground.difference(unary_union([Point(x, y).buffer(0.45) for _, x, y in self.power_vias]))
-            board.copper[layer] = [p for s in shapes for p in polygons(s)] + polygons(ground)
-        board._connect()
-        return Design(pads, bom, self.roles, board, self.array)
-
-    def matching_ground(self, ground):
+    def finish_ground(self, ground):
         """The first matching capacitor's ground pad joins J31 and nothing else."""
         if "C1" not in self.parts or "J31" not in self.parts.get("U1", ["", "", {}])[2]:
             return ground
@@ -99,6 +51,12 @@ class Spec:
         joined = LineString([(jx, jy), (x, y)]).buffer(0.06)
         inside = LineString([(jx, jy), (2.2, jy)]).buffer(0.06)
         return unary_union([ground, island, inside, *([joined] if self.join_j31 else [])])
+
+    def ground_tracks(self):
+        if not self.join_j31 or "C1" not in self.parts:
+            return []
+        a, b = place("J31"), self.parts["C1"][2]["2"][1:]
+        return [LineString([a, b]).buffer(0.06).union(LineString([a, (2.2, a[1])]).buffer(0.06))]
 
 
 def capacitor_via(s, ref):
@@ -171,7 +129,7 @@ def good() -> Spec:
 
     # ESP32-C3, USB-C, the two inputs and the debug port.
     nets = {"3V3": "3V3", "EN": "EN", "IO9": "BOOT", "IO8": "IO8", "IO2": "IO2", "IO4": "UART_A", "IO5": "UART_B", "RXD": "RX0", "TXD": "TX0"}
-    s.add("U2", "ESP32-C3-WROOM-02", {p: (nets.get(n, ""), -15.0, 20.0 - 1.5 * int(p)) for n, p in MODULES["wroom02"].items()} | {"9": ("GND", -15, 3), "19": ("GND", -10, 8)}, "module")
+    s.add("U2", "ESP32-C3-WROOM-02", {p: (nets.get(n, ""), -15.0, 20.0 - 1.5 * int(p)) for n, p in ESP32C3_MODULES["wroom02"].items()} | {"9": ("GND", -15, 3), "19": ("GND", -10, 8)}, "module")
     s.two("C50", "10uF", "3V3", "GND", -13.5, 18.5, 1.0)
     s.two("C51", "100nF", "3V3", "GND", -13.5, 17.0, 1.0)
     s.two("C52", "1uF", "EN", "GND", -12, 15, 1.0)
@@ -209,82 +167,12 @@ def good() -> Spec:
 
 # ---- one fault each: name -> (edit, {item: answer it should then get}) ----
 
-def net(ref, pin, new):
-    def edit(s):
-        s.parts[ref][2][str(pin)][0] = new
-    return edit
-
-
-def value(ref, new):
-    def edit(s):
-        s.parts[ref][0] = new
-    return edit
-
-
-def remove(*refs):
-    def edit(s):
-        for ref in refs:
-            del s.parts[ref]
-    return edit
-
-
-def move(ref, dx, dy):
-    def edit(s):
-        for pin in s.parts[ref][2].values():
-            pin[1] += dx
-            pin[2] += dy
-    return edit
-
-
-def each(*edits):
-    def edit(s):
-        for e in edits:
-            e(s)
-    return edit
-
-
-def rail(old, new):
-    def edit(s):
-        for _, _, pins in s.parts.values():
-            for pin in pins.values():
-                pin[0] = new if pin[0] == old else pin[0]
-    return edit
-
-
-def line(*entry):
-    return lambda s: s.lines.append(entry)
-
-
-def widen(name, width):
-    def edit(s):
-        s.lines = [(*l[:5], width, l[6]) if l[0].startswith(name) else l for l in s.lines]
-    return edit
-
-
-def no_line(name):
-    def edit(s):
-        s.lines = [l for l in s.lines if l[0] != name]
-    return edit
-
-
 def cut_power(*refs, pin=None):
     """Without the vias from the 3.3 V plane to these capacitors, and to this pin of the chip."""
     def edit(s):
         gone = [capacitor_via(s, ref) for ref in refs] + ([place(pin)] if pin else [])
         s.power_vias = [v for v in s.power_vias if v[1:] not in gone]
     return edit
-
-
-def cut(layer, shape):
-    return lambda s: s.no_ground.append((layer, shape))
-
-
-def fit(*refs):
-    return lambda s: s.empty.difference_update(refs)
-
-
-def fit_none(*refs):
-    return lambda s: s.empty.update(refs)
 
 
 def fewer_pad_vias(count):
@@ -378,12 +266,6 @@ def solder_jumper(s):
     del s.parts["R20"], s.parts["R21"]
     s.empty.discard("R21")
     s.add("JP9", "SolderJumper_3", {1: ("RF", 20.0, ANT_Y), 2: ("COMMON", 21.0, ANT_Y), 3: ("VNA", 21.0, ANT_Y + 1)}, "SolderJumper-3")
-
-
-def renamed(old, new):
-    def edit(s):
-        s.parts[new] = s.parts.pop(old)
-    return edit
 
 
 def unused_pins_left_out(s):

@@ -12,7 +12,7 @@ import pytest
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from pcb_checks import copper, files, layout, parts, scoring, values  # noqa: E402
+from pcb_checks import copper, crystal, decoupling, design, examples, files, layout, made_board, mcu, rp2350, scoring, usb, values  # noqa: E402
 from pcb_checks.faults import BoardCopy  # noqa: E402
 
 FROZEN = ROOT / "circuitgen/solartron/tests/copper.py"  # part of a task that has been run, so it stays as it was
@@ -60,8 +60,66 @@ def test_weighted_mean():
 
 
 def test_rp2350_pins():
-    assert len(parts.RP2350_PINS) == 61
-    assert [p for p in range(62) if parts.rp2350_gpio(str(p))] == [*range(2, 6), *range(7, 11), *range(12, 20), 27, 28, 29, *range(31, 38), *range(40, 44)]
+    assert len(rp2350.RP2350_PINS) == 61
+    assert [p for p in range(62) if rp2350.rp2350_gpio(str(p))] == [*range(2, 6), *range(7, 11), *range(12, 20), 27, 28, 29, *range(31, 38), *range(40, 44)]
+
+
+def test_board_size_is_to_the_middle_of_the_drawn_edge(tmp_path):
+    sys.path.insert(0, str(ROOT / "aoa/fixtures"))
+    import make_boards
+    from pcb_checks.copper import Board
+
+    make_boards.make(tmp_path)
+    assert layout.board_size(tmp_path / "gerbers.zip", Board(tmp_path / "gerbers.zip")) == pytest.approx((160, 160, 25600), rel=1e-4)
+
+
+def rp2354(**nets) -> design.Design:
+    """An RP2354A with a crystal, a USB-C connector, a debug header, and a capacitor on two of its supply pins."""
+    s = made_board.Spec()
+    s.roles, s.chips = {"mcu": "U1", "usb": "J1"}, rp2350.CHIP
+    pins = {pin: ["3V3", 3.0, 0.4 * i] for i, pin in enumerate(rp2350.CHIP["RP2350"]["vdd"])}
+    pins |= {"21": ["XIN", -3.0, 0], "22": ["XOUT", -3.0, 0.4], "51": ["USB_N", 0, -3], "52": ["USB_P", 0.4, -3], "24": ["SWCLK", 0, 3], "25": ["SWD", 0.4, 3], "61": ["GND", 0, 0]}
+    s.add("U1", "RP2354A", pins | {pin: [net, *pins[pin][1:]] for pin, net in nets.items()})
+    s.add("Y1", "12MHz 10pF", {1: ("XIN", -5, 0), 2: ("GND", -6, 0), 3: ("XOUT", -5, 1), 4: ("GND", -6, 1)})
+    s.lines += [("XIN", -3, 0, -5, 0, 0.12, "top"), ("XOUT", -3, 0.4, -5, 1, 0.12, "top")]
+    s.vias.append((0, 0))
+    for i, net in enumerate(("XIN", "XOUT")):
+        s.two(f"C{i + 1}", "16pF", net, "GND", -7, i, -1.0)
+    s.two("C3", "100nF", "3V3", "GND", 4.0, 0, 1.0)
+    s.add("J1", "USB-C", {"A6": ("DP", 0, -9), "B6": ("DP", 1, -9), "A7": ("DM", 2, -9), "B7": ("DM", 3, -9)})
+    s.two("R1", "27R", "USB_P", "DP", 0, -6, 1.0)
+    s.two("R2", "27R", "USB_N", "DM", 0, -5, 1.0)
+    s.add("J2", "debug", {1: ("SWCLK", 0, 9), 2: ("GND", 1, 9), 3: ("SWD", 2, 9), 4: ("3V3", 3, 9)})
+    return s.design()
+
+
+def test_the_general_checks_work_on_an_rp2350():
+    d = rp2354()
+    assert d.chip_name == "RP2354"
+    assert crystal.fast(d, {"overload": 3}, "XIN", "XOUT", 12)[0] == "left"  # only the datasheet's figures are left to read
+    assert crystal.fast(d, {"overload": 3}, "XIN", "XOUT", 32)[0] == "no"
+    assert crystal.load(d, {"yes_pf": 2, "partial_pf": 5}, "XIN", "XOUT")[0] == "yes"
+    assert crystal.layout(d, {"yes_mm": 5, "partial_mm": 10, "match_mm": 1}, "XIN", "XOUT")[0] == "yes"
+    assert usb.data(d, {"max_ohm": 33})[0] == "yes"
+    assert usb.data(rp2354(**{"51": "USB_P", "52": "USB_N"}), {"max_ohm": 33})[0] == "no"
+    assert mcu.debug_port(d, {})[0] == "yes"
+    near = decoupling.decoupling(d, "U1", [(pin,) for pin in d.chip["vdd"]], {"max_mm": 3.5, "via_mm": 3})
+    assert near["capacitors"] == ["C3"] and near["no_ground_via"] == ["C3"]
+
+
+def test_the_general_example_boards_need_no_benchmark():
+    ids = {"decoupling": "d", "crystal": "c", "usb-pair": "u", "wifi-antenna": "w"}
+    limits = {"d": {"max_mm": 3.5, "via_mm": 3}, "c": {"yes_mm": 5, "partial_mm": 10, "match_mm": 1}}
+    found = examples.pictures(limits, ids)
+    assert found["decoupling"].answers() == "yes yes yes partial partial partial partial no no".split()
+    assert found["crystal"].answers() == "yes partial partial partial no".split()
+
+
+def test_the_library_does_not_import_a_benchmark():
+    names = {p.stem for folder in ("aoa/scoring", "circuitgen") for p in (ROOT / folder).glob("*.py")} - {p.stem for p in (ROOT / "pcb_checks").glob("*.py")}
+    for path in (ROOT / "pcb_checks").glob("*.py"):
+        imported = {word for line in path.read_text(encoding="utf-8").splitlines() if line.startswith(("import ", "from ")) for word in line.replace(",", " ").split()[1:]}
+        assert not imported & names, path.name
 
 
 def test_the_two_value_readers_agree_on_ordinary_values():
@@ -86,10 +144,14 @@ def test_resistor_part_numbers():
 
 
 def test_parts_that_need_a_person_have_no_pinout_or_voltage():
+    sys.path.insert(0, str(ROOT / "circuitgen"))
+    import known_parts
+    from pcb_checks import parts
+
     for text in ("SN74LVC2G17DBVR", "74LVC3G14DC"):
-        assert parts.find(parts.LOGIC, text) is None
-    assert parts.find(parts.LOGIC, "SN74HCT14D") and parts.find(parts.LOGIC, "74LVC07APW")
-    _, volts = parts.find(parts.REGULATORS, "TLV75801PDBVR")
+        assert parts.find(known_parts.LOGIC, text) is None
+    assert parts.find(known_parts.LOGIC, "SN74HCT14D") and parts.find(known_parts.LOGIC, "74LVC07APW")
+    _, volts = parts.find(known_parts.REGULATORS, "TLV75801PDBVR")
     assert not re.search(volts, "TLV75801PDBVR") and re.search(volts, "TLV75533PDBVR").groups() == ("3", "3")
 
 
