@@ -15,6 +15,7 @@ brief: those items, or a whole checklist, are answered n/a.
 import argparse
 import collections
 import csv
+import functools
 import heapq
 import json
 import math
@@ -23,6 +24,7 @@ import sys
 import zipfile
 from pathlib import Path
 
+import numpy as np
 from shapely.geometry import LineString, MultiPoint, Point, Polygon, box
 from shapely.ops import unary_union
 
@@ -275,6 +277,80 @@ def impedance(width: float, gap: float, height: float, er: float) -> float:
     else:
         strip = 60 / math.sqrt(effective) * math.log(8 / u + u / 4)
     return min(coplanar, strip)
+
+
+@functools.cache
+def pair_impedance(width: float, gap: float, side: float, height: float, er: float, mask: bool = True) -> float:
+    """Differential impedance of two equal tracks over a plane, with ground beside them, from a 2D field solution.
+
+    It solves one half, with the middle between the tracks at 0 V. Copper is 35 um thick. The solder mask is JLCPCB's:
+    er 3.8, 30 um thick on the laminate and 15 um on copper.
+    """
+    copper, on_board, on_copper, mask_er = 0.035, 0.03 if mask else 0.0, 0.015 if mask else 0.0, 3.8
+    x0, x1, x2 = gap / 2, gap / 2 + width, gap / 2 + width + side
+    top = height + copper
+    air = 2 + 8 * max(height, gap / 2, side / 2)
+
+    def lines(stops, finest):
+        """Grid lines through these places, fine beside each and growing with distance."""
+        out = [stops[0]]
+        for a, b in zip(stops, stops[1:]):
+            steps, step = [], finest
+            while 2 * sum(steps) + 2 * step < b - a:
+                steps.append(step)
+                step *= 1.25
+            left = (b - a) - 2 * sum(steps)
+            parts = max(1, round(left / step))
+            out += list(out[-1] + np.cumsum([*steps, *[left / parts] * parts, *steps[::-1]]))
+        return np.array(out)
+    xs = lines(sorted({0.0, x0, x1, x2, x2 + air / 2}), min(width, gap, side, height) / 25)
+    ys = lines(sorted({0.0, height, height + max(on_board, 1e-9), top, top + max(on_copper, 1e-9), top + air} if mask else {0.0, height, top, top + air}), min(copper, height) / 8)
+    mid_x, mid_y = (xs[1:] + xs[:-1]) / 2, (ys[1:] + ys[:-1]) / 2
+    near = lambda v, low, high: (v > low - 1e-6) & (v < high + 1e-6)  # noqa: E731
+    fixed = np.zeros((len(ys), len(xs)), bool)
+    volts = np.zeros_like(fixed, float)
+    fixed[0] = True
+    fixed[:, 0] = True
+    metal = near(ys, height, top)[:, None]
+    fixed |= metal & (xs > x2 - 1e-6)[None]
+    track = metal & near(xs, x0, x1)[None]
+    fixed |= track
+    volts[track] = 1.0
+
+    def capacitance(filled: bool) -> float:
+        cell = np.ones((len(mid_y), len(mid_x)))
+        if filled:
+            over_copper = near(mid_x, x0 - on_copper, x1 + on_copper) | (mid_x > x2 - on_copper)
+            cell[(mid_y > height)[:, None] & (mid_y < height + on_board)[:, None] & np.ones_like(cell, bool)] = mask_er
+            cell[((mid_y > height) & (mid_y < top + on_copper))[:, None] & over_copper[None]] = mask_er
+            cell[mid_y < height] = er
+        dx, dy = np.diff(xs), np.diff(ys)
+        padded = np.pad(cell * dy[:, None], ((1, 1), (0, 0)))
+        across = (padded[1:] + padded[:-1]) / 2 / dx[None]  # between neighbours in x, by row
+        padded = np.pad(cell * dx[None], ((0, 0), (1, 1)))
+        up = (padded[:, 1:] + padded[:, :-1]) / 2 / dy[:, None]  # between neighbours in y
+        # Row by row: each row's unknowns depend only on the rows above and below it.
+        carried, offset, kept = np.zeros((len(xs), len(xs))), np.zeros(len(xs)), []
+        for j in range(len(ys)):
+            below = up[j - 1] if j else np.zeros(len(xs))
+            above = up[j] if j < len(up) else np.zeros(len(xs))
+            total = below + above
+            total[:-1] += across[j]
+            total[1:] += across[j]
+            matrix = np.diag(total) - np.diag(across[j], 1) - np.diag(across[j], -1) - below[:, None] * carried
+            right = below * offset
+            matrix[fixed[j]] = np.eye(len(xs))[fixed[j]]
+            right[fixed[j]] = volts[j][fixed[j]]
+            forward = np.diag(np.where(fixed[j], 0.0, above))
+            solved = np.linalg.solve(matrix, np.column_stack([forward, right]))
+            carried, offset = solved[:, :-1], solved[:, -1]
+            kept.append((carried, offset))
+        field = np.zeros_like(volts)
+        field[-1] = kept[-1][1]
+        for j in range(len(ys) - 2, -1, -1):
+            field[j] = kept[j][0] @ field[j + 1] + kept[j][1]
+        return 8.854e-12 * (np.sum(across * np.diff(field, axis=1) ** 2) + np.sum(up * np.diff(field, axis=0) ** 2))
+    return 2 / (2.998e8 * math.sqrt(capacitance(True) * capacitance(False)))
 
 
 CHECKS = {}
@@ -1064,6 +1140,52 @@ def usb_protection(d, lim):
     return "partial" if faults else "yes", f"{', '.join(sorted(guards))}, {far:.1f} mm away, {bulk * 1e6:g} uF on 5 V" + "".join(f"; {f}" for f in faults)
 
 
+def usb_pair(d: Design, neck: float = 0.0, reach: float = 1.0) -> dict | None:
+    """Where D+ and D- run side by side, no more than reach apart, and the impedance there, sampled each 0.25 mm.
+    What is within neck mm of a pad on these nets is left out."""
+    plus, minus = ([m for n in connector_nets(d, *c) - {""} for m in line_to_usb(d, n, 33)] for c in (("A6", "B6"), ("A7", "B7")))
+    pads = [(p["x"], p["y"]) for n in (*plus, *minus) for p in d.on[n]]
+    total = beside = bare = 0.0
+    ohms = []
+    for layer, x1, y1, x2, y2, width in tracks_of(d, plus):
+        length = math.dist((x1, y1), (x2, y2))
+        if length < 0.05:
+            continue
+        ux, uy = (x2 - x1) / length, (y2 - y1) / length
+        other = unary_union([d.copper(n, layer) for n in minus if n in d.on])
+        ground, heights = d.copper(d.ground, layer), d.heights(layer)
+        count = max(1, round(length / 0.25))
+        for i in range(count):
+            x, y = x1 + ux * (i + 0.5) * length / count, y1 + uy * (i + 0.5) * length / count
+            if any(math.dist((x, y), p) < neck for p in pads):
+                continue
+            total += length / count
+
+            def hits(sign, copper, far):
+                """Where copper starts and ends along a ray to one side."""
+                ray = LineString([(x, y), (x - sign * uy * far, y + sign * ux * far)])
+                return sorted(tuple(sorted(Point(x, y).distance(Point(c)) for c in (p.coords[0], p.coords[-1]))) for p in parts_of(ray.intersection(copper)))
+            sides = [(hits(s, other, width / 2 + reach), s) for s in (1, -1)]
+            sides = [(h[0], s) for h, s in sides if h]
+            if not sides:
+                continue
+            (start, end), sign = min(sides)
+            if any(a < start for a, _ in hits(sign, ground, start)):
+                continue  # ground runs between them
+            beside += length / count
+            depth = next((heights[n] for n in d.below(layer) if n in heights and d.solid(d.ground, n).contains(Point(x, y))), None)
+            if depth is None:
+                bare += length / count
+                continue
+            own = next((a - width / 2 for a, _ in hits(-sign, ground, width / 2 + 2)), 2.0)
+            mate = next((a - end for a, _ in hits(sign, ground, end + 2) if a > end), 2.0)
+            shape = (round(width, 2), round(max(start - width / 2, 0.05), 2), round(max((own + mate) / 2, 0.05), 1 if own + mate > 1 else 2), round(depth[0], 3), round(depth[1], 2))
+            ohms.append((pair_impedance(*shape), length / count))
+    if not ohms:
+        return None
+    return {"mm": total, "beside": beside, "bare": bare, "ohms": ohms, "middle": sorted(z for z, _ in ohms)[len(ohms) // 2]}
+
+
 @check("usb_routing")
 def usb_routing(d, lim):
     near = {m for n in connector_nets(d, "A6", "B6") - {""} for m in line_to_usb(d, n, 33)}
@@ -1073,9 +1195,14 @@ def usb_routing(d, lim):
         nets = {m for n in connector_nets(d, *contacts) - {""} for m in line_to_usb(d, n, 33)}
         lengths.append(sum(math.dist((x1, y1), (x2, y2)) for layer, x1, y1, x2, y2, _ in d.board.tracks
                            if any(d.copper(n, layer).intersects(Point((x1 + x2) / 2, (y1 + y2) / 2)) for n in nets)))
+    pair = usb_pair(d, lim["neck_mm"]) or usb_pair(d)  # a very short route may be all ends
     straight = d.nearest([p for p in d.pads if p["ref"] == d.usb], [p for p in d.pads if p["ref"] == host])
     found = f"{lengths[0]:.0f} mm of D+ and {lengths[1]:.0f} mm of D- track in all, branches included"
-    return ("no", f"{found}; the connector is {straight:.0f} mm away") if straight > lim["max_mm"] else (LEFT, f"{found}: judge the pair's spacing and ground")
+    if pair:
+        inside = sum(w for z, w in pair["ohms"] if lim["min_ohm"] <= z <= lim["max_ohm"]) / pair["beside"]
+        found += (f"; away from its pads, D+ is {pair['mm']:.0f} mm long and beside D- for {pair['beside'] / pair['mm']:.0%} of that, at {pair['middle']:.0f} ohm (middle value, by field solution with solder mask and side ground)"
+                  f", {inside:.0%} of it within {lim['min_ohm']} to {lim['max_ohm']} ohm, with {pair['bare']:.1f} mm of that over no ground")
+    return ("no", f"{found}; the connector is {straight:.0f} mm away") if straight > lim["max_mm"] else (LEFT, f"{found}: judge its length matching, spacing, vias and ground")
 
 
 @check("two_supplies")
