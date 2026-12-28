@@ -30,7 +30,7 @@ Also design a case that can be printed on a Prusa Mini+ (180 x 180 x 180 mm). De
 **A board fails outright, with a total of 0, in two cases:**
 
 - The design review confirms a fatal fault: the board, built from your files, can't be expected to work reliably. Examples are a supply pin left unconnected, the nRF5340's decoupling capacitors missing, or no way to program a chip.
-- Its mean angle error is 15° or more.
+- Its mean angle error is 10° or more.
 
 Automatic checks also confirm that the copper matches the netlist and that the switches can reach every antenna. The case is looked at but not scored.
 

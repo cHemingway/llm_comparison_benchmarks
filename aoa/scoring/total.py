@@ -10,7 +10,7 @@ Reads what score.py and cost.py leave there, and review-nrf5340.json and review-
 review_score.py for each checklist, saved in the trial folder. Each checklist is half of the review. The hidden test isn't
 in this repository, as the models can read it. It leaves its marks, from 0 to 1, in hidden.json.
 
-A board fails, with a total of 0, if either checklist has a fatal fault or the mean angle error is 15 degrees or more.
+A board fails, with a total of 0, if either checklist has a fatal fault or the mean angle error is 10 degrees or more.
 Its parts are still shown.
 """
 
@@ -20,7 +20,7 @@ from pathlib import Path
 
 WEIGHTS = {"angle": 0.3, "hidden": 0.1, "review": 0.4, "cost": 0.2}
 WITHOUT_HIDDEN = {"angle": 0.4, "review": 0.4, "cost": 0.2}
-USELESS = 15.0  # degrees of mean error, where score.py gives no marks
+USELESS = 10.0  # degrees of mean error. Test boards that work are under 6, and those that can't point are over 12.
 
 
 def total(angle: float, error: float, reviews: list[dict], cost: float | None, hidden: float | None = None,

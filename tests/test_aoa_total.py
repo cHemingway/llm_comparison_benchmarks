@@ -34,7 +34,7 @@ def test_a_fatal_fault_fails_the_board_and_keeps_its_parts():
     assert result["without_failing"] == pytest.approx(0.96) and result["parts"]["review"] == pytest.approx(0.9)
 
 
-@pytest.mark.parametrize("error, fails", [(14.9, False), (15.0, True), (30.0, True)])
+@pytest.mark.parametrize("error, fails", [(9.9, False), (10.0, True), (30.0, True)])
 def test_useless_direction_finding_fails(error, fails):
     assert bool(total.total(0.0, error, [GOOD, GOOD], 1.0, 1.0)["failed"]) == fails
 

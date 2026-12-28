@@ -16,7 +16,7 @@ ESP32-C3 WiFi, USB-C, and a case. Firmware is out of scope. The brief is
 `receiver/tests/score.py` also runs basic pass or fail checks. Its reward is the angle marks times the share of
 checks passed. Any dead antenna halves the marks. The rules and marks must be fixed before the first run.
 
-**A board fails, with a total of 0,** if the review confirms a fatal fault or its mean angle error is 15 degrees or more.
+**A board fails, with a total of 0,** if the review confirms a fatal fault or its mean angle error is 10 degrees or more.
 Its parts are still shown. A fatal fault is confirmed by the checking script or by all the reviewers. `total.py`
 puts the parts together.
 
@@ -70,7 +70,7 @@ degrees of the released v0.37.0, with the same dead antennas.
 The simulation uses cells of 1 mm along the board. At first they were 2 mm, and a rounding fault left some patch edges
 without grid lines, so the Opus 5.6 pilot board scored 11.9 degrees (all figures here are at 20 dB). With the fault fixed it scored 4.7 at 2 mm, 3.7 at
 1 mm and 3.5 at 0.5 mm. The Astra pilot board scored 4.3, 4.2 and 4.3. So small gaps between boards can come from the
-grid. Check a board at 0.5 mm if its error is near 15 degrees or an antenna is near the 10 dB limit.
+grid. Check a board at 0.5 mm if its error is near 10 degrees or an antenna is near the 10 dB limit.
 
 ### Earlier receivers
 
