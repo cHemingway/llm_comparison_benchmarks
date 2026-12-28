@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-AOA = Path(__file__).resolve().parent.parent / "aoa"
+AOA = Path(__file__).resolve().parent.parent / "aoa" / "scoring"
 sys.path.insert(0, str(AOA))
 
 import review_score  # noqa: E402

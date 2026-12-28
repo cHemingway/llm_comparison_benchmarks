@@ -11,7 +11,7 @@ from pathlib import Path
 from shapely.geometry import LineString, Point, box
 from shapely.ops import unary_union
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scoring"))
 
 from check_design import AQFN, AQFN_GPIO, MODULES, TO_GROUND, VDD, Design  # noqa: E402
 from copper import Board, polygons  # noqa: E402

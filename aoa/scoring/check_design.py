@@ -4,7 +4,7 @@
 # ///
 """Answer the review items that the design files can settle, without a reviewer.
 
-    uv run aoa/check_design.py <output folder> [--json answers.json] [--skip wifi_link,vna_link]
+    uv run aoa/scoring/check_design.py <output folder> [--json answers.json] [--skip wifi_link,vna_link]
 
 It reads netlist.csv, bom.csv, design.json, gerbers.zip and, if there is one, array.json. The limits come from the
 checklists, so changing a number there changes both the rule that reviewers read and the check made here. An item that
@@ -29,7 +29,7 @@ from shapely.geometry import LineString, MultiPoint, Point, Polygon, box
 from shapely.ops import unary_union
 
 HERE = Path(__file__).resolve().parent
-TESTS = next((p for p in (HERE / "receiver" / "tests", HERE.parent / "circuitgen" / "solartron" / "tests") if (p / "copper.py").is_file()), None)
+TESTS = next((p for p in (HERE.parent / "receiver" / "tests", HERE.parents[1] / "circuitgen" / "solartron" / "tests") if (p / "copper.py").is_file()), None)
 sys.path[:0] = [str(HERE), str(TESTS)]
 
 from copper import polygons  # noqa: E402

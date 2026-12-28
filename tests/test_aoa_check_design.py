@@ -6,12 +6,12 @@ from pathlib import Path
 import pytest
 
 AOA = Path(__file__).resolve().parent.parent / "aoa"
-sys.path[:0] = [str(AOA), str(AOA / "fixtures")]
+sys.path[:0] = [str(AOA / "scoring"), str(AOA / "fixtures")]
 
 import check_design  # noqa: E402
 import review_board  # noqa: E402
 
-LISTS = {k: check_design.load(AOA / f"checklist-{k}.json") for k in check_design.KINDS}
+LISTS = {k: check_design.load(AOA / "scoring" / f"checklist-{k}.json") for k in check_design.KINDS}
 
 
 def answers(design) -> dict[str, str]:
