@@ -61,8 +61,13 @@ def main() -> None:
     codes = {row.get("lcsc", "") for _, output in boards for row in read_csv(output / "bom.csv")}
     update_prices(codes, prices, PRICES, stock=False)
     for trial, output in boards:
-        result, missing = cost(output, prices)
-        result = {**size(output), **result}
+        try:
+            result, missing = cost(output, prices)
+            result = {**size(output), **result}
+        except Exception as exc:  # one incomplete board shouldn't stop the others
+            (trial / "board-facts.json").unlink(missing_ok=True)  # an earlier result may no longer hold
+            print(f"{trial.name}: NOT MEASURED, {type(exc).__name__}: {exc}")
+            continue
         (trial / "board-facts.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
         print(f"{trial.name}: ${result['total_usd']:.2f}, ${result['without_dsub_usd']:.2f} without the D-sub, {result['parts']} parts, "
               f"{result['width_mm']:g} x {result['height_mm']:g} mm, {result['area_cm2']:g} cm2"

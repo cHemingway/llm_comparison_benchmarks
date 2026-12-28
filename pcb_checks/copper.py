@@ -1,5 +1,6 @@
 """Work out what is really connected on a board from its Gerber and drill files."""
 
+import math
 import re
 import warnings
 import zipfile
@@ -49,7 +50,12 @@ def layer_role(name: str, text: str) -> str | None:
 
 
 def shape(primitive):
-    points = list(primitive.to_arc_poly().approximate_arcs(max_error=ARC_ERROR).outline)
+    poly = primitive.to_arc_poly()
+    # An arc whose centre is its own start has no radius, and can't be approximated.
+    for i, (start, arc) in enumerate(zip(poly.outline, poly.arc_centers)):
+        if arc and math.dist(start, arc[1]) < 1e-9:
+            poly.arc_centers[i] = None
+    points = list(poly.approximate_arcs(max_error=ARC_ERROR).outline)
     if len(points) < 3:
         return None
     polygon = Polygon(points)

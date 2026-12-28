@@ -133,7 +133,7 @@ class Circuit:
     # Power
     def power(self):
         """Every supply node, with its voltage, by following the current from where it comes in."""
-        self.volts = {}
+        self.volts, unset = {}, []
         ref, pin, volts = self.supply
         start, grounds = self.node(ref, pin), set(self.grounds)
         queue = [(start, volts)] if start is not None else []
@@ -159,12 +159,25 @@ class Circuit:
                     if pin == into and self.node(part, ground) in grounds:
                         if made is None:
                             self.unknown.append(part)
+                            unset.append(self.node(part, out))
                         elif made < volts:
                             queue.append((self.node(part, out), made))
                 elif found := find(self.parts.load_switches, text):
                     into, ground, out, _ = found
                     if pin == into and self.node(part, ground) == self.ground:
                         queue.append((self.node(part, out), volts))
+
+        # Supplies that a regulator makes, at a voltage this script can't tell.
+        self.unsure = set()
+        while unset:
+            if (node := unset.pop()) is not None and node not in self.unsure | set(self.volts) | grounds:
+                self.unsure.add(node)
+                unset += [other for other, r, _ in self.links[node] if r is not None and r < 1]
+                for part, pin in self.at[node]:  # and what is made from them
+                    if (found := find(self.parts.regulators, self.text[part])) and pin == found[0][0]:
+                        unset.append(self.node(part, found[0][2]))
+                    elif (found := find(self.parts.load_switches, self.text[part])) and pin == found[0]:
+                        unset.append(self.node(part, found[2]))
 
     def powered(self, ref, part):
         """What is wrong with a chip's supply pins, if anything."""

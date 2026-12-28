@@ -9,6 +9,7 @@ from shapely.geometry import Point, box
 
 from .copper import MM, GerberFile, layer_role
 from .files import gerber_texts
+from .layout import segments
 from .rp2350 import RP2350_PINS
 
 MAX_NEIGHBOURS = 14
@@ -67,18 +68,18 @@ def tracks(archive: Path, board) -> dict[str, dict]:
         if not text or (layer := layer_role(name, text)) not in board.copper:
             continue
         for item in GerberFile.from_string(text).objects:
-            if type(item).__name__ != "Line" or not item.polarity_dark:
+            if type(item).__name__ not in ("Line", "Arc") or not item.polarity_dark:
                 continue
-            line = item.converted(MM)
-            middle = Point((line.x1 + line.x2) / 2, (line.y1 + line.y2) / 2)
-            length = math.dist((line.x1, line.y1), (line.x2, line.y2))
-            group = next((board.group[i] for i in board.tree.query(middle, predicate="intersects")
-                          if board.nodes[i][0] == layer), None)
-            if length > 0.01 and group in board.names:
-                net = found[board.names[group]]
-                net["length"] += length
-                net["widths"].add(round(line.aperture.equivalent_width(MM), 2))
-                net["layers"].add(layer)
+            for line in segments(item):
+                middle = Point((line.x1 + line.x2) / 2, (line.y1 + line.y2) / 2)
+                length = math.dist((line.x1, line.y1), (line.x2, line.y2))
+                group = next((board.group[i] for i in board.tree.query(middle, predicate="intersects")
+                              if board.nodes[i][0] == layer), None)
+                if length > 0.01 and group in board.names:
+                    net = found[board.names[group]]
+                    net["length"] += length
+                    net["widths"].add(round(item.aperture.equivalent_width(MM), 2))
+                    net["layers"].add(layer)
     return found
 
 

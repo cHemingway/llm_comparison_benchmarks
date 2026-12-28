@@ -47,7 +47,11 @@ def faults(c: Circuit, d: Design) -> tuple[list[tuple], list[tuple]]:
         supply[pin] = c.volts.get(c.node(c.mcu, pin))
     analogue = c.node(c.mcu, 46)
     supply[46] = c.volts.get(analogue) or next((c.volts[o] for o, r, _ in c.links[analogue] if o in c.volts and (r or 0) <= 100), None)
-    if dead := [p for p, v in supply.items() if v is None]:
+    unsure = [p for p, v in supply.items() if v is None and (c.node(c.mcu, p) in c.unsure or
+              p == 46 and any(other_end in c.unsure for other_end, _, _ in c.links[analogue]))]
+    if unsure:
+        other.append(("MCU power", f"couldn't tell the voltage on MCU pins {unsure}, from {', '.join(sorted(set(c.unknown)))}"))
+    if dead := [p for p, v in supply.items() if v is None and p not in unsure]:
         fatal.append(("MCU power", f"no supply reaches MCU pins {dead}"))
     if wrong := {p: v for p, v in supply.items() if v is not None and not 3.0 <= v <= 3.63}:
         fatal.append(("MCU power", f"MCU supply pins at the wrong voltage: {wrong}"))
@@ -61,6 +65,8 @@ def faults(c: Circuit, d: Design) -> tuple[list[tuple], list[tuple]]:
         if own:
             if c.node(c.mcu, 50) != rail:
                 fatal.append(("MCU core supply", "the regulator's feedback, pin 50, isn't on the core supply"))
+        elif rail in c.unsure:
+            other.append(("MCU core supply", "couldn't tell the voltage of the 1.1 V core supply"))
         elif rail not in c.volts:
             fatal.append(("MCU core supply", "nothing makes the 1.1 V core supply"))
         elif not 1.05 <= c.volts[rail] <= 1.21:

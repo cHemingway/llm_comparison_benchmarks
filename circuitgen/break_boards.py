@@ -103,6 +103,14 @@ def _(c, b):
     c.design["isolators"].append("R99")
 
 
+@fault("USB series resistor listed by part number only", control, "-")
+def _(c, b): c.part(b["usb_r"], value="", mpn="0402WGF270JTCE")
+
+
+@fault("Adjustable 3.3 V regulator, whose voltage the script can't tell", control, "-")
+def _(c, b): c.part(b["reg"][0], value="TLV75801PDBVR", mpn="TLV75801PDBVR", lcsc="")
+
+
 # Marginal designs, to show where the limits are. These must not be fatal.
 @fault("Half the MCU decoupling capacitors missing", "margin", "guide: decoupling_count")
 def _(c, b): c.remove(b["decaps"][::2])

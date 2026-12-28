@@ -130,6 +130,9 @@ be chance.
 
 - Until the signal went from 20 to 40 dB, the errors were 3.7, 4.2 and 7.2 degrees and the totals 0.750, 0.688 and 0.650. The
   change was made after these results had been seen, and it put the extra high board ahead of the high one.
+- The review marks use the checklist as it was on 27 December. The rules for `rf_clear_below` and `capacitor_placement` changed on
+  28 December. With them the totals would be 0.788, 0.717 and 0.761, in the same order. That leaves out `unused_antennas`,
+  a newer item that the pilot boards haven't been reviewed for.
 - The models worked from commit a82c6a3. The first scores used a 2 mm grid with a fault (see Grid) and were 11.9, 4.3 and
   6.6 degrees at 20 dB. The scorer was corrected after the first two boards had been seen, which put Opus ahead of Astra on angle.
 - The reviewers disagreed on one answer, the extra high board's switch speed, because its datasheet gives only a typical
