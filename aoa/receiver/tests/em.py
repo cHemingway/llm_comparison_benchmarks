@@ -27,7 +27,7 @@ from shapely.ops import split, unary_union
 from shapely.strtree import STRtree
 
 CENTRE, WIDTH = 2.45e9, 0.9e9  # Hz, the pulse
-CELL = 2.0  # mm, along the board
+CELL = 1.0  # mm, along the board: at 2.0 a resonance can be 50 MHz low and the mean error 1.2 degrees high
 GAP_CELL = 0.75  # cell size across a narrow gap, as a part of its width: puts one line in its middle
 WIDTH_CELL = 0.5  # the same across a narrow track
 LONG = 10.0  # mm, tracks shorter than this get no fine lines of their own
@@ -37,6 +37,7 @@ FAR_CELL = 8.0  # mm, in the air
 AIR = 60.0  # mm, on every side
 SMALL_HOLE = 1.0  # mm, holes in planes narrower than this are filled
 NARROW = 1.0  # mm, copper of other nets narrower than this is left out
+STRAIGHT = 0.05  # mm, an edge that leans less than this counts as parallel to an axis: simplify() can tilt one by 0.04
 THETA = np.arange(0, 91, 5.0)  # degrees from the side the antennas face
 PHI = np.arange(0, 360, 10.0)
 PROBE_HOLE = 20.0  # mm2, the biggest clearance in a plane that counts as the way through for a feed hole
@@ -193,7 +194,7 @@ def fine_lines(antennas: list[Polygon], copper: list[Polygon]) -> tuple[list, li
             coords = list(ring.simplify(0.02).coords)
             for (x1, y1), (x2, y2) in zip(coords, coords[1:]):
                 for axis, (a1, a2, b1, b2) in enumerate(((x1, x2, y1, y2), (y1, y2, x1, x2))):
-                    if abs(a1 - a2) > 0.01 or abs(b1 - b2) < 1:
+                    if abs(a1 - a2) > STRAIGHT or abs(b1 - b2) < 1:
                         continue
                     dx, dy = (1, 0) if axis == 0 else (0, 1)
                     middle = (x1 + x2) / 2, (y1 + y2) / 2
@@ -228,7 +229,7 @@ def mesh_lines(antennas: list[Polygon], ports: list, vias: list, bounds, fine: t
         middle = polygon.centroid
         for (x1, y1), (x2, y2) in zip(coords, coords[1:]):
             for axis, (a1, a2, b1, b2, c) in enumerate(((x1, x2, y1, y2, middle.x), (y1, y2, x1, x2, middle.y))):
-                if abs(a1 - a2) < 0.01 and abs(b1 - b2) > 5 and all(abs(a1 - f) > CELL / 4 for f, _ in fine[axis]):
+                if abs(a1 - a2) < STRAIGHT and abs(b1 - b2) > 5 and all(abs(a1 - f) > CELL / 4 for f, _ in fine[axis]):
                     inwards = 1 if c > a1 else -1
                     edges[axis].extend([a1 + inwards * third, a1 - 2 * inwards * third])
     result = []

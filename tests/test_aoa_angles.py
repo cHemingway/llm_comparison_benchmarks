@@ -9,7 +9,7 @@ from types import SimpleNamespace
 
 import numpy as np
 import pytest
-from shapely.geometry import Point, box
+from shapely.geometry import Point, Polygon, box
 from shapely.ops import unary_union
 from shapely.strtree import STRtree
 
@@ -109,6 +109,15 @@ def test_fine_lines_only_where_the_antenna_is_fine():
     along, across = em.fine_lines([strip], [strip, ground])
     assert not along and any(abs(y - 1.65) < 0.01 for y, _ in across)  # one in the middle of the gap
     assert em.fine_lines([box(0, 0, 40, 30)], [box(0, 0, 40, 30), box(0, 40, 40, 50)]) == ([], [])
+
+
+def test_edge_tilted_by_simplifying_still_gets_mesh_lines():
+    exact, tilted = box(0, 0, 30, 29), Polygon([(0, 0), (30, 0.0112), (30, 29.0112), (0, 29)])
+    wide = (-50, -50, 80, 80)
+    for want, got in zip(em.mesh_lines([exact], [], [], wide), em.mesh_lines([tilted], [], [], wide)):
+        assert np.allclose(want, got, atol=0.02)
+    assert em.fine_lines([Polygon([(0, 0), (40, 0.0112), (40, 1.5), (0, 1.5)])],
+                         [box(0, 0.0112, 40, 1.5), box(0, -5, 40, -0.3)])[1]
 
 
 def test_grounded_antenna_stops_at_its_ground():
