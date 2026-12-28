@@ -72,7 +72,7 @@ uv run circuitgen/electrical_checks.py jobs/<name>
 - It writes `electrical.json` beside each result. Run `summarise.py` afterwards: the report's scores, graphs and averages then use the
   capped scores, and it lists the fatal faults. `summary.csv` also has the scores before the cap (`guide_uncapped`, `interface_uncapped`).
 
-`break_boards.py` tests it: 43 faults, 6 harmless changes and 3 marginal designs on copies of two saved boards. Run it after changing either set of checks:
+`break_boards.py` tests it: 43 faults, 8 harmless changes and 3 marginal designs on copies of two saved boards. Run it after changing either set of checks:
 
 ```powershell
 uv run circuitgen/break_boards.py <circuitgen_benchmarks folder> <work folder>

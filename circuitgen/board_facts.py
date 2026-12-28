@@ -109,8 +109,13 @@ def main() -> None:
     PRICES.write_text("{\n" + ",\n".join(f"  {json.dumps(k)}: {json.dumps(v, ensure_ascii=False)}" for k, v in sorted(prices.items())) + "\n}\n",
                       encoding="utf-8", newline="\n")
     for trial, output in boards:
-        result, missing = cost(output, prices)
-        result = {**size(output), **result}
+        try:
+            result, missing = cost(output, prices)
+            result = {**size(output), **result}
+        except Exception as exc:  # one incomplete board shouldn't stop the others
+            (trial / "board-facts.json").unlink(missing_ok=True)  # an earlier result may no longer hold
+            print(f"{trial.name}: NOT MEASURED, {type(exc).__name__}: {exc}")
+            continue
         (trial / "board-facts.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
         print(f"{trial.name}: ${result['total_usd']:.2f}, ${result['without_dsub_usd']:.2f} without the D-sub, {result['parts']} parts, "
               f"{result['width_mm']:g} x {result['height_mm']:g} mm, {result['area_cm2']:g} cm2"

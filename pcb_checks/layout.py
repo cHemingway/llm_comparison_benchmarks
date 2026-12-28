@@ -6,12 +6,22 @@ from pathlib import Path
 
 from shapely.geometry import Point
 
-from .copper import MM, GerberFile, flatten, layer_role
+from .copper import ARC_ERROR, MM, GerberFile, flatten, layer_role
 from .files import gerber_texts
 
 
+def segments(item) -> list:
+    """A drawn line or arc, in mm, as straight lines. An arc's ends stay exactly where they were."""
+    line = item.converted(MM)
+    if type(line).__name__ == "Line" or math.hypot(line.cx, line.cy) < 1e-6:
+        return [line]
+    pieces = line.approximate(max_error=ARC_ERROR, unit=MM)
+    pieces[-1].x2, pieces[-1].y2 = line.x2, line.y2
+    return pieces
+
+
 def read_tracks(archive: Path) -> list[tuple]:
-    """Every line drawn in copper: layer, x1, y1, x2, y2, width."""
+    """Every line drawn in copper: layer, x1, y1, x2, y2, width. Arcs come as short straight lines."""
     found = []
     for name, text in gerber_texts(archive):
         layer = layer_role(name, text) if text else None
@@ -19,8 +29,8 @@ def read_tracks(archive: Path) -> list[tuple]:
             continue
         for item in GerberFile.from_string(text).objects:
             if type(item).__name__ in ("Line", "Arc") and item.polarity_dark:
-                line = item.converted(MM)
-                found.append((layer, line.x1, line.y1, line.x2, line.y2, line.aperture.equivalent_width(MM)))
+                width = item.aperture.equivalent_width(MM)
+                found += [(layer, line.x1, line.y1, line.x2, line.y2, width) for line in segments(item)]
     return found
 
 

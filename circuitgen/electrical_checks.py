@@ -157,7 +157,7 @@ class Circuit:
     # Power
     def power(self):
         """Every supply node, with its voltage, by following the current from the USB socket."""
-        self.volts, self.source_of = {}, {}
+        self.volts, self.source_of, unset = {}, {}, []
         start = self.node(self.usb, "1")
         queue = [(start, 5.0, self.usb)] if start is not None else []
         grounds = {self.usb_ground, self.meter_ground}
@@ -183,12 +183,25 @@ class Circuit:
                     if pin == into and self.node(part, ground) in grounds:
                         if made is None:
                             self.unknown.append(part)
+                            unset.append(self.node(part, out))
                         elif made < volts:
                             queue.append((self.node(part, out), made, part))
                 elif found := find(SWITCHES, text):
                     into, ground, out, _ = found
                     if pin == into and self.node(part, ground) == self.usb_ground:
                         queue.append((self.node(part, out), volts, part))
+
+        # Supplies that a regulator makes, at a voltage this script can't tell.
+        self.unsure = set()
+        while unset:
+            if (node := unset.pop()) is not None and node not in self.unsure | set(self.volts) | grounds:
+                self.unsure.add(node)
+                unset += [other for other, r, _ in self.links[node] if r is not None and r < 1]
+                for part, pin in self.at[node]:  # and what is made from them
+                    if (found := find(REGULATORS, self.text[part])) and pin == found[0][0]:
+                        unset.append(self.node(part, found[0][2]))
+                    elif (found := find(SWITCHES, self.text[part])) and pin == found[0]:
+                        unset.append(self.node(part, found[2]))
 
     def powered(self, ref, part):
         """What is wrong with a chip's supply pins, if anything."""
@@ -310,7 +323,10 @@ def check(output: Path, checks: dict | None = None) -> dict:
         supply[pin] = volts.get(node(c.mcu, pin))
     analogue = node(c.mcu, 46)
     supply[46] = volts.get(analogue) or next((volts[o] for o, r, _ in c.links[analogue] if o in volts and (r or 0) <= 100), None)
-    if dead := [p for p, v in supply.items() if v is None]:
+    unsure = [p for p, v in supply.items() if v is None and (node(c.mcu, p) in c.unsure or p == 46 and any(o in c.unsure for o, _, _ in c.links[analogue]))]
+    if unsure:
+        add("guide", "MCU power", f"couldn't tell the voltage on MCU pins {unsure}, from {', '.join(sorted(set(c.unknown)))}", other)
+    if dead := [p for p, v in supply.items() if v is None and p not in unsure]:
         add("guide", "MCU power", f"no supply reaches MCU pins {dead}")
     if wrong := {p: v for p, v in supply.items() if v is not None and not 3.0 <= v <= 3.63}:
         add("guide", "MCU power", f"MCU supply pins at the wrong voltage: {wrong}")
@@ -324,6 +340,8 @@ def check(output: Path, checks: dict | None = None) -> dict:
         if own:
             if node(c.mcu, 50) != rail:
                 add("guide", "MCU core supply", "the regulator's feedback, pin 50, isn't on the core supply")
+        elif rail in c.unsure:
+            add("guide", "MCU core supply", "couldn't tell the voltage of the 1.1 V core supply", other)
         elif rail not in volts:
             add("guide", "MCU core supply", "nothing makes the 1.1 V core supply")
         elif not 1.05 <= volts[rail] <= 1.21:

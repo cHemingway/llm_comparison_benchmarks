@@ -4,6 +4,7 @@ import csv
 import io
 import json
 import math
+import re
 import shutil
 import zipfile
 from pathlib import Path
@@ -133,7 +134,8 @@ class BoardCopy:
     def drill(self, role, x, y, diameter):
         name = self.roles[role]
         head, body = self.files[name].split("\n%\n", 1)
-        self.files[name] = f"{head}\nT99C{diameter:.3f}\n%\n" + body.replace("M30", f"T99\nX{x:.3f}Y{y:.3f}\nM30")
+        tool = next(n for n in range(99, 0, -1) if not re.search(rf"^T0*{n}(?!\d)", head, re.MULTILINE))
+        self.files[name] = f"{head}\nT{tool:02d}C{diameter:.3f}\n%\n" + body.replace("M30", f"T{tool:02d}\nX{x:.3f}Y{y:.3f}\nM30")
 
     def outline(self, points):
         name = self.roles["outline"]

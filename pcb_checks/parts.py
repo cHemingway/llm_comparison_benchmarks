@@ -25,7 +25,7 @@ CRYSTALS = {"ABM8-272": 10e-12, "X322512MSB4SI": 20e-12}
 # Pinouts, by a pattern in the BOM's value and part number.
 GATE6 = {"vcc": "14", "gnd": ["7"], "gates": {"2": "1", "4": "3", "6": "5", "8": "9", "10": "11", "12": "13"}}
 LOGIC = [  # gates: output pin -> input pin
-    (r"(HCT?|LV|LVC|AHCT?|AC|ACT)\d?G?(04|06|07|14|17|34)(?!\d)", GATE6),
+    (r"(HCT?|LV|LVC|AHCT?|AC|ACT)(04|06|07|14|17|34)(?!\d)", GATE6),
     (r"(HCT?|LV|LVC|AHCT?|AC|ACT)125", {"vcc": "14", "gnd": ["7"], "gates": {"3": "2", "6": "5", "8": "9", "11": "12"},
                                         "enable": {"3": "1", "6": "4", "8": "10", "11": "13"}}),
 ]
@@ -55,7 +55,7 @@ SOT25 = ("1", "2", "5", "3")  # in, ground, out, enable
 REGULATORS = [  # pins, and volts as a number or as a pattern that finds them
     (r"AP2112K", SOT25, r"AP2112K[-_](\d)[._](\d)"),
     (r"ME6211C", SOT25, r"ME6211C(\d)(\d)"),
-    (r"TLV7[35]\d\d\d", SOT25, r"TLV7[35]\d(\d)(\d)"),
+    (r"TLV7[35]\d\d\d", SOT25, r"TLV7[35]\d(?!01)(\d)(\d)"),  # 01 is adjustable
     (r"LTP3311", SOT25, r"LTP33(\d)(\d)"),
     (r"HT75\d\d", ("2", "1", "3", None), r"HT75(\d)(\d)"),
     (r"78L05", ("3", "2", "1", None), 5.0),
