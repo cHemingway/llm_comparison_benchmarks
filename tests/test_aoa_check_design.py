@@ -205,6 +205,22 @@ def test_32_khz_crystal(crystal, capacitors, new, old):
     assert answers(spec.design())["lfxo"] == new
 
 
+@pytest.mark.parametrize("name, expected", [
+    ("decoupling", "yes yes partial partial partial partial yes no"), ("crystal", "yes partial partial no"), ("rf-path", "yes partial no no"),
+    ("matching-ground", "yes partial no"), ("vna-link", "yes partial no")])
+def test_example_pictures_match_the_checks(name, expected):
+    """If this fails, a check or a limit changed: run draw_examples.py again and look at the pictures."""
+    import draw_examples
+    assert draw_examples.answers(name) == expected.split()
+
+
+def test_vias_are_shared_out_so_that_as_many_capacitors_as_possible_have_one():
+    places = {"C1": (0, 0), "C2": (2, 0), "C3": (4, 0)}
+    near, far, only = (1, 0), (-2, 0), (6, 0)
+    assert check_design.own_vias(places, dict.fromkeys(places, [near, far, only]), 3) == set()  # C1 gives the near one to C2
+    assert len(check_design.own_vias(places, dict.fromkeys(places, [near, only]), 3)) == 1
+
+
 def test_logic_families():
     design = check_design.Design([], {n: {"ref": n, "value": n} for n in (
         "74HC238", "SN74LVC1G04DBVR", "NC7SZ08", "74HC595", "74LVC1G74", "MCP23017", "74AHC1G4210", "FPGA", "CD74HC238E", "CD4017BE")}, {})
