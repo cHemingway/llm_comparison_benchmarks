@@ -1,6 +1,6 @@
 schema_version = "1.4"
-# Packages an agent installs are left out: tscircuit alone is 19,500 files.
-artifacts = [{ source = "/app", exclude = ["node_modules", ".venv", "venv", "__pycache__"] }]
+# Packages an agent installs are left out: tscircuit alone is 19,500 files. So are openEMS's fields, which can be over 20 GB.
+artifacts = [{ source = "/app", exclude = ["*.h5", "node_modules", ".venv", "venv", "__pycache__"] }]
 
 [task]
 name = "aoa/receiver"
