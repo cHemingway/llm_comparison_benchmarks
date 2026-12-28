@@ -29,8 +29,8 @@ The antennas' performance and the board's cost are scored elsewhere, so no item 
 ## The script
 
 ```
-uv run aoa/check_design.py <output folder> --json answers.json
-python aoa/review_score.py aoa/checklist-system.json reviewer-a.json reviewer-b.json --script answers.json
+uv run aoa/scoring/check_design.py <output folder> --json answers.json
+python aoa/scoring/review_score.py aoa/scoring/checklist-system.json reviewer-a.json reviewer-b.json --script answers.json
 ```
 
 `check_design.py` reads the netlist, BOM, `design.json`, `array.json` and Gerbers. It gives each answer with what it measured, and
@@ -41,7 +41,7 @@ checklist or single items *n/a*.
 
 What it has been tried on:
 
-- A made-up nRF5340 board that passes everything, and copies with one known fault each (`fixtures/review_board.py`). Every fault is
+- A made-up nRF5340 board that passes everything, and copies with one known fault each (`aoa/fixtures/review_board.py`). Every fault is
   caught, and each scripted item has at least one. The board only exercises the checks: it isn't a design to build.
 - Two real boards from an older brief. One has an nRF52833, so it exercises the chip checks too. The other has an ESP32-S3 and
   exercises only the system checklist.

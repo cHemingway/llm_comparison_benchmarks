@@ -4,8 +4,8 @@
 # ///
 """Have reviewers from two vendors answer the checklist items that check_design.py leaves.
 
-    uv run aoa/review_design.py jobs/<name>/<trial>
-    uv run aoa/review_design.py <output folder> --results <folder> --skip two_supplies
+    uv run aoa/scoring/review_design.py jobs/<name>/<trial>
+    uv run aoa/scoring/review_design.py <output folder> --results <folder> --skip two_supplies
 
 Claude and Codex review separately, through their own command line tools and logins, so this uses subscriptions and no
 API credit. Neither sees the other's answers, the model that made the board, its README or design.json. Both can look up
@@ -32,7 +32,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path[:0] = [str(HERE), str(HERE.parent)]
+sys.path[:0] = [str(HERE), str(HERE.parents[1])]
 
 import check_design  # noqa: E402
 import cost  # noqa: E402

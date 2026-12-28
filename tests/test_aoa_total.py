@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).parents[1] / "aoa"))
+sys.path.insert(0, str(Path(__file__).parents[1] / "aoa/scoring"))
 import total  # noqa: E402
 
 GOOD = {"score": 0.9, "fatal": [], "settle": {}, "final": True}
