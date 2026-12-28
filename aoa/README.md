@@ -20,8 +20,8 @@ Its three parts are still shown. A fatal fault is confirmed by the checking scri
 puts the parts together.
 
 The angle score is worked out in `receiver/tests`, because Harbor copies only that folder into the scoring container. The
-scripts for the other parts and the total are in `scoring/`. They are run by hand afterwards, as they need live prices
-and reviewers' logins.
+scripts for the other parts and the total are in `scoring/`. One command, `score_job.py`, runs them after the job, as they
+need live prices and reviewers' logins.
 
 With these weights, one degree of angle error is worth about $2 of unit cost.
 
@@ -163,10 +163,19 @@ All three models (paid, takes hours):
 
 ```powershell
 harbor run -c aoa/bench.yaml
-uv run aoa/scoring/cost.py jobs/<name>
-uv run aoa/scoring/review_design.py jobs/<name>/<trial>
-python aoa/scoring/total.py jobs/<name>/<trial>  # add --angles <folder> if it was scored again
+uv run aoa/scoring/score_job.py jobs/<name>
 ```
+
+`score_job.py` prices, reviews and totals every board, then lists anything a person has to settle, with what each reviewer
+said. Run it again with the answer, or to carry on after a usage limit. Finished reviews are kept, so it asks only for
+what is missing:
+
+```powershell
+uv run aoa/scoring/score_job.py jobs/<name> --settle <trial>/switch_speed=yes
+```
+
+Add `--angles <folder>` if the angle error was scored again. `cost.py`, `review_design.py` and `total.py` also work on
+their own.
 
 The reviewers are Claude and Codex, through their own command line tools and logins, so they use subscriptions and no API
 credit. They answer only what `check_design.py` leaves.
