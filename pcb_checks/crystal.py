@@ -71,7 +71,7 @@ def load(d: Design, lim: dict, a: str, b: str) -> tuple[str, str]:
     expected = 2 * made_for - stray
     away = abs(values[0] - expected)
     found = (f"{values[0]:g} pF each, where {expected:g} pF is expected (yes within {lim['yes_pf']:g} pF, partial within {lim['partial_pf']:g} pF). "
-             f"With {stray:g} pF assumed for the pin and track on each side, the load is {(values[0] + stray) / 2:g} pF and the crystal needs {made_for:g} pF")
+             f"With {stray:g} pF assumed for the pin and track on each side ({stray / 2:g} pF across the crystal), the load is {(values[0] + stray) / 2:g} pF and the crystal needs {made_for:g} pF")
     return "yes" if away <= lim["yes_pf"] else "partial" if away <= lim["partial_pf"] else "no", found
 
 
