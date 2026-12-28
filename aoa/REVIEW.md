@@ -49,6 +49,9 @@ What it has been tried on:
   this repository because it is Nordic's.
 - No model's nRF5340 board yet, so expect some corrections when the first one arrives.
 
+For the USB pair it solves the field in a cross-section taken from the Gerbers, with JLCPCB's solder mask, and gives reviewers the impedance.
+Their own estimates for one pilot board were 6 to 20 ohm too high.
+
 It doesn't check that VDDH is 0.3 V above VDD in high voltage mode, or a 32.768 kHz crystal's resistance and shunt capacitance.
 
 **Chips.** The chip checks work for the nRF5340 (aQFN94) and nRF52833 (QFN40). Pins, capacitors, matching parts and any different limits are
@@ -89,4 +92,6 @@ datasheets where LCSC has them. `circuitgen/review_design.py` is for the RP2350 
 - Have reviewers answer the items that the script leaves, on a good board and on faulty copies.
 - Rewrite any item on which reviewers disagree. In the first review, of the nRF52833 board, Claude and Codex agreed on 7 of 11 items. Two rules
   have been cleared up since, and the review hasn't been repeated.
+- The pilot boards were scored before `switch_speed` accepted typical times and `usb_routing` took solder mask into account. Their scores
+  stay as they are.
 - Then freeze the files. Changing them afterwards makes scores differ.

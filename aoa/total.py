@@ -1,6 +1,9 @@
 """Put a trial's three parts together: 40% angle error, 40% design review and 20% cost.
 
     python aoa/total.py jobs/<name>/<trial>
+    python aoa/total.py jobs/<name>/<trial> --angles verifier-2e697bf
+
+--angles names the folder with the angle score, for a trial that was scored again with a corrected scorer.
 
 Reads what score.py and cost.py leave there, and review-nrf5340.json and review-system.json: the output of
 review_score.py for each checklist, saved in the trial folder. Each checklist is half of the review.
@@ -9,8 +12,8 @@ A board fails, with a total of 0, if either checklist has a fatal fault or the m
 Its three parts are still shown.
 """
 
+import argparse
 import json
-import sys
 from pathlib import Path
 
 WEIGHTS = {"angle": 0.4, "review": 0.4, "cost": 0.2}
@@ -30,13 +33,18 @@ def total(angle: float, error: float, reviews: list[dict], cost: float | None) -
 
 
 def main() -> None:
-    trial = Path(sys.argv[1])
+    parser = argparse.ArgumentParser()
+    parser.add_argument("trial", type=Path)
+    parser.add_argument("--angles", default="verifier")
+    args = parser.parse_args()
+    trial = args.trial
 
     def read(name: str) -> dict:
         return json.loads((trial / name).read_text(encoding="utf-8"))
 
-    result = total(float((trial / "verifier/reward.txt").read_text()), read("verifier/angles.json")["mean_error"],
+    result = total(float((trial / args.angles / "reward.txt").read_text()), read(f"{args.angles}/angles.json")["mean_error"],
                    [read("review-nrf5340.json"), read("review-system.json")], read("cost.json")["marks"])
+    result["angle_from"] = args.angles
     (trial / "total.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
     print(json.dumps(result, indent=2))
 

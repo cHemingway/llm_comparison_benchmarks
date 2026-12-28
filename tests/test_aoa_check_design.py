@@ -199,3 +199,34 @@ def test_kicads_nets_for_open_pins_are_no_nets(tmp_path, monkeypatch):
     (tmp_path / "bom.csv").write_text("ref,value,mpn,lcsc,footprint\nU5,nRF52833,,,\n", encoding="utf-8")
     (tmp_path / "design.json").write_text('{"mcu": "U5"}', encoding="utf-8")
     assert check_design.read(tmp_path).of["U5"] == {"13": "", "8": "3V3"}
+
+
+def test_pair_impedance():
+    pair = check_design.pair_impedance
+    # Far apart, each track is a plain microstrip.
+    assert pair(0.36, 6, 2, 0.2104, 4.4, mask=False) / 2 == pytest.approx(check_design.impedance(0.36, 5, 0.2104, 4.4), rel=0.02)
+    # A pilot board's pair, against a separate 2D field solution: 100 to 103 ohm bare, about 94 with solder mask.
+    assert pair(0.2, 0.15, 0.2, 0.21, 4.4, mask=False) == pytest.approx(101.5, abs=2.5)
+    assert pair(0.2, 0.15, 0.2, 0.21, 4.4) == pytest.approx(94, abs=2.5)
+
+
+def test_usb_pair_is_measured_from_the_tracks():
+    spec = review_board.good()
+    spec.lines += [("USB_P", -8, -15, -8, -25, 0.2, "top"), ("USB_N", -7.5, -15, -7.65, -15, 0.2, "top"), ("USB_N", -7.65, -15, -7.65, -25, 0.2, "top")]
+    pair = check_design.usb_pair(spec.design())
+    assert pair["middle"] == pytest.approx(93, abs=3)
+    assert pair["beside"] == pytest.approx(10, abs=0.5) and pair["bare"] < 0.5
+    spec.lines = [(*line[:5], 0.12, line[6]) if line[0].startswith("USB") else line for line in spec.lines]
+    assert check_design.usb_pair(spec.design())["middle"] > 105
+    assert check_design.usb_pair(review_board.good().design()) is None
+
+
+def test_ends_of_the_usb_pair_are_left_out():
+    spec = review_board.good()
+    # 2 mm apart at the connector, then side by side.
+    spec.parts["J1"][2]["A7"][1:] = [-6.0, -15]
+    spec.lines += [("USB_P", -8, -15, -8, -25, 0.2, "top"), ("USB_N", -6, -15, -6, -16.5, 0.2, "top"), ("USB_N", -6, -16.5, -7.65, -16.5, 0.2, "top"),
+                   ("USB_N", -7.65, -16.5, -7.65, -25, 0.2, "top")]
+    whole, middle = (check_design.usb_pair(spec.design(), neck) for neck in (0, 2))
+    assert whole["beside"] / whole["mm"] < 0.9
+    assert middle["beside"] == pytest.approx(middle["mm"]) and middle["mm"] == pytest.approx(8, abs=0.5)
