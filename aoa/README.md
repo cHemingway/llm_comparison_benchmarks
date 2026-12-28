@@ -142,7 +142,7 @@ be chance.
 - Nothing has been compared with a measured board.
 - Gaps under 0.15 mm in an antenna's own copper aren't resolved. Stubs between the feed pad and switch aren't seen.
 - Feed tracks are taken to be 50 ohm. Their length counts, but their width and any coupling between them don't.
-- The antenna switches are perfect 50 ohm, with no loss or leakage.
+- The antenna switches are perfect 50 ohm, with no loss or leakage. The design review checks that unused antennas are loaded.
 - There are no reflections from walls, which usually limit accuracy indoors.
 - FR4 varies by a few percent, so the whole board may shift by up to 2% in frequency and the best result counts.
 - The case is not simulated.
