@@ -72,7 +72,7 @@ CHIPS = {
         "optional": ("DEC5",),  # not connected from build code Bxx
         "dcdc": {"DCC": ("DEC4", 10e-6)}, "crystal_capacitors_inside": False, "usb_needed": False,
         "match": [("C", 0.9, 1.1), ("L", 4.2, 5.2), ("C", 1.1, 1.3), ("L", 2.0, 2.4)],
-        "limits": {"vdd_capacitors": {"yes_100nf": 2, "yes_1uf": 2, "partial_count": 2}, "capacitor_placement": {"yes_pins": 4, "partial_pins": 3},
+        "limits": {"vdd_capacitors": {"yes_100nf": 2, "yes_1uf": 2, "partial_count": 2}, "capacitor_placement": {"pins": 4, "direct_pins": 2},
                    "die_pad_vias": {"yes": 9, "partial": 5}, "lfxo": {"load_pf": 12.5, "kohm": 100}},
     },
 }
@@ -222,8 +222,11 @@ class Design:
         return order[1:]
 
     def ground_holes(self) -> list[tuple[float, float]]:
-        copper = [self.copper(self.ground, n) for n in self.layers()]
-        return [(x, y) for x, y, _ in self.board.holes if any(c.intersects(Point(x, y).buffer(0.35)) for c in copper)]
+        return self.net_holes(self.ground, [(x, y) for x, y, _ in self.board.holes])
+
+    def net_holes(self, net: str, holes: list[tuple[float, float]]) -> list[tuple[float, float]]:
+        copper = [self.copper(net, n) for n in self.layers()]
+        return [(x, y) for x, y in holes if any(c.intersects(Point(x, y).buffer(0.35)) for c in copper)]
 
     def solid(self, net: str, layer: str):
         """A net's copper with the clearances around vias filled in. Slots stay open."""
@@ -504,24 +507,93 @@ def vdd_capacitors(d, lim):
     return "partial" if count >= lim["partial_count"] else "no", f"{found}, {count} capacitors in all"
 
 
+def own_vias(places: dict[str, tuple[float, float]], holes: dict[str, list[tuple[float, float]]], reach: float) -> set[str]:
+    """The capacitors left without a via when each via serves one of them, sharing them out as well as possible.
+    places: where each capacitor's pad is. holes: the vias on that pad's net."""
+    near = {ref: sorted((h for h in holes[ref] if math.dist(h, at) <= reach), key=lambda h: math.dist(h, at)) for ref, at in places.items()}
+    taken = {}
+
+    def serve(ref, tried):
+        for hole in near[ref]:
+            if hole not in tried:
+                tried.add(hole)
+                if hole not in taken or serve(taken[hole], tried):
+                    taken[hole] = ref
+                    return True
+        return False
+    return {ref for ref in sorted(places) if not serve(ref, set())}
+
+
+def decoupling(d: Design, chip: str, groups: list[tuple[str, ...]], lim: dict) -> dict:
+    """How any chip's supply pins are decoupled. Pins in a group are joined and share a capacitor.
+    Returns {group: (mm to its nearest capacitor, whether one within reach is joined to it on the chip's own layer)},
+    and the capacitors within reach that lack a ground via, or a power via to a plane below, of their own."""
+    pieces = {}
+
+    def copper(pad):
+        """The piece of copper that a pad is on, on its own layer."""
+        key = pad["net"], pad["side"]
+        if key not in pieces:
+            pieces[key] = polygons(d.copper(*key))
+        return next((p for p in pieces[key] if p.distance(Point(pad["x"], pad["y"])) < 0.05), None)
+    pins, used = {}, {}
+    for group in groups:
+        found = []
+        for pin in group:
+            for pad in d.at.get((chip, pin), []):
+                for ref in d.caps(pad["net"]):
+                    own = d.pad(ref, pad["net"])
+                    away = math.dist((pad["x"], pad["y"]), (own["x"], own["y"]))
+                    joined = away <= lim["max_mm"] and own["side"] == pad["side"] and copper(pad) is not None and copper(pad) is copper(own)
+                    found.append((away, joined))
+                    if away <= lim["max_mm"]:
+                        used[ref] = own
+        pins[group] = min((f[0] for f in found), default=math.inf), any(f[1] for f in found)
+
+    # Vias under the chip are its own ground, so they don't count for a capacitor.
+    body = MultiPoint([(p["x"], p["y"]) for p in d.pads if p["ref"] == chip]).envelope
+    near = [(x, y) for x, y, _ in d.board.holes if body.distance(Point(x, y)) <= 3 * max(lim["max_mm"], lim["via_mm"]) and not body.contains(Point(x, y))]
+    holes = {net: d.net_holes(net, near) for net in {d.ground, *(p["net"] for p in used.values())}}
+
+    def plane(pad):
+        """Another layer where this net fills most of the area around the pad."""
+        around = Point(pad["x"], pad["y"]).buffer(lim["via_mm"])
+        return any(d.copper(pad["net"], n).intersection(around).area >= around.area / 2 for n in d.layers() if n != pad["side"])
+    grounds = {ref: d.pad(ref, d.ground) for ref in used}
+    powers = {ref: pad for ref, pad in used.items() if plane(pad)}
+    return {"pins": pins, "capacitors": sorted(used), "planes": sorted(powers)} | {
+        name: sorted(own_vias({r: (p["x"], p["y"]) for r, p in pads.items()}, {r: holes[p["net"]] for r, p in pads.items()}, lim["via_mm"]))
+        for name, pads in (("no_ground_via", grounds), ("no_power_via", powers))}
+
+
+def judge_decoupling(d: Design, chip: str, must: dict[tuple[str, ...], str], supply: list[tuple[str, ...]], lim: dict) -> tuple[str, str]:
+    """The answer for any chip. must: the groups of pins that each need a capacitor, with their names. supply: the
+    other supply pins, of which lim's pins must be close to a capacitor and direct_pins joined to it on their layer."""
+    result = decoupling(d, chip, [*must, *supply], lim)
+    pins = result["pins"]
+    worst = max(must, key=lambda g: pins[g][0])
+    found = f"furthest from its capacitor: {must[worst]}, {pins[worst][0]:.1f} mm; supply pins: " + ", ".join(f"{s:.1f}" for s in sorted(pins[g][0] for g in supply)) + " mm"
+    if pins[worst][0] > lim["max_mm"] or sum(pins[g][0] <= lim["max_mm"] for g in supply) < lim["pins"]:
+        return "no", found
+    short = []
+    if loose := [name for g, name in must.items() if not pins[g][1]]:
+        short.append(f"{', '.join(loose)} not joined to a capacitor on the chip's layer")
+    direct = sum(pins[g][1] for g in supply)
+    found += f"; {direct} of {len(supply)} supply pins joined to a capacitor on the chip's layer"
+    if direct < lim["direct_pins"]:
+        short.append("too few supply pins joined that way")
+    for key, kind in (("no_ground_via", "ground"), ("no_power_via", "power")):
+        if result[key]:
+            short.append(f"no {kind} via of its own within {lim['via_mm']} mm: {', '.join(result[key])}")
+    return ("partial", f"{found}; {'; '.join(short)}") if short else ("yes", found)
+
+
 @check("capacitor_placement")
 def capacitor_placement(d, lim):
-    def reach(pin):
-        net = d.of[d.mcu].get(pin, "")
-        return d.nearest(d.at[d.mcu, pin], [d.pad(c, net) for c in d.caps(net)])
-    dec = {}
-    for names, needs in dec_groups(d):
-        each = {n: reach(d.chip["pins"][n]) for n in names}
-        # Joined pins that share one capacitor only need it beside one of them.
-        dec |= each if len(needs) > 1 else {" and ".join(names): min(each.values())}
-    supply = [reach(p) for p in (*d.chip["vdd"], d.chip["pins"]["VDDH"])]
-    worst = max(dec, key=dec.get)
-    found = f"furthest DEC pin: {worst}, {dec[worst]:.1f} mm; supply pins: " + ", ".join(f"{s:.1f}" for s in sorted(supply)) + " mm"
-    for level in ("yes", "partial"):
-        limit = lim[f"{level}_mm"]
-        if dec[worst] <= limit and sum(s <= limit for s in supply) >= lim[f"{level}_pins"]:
-            return level, found
-    return "no", found
+    pin = d.chip["pins"]
+    # Joined pins that share one capacitor only need it beside one of them.
+    dec = {tuple(pin[n] for n in g): " and ".join(g) for names, needs in dec_groups(d) for g in ([(n,) for n in names] if len(needs) > 1 else [names])}
+    return judge_decoupling(d, d.mcu, dec, [(p,) for p in (*d.chip["vdd"], pin["VDDH"])], lim)
 
 
 def connector_nets(d: Design, *contacts: str) -> set[str]:
