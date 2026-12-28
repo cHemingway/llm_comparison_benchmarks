@@ -213,6 +213,21 @@ class Design:
             self._pieces[net, layer] = unary_union([p for (where, p), g in zip(self.board.nodes, self.board.group) if where == layer and g in groups])
         return self._pieces[net, layer]
 
+    def severed(self, net: str, pins: list[tuple[str, str]]) -> list[str]:
+        """Which of these pins (ref, pin) the copper doesn't join to the rest of their net, though the netlist does."""
+        grounds = {self.board.group_at(p["x"], p["y"], p["side"]) for p in self.on.get(self.ground, [])}
+        groups = collections.defaultdict(list)
+        for pad in self.on.get(net, []):
+            group = self.board.group_at(pad["x"], pad["y"], pad["side"])
+            if group is not None and (group not in grounds or net == self.ground):
+                groups[group].append(pad)
+        if len(groups) < 2:
+            return []
+        # The main piece is the one that reaches other parts, such as the regulator, and then the largest.
+        chips = {ref for ref, _ in pins}
+        main = max(groups, key=lambda g: (any(p["ref"] not in chips and self.kind(p["ref"]) != "C" for p in groups[g]), len(groups[g])))
+        return sorted({p["pin"] for g, pads in groups.items() if g != main for p in pads if (p["ref"], p["pin"]) in pins})
+
     def layers(self) -> list[str]:
         inner = sorted((n for n in self.board.copper if n.startswith("inner")), key=lambda n: int(n[5:]))
         return [n for n in ("top", *inner, "bottom") if n in self.board.copper]
@@ -382,6 +397,8 @@ def supply_mode(d, lim):
     loose = [p for p in d.chip["vdd"] if d.of[d.mcu].get(p, "") != rail or not rail]
     if loose or not high:
         return "no", f"not on the VDD rail: {', '.join(loose) or 'none'}; VDDH is on {high or 'nothing'}"
+    if d.board and (cut := [p for net in {rail, high} for p in d.severed(net, [(d.mcu, p) for p in (*d.chip["vdd"], d.chip["pins"]["VDDH"])])]):
+        return "no", f"the copper doesn't join {', '.join(cut)} to its supply"
     volts = d.volts(high)
     if volts is None:
         return LEFT, f"all VDD pins are joined, but the voltage of {high} can't be read from its name"
@@ -552,7 +569,7 @@ def decoupling(d: Design, chip: str, groups: list[tuple[str, ...]], lim: dict) -
 
     # Vias under the chip are its own ground, so they don't count for a capacitor.
     body = MultiPoint([(p["x"], p["y"]) for p in d.pads if p["ref"] == chip]).envelope
-    near = [(x, y) for x, y, _ in d.board.holes if body.distance(Point(x, y)) <= 3 * max(lim["max_mm"], lim["via_mm"]) and not body.contains(Point(x, y))]
+    near = [(x, y) for x, y, _ in d.board.holes if body.distance(Point(x, y)) <= 3 * max(lim["max_mm"], lim["via_mm"]) and not body.covers(Point(x, y))]
     holes = {net: d.net_holes(net, near) for net in {d.ground, *(p["net"] for p in used.values())}}
 
     def plane(pad):
@@ -566,15 +583,28 @@ def decoupling(d: Design, chip: str, groups: list[tuple[str, ...]], lim: dict) -
         for name, pads in (("no_ground_via", grounds), ("no_power_via", powers))}
 
 
+def joined_to_capacitor(d: Design, chip: str, group: tuple[str, ...]) -> bool:
+    """Whether copper on any layer joins one of these pins to a capacitor."""
+    def piece(pad):
+        return d.board.group_at(pad["x"], pad["y"], pad["side"])
+    pads = [pad for pin in group for pad in d.at.get((chip, pin), [])]
+    return any(piece(pad) in (None, *(piece(d.pad(ref, pad["net"])) for ref in d.caps(pad["net"]))) for pad in pads)
+
+
 def judge_decoupling(d: Design, chip: str, must: dict[tuple[str, ...], str], supply: list[tuple[str, ...]], lim: dict) -> tuple[str, str]:
     """The answer for any chip. must: the groups of pins that each need a capacitor, with their names. supply: the
     other supply pins, of which lim's pins must be close to a capacitor and direct_pins joined to it on their layer."""
     result = decoupling(d, chip, [*must, *supply], lim)
     pins = result["pins"]
-    worst = max(must, key=lambda g: pins[g][0])
-    found = f"furthest from its capacitor: {must[worst]}, {pins[worst][0]:.1f} mm; supply pins: " + ", ".join(f"{s:.1f}" for s in sorted(pins[g][0] for g in supply)) + " mm"
-    if pins[worst][0] > lim["max_mm"] or sum(pins[g][0] <= lim["max_mm"] for g in supply) < lim["pins"]:
+    worst = max(must, key=lambda g: pins[g][0], default=None)
+    found = (f"furthest from its capacitor: {must[worst]}, {pins[worst][0]:.1f} mm; " if must else "") + "supply pins: " + ", ".join(f"{s:.1f}" for s in sorted(pins[g][0] for g in supply)) + " mm"
+    if must and pins[worst][0] > lim["max_mm"] or sum(pins[g][0] <= lim["max_mm"] for g in supply) < lim["pins"]:
         return "no", found
+    nets = {d.of[chip].get(p, "") for g in supply for p in g} - {""}
+    if cut := [p for net in sorted(nets) for p in d.severed(net, [(chip, p) for g in supply for p in g])]:
+        return "no", f"{found}; the copper doesn't join {', '.join(cut)} to its supply"
+    if cut := [name for g, name in must.items() if not joined_to_capacitor(d, chip, g)]:
+        return "no", f"{found}; the copper doesn't join {', '.join(cut)} to a capacitor"
     short = []
     if loose := [name for g, name in must.items() if not pins[g][1]]:
         short.append(f"{', '.join(loose)} not joined to a capacitor on the chip's layer")
@@ -700,6 +730,10 @@ def hfxo_layout(d, lim):
         quiet = unary_union([d.copper(d.ground, layer), *(d.copper(n, layer) for n in nets)])
         if any(p.intersects(body) and not p.intersects(quiet) for p in d.board.copper[layer]):
             faults.append(f"another signal crosses it on {layer}")
+    # Both sides need the same stray capacitance, and that goes with the length of track, branches included.
+    lengths = [unary_union([LineString([t[1:3], t[3:5]]) for t in tracks_of(d, [n])]).length for n in nets]
+    if all(lengths) and abs(lengths[0] - lengths[1]) > lim["match_mm"]:
+        faults.append(f"its tracks are {lengths[0]:.1f} and {lengths[1]:.1f} mm long")
     found = f"{ref} is {far:.1f} mm from the pins" + "".join(f"; {f}" for f in faults)
     if far <= lim["yes_mm"] and not faults:
         return "yes", found
@@ -846,10 +880,10 @@ def rf_clear_below(d, _):
             seen.append(f"unbroken ground on {layer}")
     if not solid:
         return "no", "no layer has unbroken ground under the whole path"
-    groups = {g for _, _, g in crossings}
-    if any(before for _, before, _ in crossings) or len(groups) > 1:
-        return "no", f"{len(groups)} other nets cross under it, on {', '.join(sorted({c[0] for c in crossings}))}"
-    return "partial" if groups else "yes", f"{seen[0]}, {len(groups)} other nets cross"
+    between = {g: layer for layer, before, g in crossings if before}
+    if between:
+        return "no", f"{len(between)} other nets cross between the line and its ground, on {', '.join(sorted(set(between.values())))}"
+    return "yes", f"{seen[0]}, and nothing crosses above it"
 
 
 def parts_of(shape) -> list:

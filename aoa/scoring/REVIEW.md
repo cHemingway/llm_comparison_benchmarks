@@ -106,6 +106,9 @@ measurements are for the RP2350. The rules hold every number a reviewer needs, s
 - Sizes from Nordic's layout were first scaled from a small picture, then measured on its drawings in the audit. The limits held up.
 - The guidelines ask for ground under the whole RF path and also for clear inner layers there. Nordic's layout does both,
   with ground on the bottom layer. `rf_clear_below` accepts that, or ground on a nearer layer.
+- Nordic, Espressif and Microchip advise against any routing under an RF line, on any layer. `rf_clear_below` allows tracks beyond
+  unbroken ground, because 35 um of copper is over 25 skin depths thick at 2.4 GHz.
+- We found no maker's figure for how closely a crystal's two tracks should match. The 1 mm in `hfxo_layout` is ours, and is about 0.1 pF.
 - Espressif's 15 mm antenna clearance is about the housing, not the board. `wifi_antenna` uses the module's own keep-out area.
 - Sizes from Nordic's layout were scaled from a small published picture, so they are rough. The full layout files weren't used.
 - Left out because reviewers would struggle to agree or a design file can't show it: star-shaped supply routing, harmonic levels, and
