@@ -99,7 +99,8 @@ def test_the_general_checks_work_on_an_rp2350():
     assert d.chip_name == "RP2354"
     assert crystal.fast(d, {"overload": 3}, "XIN", "XOUT", 12)[0] == "left"  # only the datasheet's figures are left to read
     assert crystal.fast(d, {"overload": 3}, "XIN", "XOUT", 32)[0] == "no"
-    assert crystal.load(d, {"yes_pf": 2, "partial_pf": 5}, "XIN", "XOUT")[0] == "yes"
+    answer, found = crystal.load(d, {"yes_pf": 2, "partial_pf": 5}, "XIN", "XOUT")
+    assert answer == "yes" and "expected (yes within 2 pF, partial within 5 pF)" in found and "With 4 pF assumed for the pin and track on each side" in found
     assert crystal.layout(d, {"yes_mm": 5, "partial_mm": 10, "match_mm": 1}, "XIN", "XOUT")[0] == "yes"
     assert usb.data(d, {"max_ohm": 33})[0] == "yes"
     assert usb.data(rp2354(**{"51": "USB_P", "52": "USB_N"}), {"max_ohm": 33})[0] == "no"

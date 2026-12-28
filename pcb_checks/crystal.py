@@ -67,8 +67,12 @@ def load(d: Design, lim: dict, a: str, b: str) -> tuple[str, str]:
     made_for = rated(d, ref) if ref else None
     if not made_for:
         return LEFT, f"two of {values[0]:g} pF: compare with the crystal's load capacitance"
-    away = abs(values[0] - (2 * made_for - lim.get("stray_pf", 4)))
-    return ("yes" if away <= lim["yes_pf"] else "partial" if away <= lim["partial_pf"] else "no"), f"{values[0]:g} pF each for a {made_for:g} pF crystal, {away:.1f} pF out"
+    stray = lim.get("stray_pf", 4)
+    expected = 2 * made_for - stray
+    away = abs(values[0] - expected)
+    found = (f"{values[0]:g} pF each, where {expected:g} pF is expected (yes within {lim['yes_pf']:g} pF, partial within {lim['partial_pf']:g} pF). "
+             f"With {stray:g} pF assumed for the pin and track on each side, the load is {(values[0] + stray) / 2:g} pF and the crystal needs {made_for:g} pF")
+    return "yes" if away <= lim["yes_pf"] else "partial" if away <= lim["partial_pf"] else "no", found
 
 
 def layout(d: Design, lim: dict, a: str, b: str) -> tuple[str, str]:
