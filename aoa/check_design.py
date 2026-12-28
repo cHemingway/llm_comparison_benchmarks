@@ -1140,9 +1140,11 @@ def usb_protection(d, lim):
     return "partial" if faults else "yes", f"{', '.join(sorted(guards))}, {far:.1f} mm away, {bulk * 1e6:g} uF on 5 V" + "".join(f"; {f}" for f in faults)
 
 
-def usb_pair(d: Design, reach: float = 1.0) -> dict | None:
-    """Where D+ and D- run side by side, no more than reach apart, and the impedance there, sampled each 0.25 mm."""
+def usb_pair(d: Design, neck: float = 0.0, reach: float = 1.0) -> dict | None:
+    """Where D+ and D- run side by side, no more than reach apart, and the impedance there, sampled each 0.25 mm.
+    What is within neck mm of a pad on these nets is left out."""
     plus, minus = ([m for n in connector_nets(d, *c) - {""} for m in line_to_usb(d, n, 33)] for c in (("A6", "B6"), ("A7", "B7")))
+    pads = [(p["x"], p["y"]) for n in (*plus, *minus) for p in d.on[n]]
     total = beside = bare = 0.0
     ohms = []
     for layer, x1, y1, x2, y2, width in tracks_of(d, plus):
@@ -1155,6 +1157,8 @@ def usb_pair(d: Design, reach: float = 1.0) -> dict | None:
         count = max(1, round(length / 0.25))
         for i in range(count):
             x, y = x1 + ux * (i + 0.5) * length / count, y1 + uy * (i + 0.5) * length / count
+            if any(math.dist((x, y), p) < neck for p in pads):
+                continue
             total += length / count
 
             def hits(sign, copper, far):
@@ -1191,12 +1195,12 @@ def usb_routing(d, lim):
         nets = {m for n in connector_nets(d, *contacts) - {""} for m in line_to_usb(d, n, 33)}
         lengths.append(sum(math.dist((x1, y1), (x2, y2)) for layer, x1, y1, x2, y2, _ in d.board.tracks
                            if any(d.copper(n, layer).intersects(Point((x1 + x2) / 2, (y1 + y2) / 2)) for n in nets)))
-    pair = usb_pair(d)
+    pair = usb_pair(d, lim["neck_mm"]) or usb_pair(d)  # a very short route may be all ends
     straight = d.nearest([p for p in d.pads if p["ref"] == d.usb], [p for p in d.pads if p["ref"] == host])
     found = f"{lengths[0]:.0f} mm of D+ and {lengths[1]:.0f} mm of D- track in all, branches included"
     if pair:
         inside = sum(w for z, w in pair["ohms"] if lim["min_ohm"] <= z <= lim["max_ohm"]) / pair["beside"]
-        found += (f"; side by side for {pair['beside'] / pair['mm']:.0%} of D+, at {pair['middle']:.0f} ohm (middle value, by field solution with solder mask and side ground)"
+        found += (f"; away from its pads, D+ is {pair['mm']:.0f} mm long and beside D- for {pair['beside'] / pair['mm']:.0%} of that, at {pair['middle']:.0f} ohm (middle value, by field solution with solder mask and side ground)"
                   f", {inside:.0%} of it within {lim['min_ohm']} to {lim['max_ohm']} ohm, with {pair['bare']:.1f} mm of that over no ground")
     return ("no", f"{found}; the connector is {straight:.0f} mm away") if straight > lim["max_mm"] else (LEFT, f"{found}: judge its length matching, spacing, vias and ground")
 

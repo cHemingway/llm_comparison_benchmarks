@@ -220,3 +220,14 @@ def test_usb_pair_is_measured_from_the_tracks():
     spec.lines = [(*line[:5], 0.12, line[6]) if line[0].startswith("USB") else line for line in spec.lines]
     assert check_design.usb_pair(spec.design())["middle"] > 105
     assert check_design.usb_pair(review_board.good().design()) is None
+
+
+def test_ends_of_the_usb_pair_are_left_out():
+    spec = review_board.good()
+    # 2 mm apart at the connector, then side by side.
+    spec.parts["J1"][2]["A7"][1:] = [-6.0, -15]
+    spec.lines += [("USB_P", -8, -15, -8, -25, 0.2, "top"), ("USB_N", -6, -15, -6, -16.5, 0.2, "top"), ("USB_N", -6, -16.5, -7.65, -16.5, 0.2, "top"),
+                   ("USB_N", -7.65, -16.5, -7.65, -25, 0.2, "top")]
+    whole, middle = (check_design.usb_pair(spec.design(), neck) for neck in (0, 2))
+    assert whole["beside"] / whole["mm"] < 0.9
+    assert middle["beside"] == pytest.approx(middle["mm"]) and middle["mm"] == pytest.approx(8, abs=0.5)
