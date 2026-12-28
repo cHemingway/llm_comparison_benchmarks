@@ -164,7 +164,7 @@ docker build -t bench-mains-psu:local mains_psu/image
 Make the task, and check the setup without a model. This should score 0:
 
 ```
-python make_variants.py mains_psu/supply mains_psu/tools.csv --force
+uv run make_variants.py mains_psu/supply mains_psu/tools.csv --force
 harbor run -c mains_psu/bench.yaml -a nop
 ```
 
@@ -190,6 +190,6 @@ reviewers' files and asks nobody. The reviewers aren't told which model made a d
 
 ## Still to do
 
-1. Build the image and do the run without a model.
+1. Run it with a model. The image builds, and the run without a model works and scores 0 (2026-12-28).
 2. Run the reviewers on a sound design, to see whether they pass it.
 3. Check the cost marks against a design with every part priced.
