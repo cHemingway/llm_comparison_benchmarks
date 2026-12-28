@@ -2,7 +2,7 @@
 
 Each model designs a small non-isolated supply: 230 V AC in, +5 V at 50 mA out, with 0 V on the mains neutral. The brief is
 [supply/instruction.md](supply/instruction.md). No model has run it. The scoring scripts are written and were tried on one
-of TI's boards, but no reviewer has been asked yet and the brief, marks and limits are still a proposal.
+of TI's boards, but the brief, marks and limits are still a proposal.
 
 **The finished supplies are live and have no isolation.** Nothing here has been built or tested. Passing this benchmark doesn't make a design safe
 to build.
@@ -103,12 +103,13 @@ Somebody has to enter each design's datasheet values in a losses.json, described
 ## Trying it on TI's board
 
 [convert_tida.py](fixtures/convert_tida.py) makes this benchmark's files from TI's Gerbers, which have to be downloaded from TI. TI's half-wave converter
-measures 60.9 x 25.0 x 23.6 mm, or 35.9 cm³, so it gets no marks for size. Its terminal blocks and 14 mm varistor account for much of that.
+measures 56.9 x 25.2 x 23.6 mm, or 33.9 cm³, so it gets no marks for size. Its terminal blocks and 14 mm varistor account for much of that.
 It draws 31 mW with no load by the model and is 38% and 43% efficient at 20 and 50 mA, which earns 0.55 for efficiency. The bare board and assembly
 come to $2.16 each if every part is an extended one. Its parts aren't priced.
 
 [plant_faults.py](fixtures/plant_faults.py) then changes one thing at a time. The script caught all nine faults that copper, bodies or the output's declared
-voltage show, and raised no false alarm on three harmless changes. Four faults are left to reviewers, and they haven't been tried on them:
+voltage show, and raised no false alarm on three harmless changes. Four faults are left to reviewers. They
+have been tried on the last two:
 
 - a part with no row in bodies.csv, which is listed and holds back the score
 - a wrong voltage in voltages.csv
@@ -130,6 +131,26 @@ damp out.
 A capacitor's sleeve isn't insulation ([Chemi-Con](https://www.chemi-con.co.jp/products/relatedfiles/capacitor/catalog/al-precaution-e.pdf)), so a can bent over
 another part counts as bare metal.
 
+### What the reviewers said
+
+Claude Sonnet 5.6 and GPT-6.3 Astra each reviewed the board once, on 2026-12-28. The run took under 6 minutes. The result is **FAILS SAFETY** and **DOESN'T MEET THE BRIEF**.
+
+| | Both say no, so it fails | They disagree, so a person settles it |
+| --- | --- | --- |
+| Safety | surge_clamp, surge_survival, voltage_ratings | single_faults (partial, no) |
+| Function | output_voltage, emissions | output_polarity (yes, no), converter_circuit (yes, no) |
+
+- **Both found both of TI's faults**, the 600 V rectifier and the 230 V varistor.
+- **They found more:** a negative surge puts about 950 V across the rectifier, and there is no filter for conducted emissions. The 3.3 V output is a fail because
+  this brief asks for 5 V.
+- **They found wrong sizes in the converted board's bodies.csv**, for the terminal blocks and inductor among others. Those are corrected now, which took the size from
+  35.9 to 33.9 cm³.
+- **They gave the same answer to 83% of the safety items and 75% of the function items.** Two rules were unclear, and have been reworded since: a 0 ohm link counts as copper, and
+  voltage ratings are left out of converter_circuit. The review hasn't been repeated.
+- **Claude often relied on search summaries** instead of datasheets, and said so. Codex mostly linked the page.
+
+This is one run on one board, so it doesn't show how often they miss a fault or fail a sound design.
+
 ## Scoring a design
 
 ```
@@ -146,6 +167,6 @@ total_supply.py lists what is still needed, and gives no score until it has ever
 ## Still to do
 
 1. Agree the brief, marks and limits.
-2. Run the reviewers on TI's converter, to see whether they find its rectifier and varistor.
+2. Run the reviewers on a sound design, to see whether they pass it.
 3. Check the cost marks against a design with every part priced.
 4. Harbor task, image and config.
