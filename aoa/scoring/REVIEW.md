@@ -5,7 +5,7 @@ The review is 40% of a board's total. Two checklists each make half of it, so 20
 | Checklist | Covers | Items | Weight | Script settles | Script, then reviewers | Reviewers only |
 | --- | --- | --- | --- | --- | --- | --- |
 | [checklist-nrf5340.json](checklist-nrf5340.json) | supply, clocks, matching network, USB, ground, debug and antenna control of the nRF5340 | 22 | 48 | 17 | 5 | 0 |
-| [checklist-system.json](checklist-system.json) | ESP32-C3, power, USB-C, antenna switches, VNA connection | 19 | 42 | 10 | 4 | 5 |
+| [checklist-system.json](checklist-system.json) | ESP32-C3, power, USB-C, antenna switches, VNA connection | 20 | 45 | 10 | 5 | 5 |
 
 The antennas' performance and the board's cost are scored elsewhere, so no item covers them.
 
@@ -109,6 +109,9 @@ datasheets where LCSC has them. `circuitgen/review_design.py` is for the RP2350 
 - Nordic, Espressif and Microchip advise against any routing under an RF line, on any layer. `rf_clear_below` allows tracks beyond
   unbroken ground, because 35 um of copper is over 25 skin depths thick at 2.4 GHz.
 - We found no maker's figure for how closely a crystal's two tracks should match. The 1 mm in `hfxo_layout` is ours, and is about 0.1 pF.
+- Insight SiP calls it vital that antennas not in use are loaded with 50 ohm, so that they don't disturb the one that is. `unused_antennas` asks for
+  that. Silicon Labs' AN1195 and TI's TIDA029A say nothing about it. The angle score assumes perfect 50 ohm switches, so only this item
+  marks down a switch that leaves them open or shorted.
 - Espressif's 15 mm antenna clearance is about the housing, not the board. `wifi_antenna` uses the module's own keep-out area.
 - Sizes from Nordic's layout were scaled from a small published picture, so they are rough. The full layout files weren't used.
 - Left out because reviewers would struggle to agree or a design file can't show it: star-shaped supply routing, harmonic levels, and
@@ -119,6 +122,6 @@ datasheets where LCSC has them. `circuitgen/review_design.py` is for the RP2350 
 - Have reviewers answer the items that the script leaves, on a good board and on faulty copies.
 - Rewrite any item on which reviewers disagree. In the first review, of the nRF52833 board, Claude and Codex agreed on 7 of 11 items. Two rules
   have been cleared up since, and the review hasn't been repeated.
-- The pilot boards were scored before `switch_speed` accepted typical times and `usb_routing` took solder mask into account. Their scores
-  stay as they are.
+- The pilot boards were scored before `unused_antennas` was added, and before `switch_speed` accepted typical times and
+  `usb_routing` took solder mask into account. Their scores stay as they are.
 - Then freeze the files. Changing them afterwards makes scores differ.

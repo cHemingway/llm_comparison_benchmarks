@@ -58,7 +58,15 @@ def test_sound_variants_are_not_marked_down(name, good):
 
 def test_every_scripted_check_has_a_fault_that_fails_it():
     caught = {k for _, expected in review_board.FAULTS.values() for k, v in expected.items() if v in ("no", "partial")}
-    assert set(check_design.CHECKS) - caught == {"vregh_load", "usb_routing"}
+    assert set(check_design.CHECKS) - caught == {"vregh_load", "usb_routing", "unused_antennas"}
+
+
+def test_antennas_are_traced_to_their_switches_for_the_reviewers():
+    spec = review_board.good()
+    spec.add("U4", "SPDT", {"1": ("COMMON", 40, 40)})
+    spec.roles["switches"].append("U4")
+    left = check_design.answer(spec.design(), LISTS)["system"]["left"]["unused_antennas"]
+    assert "has A1, A2, A3, A4 and is joined to U4; U4" in left and "has no antennas and is joined to U3" in left
 
 
 def test_values():
