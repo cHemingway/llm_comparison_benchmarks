@@ -60,15 +60,17 @@ def digest(steps: list[dict]) -> str:
 
 
 def ask_claude_code(model: str, system: str, user: str, folder: Path | None = None,
-                    timeout: int = 600) -> tuple[str, float | None]:
+                    timeout: int = 600, web: bool = False) -> tuple[str, float | None]:
     """Ask through the claude CLI. The cost it reports is at API prices, not a charge.
 
     What it reads is untrusted, so it gets no MCP servers or settings, and no tools except, when a
-    folder is given, reading files in that folder.
+    folder is given, reading files in that folder. With web, it can also look things up.
     """
-    tools = "Read,Glob,Grep" if folder else ""
+    tools = ",".join((["Read,Glob,Grep"] if folder else []) + (["WebSearch,WebFetch"] if web else []))
     command = ["claude", "-p", "--model", model, "--output-format", "json", "--tools", tools, "--strict-mcp-config",
                "--setting-sources", "", "--no-session-persistence", "--system-prompt", system]
+    if web:
+        command += ["--allowedTools", "WebSearch,WebFetch"]
     # Drop what would bill an API key instead, or mark this as running inside another session.
     dropped = ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_BASE_URL", "CLAUDECODE", "CLAUDE_CODE_ENTRYPOINT")
     env = {k: v for k, v in os.environ.items() if k not in dropped}

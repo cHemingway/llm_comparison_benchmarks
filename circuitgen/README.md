@@ -40,6 +40,9 @@ board's schematic, layout and transcript. The results are in their own repo, [ci
   - The rules for layout say what earns a yes, a partial and a no. A person set them after looking at the first six
     boards, so they weren't fixed in advance. The reviewer gets track lengths, via counts and capacitor
     distances measured from the Gerbers.
+  - A script answers four guide items: decoupling placement, crystal circuit, crystal layout and USB resistors. It uses the same checks in
+    `pcb_checks` as the AoA benchmark, with this benchmark's limits from `checklist-guide.json`. It also fails USB routing when the socket is
+    over 50 mm away. `review_design.py jobs/<name> --rescore` puts its answers into finished reviews without calling a model.
 - **Parts cost and board size:** shown beside the scores but not part of them. The cost is an estimate for one
   board from `prices.json`, mostly LCSC prices, and hints at how complex the design is.
 - **Stages:** time, tokens and cost for schematic and research, PCB, and other work. Claude Sonnet 5.6
@@ -55,11 +58,11 @@ each multimeter signal through the shift registers and isolators to the MCU. It 
 uv run circuitgen/electrical_checks.py jobs/<name>
 ```
 
-- **A fatal fault caps its review at 50%,** as in the AoA benchmark (`aoa/REVIEW.md`). Faults in the whole board, such as a bridged isolation
-  barrier, cap both reviews. Unlike there, this script decides, not the reviewers.
+- **A fatal fault caps its review at 50%.** In the AoA benchmark it fails the board instead (`aoa/scoring/REVIEW.md`). Faults in the whole board, such as a bridged isolation
+  barrier, cap both reviews. The script alone decides what is fatal, and the reviewers have no say.
 - **Fatal means that the board, built from its files, can't be expected to work reliably.** Marginal faults are left to the reviews.
 - **Limits, set so that ordinary good designs pass:**
-  - Fewer than 4 capacitors of 10 nF or more within 10 mm of the MCU's supply pins. Raspberry Pi's guide has 11, and the saved boards
+  - Fewer than 4 capacitors within 10 mm of the MCU's supply pins. Raspberry Pi's guide has 11, and the saved boards
     have 8 to 15.
   - A crystal marked other than 12 MHz, which the chip's USB loader assumes, or one loaded with over 3 times the capacitance it is made for.
   - Meter inputs that need more than 2.4 V for a high, the least that the meter promises. That rules out plain CMOS on a 5 V supply.
@@ -67,11 +70,12 @@ uv run circuitgen/electrical_checks.py jobs/<name>
 - **Our choices, to challenge first:** the 2.4 V rule, since the interface checklist calls that fault "partial"; any lost digit or
   polarity bit is fatal, a lost status output isn't, and up to two undriven command pins aren't. Copper pieces closer than 0.05 mm
   count as impossible to make.
-- **Parts it has no pinout for** are listed as not checked and never cap a score, so look at those by hand. The pinouts are in tables
-  at the top of the script. `PINOUTS.md` lists the source each one was checked against.
-- It writes `electrical.json` beside each result. The report doesn't show it yet.
+- **Parts it has no pinout for** are listed as not checked and never cap a score, so look at those by hand. The pinouts are in
+  `known_parts.py`, which covers the published boards and won't grow. `PINOUTS.md` lists the source each one was checked against.
+- It writes `electrical.json` beside each result. Run `summarise.py` afterwards: the report's scores, graphs and averages then use the
+  capped scores, and it lists the fatal faults. `summary.csv` also has the scores before the cap (`guide_uncapped`, `interface_uncapped`).
 
-`break_boards.py` tests it: 43 faults, 6 harmless changes and 3 marginal designs on copies of two saved boards. Run it after changing either set of checks:
+`break_boards.py` tests it: 43 faults, 8 harmless changes and 3 marginal designs on copies of two saved boards. Run it after changing either set of checks:
 
 ```powershell
 uv run circuitgen/break_boards.py <circuitgen_benchmarks folder> <work folder>

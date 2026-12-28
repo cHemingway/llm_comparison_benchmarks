@@ -1,0 +1,108 @@
+"""The price of made-up boards, worked out by hand from fabrication.json, with the AoA benchmark's marks.
+
+    uv run --with shapely --with gerbonara --with pytest pytest tests/test_aoa_cost.py
+"""
+
+import csv
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).parents[1]
+sys.path[:0] = [str(ROOT), str(ROOT / "aoa/fixtures")]
+import make_boards  # noqa: E402
+
+from pcb_checks import cost as costing  # noqa: E402
+
+PRICES = {"C1": {"mpn": "chip", "breaks": [[1, 6.0], [10, 5.0]], "library": "extended"},
+          "C2": {"mpn": "resistor", "breaks": [[1, 0.01]], "library": "basic"}}
+
+
+def price(output: Path, prices: dict) -> dict:
+    return costing.price(output, prices, 5, (25.0, 40.0))
+
+
+def board(folder: Path, pads: list[tuple], bom: list[tuple], drill: float = 0.3) -> Path:
+    make_boards.make(folder, drill=drill)
+    with (folder / "netlist.csv").open("w", newline="") as f:
+        csv.writer(f).writerows([("ref", "pin", "net", "x_mm", "y_mm", "side"),
+                                 *((ref, pin, "N", 0, 0, side) for ref, pin, side in pads)])
+    with (folder / "bom.csv").open("w", newline="") as f:
+        csv.writer(f).writerows([("ref", "value", "mpn", "lcsc", "footprint"),
+                                 *((ref, "", "", code, "") for ref, code in bom)])
+    return folder
+
+
+SIMPLE = [("U1", 1, "bottom"), ("U1", 2, "bottom"), ("R1", 1, "bottom"), ("R1", 2, "bottom")]
+BOM = [("U1", "C1"), ("R1", "C2")]
+
+
+def test_simple_board(tmp_path):
+    result = price(board(tmp_path, SIMPLE, BOM), PRICES)
+    # 160 x 160 mm, 4 layers: 40.80. Assembly: 8.18 + 1.53 + one extended part 3.07 + 20 joints 0.032 + 8.20 + 0.45.
+    assert result["bare_board_usd"] == pytest.approx(40.80 / 5, abs=0.01)
+    assert result["assembly_usd"] == pytest.approx(21.462 / 5, abs=0.01)
+    assert result["parts_usd"] == 6.01  # 5 of each, so not the price for 10
+    assert result["marks"] == 1.0 and result["assembly_type"] == "economic"
+
+
+def test_small_vias_cost_more(tmp_path):
+    plain = price(board(tmp_path / "a", SIMPLE, BOM), PRICES)["unit_usd"]
+    small = price(board(tmp_path / "b", SIMPLE, BOM, drill=0.2), PRICES)["unit_usd"]
+    assert small - plain == pytest.approx(41.90 / 5, abs=0.02)
+
+
+def test_both_sides_need_standard_assembly(tmp_path):
+    result = price(board(tmp_path, [*SIMPLE, ("R2", 1, "top"), ("R2", 2, "top")], [*BOM, ("R2", "C2")]), PRICES)
+    assert result["assembly_type"] == "standard" and result["unit_usd"] > 30
+
+
+def test_through_hole_parts_are_soldered_by_hand(tmp_path):
+    result = price(board(tmp_path, [*SIMPLE, ("J1", 1, "through"), ("J1", 2, "through")], [*BOM, ("J1", "C2")]),
+                        PRICES)
+    assert result["assembly_for_5"]["hand soldering"] == pytest.approx(3.58 + 10 * 0.0164, abs=0.01)
+
+
+def test_part_without_a_price_gives_no_marks(tmp_path):
+    result = price(board(tmp_path, SIMPLE, [("U1", "C9"), ("R1", "C2")]), PRICES)
+    assert result["marks"] is None and "C9" in result["missing"][0]
+
+
+def test_the_benchmark_chooses_how_many_are_made(tmp_path):
+    with pytest.raises(SystemExit, match="no quotes for 7 boards, only for 5"):  # and not 0 marks for the board
+        costing.price_trial(tmp_path, board(tmp_path, SIMPLE, BOM), PRICES, tmp_path / "prices.json", 7, (25.0, 40.0))
+
+
+def test_look_up_keeps_what_it_finds(tmp_path, monkeypatch):
+    def fetch(url):
+        if "lcsc.com" in url:
+            return {"result": {"productModel": "X", "productPriceList": [{"ladder": 1, "usdPrice": 0.5}]}}
+        return {"components": [{"lcsc": 77, "is_basic": False, "is_preferred": True}]}
+    monkeypatch.setattr(costing, "fetch", fetch)
+    prices = {}
+    costing.update_prices({"C77", ""}, prices, tmp_path / "prices.json")
+    saved = json.loads((tmp_path / "prices.json").read_text())
+    assert saved["C77"]["breaks"] == [[1, 0.5]] and saved["C77"]["library"] == "basic"
+
+
+def test_part_not_known_to_be_basic_gives_no_marks(tmp_path):
+    prices = {**PRICES, "C2": {k: v for k, v in PRICES["C2"].items() if k != "library"}}
+    result = price(board(tmp_path, SIMPLE, BOM), prices)
+    assert result["marks"] is None and result["library_unknown"] == ["C2"]
+
+
+def test_failed_lookup_is_tried_again(tmp_path, monkeypatch):
+    calls = []
+
+    def library(code):
+        calls.append(code)
+        if len(calls) < 3:
+            raise OSError("HTTP Error 500")
+        return "basic"
+    monkeypatch.setattr(costing, "library", library)
+    monkeypatch.setattr(costing.time, "sleep", lambda seconds: None)
+    prices = {"C77": {"breaks": [[1, 0.5]]}}
+    costing.update_prices({"C77"}, prices, tmp_path / "prices.json")
+    assert prices["C77"]["library"] == "basic"

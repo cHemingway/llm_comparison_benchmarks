@@ -190,6 +190,8 @@ def main() -> None:
     for name in SCRIPTS:
         shutil.copy2(ROOT / name, out)
     if support:
+        shutil.copytree(ROOT / "pcb_checks", out / "pcb_checks", ignore=SKIP)  # the scripts below import it
+        shutil.copytree(ROOT / "tests" / "boards", out / "tests" / "boards", ignore=SKIP)  # and this, to test the checks
         # Everything beside the config except the config, the template and its CSV.
         for path in support.iterdir():
             target = out / path.relative_to(ROOT)
@@ -206,7 +208,7 @@ def main() -> None:
     commands = [f"docker build -t {tag} {folder}" for tag, folder in images]
     commands.append(f"harbor run -c {args.config.name}")
     # The benchmark's own scripts that work on a finished job.
-    for name, options in (("review_design.py", " --runs 3"), ("board_facts.py", "")):
+    for name, options in (("review_design.py", " --runs 3"), ("electrical_checks.py", ""), ("board_facts.py", ""), ("scoring/score_job.py", "")):
         if support and (support / name).is_file():
             commands.append(f"uv run {(support / name).relative_to(ROOT).as_posix()} jobs/<name>{options}")
     names = f" --stage-names {(support / 'stages.json').relative_to(ROOT).as_posix()}" if support and (support / "stages.json").is_file() else ""

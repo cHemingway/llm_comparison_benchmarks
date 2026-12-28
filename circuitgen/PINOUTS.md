@@ -1,7 +1,7 @@
-# Pinout sources for electrical_checks.py
+# Pinout sources for `known_parts.py`
 
 Checked on 2026-12-27 by Claude against text extracted from each source, without viewing the package drawings.
-Every pin number and output voltage in the script's tables matched for the parts below, which include every chip it follows on the
+Every pin number and output voltage in the tables that `electrical_checks.py` uses matched for the parts below, which include every chip it follows on the
 eight saved boards.
 
 | Part | Source |

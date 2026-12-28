@@ -72,9 +72,7 @@ scripts below read `app/output`. Some of the agent's sources in `app/design` may
 `/tmp` has the same cause and only loses scratch files. The warning "archive may be incomplete: tar: .: file changed as we read
 it" is harmless: Harbor writes its archive into `/tmp` while packing it.
 
-Score from a checkout that has both this plan's `report.py`, for the mean and spread, and the `dev` branch's scoring. `dev` has what the
-published scores now use: the current review rules, and a `summarise.py` and `report.py` that apply the caps from `electrical_checks.py`.
-Without them the report ignores those caps. `electrical_checks.py` is free and calls no model.
+Score. `electrical_checks.py` is free and calls no model, and the report applies its caps:
 
 ```powershell
 uv run circuitgen/review_design.py jobs/circuitgen-3x --runs 3

@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-27",
+  "currency": "USD, without coupons, shipping or tax",
+  "source": "Bare board: cart.jlcpcb.com quotes, by the number of boards, FR-4, 1.6 mm, green, HASL. Assembly: jlcpcb.com/help/article/pcb-assembly-price",
+  "bare": {
+    "5": {
+      "layers": {
+        "2": {"fixed": 4.00, "quotes": [[1280, 12.40]]},
+        "4": {"fixed": 25.00, "quotes": [[845, 10.50], [1280, 15.80]], "up_to_100x100": 8.00},
+        "6": {"fixed": 52.60, "quotes": [[1280, 16.60]], "note": "33.00 engineering and 19.60 for ENIG, which is the only finish quoted"}
+      },
+      "small_holes": [
+        {"below_mm": 0.245, "adds": 41.90, "note": "0.2 mm: 19.72 for the holes, 18.24 for Kelvin test, 3.94 for TG155. Also used for anything smaller, which costs more"},
+        {"below_mm": 0.295, "adds": 40.84, "note": "0.25 mm: 18.66, 18.24 and 3.94"}
+      ]
+    }
+  },
+  "economic": {"setup": 8.18, "stencil": 1.53, "extended_part": 3.07, "basic_part": 0.0},
+  "standard": {"setup": 51.12, "stencil": 16.42, "extended_part": 1.53, "basic_part": 1.53,
+               "other": 26.78, "per_board": 0.48, "note": "Double-sided. Other: 4.93 stencil and 4.93 fixture storage, two rigid fixtures at 8.21 and 0.50 packing. Per board: a single-board surcharge"},
+  "both": {"smt_joint": 0.0016, "hand_joint": 0.0164, "hand_labour": 3.58, "xray_per_board": 1.64, "placement_check": 0.45}
+}

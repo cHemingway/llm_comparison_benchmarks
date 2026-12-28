@@ -12,6 +12,8 @@ Runs several coding agents on the same tasks in Docker sandboxes, using
 | `summarise.py` | Tables, trajectories and stage breakdown for a job (uses `report.py`, `transcripts.py`, `stages.py`) |
 | `export_benchmark.py` | Make a standalone folder of one benchmark to share, with or without results |
 | `circuitgen/` | Circuit design benchmark, with its own task template, config, image, scoring scripts and [README](circuitgen/README.md) |
+| `aoa/` | Bluetooth angle-of-arrival receiver benchmark, in preparation: task, images and a scorer that simulates the antennas. See its [README](aoa/README.md) |
+| `pcb_checks/` | Checks of a finished PCB for any circuit benchmark: decoupling, crystals, USB, RF lines, some chips, cost, and reviews by two models. What is in it is listed in `pcb_checks/__init__.py` |
 | `tests/` | Test of the stage breakdown against hand-labelled sessions |
 | `solidcraft-image/` | Optional image with SolidCraft and PrusaSlicer, for CAD tasks |
 
@@ -258,6 +260,7 @@ harbor run -c bench.yaml -p variants/mytask
    go in `<benchmark>/`. The root is only for tools that any benchmark can use.
 2. **Root scripts don't depend on a benchmark.** They pick up files a benchmark leaves in a trial, if there are any:
    `verifier/checks.json`, `review-<kind>.json` (`title`, `source`, `model`, `score` and `runs`), `board-facts.json`,
+   `electrical.json` (`fatal`, `cap` and `not_checked`: a fatal fault caps its `review`, or every review if that is `both`),
    `source.json` for a run made elsewhere, and `notes.md` in the job for caveats. A job without them looks as it did before.
 3. **Don't change a task after running it.** Harbor hashes the task folder, `tests/` included, so an edit there stops a
    job from being resumed and makes old and new scores differ. Put new measurements in a separate script that reads finished jobs.

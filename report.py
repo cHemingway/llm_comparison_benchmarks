@@ -25,6 +25,12 @@ def reviews_in(rows: list[dict]) -> dict[str, str]:
     return {k: f"{k.replace('_', ' ').capitalize()} review" for k in sorted(kinds)}
 
 
+def was_capped(r: dict, kind: str) -> bool:
+    """Whether a fatal fault in electrical.json lowered this review's score."""
+    before = r.get(f"{kind}_uncapped")
+    return before is not None and r[f"{kind}_review"] < before
+
+
 # Formatting
 
 def cell(value) -> str:
@@ -142,6 +148,9 @@ def results(job: Path, rows: list[dict]) -> list[str]:
             return f"{sum(bool(c.get('passed')) for c in found.values())}/{len(found)}"
         return f"{r['reward']:.2f}" if isinstance(r["reward"], (int, float)) else cell(r["reward"])
 
+    def review(r: dict, kind: str) -> str:
+        return percent(r[f"{kind}_review"]) + (" ‡" if was_capped(r, kind) else "")
+
     def links(r: dict) -> str:
         files = {p.rsplit("/", 1)[-1].lower(): p for p in reversed((r["artifacts"] or "").split(";")) if p}
         found = [link(label, files[name]) for label, name in
@@ -149,7 +158,7 @@ def results(job: Path, rows: list[dict]) -> list[str]:
         found += [link("transcript", r["trajectory"])] if r["trajectory"] else []
         return ", ".join(found + ([f"[source]({r['source']['url']})"] if r["source"] else [])) or "-"
 
-    lines = [[cell(r["name"]) + (f", run {r['run']}" if r["of"] > 1 else "") + (" †" if r["source"] else ""), cell(r["tooling"]), *(percent(r[f"{k}_review"]) for k in reviews), score(r),
+    lines = [[cell(r["name"]) + (f", run {r['run']}" if r["of"] > 1 else "") + (" †" if r["source"] else ""), cell(r["tooling"]), *(review(r, k) for k in reviews), score(r),
               *([f"{money(r['bom_usd'])} ({money(r['bom_without_dsub_usd'])})" if r["bom_usd"] is not None else "-", board_size(r)] if priced else []),
               minutes(r["agent_s"]), money(r["cost_usd"]) + ("\\*" if r["trial"] in subscription and r["cost_usd"] else ""),
               *([cell(r["error"])] if failed else []), links(r)] for r in rows]
@@ -162,6 +171,9 @@ def results(job: Path, rows: list[dict]) -> list[str]:
         notes.append("\\* Ran on a subscription: this is what it would have cost at API prices.")
     for name, url, note in dict.fromkeys((s["name"], s["project"], s["note"]) for r in rows if (s := r["source"])):
         notes.append(f"† From [{name}]({url}), not run here. {note}")
+    if any(was_capped(r, k) for r in rows for k in reviews):
+        notes.append("‡ Capped, because the electrical checks found a fault that means the board can't work. The graphs and averages "
+                     "use the capped score.")
     if any(r["used"] for r in rows):
         notes.append("Tool versions are as reported by the agent.")
     return parts + [" ".join(notes)]
@@ -313,6 +325,29 @@ def check_section(job: Path, rows: list[dict]) -> list[str]:
     return ["## Automatic checks", body]
 
 
+def electrical_section(job: Path, rows: list[dict]) -> list[str]:
+    """The fatal faults in electrical.json, and what they did to the reviews."""
+    found = {r["trial"]: load(job / r["trial"] / "electrical.json") for r in rows}
+    if not any(found.values()):
+        return []
+
+    def effect(r: dict) -> str:
+        changed = [f"{k.replace('_', ' ')} {percent(r[f'{k}_uncapped'])} to {percent(r[f'{k}_review'])}" for k in reviews_in(rows) if was_capped(r, k)]
+        return cell(", ".join(changed))
+
+    lines = []
+    for r in rows:
+        if checks := found[r["trial"]]:
+            faults = "<br>".join(f"**{cell(f['check'])}:** {cell(f['detail'])}" for f in checks["fatal"]) or "none"
+            lines.append([cell(r["label"]), faults, effect(r), cell(", ".join(checks["not_checked"]))])
+        else:
+            lines.append([cell(r["label"]), "**not run**", "-", "-"])
+    cap = percent(next(c["cap"] for c in found.values() if c))
+    return ["## Electrical checks", "A script follows the copper to find faults that mean the board can't work. Each fatal fault caps the "
+            f"review it belongs to at {cap}. Parts not checked are ones the script has no pinout for, and they don't affect the score.",
+            table(["Trial", "Fatal faults", "Capped", "Parts not checked"], lines)]
+
+
 def agreed(runs: list[dict]) -> dict[str, dict]:
     """Each item's commonest answer over the reviews (the lower one if tied), with evidence from a review that gave it."""
     order, found = ["no", "partial", "yes", "n/a", "unclear"], {}
@@ -340,7 +375,9 @@ def review_section(job: Path, rows: list[dict], kind: str, title_of: str) -> lis
         return cell(item.replace("_", " "))
 
     answers = [agreed(review["runs"]) for _, review in reviewed]
-    lines = [["**score**", *(f"**{percent(review['score'])}**" for _, review in reviewed)]]
+    lines = [["**score**", *(f"**{percent(r[f'{kind}_review'])}**" for r, _ in reviewed)]]
+    if any(was_capped(r, kind) for r, _ in reviewed):
+        lines.append(["before the cap", *(percent(review["score"]) for _, review in reviewed)])
     repeated = any(len(review["runs"]) > 1 for _, review in reviewed)
     if repeated:
         lines.append(["each review", *(", ".join(percent(run["score"]) for run in review["runs"]) for _, review in reviewed)])
@@ -353,7 +390,7 @@ def review_section(job: Path, rows: list[dict], kind: str, title_of: str) -> lis
              + "Open the evidence below it for the reasons.",
              table(["Item", *(cell(r["label"]) for r, _ in reviewed)], lines)]
     for (r, _), items in zip(reviewed, answers):
-        body = table(["Item", "Answer", "Evidence"], [[title(i["id"]), i["answer"], cell(i["evidence"])] for i in items.values()])
+        body = table(["Item", "Answer", "Evidence"], [[title(i["id"]), i["answer"], cell(("By script: " if i.get("by") == "script" else "") + i["evidence"])] for i in items.values()])
         parts.append(details(f"Evidence: {cell(r['label'])}", body))
     return parts
 
@@ -438,7 +475,7 @@ def write(root: Path, job: Path, rows: list[dict], stage_rows: list[dict]) -> No
     parts += combination_section(rows)
     parts += ["## Scores", *results(job, rows)]
     parts += ["## Caveats", notes.read_text(encoding="utf-8").strip()] if notes.is_file() else []
-    parts += check_section(job, rows)
+    parts += check_section(job, rows) + electrical_section(job, rows)
     for kind, title in reviews_in(rows).items():
         parts += review_section(job, rows, kind, title)
     parts += parts_section(job, rows)
