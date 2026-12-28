@@ -10,7 +10,7 @@ import pytest
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from pcb_checks import crystal, decoupling, design, examples, files, layout, made_board, mcu, rp2350, scoring, usb, values  # noqa: E402
+from pcb_checks import crystal, decoupling, design, examples, files, layout, made_board, mcu, rf, rp2350, scoring, usb, values  # noqa: E402
 
 COPIES = sorted(ROOT.glob("*/*/tests/copper.py"))
 SCRIPTS = ["aoa/scoring/check_design.py", "aoa/scoring/cost.py", "aoa/scoring/review_design.py", "aoa/scoring/review_score.py", "aoa/scoring/score_job.py", "circuitgen/board_facts.py", "circuitgen/electrical_checks.py", "circuitgen/review_design.py"]
@@ -91,6 +91,20 @@ def test_the_general_checks_work_on_an_rp2350():
     assert mcu.debug_port(d, {})[0] == "yes"
     near = decoupling.decoupling(d, "U1", [(pin,) for pin in d.chip["vdd"]], {"max_mm": 3.5, "via_mm": 3})
     assert near["capacitors"] == ["C3"] and near["no_ground_via"] == ["C3"]
+
+
+def test_the_rf_checks_work_on_another_makers_radio():
+    s = made_board.Spec()
+    s.roles, s.chips = {"mcu": "U1"}, {"RADIO1": {"vdd": ("1",), "pins": {"RF_OUT": "2"}}}
+    s.add("U1", "RADIO1", {"1": ("3V3", 0, 3), "2": ("RF", 3, 0), "61": ("GND", 0, 0)})
+    s.two("C1", "1pF", "RF", "GND", 4, 0, 1.0)
+    s.two("L1", "3.9nH", "RF", "LINE", 5.5, 0, 1.0)
+    limits = {"c_min_pf": 0.8, "c_max_pf": 1.2, "l_min_nh": 3, "l_max_nh": 4, "last_max_pf": 1}
+    assert rf.matching(s.design(), "RF_OUT")["parts"] == ["C1", "L1", None]
+    assert rf.match(s.design(), limits, "RF_OUT")[0] == "partial"  # no place for the last capacitor
+    s.two("C2", "0.5pF", "LINE", "GND", 7, 0, 1.0)
+    assert rf.match(s.design(), limits, "RF_OUT")[0] == "yes"
+    assert rf.match(s.design(), limits | {"l_max_nh": 3.5}, "RF_OUT")[0] == "partial"
 
 
 def test_the_general_example_boards_need_no_benchmark():

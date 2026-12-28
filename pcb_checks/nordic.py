@@ -1,23 +1,20 @@
-"""Nordic's nRF52 and nRF53 radio chips: supplies, DC/DC converters and the antenna's matching network."""
+"""Nordic's nRF52 and nRF53 radio chips: supplies and DC/DC converters, with the general checks on their crystals and antenna pin."""
 
 import re
 
-from shapely.geometry import LineString, MultiPoint, Point
-from shapely.ops import unary_union
+from shapely.geometry import MultiPoint, Point
 
-from . import crystal, mcu, usb
+from . import crystal, mcu, rf, usb
 from .checklist import LEFT
 from .decoupling import judge_decoupling
 from .design import Design
-from .layout import nearest
-from .lines import judge_line, tracks_of
 from .parts import NRF_PINS
 
 # What the checks need to know about each chip. To cover another one, add Nordic's reference circuit here and its
 # pins to NRF_PINS in parts.py.
 #   dec: internal supply pins that share a net, and the capacitors that net needs
 #   dcdc: each DC/DC output, the net its inductor leads to and the inductance
-#   match: matching parts from ANT outwards, a C to ground or an L in series, with limits in pF or nH. None uses the checklist's.
+#   match: matching parts from ANT outwards, as rf.py describes. None uses the checklist's limits
 #   usb_needed: the brief asks for this chip's USB, so leaving it unused is a fault
 #   limits: replaces the checklist's numbers, which are for the nRF5340
 CHIPS = {
@@ -194,125 +191,6 @@ def usb_supply(d, lim):
     return "yes" if good else "partial", f"series resistor {ohms if ohms is not None else 'missing'} ohm, {total * 1e6:g} uF at the pin"
 
 
-def matching(d: Design) -> dict:
-    """The matching parts from ANT outwards (None where one is missing), and the nets from ANT to the RF line."""
-    kinds = [k for k, *_ in d.chip["match"] or [("C",), ("L",), ("C",)]]
-    parts, nets = [], [d.net("ANT")]
-    for i, kind in enumerate(kinds):
-        if kind == "C":  # the last place may be empty
-            parts.append(next((r for r, o in d.across(nets[-1], "C", fitted=i < len(kinds) - 1) if o == d.ground), None))
-            continue
-        coil, beyond = next(((r, o) for r, o in d.across(nets[-1], "L") if o not in (d.ground, *nets)), (None, None))
-        parts.append(coil)
-        if not coil:
-            return {"parts": parts + [None] * (len(kinds) - i - 1), "kinds": kinds, "nets": nets, "complete": False}
-        nets.append(beyond)
-    needed = parts if d.chip["match"] else parts[:-1]
-    return {"parts": parts, "kinds": kinds, "nets": nets, "complete": None not in needed}
-
-
-def rf_match(d, lim):
-    m = matching(d)
-    listed = ", ".join(r or f"{'capacitor' if k == 'C' else 'inductor'} missing" for r, k in zip(m["parts"], m["kinds"]))
-    if not m["complete"]:
-        return "no", f"from ANT: {listed}"
-    limits = d.chip["match"] or [("C", lim["c_min_pf"], lim["c_max_pf"]), ("L", lim["l_min_nh"], lim["l_max_nh"]), ("C", 0, lim["last_max_pf"])]
-    values = [(d.value(r) or 0) * (1e12 if k == "C" else 1e9) if r and d.fitted(r) else 0 for r, k in zip(m["parts"], m["kinds"])]
-    good = all(low - 1e-6 <= v <= high + 1e-6 for v, (_, low, high) in zip(values, limits))
-    return "yes" if good and None not in m["parts"] else "partial", f"from ANT: {listed}, with " + ", ".join(
-        f"{v:g} {'pF' if k == 'C' else 'nH'}" for v, k in zip(values, m["kinds"]))
-
-
-def rf_match_ground(d, lim):
-    name = d.chip["match_ground"]
-    if not name:
-        return "n/a", f"Nordic asks for no such pin on the {d.chip_name}"
-    first = matching(d)["parts"][0]
-    if not first:
-        return "no", "no first capacitor"
-    end, j31 = d.pad(first, d.ground), d.at[d.mcu, name]
-    here = Point(end["x"], end["y"])
-    piece = next((p for p in d.board.copper[end["side"]] if p.intersects(here)), None)
-    if not j31 or piece is None or not piece.intersects(Point(j31[0]["x"], j31[0]["y"])) or j31[0]["net"] != d.ground:
-        return "no", f"{first}'s ground doesn't join {name} on the chip's layer"
-    if not piece.intersects(mcu.die_box(d).buffer(-0.2)):
-        return "no", f"{name} doesn't join the die pad on the chip's layer"
-    rest = piece.difference(mcu.die_box(d).buffer(0.05)).difference(Point(j31[0]["x"], j31[0]["y"]).buffer(0.3))
-    local = next((p for p in getattr(rest, "geoms", [rest]) if p.intersects(here)), None)
-    if local is None:
-        return LEFT, f"the copper at {name} couldn't be separated"
-    vias = sum(local.intersects(Point(x, y)) for x, y, _ in d.board.holes)
-    return "partial" if vias or local.area > lim["local_mm2"] else "yes", f"{first} joins {name}; its local copper is {local.area:.1f} mm2 with {vias} vias"
-
-
-def rf_match_layout(d, lim):
-    m = matching(d)
-    if not m["complete"]:
-        return "no", "the matching network isn't complete"
-    chip = d.at[d.mcu, d.chip["pins"]["ANT"]]
-    pads, steps, at, last = [], [], chip, 0
-    for ref, kind in zip(m["parts"], m["kinds"]):
-        if ref:
-            near = d.pad(ref, m["nets"][last])
-            steps.append(nearest([near], at))
-            last += kind == "L"
-            at = [d.pad(ref, m["nets"][last])]
-            pads += [near, *at]
-    near = LineString([(p["x"], p["y"]) for p in pads]).buffer(0.5)
-    vias = [1 for x, y, _ in d.board.holes for n in m["nets"] if d.copper(n, pads[0]["side"]).intersects(Point(x, y)) and near.contains(Point(x, y))]
-    whole = None not in m["parts"]
-    found = "steps of " + ", ".join(f"{s:.1f}" for s in steps) + f" mm, {len(vias)} vias" + ("" if whole else ", no last place")
-    if vias or len({p["side"] for p in (*pads, chip[0])}) > 1:
-        return "no", found
-    return next((level for level in ("yes", "partial") if max(steps) <= lim[f"{level}_mm"] and (level == "partial" or whole)), "no"), found
-
-
-def rf_nets(d: Design) -> list[str]:
-    """The RF line: from the end of the matching network through series parts to the first switch."""
-    m = matching(d)
-    if not m["complete"]:
-        return []
-    queue = [[m["nets"][-1]]]
-    while queue:
-        nets = queue.pop(0)
-        if d.ends(nets[-1]) & d.switches:
-            return nets
-        queue += [nets + [o] for _, o in d.across(nets[-1], "C R L") + d.jumps(nets[-1]) if o not in (d.ground, *nets, *m["nets"])]
-    return m["nets"][-1:]
-
-
-def rf_clear_below(d, _):
-    if not rf_nets(d):
-        return "no", "no RF line from ANT"
-    nets = [*matching(d)["nets"][:-1], *rf_nets(d)]
-    side = d.at[d.mcu, d.chip["pins"]["ANT"]][0]["side"]
-    path = unary_union([d.copper(n, side) for n in nets])
-    parts = [r for n in nets for r, o in d.across(n, "C L R", fitted=False) + d.jumps(n) if o in (*nets, d.ground)]
-    path = path.union(unary_union([LineString([(p["x"], p["y"]) for p in d.pads if p["ref"] == r and p["net"] in (*nets, d.ground)]).buffer(0.2) for r in set(parts)]))
-    solid, crossings, seen = None, [], []
-    own = {d.board.group_at(p["x"], p["y"], p["side"]) for n in (*nets, d.ground) for p in d.on[n]}
-    for layer in d.below(side):
-        for (where, piece), group in zip(d.board.nodes, d.board.group):
-            if where == layer and group not in own and piece.intersects(path):
-                crossings.append((layer, solid is None, group))
-        ground = d.solid(d.ground, layer)
-        if solid is None and path.difference(ground).area <= 0.01 * path.area:
-            solid = layer
-            seen.append(f"unbroken ground on {layer}")
-    if not solid:
-        return "no", "no layer has unbroken ground under the whole path"
-    between = {g: layer for layer, before, g in crossings if before}
-    if between:
-        return "no", f"{len(between)} other nets cross between the line and its ground, on {', '.join(sorted(set(between.values())))}"
-    return "yes", f"{seen[0]}, and nothing crosses above it"
-
-
-def rf_line(d, lim):
-    nets = rf_nets(d)
-    parts = {r for n in nets for r, _ in d.across(n, fitted=False)} | d.switches
-    return judge_line(d, tracks_of(d, nets), lim, True, [p for p in d.pads if p["ref"] in parts and p["net"] in nets]) if nets else ("no", "no RF line from ANT")
-
-
 def nc_pins(d, lim):
     if not d.chip["to_ground"]:
         return "n/a", f"the {d.chip_name} has no such pins"
@@ -320,8 +198,14 @@ def nc_pins(d, lim):
     return "yes" if not loose else "partial" if len(loose) <= lim["partial_missing"] else "no", f"not on ground: {', '.join(loose) or 'none'}"
 
 
+def rf_match_ground(d, lim):
+    if not d.chip["match_ground"]:
+        return "n/a", f"Nordic asks for no such pin on the {d.chip_name}"
+    return rf.match_ground(d, lim, "ANT", d.chip["match_ground"])
+
+
 def ground_plane(d, lim):
-    refs = {d.mcu, crystal.between(d, "XC1", "XC2"), *matching(d)["parts"]}
+    refs = {d.mcu, crystal.between(d, "XC1", "XC2"), *rf.matching(d, "ANT")["parts"]}
     return mcu.ground_plane(d, lim, refs | {r for names, _ in dec_groups(d) for n in (*names, "VDDH") for r in d.caps(d.net(n))})
 
 
@@ -330,6 +214,7 @@ CHECKS = {
     "capacitor_placement": capacitor_placement, "usb_supply": usb_supply,
     "hfxo_crystal": lambda d, lim: crystal.fast(d, lim, "XC1", "XC2", 32), "hfxo_load": lambda d, lim: crystal.load(d, lim, "XC1", "XC2"),
     "hfxo_layout": lambda d, lim: crystal.layout(d, lim, "XC1", "XC2"), "lfxo": lambda d, lim: crystal.slow(d, lim, "XL1", "XL2"),
-    "rf_match": rf_match, "rf_match_ground": rf_match_ground, "rf_match_layout": rf_match_layout, "rf_clear_below": rf_clear_below, "rf_line": rf_line,
+    "rf_match": lambda d, lim: rf.match(d, lim, "ANT"), "rf_match_ground": rf_match_ground, "rf_match_layout": lambda d, lim: rf.match_layout(d, lim, "ANT"),
+    "rf_clear_below": lambda d, lim: rf.clear_below(d, lim, "ANT"), "rf_line": lambda d, lim: rf.line(d, lim, "ANT"),
     "die_pad_vias": mcu.die_pad_vias, "nc_pins": nc_pins, "ground_plane": ground_plane, "debug_port": mcu.debug_port,
 }
