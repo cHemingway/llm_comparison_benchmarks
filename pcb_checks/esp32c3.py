@@ -6,13 +6,20 @@ import re
 from .checklist import LEFT
 from .design import LINKS, Design
 from .layout import nearest
-from .parts import ESP32C3_MODULES
 from .usb import connector_nets, line_to_usb
+
+# Each module's pins, from Espressif's datasheets.
+MODULES = {
+    "wroom02": {"3V3": "1", "EN": "2", "IO4": "3", "IO5": "4", "IO6": "5", "IO7": "6", "IO8": "7", "IO9": "8", "IO10": "10", "RXD": "11",
+                "TXD": "12", "IO18": "13", "IO19": "14", "IO3": "15", "IO2": "16", "IO1": "17", "IO0": "18"},
+    "mini1": {"3V3": "3", "IO2": "5", "IO3": "6", "EN": "8", "IO0": "12", "IO1": "13", "IO10": "16", "IO4": "18", "IO5": "19", "IO6": "20",
+              "IO7": "21", "IO8": "22", "IO9": "23", "IO18": "26", "IO19": "27", "RXD": "30", "TXD": "31"},
+}
 
 
 def module(d: Design) -> dict[str, str]:
     text = re.sub(r"[^a-z0-9]", "", d.text(d.wifi).lower())
-    return next((pins for name, pins in ESP32C3_MODULES.items() if name in text), {})
+    return next((pins for name, pins in MODULES.items() if name in text), {})
 
 
 def esp(d: Design, name: str) -> str:

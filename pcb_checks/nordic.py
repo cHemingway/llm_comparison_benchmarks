@@ -8,26 +8,38 @@ from . import crystal, mcu, rf, usb
 from .checklist import LEFT
 from .decoupling import judge_decoupling
 from .design import Design
-from .parts import NRF_PINS
 
-# What the checks need to know about each chip. To cover another one, add Nordic's reference circuit here and its
-# pins to NRF_PINS in parts.py.
+# What the checks need to know about each chip, from its product specification. To cover another one, add its pins and Nordic's reference circuit.
+#   pins: by name, except the VDD pins and the GPIOs. A few GPIOs are under pins too, by their other job
+#   die_pad: what the pad under the chip may be called
+#   to_ground: unused pins that Nordic says to connect to ground
 #   dec: internal supply pins that share a net, and the capacitors that net needs
 #   dcdc: each DC/DC output, the net its inductor leads to and the inductance
 #   match: matching parts from ANT outwards, as rf.py describes. None uses the checklist's limits
 #   usb_needed: the brief asks for this chip's USB, so leaving it unused is a fault
 #   limits: replaces the checklist's numbers, which are for the nRF5340
 CHIPS = {
-    "nRF5340": {
-        **NRF_PINS["nRF5340"], "match_ground": "J31",
+    "nRF5340": {  # aQFN94 (QKAA)
+        "vdd": "A19 B8 B28 C1 E31 L1 N31 U1 AC1 AG1 AJ31 AL3 AL7 AL11 AL17 AL25".split(),
+        "pins": {"VDDH": "E1", "VBUS": "A5", "DECUSB": "B6", "DECN": "A23", "DECA": "A13", "DECD": "A15", "DECR": "A27", "DECRF": "G31",
+                 "DCC": "A21", "DCCD": "B10", "DCCH": "J1", "D+": "B2", "D-": "B4", "XC1": "C31", "XC2": "B30", "XL1": "N1", "XL2": "R1",
+                 "ANT": "L31", "SWDCLK": "W31", "SWDIO": "AA31", "RESET": "AC31"},
+        "gpio": ("N1 R1 W1 AA1 V2 Y2 AB2 AD2 AH2 AJ1 AK2 AK4 AK6 AL5 AK8 AK10 AL9 AK12 AK14 AL13 AK16 AL15 AK18 AK20 AL27 AK28 AL29 AK30 "
+                 "AE31 U31 B24 B22 M2 P2 AE1 AF2 AL19 AK22 AL21 AK24 AL23 AK26 R31 B20 B18 A17 B16 B14").split(),
+        "die_pad": ("104", "VSS_PAD", "EP", "95", "99", "0"), "to_ground": "A25 B12 B26 G1 H2 J31".split(),
+        "match_ground": "J31",
         "dec": [(("DECN",), [100e-9]), (("DECA",), [1e-6]), (("DECD",), [1e-6]), (("DECR", "DECRF"), [1e-6, 2.2e-9]), (("DECUSB",), [4.7e-6])],
         "optional": (), "dcdc": {"DCC": ("DECR", 10e-6), "DCCD": ("DECD", 10e-6), "DCCH": ("VDD", 10e-6)},
         "crystal_capacitors_inside": True, "usb_needed": True, "match": None, "limits": {},
     },
     # nRF52833 product specification: QDAA circuit configurations 3, 5 and 6. The published parts list
     # doesn't say which net each capacitor is on, so that and the order of the matching parts are our reading of it.
-    "nRF52833": {
-        **NRF_PINS["nRF52833"], "match_ground": None,
+    "nRF52833": {  # QFN40 (QDAA)
+        "vdd": ["8", "18", "30", "40"],
+        "pins": {"VDDH": "9", "VBUS": "10", "DECUSB": "11", "D-": "12", "D+": "13", "DEC1": "1", "DEC3": "27", "DEC4": "38", "DEC5": "21", "DEC6": "26",
+                 "DCC": "39", "XC1": "28", "XC2": "29", "XL1": "2", "XL2": "3", "ANT": "24", "SWDCLK": "20", "SWDIO": "19", "RESET": "16"},
+        "gpio": "2 3 4 5 6 7 14 15 16 17 22 23 31 32 33 34 35 36".split(), "die_pad": ("41", "EP", "0"), "to_ground": (),
+        "match_ground": None,
         "dec": [(("DEC1",), [100e-9]), (("DEC3",), [100e-12]), (("DEC4", "DEC6"), [1e-6]), (("DEC5",), [820e-12]), (("DECUSB",), [4.7e-6])],
         "optional": ("DEC5",),  # not connected from build code Bxx
         "dcdc": {"DCC": ("DEC4", 10e-6)}, "crystal_capacitors_inside": False, "usb_needed": False,
@@ -165,8 +177,8 @@ def vdd_capacitors(d, lim):
 def capacitor_placement(d, lim):
     pin = d.chip["pins"]
     # Joined pins that share one capacitor only need it beside one of them.
-    dec = {tuple(pin[n] for n in g): " and ".join(g) for names, needs in dec_groups(d) for g in ([(n,) for n in names] if len(needs) > 1 else [names])}
-    return judge_decoupling(d, d.mcu, dec, [(p,) for p in (*d.chip["vdd"], pin["VDDH"])], lim)
+    dec = {" and ".join(g): tuple(pin[n] for n in g) for names, needs in dec_groups(d) for g in ([(n,) for n in names] if len(needs) > 1 else [names])}
+    return judge_decoupling(d, d.mcu, [*d.chip["vdd"], pin["VDDH"]], lim, must=dec)
 
 
 def usb_supply(d, lim):

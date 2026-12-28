@@ -11,15 +11,16 @@ from pathlib import Path
 from shapely.geometry import LineString, Point, box
 from shapely.ops import unary_union
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scoring"))
+sys.path[:0] = [str(Path(__file__).resolve().parents[1] / "scoring"), str(Path(__file__).resolve().parents[2] / "tests")]
 
 from check_design import Design  # noqa: E402  (puts pcb_checks on the path)
-from pcb_checks import made_board  # noqa: E402
-from pcb_checks.made_board import (  # noqa: E402
+from boards import made  # noqa: E402
+from boards.made import (  # noqa: E402
     GAP, STACK, WIDTH, cut, each, fit, fit_none, line, move, net, no_line, rail, remove, renamed, value, widen)
-from pcb_checks.parts import ESP32C3_MODULES, NRF_PINS  # noqa: E402
+from pcb_checks.esp32c3 import MODULES  # noqa: E402
+from pcb_checks.nordic import CHIPS  # noqa: E402
 
-AQFN, AQFN_GPIO, VDD, TO_GROUND = (NRF_PINS["nRF5340"][k] for k in ("pins", "gpio", "vdd", "to_ground"))
+AQFN, AQFN_GPIO, VDD, TO_GROUND = (CHIPS["nRF5340"][k] for k in ("pins", "gpio", "vdd", "to_ground"))
 
 LETTERS = "A B C D E F G H J K L M N P R T U V W Y AA AB AC AD AE AF AG AH AJ AK AL".split()
 
@@ -29,7 +30,7 @@ def place(pin: str) -> tuple[float, float]:
     return round((int(pin[len(letters):]) - 16) * 0.2, 3), round((15 - LETTERS.index(letters)) * 0.2, 3)
 
 
-class Spec(made_board.Spec):
+class Spec(made.Spec):
     """A receiver, with array.json's contents."""
 
     def __init__(self):
@@ -129,7 +130,7 @@ def good() -> Spec:
 
     # ESP32-C3, USB-C, the two inputs and the debug port.
     nets = {"3V3": "3V3", "EN": "EN", "IO9": "BOOT", "IO8": "IO8", "IO2": "IO2", "IO4": "UART_A", "IO5": "UART_B", "RXD": "RX0", "TXD": "TX0"}
-    s.add("U2", "ESP32-C3-WROOM-02", {p: (nets.get(n, ""), -15.0, 20.0 - 1.5 * int(p)) for n, p in ESP32C3_MODULES["wroom02"].items()} | {"9": ("GND", -15, 3), "19": ("GND", -10, 8)}, "module")
+    s.add("U2", "ESP32-C3-WROOM-02", {p: (nets.get(n, ""), -15.0, 20.0 - 1.5 * int(p)) for n, p in MODULES["wroom02"].items()} | {"9": ("GND", -15, 3), "19": ("GND", -10, 8)}, "module")
     s.two("C50", "10uF", "3V3", "GND", -13.5, 18.5, 1.0)
     s.two("C51", "100nF", "3V3", "GND", -13.5, 17.0, 1.0)
     s.two("C52", "1uF", "EN", "GND", -12, 15, 1.0)

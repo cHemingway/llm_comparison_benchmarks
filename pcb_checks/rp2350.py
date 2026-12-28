@@ -27,7 +27,7 @@ CHIP = {"RP2350": {
 }}
 CHIP["RP2354"] = CHIP["RP2350"]  # the same package with flash inside
 
-SUPPLIES = [(str(n),) for n, name in enumerate(RP2350_PINS, 1) if name in ("IOVDD", "ADC_AVDD", "DVDD")] + [("53", "54")]  # the last two may share a capacitor
+SUPPLIES = [str(n) for n, name in enumerate(RP2350_PINS, 1) if name in ("IOVDD", "ADC_AVDD", "DVDD")] + [("53", "54")]  # the last two may share a capacitor
 # For faults that stop a board from working. Raspberry Pi's guide has 11 capacitors, and the saved boards have 8 to 15. The gain a crystal
 # needs goes up with about the square of its load, and 20 pF is about the most that crystals like this are made for.
 FAULT_LIMITS = {"decoupling": {"count": 4, "max_mm": 10, "via_mm": 3}, "crystal": {"overload": 3, "unrated_pf": 20}, "usb": {"max_ohm": 100}}
@@ -94,7 +94,7 @@ def faults(c: Circuit, d: Design) -> tuple[list[tuple], list[tuple]]:
 
 # The guide's own points, for the parts of its checklist that these files settle.
 def decoupling_placement(d, lim):
-    return decoupling.judge_decoupling(d, d.mcu, {}, SUPPLIES, lim)
+    return decoupling.judge_decoupling(d, d.mcu, SUPPLIES, lim)
 
 
 def crystal_circuit(d, lim):

@@ -21,7 +21,7 @@ PRICES = {"C1": {"mpn": "chip", "breaks": [[1, 6.0], [10, 5.0]], "library": "ext
 
 
 def price(output: Path, prices: dict) -> dict:
-    return costing.price(output, prices, (25.0, 40.0))
+    return costing.price(output, prices, 5, (25.0, 40.0))
 
 
 def board(folder: Path, pads: list[tuple], bom: list[tuple], drill: float = 0.3) -> Path:
@@ -68,6 +68,11 @@ def test_through_hole_parts_are_soldered_by_hand(tmp_path):
 def test_part_without_a_price_gives_no_marks(tmp_path):
     result = price(board(tmp_path, SIMPLE, [("U1", "C9"), ("R1", "C2")]), PRICES)
     assert result["marks"] is None and "C9" in result["missing"][0]
+
+
+def test_the_benchmark_chooses_how_many_are_made(tmp_path):
+    with pytest.raises(SystemExit, match="no quotes for 7 boards, only for 5"):  # and not 0 marks for the board
+        costing.price_trial(tmp_path, board(tmp_path, SIMPLE, BOM), PRICES, tmp_path / "prices.json", 7, (25.0, 40.0))
 
 
 def test_look_up_keeps_what_it_finds(tmp_path, monkeypatch):

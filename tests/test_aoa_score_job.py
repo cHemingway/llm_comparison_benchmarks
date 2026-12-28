@@ -42,7 +42,7 @@ def job(tmp_path, monkeypatch):
     monkeypatch.setattr(check_design, "answer", lambda *args: script)
     monkeypatch.setattr(review, "prepare", lambda output, design, notes, folder: (folder.mkdir(exist_ok=True), (folder / "facts.md").write_text("facts")))
     monkeypatch.setattr(cost.cost, "update_prices", lambda codes, prices, path: None)
-    monkeypatch.setattr(cost.cost, "price", lambda output, prices, marks: {"unit_usd": 32.5, "marks": 0.5, "missing": [], "library_unknown": []})
+    monkeypatch.setattr(cost.cost, "price", lambda output, prices, boards, marks: {"unit_usd": 32.5, "marks": 0.5, "missing": [], "library_unknown": []})
     return tmp_path
 
 

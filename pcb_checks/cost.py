@@ -1,12 +1,14 @@
-"""What a board costs from its BOM, netlist and Gerbers: parts at LCSC's prices, and JLCPCB's fees for 5 boards with assembly.
+"""What a board costs from its BOM, netlist and Gerbers: parts at LCSC's prices, and JLCPCB's fees with assembly.
 
-Each benchmark keeps its own prices.json, so that every board pays the same for the same part. fabrication.json has the fees.
+Each benchmark keeps its own prices.json, so that every board pays the same for the same part. fabrication.json has the fees. A bare board's
+price doesn't go up evenly with the number made, so it needs a quote for each quantity: only 5 boards so far.
 """
 
 import collections
 import datetime
 import json
 import re
+import sys
 import time
 import urllib.request
 from pathlib import Path
@@ -87,13 +89,21 @@ def plain(mpn: str) -> str:
     return re.sub(r"[^A-Z0-9]", "", mpn.upper())
 
 
+def quotes(boards: int) -> dict:
+    """JLCPCB's fees for this many bare boards."""
+    if str(boards) not in FEES["bare"]:
+        sys.exit(f"fabrication.json has no quotes for {boards} boards, only for {', '.join(FEES['bare'])}")
+    return FEES["bare"][str(boards)]
+
+
 def bare_board(archive: Path, boards: int) -> tuple[float, dict]:
     board = Board(archive)
     width, height, _ = (round(side) for side in board_size(archive, board))
     layers = max(2, len(board.copper) + len(board.copper) % 2)
-    if str(layers) not in FEES["bare"]:
+    quoted = quotes(boards)
+    if str(layers) not in quoted["layers"]:
         raise ValueError(f"no price for {layers} layers")
-    fees = FEES["bare"][str(layers)]
+    fees = quoted["layers"][str(layers)]
     area = width * height / 100 * boards
     if width <= 100 and height <= 100 and "up_to_100x100" in fees:
         cost = fees["up_to_100x100"]
@@ -101,14 +111,13 @@ def bare_board(archive: Path, boards: int) -> tuple[float, dict]:
         (a, low), (b, high) = fees["quotes"] if len(fees["quotes"]) > 1 else ((0, 0), fees["quotes"][0])
         cost = fees["fixed"] + max(0, low + (high - low) * (area - a) / (b - a))
     hole = min((d for _, _, d in board.holes), default=1.0)
-    extra = next((step["adds"] for step in FEES["small_holes"] if hole < step["below_mm"]), 0.0)
+    extra = next((step["adds"] for step in quoted["small_holes"] if hole < step["below_mm"]), 0.0)
     return cost + extra, {"width_mm": width, "height_mm": height, "layers": layers,
                           "smallest_plated_hole_mm": round(hole, 3), "small_hole_fee": extra}
 
 
-def price(output: Path, prices: dict, marks: tuple[float, float] | None = None) -> dict:
-    """What one board costs when 5 are made. marks: the price that earns full marks, and the one that earns none."""
-    boards = FEES["boards"]
+def price(output: Path, prices: dict, boards: int, marks: tuple[float, float] | None = None) -> dict:
+    """What one board costs when this many are made. marks: the price that earns full marks, and the one that earns none."""
     bare, facts = bare_board(output / "gerbers.zip", boards)
     names, placed = parts_list(read_csv(output / "bom.csv"))
     count = {key: len(refs) for key, refs in placed.items()}
@@ -126,7 +135,7 @@ def price(output: Path, prices: dict, marks: tuple[float, float] | None = None) 
     guessed = [k for k in count if k in prices and "library" not in prices[k]]
     basic = sum(prices.get(k, {}).get("library") == "basic" for k in count)
     assembly = {
-        "setup and stencil": fees["setup"] + fees["stencil"] + fees.get("other", 0),
+        "setup and stencil": fees["setup"] + fees["stencil"] + fees.get("other", 0) + boards * fees.get("per_board", 0),
         "loading parts": basic * fees["basic_part"] + (len(count) - basic) * fees["extended_part"],
         "joints": boards * (len(pads) - len(by_hand)) * both["smt_joint"],
         "hand soldering": both["hand_labour"] + boards * len(by_hand) * both["hand_joint"] if by_hand else 0.0,
@@ -142,18 +151,18 @@ def price(output: Path, prices: dict, marks: tuple[float, float] | None = None) 
     return {"unit_usd": round(total, 2), "marks": earned, "missing": missing, "library_unknown": guessed,
             "bare_board_usd": round(bare / boards, 2), "assembly_usd": round(sum(assembly.values()) / boards, 2),
             "parts_usd": round(sum(parts.values()), 2), "assembly_type": kind, "different_parts": len(count),
-            "basic_parts": basic, **facts, "assembly_for_5": {k: round(v, 2) for k, v in assembly.items()},
+            "basic_parts": basic, **facts, f"assembly_for_{boards}": {k: round(v, 2) for k, v in assembly.items()},
             "parts": {f"{k} {names[k]}".strip(): round(v, 4) for k, v in sorted(parts.items(), key=lambda i: -i[1])}}
 
 
-def price_trial(trial: Path, output: Path, prices: dict, path: Path, marks: tuple[float, float]) -> dict:
+def price_trial(trial: Path, output: Path, prices: dict, path: Path, boards: int, marks: tuple[float, float]) -> dict:
     """Price one board and write its cost.json. New parts are looked up and added to prices."""
     if absent := [f for f in ("bom.csv", "netlist.csv", "gerbers.zip") if not (output / f).is_file()]:
         result = {"error": f"missing {', '.join(absent)}", "marks": 0.0}
     else:
         try:
             update_prices({row.get("lcsc", "") for row in read_csv(output / "bom.csv")}, prices, path)
-            result = price(output, prices, marks)
+            result = price(output, prices, boards, marks)
         except Exception as exc:  # an unreadable board gets no marks, and the others are still priced
             result = {"error": f"{type(exc).__name__}: {exc}", "marks": 0.0}
     (trial / "cost.json").write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")
