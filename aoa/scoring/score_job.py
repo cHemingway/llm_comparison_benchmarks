@@ -25,9 +25,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import cost  # noqa: E402
-import review_design  # noqa: E402
-import review_score  # noqa: E402
+import review_design  # noqa: E402  (puts pcb_checks on the path)
 import total  # noqa: E402
+from pcb_checks import checklist  # noqa: E402
+from pcb_checks.review import REVIEWERS, SETTLED  # noqa: E402
+from pcb_checks.scoring import POINTS  # noqa: E402
 
 NEEDED = ("bom.csv", "netlist.csv", "design.json", "gerbers.zip", "schematic.pdf")  # for a review
 
@@ -42,7 +44,7 @@ def settle(trials: list[Path], answers: list[str]) -> None:
             name = trials[0].name
         if name not in names:
             raise ValueError(f"{text}: no trial called {name!r}")
-        if answer not in (*review_score.POINTS, "n/a"):
+        if answer not in (*POINTS, "n/a"):
             raise ValueError(f"{text}: the answer must be yes, partial, no or n/a")
         open_items = set()
         for kind in review_design.check_design.KINDS:
@@ -52,7 +54,7 @@ def settle(trials: list[Path], answers: list[str]) -> None:
                 open_items |= {*score["settle"], *score.get("settled", {})}
         if item not in open_items:
             raise ValueError(f"{text}: that item doesn't need settling")
-        checked.append((names[name] / review_design.SETTLED, item, answer))
+        checked.append((names[name] / SETTLED, item, answer))
     for path, item, answer in checked:
         saved = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
         path.write_text(json.dumps(saved | {item: answer}, indent=2), encoding="utf-8")
@@ -84,10 +86,10 @@ def score_trial(trial: Path, angles: str, prices: dict, weights: dict = total.WE
     if None in scores.values():
         return None, needs
     for kind, score in scores.items():
-        rules = {i["id"]: i["rule"] for i in review_score.load(review_design.HERE / f"checklist-{kind}.json")["items"]}
+        rules = {i["id"]: i["rule"] for i in checklist.load(review_design.HERE / f"checklist-{kind}.json")["items"]}
         for item in score["settle"]:
             needs += [f"settle {trial.name}/{item}:", f"    the rule: {rules[item]}"]
-            for reviewer in review_design.REVIEWERS:
+            for reviewer in REVIEWERS:
                 review = json.loads((trial / f"review-{kind}-{reviewer}.json").read_text(encoding="utf-8"))
                 needs += [f"    {reviewer} says {a['answer']}: {a['evidence']}" for a in review["items"] if a["id"] == item]
     settled = {k: v for score in scores.values() for k, v in score["settled"].items()}

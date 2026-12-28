@@ -330,7 +330,7 @@ def review_section(job: Path, rows: list[dict], kind: str, title_of: str) -> lis
              + "Open the evidence below it for the reasons.",
              table(["Item", *(cell(r["label"]) for r, _ in reviewed)], lines)]
     for (r, _), items in zip(reviewed, answers):
-        body = table(["Item", "Answer", "Evidence"], [[title(i["id"]), i["answer"], cell(i["evidence"])] for i in items.values()])
+        body = table(["Item", "Answer", "Evidence"], [[title(i["id"]), i["answer"], cell(("By script: " if i.get("by") == "script" else "") + i["evidence"])] for i in items.values()])
         parts.append(details(f"Evidence: {cell(r['label'])}", body))
     return parts
 

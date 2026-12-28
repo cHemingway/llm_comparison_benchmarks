@@ -190,6 +190,8 @@ def main() -> None:
     for name in SCRIPTS:
         shutil.copy2(ROOT / name, out)
     if support:
+        shutil.copytree(ROOT / "pcb_checks", out / "pcb_checks", ignore=SKIP)  # the scripts below import it
+        shutil.copytree(ROOT / "tests" / "boards", out / "tests" / "boards", ignore=SKIP)  # and this, to test the checks
         # Everything beside the config except the config, the template and its CSV.
         for path in support.iterdir():
             target = out / path.relative_to(ROOT)

@@ -8,10 +8,11 @@ import pytest
 AOA = Path(__file__).resolve().parent.parent / "aoa"
 sys.path[:0] = [str(AOA / "scoring"), str(AOA / "fixtures")]
 
-import check_design  # noqa: E402
+import check_design  # noqa: E402  (puts pcb_checks on the path)
 import review_board  # noqa: E402
+from pcb_checks import checklist, crystal, decoupling, impedance, nordic, usb, values  # noqa: E402
 
-LISTS = {k: check_design.load(AOA / "scoring" / f"checklist-{k}.json") for k in check_design.KINDS}
+LISTS = {k: checklist.load(AOA / "scoring" / f"checklist-{k}.json") for k in check_design.KINDS}
 
 
 def answers(design) -> dict[str, str]:
@@ -73,12 +74,12 @@ def test_values():
     cases = {("2R2", "R"): 2.2, ("0R", "R"): 0, ("5.1k", "R"): 5100, ("1.5pF", "C"): 1.5e-12, ("4u7", "C"): 4.7e-6, ("10u 10V", "C"): 1e-5,
              ("3.9nH", "L"): 3.9e-9, ("180k 1%", "R"): 180e3, ("220Ω", "R"): 220, ("SMA", "R"): None}
     for (text, kind), value in cases.items():
-        assert check_design.number(text, kind) == (None if value is None else pytest.approx(value))
+        assert values.number(text, kind) == (None if value is None else pytest.approx(value))
 
 
 def test_impedance_is_close_to_published_values():
-    assert check_design.impedance(0.36, 5, 0.2104, 4.4) == pytest.approx(51, abs=2)  # JLCPCB 7628 microstrip
-    assert check_design.impedance(3.0, 9, 1.6, 4.4) == pytest.approx(50.5, abs=2)  # the usual 3 mm on 1.6 mm FR4
+    assert impedance.impedance(0.36, 5, 0.2104, 4.4) == pytest.approx(51, abs=2)  # JLCPCB 7628 microstrip
+    assert impedance.impedance(3.0, 9, 1.6, 4.4) == pytest.approx(50.5, abs=2)  # the usual 3 mm on 1.6 mm FR4
 
 
 def test_high_voltage_mode_with_the_esp32_on_the_chips_output():
@@ -104,7 +105,7 @@ def test_changing_a_limit_in_the_checklist_changes_the_answer():
 
 def test_chip_table_is_complete():
     keys = {"vdd", "pins", "gpio", "die_pad", "to_ground", "match_ground", "dec", "optional", "dcdc", "crystal_capacitors_inside", "usb_needed", "match", "limits"}
-    for chip in check_design.CHIPS.values():
+    for chip in nordic.CHIPS.values():
         assert set(chip) == keys
         assert {n for names, _ in chip["dec"] for n in names} | set(chip["dcdc"]) <= set(chip["pins"])
         for item, limits in chip["limits"].items():
@@ -147,7 +148,7 @@ def test_nrf52833(item, changed, expected):
 
 def test_a_chip_beside_the_crystal_pins_is_not_a_crystal():
     design = nrf52833(U2=("ESP32-C3-MINI-1", "XL1", "XL2"), pins={"2": "XL1", "3": "XL2"})
-    assert check_design.crystal(design, "XL1", "XL2") is None
+    assert crystal.between(design, "XL1", "XL2") is None
 
 
 @pytest.mark.parametrize("ref", ["U1", "U2"])
@@ -210,7 +211,7 @@ def test_32_khz_crystal(crystal, capacitors, new, old):
     assert one_answer(nrf52833(pins={"2": "XL1", "3": "XL2"}, **parts), "lfxo") == old
     spec = review_board.good()
     for i, name in enumerate(("XL1", "XL2")):
-        spec.parts["U1"][2][check_design.AQFN[name]][0] = name
+        spec.parts["U1"][2][review_board.AQFN[name]][0] = name
         if capacitors:
             spec.two(f"C6{i}", capacitors[i], name, "GND", -8, -4 - i, 1.0)
     spec.two("X2", crystal, "XL1", "XL2", -6, -4, 1.0)
@@ -223,14 +224,14 @@ def test_32_khz_crystal(crystal, capacitors, new, old):
 def test_example_pictures_match_the_checks(name, expected):
     """If this fails, a check or a limit changed: run draw_examples.py again and look at the pictures."""
     import draw_examples
-    assert draw_examples.answers(name) == expected.split()
+    assert draw_examples.PICTURES[name].answers() == expected.split()
 
 
 def test_vias_are_shared_out_so_that_as_many_capacitors_as_possible_have_one():
     places = {"C1": (0, 0), "C2": (2, 0), "C3": (4, 0)}
     near, far, only = (1, 0), (-2, 0), (6, 0)
-    assert check_design.own_vias(places, dict.fromkeys(places, [near, far, only]), 3) == set()  # C1 gives the near one to C2
-    assert len(check_design.own_vias(places, dict.fromkeys(places, [near, only]), 3)) == 1
+    assert decoupling.own_vias(places, dict.fromkeys(places, [near, far, only]), 3) == set()  # C1 gives the near one to C2
+    assert len(decoupling.own_vias(places, dict.fromkeys(places, [near, only]), 3)) == 1
 
 
 def test_logic_families():
@@ -247,14 +248,13 @@ def test_unused_usb_is_fine_only_where_the_brief_does_not_need_it():
     assert found(nrf52833(pins={"10": "GND"})) == {"dec_pins": "yes", "usb_supply": "n/a", "usb_data": "n/a"}
     spec = review_board.good()
     for name in ("VBUS", "D+", "D-"):
-        spec.parts["U1"][2][check_design.AQFN[name]][0] = ""
+        spec.parts["U1"][2][review_board.AQFN[name]][0] = ""
     assert found(spec.design()) == {"dec_pins": "yes", "usb_supply": "no", "usb_data": "no"}
 
 
 def test_kicads_nets_for_open_pins_are_no_nets(tmp_path, monkeypatch):
-    import copper
-    monkeypatch.setattr(copper, "Board", lambda path: type("Empty", (), {})())
-    monkeypatch.setattr(check_design, "read_tracks", lambda path: [])
+    monkeypatch.setattr(check_design.design, "Board", lambda path: type("Empty", (), {})())
+    monkeypatch.setattr(check_design.design, "read_tracks", lambda path: [])
     (tmp_path / "netlist.csv").write_text("ref,pin,net,x_mm,y_mm,side\nU5,13,unconnected-(U5-D+-Pad13),0,0,top\nU5,8,3V3,0,0,top\n", encoding="utf-8")
     (tmp_path / "bom.csv").write_text("ref,value,mpn,lcsc,footprint\nU5,nRF52833,,,\n", encoding="utf-8")
     (tmp_path / "design.json").write_text('{"mcu": "U5"}', encoding="utf-8")
@@ -262,9 +262,9 @@ def test_kicads_nets_for_open_pins_are_no_nets(tmp_path, monkeypatch):
 
 
 def test_pair_impedance():
-    pair = check_design.pair_impedance
+    pair = impedance.pair_impedance
     # Far apart, each track is a plain microstrip.
-    assert pair(0.36, 6, 2, 0.2104, 4.4, mask=False) / 2 == pytest.approx(check_design.impedance(0.36, 5, 0.2104, 4.4), rel=0.02)
+    assert pair(0.36, 6, 2, 0.2104, 4.4, mask=False) / 2 == pytest.approx(impedance.impedance(0.36, 5, 0.2104, 4.4), rel=0.02)
     # A pilot board's pair, against a separate 2D field solution: 100 to 103 ohm bare, about 94 with solder mask.
     assert pair(0.2, 0.15, 0.2, 0.21, 4.4, mask=False) == pytest.approx(101.5, abs=2.5)
     assert pair(0.2, 0.15, 0.2, 0.21, 4.4) == pytest.approx(94, abs=2.5)
@@ -273,12 +273,12 @@ def test_pair_impedance():
 def test_usb_pair_is_measured_from_the_tracks():
     spec = review_board.good()
     spec.lines += [("USB_P", -8, -15, -8, -25, 0.2, "top"), ("USB_N", -7.5, -15, -7.65, -15, 0.2, "top"), ("USB_N", -7.65, -15, -7.65, -25, 0.2, "top")]
-    pair = check_design.usb_pair(spec.design())
+    pair = usb.pair_along(spec.design())
     assert pair["middle"] == pytest.approx(93, abs=3)
     assert pair["beside"] == pytest.approx(10, abs=0.5) and pair["bare"] < 0.5
     spec.lines = [(*line[:5], 0.12, line[6]) if line[0].startswith("USB") else line for line in spec.lines]
-    assert check_design.usb_pair(spec.design())["middle"] > 105
-    assert check_design.usb_pair(review_board.good().design()) is None
+    assert usb.pair_along(spec.design())["middle"] > 105
+    assert usb.pair_along(review_board.good().design()) is None
 
 
 def test_ends_of_the_usb_pair_are_left_out():
@@ -287,6 +287,6 @@ def test_ends_of_the_usb_pair_are_left_out():
     spec.parts["J1"][2]["A7"][1:] = [-6.0, -15]
     spec.lines += [("USB_P", -8, -15, -8, -25, 0.2, "top"), ("USB_N", -6, -15, -6, -16.5, 0.2, "top"), ("USB_N", -6, -16.5, -7.65, -16.5, 0.2, "top"),
                    ("USB_N", -7.65, -16.5, -7.65, -25, 0.2, "top")]
-    whole, middle = (check_design.usb_pair(spec.design(), neck) for neck in (0, 2))
+    whole, middle = (usb.pair_along(spec.design(), neck) for neck in (0, 2))
     assert whole["beside"] / whole["mm"] < 0.9
     assert middle["beside"] == pytest.approx(middle["mm"]) and middle["mm"] == pytest.approx(8, abs=0.5)
