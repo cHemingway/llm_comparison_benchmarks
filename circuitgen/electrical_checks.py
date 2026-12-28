@@ -39,7 +39,7 @@ import score  # noqa: E402
 from copper import Board, GerberFile, flatten  # noqa: E402
 from shapely.geometry import Point  # noqa: E402
 
-CAP = 0.5  # the same as aoa/review_score.py
+CAP = 0.5  # what a fatal fault limits a review to. An AoA board with one fails outright instead
 REVIEWS = ("guide", "interface")
 MIN_GAP = 0.05  # mm between tracks: well under what ordinary board makers can etch
 LED_MA = 0.3  # far below what any isolator here needs to switch

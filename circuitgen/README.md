@@ -55,7 +55,7 @@ each multimeter signal through the shift registers and isolators to the MCU. It 
 uv run circuitgen/electrical_checks.py jobs/<name>
 ```
 
-- **A fatal fault caps its review at 50%,** as in the AoA benchmark (`aoa/REVIEW.md`). Faults in the whole board, such as a bridged isolation
+- **A fatal fault caps its review at 50%.** In the AoA benchmark it fails the board instead (`aoa/scoring/REVIEW.md`). Faults in the whole board, such as a bridged isolation
   barrier, cap both reviews. Unlike there, this script decides, not the reviewers.
 - **Fatal means that the board, built from its files, can't be expected to work reliably.** Marginal faults are left to the reviews.
 - **Limits, set so that ordinary good designs pass:**
