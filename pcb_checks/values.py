@@ -1,8 +1,8 @@
 """Component values from the text in a BOM.
 
-ohms() and farads() are the Solartron benchmark's, and number() is the AoA benchmark's. They agree on ordinary values but not on odd
-ones: only ohms() reads resistor arrays and part numbers, and only farads() takes "100N". So changing a benchmark from one to
-the other could change its answers.
+ohms() and farads() are the Solartron benchmark's, and number() is the AoA benchmark's. They agree on values written
+like 4k7, 5.1k or 100nF, but not on everything: only ohms() reads resistor arrays and part numbers, only farads() takes capitals such as
+"100NF", and only number() reads "100 k" with a space. So changing a benchmark from one to the other could change its answers.
 """
 
 import re
