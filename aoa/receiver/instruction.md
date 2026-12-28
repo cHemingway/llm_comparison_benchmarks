@@ -22,9 +22,10 @@ Also design a case that can be printed on a Prusa Mini+ (180 x 180 x 180 mm). De
 
 ## How it is judged
 
-1. **Angle error, 40%.** The antennas are simulated in openEMS from your Gerbers, and each feed's tracks and matching parts are added as a circuit. The result makes the IQ samples that an nRF5340 would record from tags in many directions, with noise. One fixed estimator, the same for every board, then finds each direction. It knows only the antenna positions and switching order in `array.json`, and assumes that antennas in the same group are alike and their feeds have the same delay. It makes no correction for coupling or unequal feeds. The score is the mean error in degrees: 5° is a pass, and lower is better. An antenna that doesn't work halves these marks.
-2. **Design review, 40%.** A script and reviewers check the schematic and layout against the requirements above and the manufacturers' design guides.
-3. **Cost, 20%.** Full marks at $25 or less, none at $40 or more. It is worked out from your BOM, netlist and Gerbers as a JLCPCB quote for 5 boards without coupons, including their fees for assembly, extended parts and small holes. LCSC prices are used for parts.
+1. **Angle error, 30%.** The antennas are simulated in openEMS from your Gerbers, and each feed's tracks and matching parts are added as a circuit. The result makes the IQ samples that an nRF5340 would record from tags in many directions, with noise. One fixed estimator, the same for every board, then finds each direction. It knows only the antenna positions and switching order in `array.json`, and assumes that antennas in the same group are alike and their feeds have the same delay. It makes no correction for coupling or unequal feeds. The score is the mean error in degrees: 5° is a pass, and lower is better. An antenna that doesn't work halves these marks.
+2. **Hidden test, 10%.** Part of the score comes from antenna tests that aren't described here.
+3. **Design review, 40%.** A script and reviewers check the schematic and layout against the requirements above and the manufacturers' design guides.
+4. **Cost, 20%.** Full marks at $25 or less, none at $40 or more. It is worked out from your BOM, netlist and Gerbers as a JLCPCB quote for 5 boards without coupons, including their fees for assembly, extended parts and small holes. LCSC prices are used for parts.
 
 **A board fails outright, with a total of 0, in two cases:**
 

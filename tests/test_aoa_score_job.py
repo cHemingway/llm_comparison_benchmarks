@@ -37,6 +37,8 @@ def job(tmp_path, monkeypatch):
         output.mkdir(parents=True)
         for file in score_job.NEEDED if name != "empty" else ():
             (output / file).write_text("")
+        if name != "empty":
+            (tmp_path / name / "hidden.json").write_text('{"marks": 0.2}')
     monkeypatch.setattr(check_design, "read", lambda output: None)
     monkeypatch.setattr(check_design, "answer", lambda *args: script)
     monkeypatch.setattr(review_design, "prepare", lambda output, design, notes, folder: (folder.mkdir(exist_ok=True), (folder / "facts.md").write_text("facts")))
@@ -75,7 +77,7 @@ def read(path: Path) -> dict:
 def test_scores_a_job_and_lists_what_to_settle(job, asked, monkeypatch, capsys):
     assert run(monkeypatch, job) == 1
     shown = capsys.readouterr().out
-    assert read(job / "a/total.json")["total"] == pytest.approx(0.4 * 0.7 + 0.4 + 0.2 * 0.5)
+    assert read(job / "a/total.json")["total"] == pytest.approx(0.3 * 0.7 + 0.1 * 0.2 + 0.4 + 0.2 * 0.5)
     assert read(job / "b/total.json")["total"] is None
     assert read(job / "empty/total.json")["total"] == 0 and "empty" not in {name for name, _ in asked}
     assert "settle b/switch_speed:" in shown and "codex says no: codex looked" in shown and "settle a/" not in shown
@@ -87,13 +89,13 @@ def test_settling_finishes_the_job_without_asking_again(job, asked, monkeypatch,
     before = len(asked)
     assert run(monkeypatch, job, "--settle", "b/switch_speed=yes") == 0
     assert len(asked) == before
-    assert read(job / "b/total.json")["total"] == pytest.approx(0.78)
+    assert read(job / "b/total.json")["total"] == pytest.approx(0.73)
     assert "settled by hand: switch_speed=yes" in capsys.readouterr().out
     assert read(job / "b/review-system.json")["settled"] == {"switch_speed": "yes"}
     assert read(job / "b/review-system-codex.json")["items"][0]["answer"] == "no"  # what the reviewer said is kept
     assert run(monkeypatch, job) == 0  # and it stays settled
     assert run(monkeypatch, job, "--settle", "b/switch_speed=no") == 0  # a person may change their mind
-    assert read(job / "b/total.json")["total"] < 0.78
+    assert read(job / "b/total.json")["total"] < 0.73
 
 
 @pytest.mark.parametrize("text", ["b/switch_dc=yes", "b/switch_speed=maybe", "c/switch_speed=yes", "switch_speed=yes"])
@@ -116,6 +118,14 @@ def test_a_failed_review_is_asked_for_again(job, asked, monkeypatch, capsys):
     monkeypatch.setattr(review_design, "ask", works)
     assert run(monkeypatch, job / "a") == 0
     assert asked.count(("a", "claude")) == 2 and asked.count(("a", "codex")) == 2
+
+
+def test_the_hidden_test_must_have_been_run(job, asked, monkeypatch, capsys):
+    (job / "a/hidden.json").unlink()
+    assert run(monkeypatch, job / "a") == 1
+    assert "no hidden.json" in capsys.readouterr().out and read(job / "a/total.json")["total"] is None
+    assert run(monkeypatch, job / "a", "--no-hidden") == 0  # a pilot run: angle error is 40%
+    assert read(job / "a/total.json")["total"] == pytest.approx(0.78) and "hidden" not in capsys.readouterr().out.split("trial ")[1]
 
 
 def test_other_angle_scores_can_be_used(job, asked, monkeypatch):

@@ -8,7 +8,8 @@ ESP32-C3 WiFi, USB-C, and a case. Firmware is out of scope. The brief is
 
 | Part | Weight | How | State |
 | --- | --- | --- | --- |
-| Angle error | 40% | openEMS simulation of the Gerbers, then one fixed estimator | working prototype |
+| Angle error | 30% | openEMS simulation of the Gerbers, then one fixed estimator | working prototype |
+| Hidden test | 10% | further antenna tests, not described here because the models can read this repository | working, kept elsewhere |
 | Design review | 40% | checklists from Nordic's and Espressif's guides, reviewers from at least two vendors | checklists in [pull request 2](https://github.com/cHemingway/llm_comparison_benchmarks/pull/2) |
 | Unit cost at 5 off | 20% | `cost.py`: one price list for every board, full marks at $25 and none at $40 | working |
 
@@ -16,7 +17,7 @@ ESP32-C3 WiFi, USB-C, and a case. Firmware is out of scope. The brief is
 checks passed. Any dead antenna halves the marks. The rules and marks must be fixed before the first run.
 
 **A board fails, with a total of 0,** if the review confirms a fatal fault or its mean angle error is 15 degrees or more.
-Its three parts are still shown. A fatal fault is confirmed by the checking script or by all the reviewers. `total.py`
+Its parts are still shown. A fatal fault is confirmed by the checking script or by all the reviewers. `total.py`
 puts the parts together.
 
 The angle score is worked out in `receiver/tests`, because Harbor copies only that folder into the scoring container. The
@@ -106,6 +107,9 @@ under `library_unknown` in `cost.json`.
 
 ## Pilot results
 
+These runs came before the hidden test, so angle error is 40% of their totals. `total.py` and `score_job.py` need
+`--no-hidden` for them.
+
 One run each on 27 and 28 December 2026, through Claude Code and Codex on subscriptions. With one run each, small gaps may
 be chance.
 
@@ -173,6 +177,8 @@ what is missing:
 ```powershell
 uv run aoa/scoring/score_job.py jobs/<name> --settle <trial>/switch_speed=yes
 ```
+
+The hidden test is run separately, and leaves its marks in each trial's `hidden.json`. There is no total without it.
 
 Add `--angles <folder>` if the angle error was scored again. `cost.py`, `review_design.py` and `total.py` also work on
 their own.
