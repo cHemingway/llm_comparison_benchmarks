@@ -1,7 +1,7 @@
 """Put a trial's three parts together: 40% angle error, 40% design review and 20% cost.
 
-    python aoa/total.py jobs/<name>/<trial>
-    python aoa/total.py jobs/<name>/<trial> --angles verifier-2e697bf
+    python aoa/scoring/total.py jobs/<name>/<trial>
+    python aoa/scoring/total.py jobs/<name>/<trial> --angles verifier-2e697bf
 
 --angles names the folder with the angle score, for a trial that was scored again with a corrected scorer.
 

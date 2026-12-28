@@ -19,6 +19,10 @@ checks passed. Any dead antenna halves the marks. The rules and marks must be fi
 Its three parts are still shown. A fatal fault is confirmed by the checking script or by all the reviewers. `total.py`
 puts the parts together.
 
+The angle score is worked out in `receiver/tests`, because Harbor copies only that folder into the scoring container. The
+scripts for the other parts and the total are in `scoring/`. They are run by hand afterwards, as they need live prices
+and reviewers' logins.
+
 With these weights, one degree of angle error is worth about $2 of unit cost.
 
 ### How the angle error is found
@@ -159,9 +163,9 @@ All three models (paid, takes hours):
 
 ```powershell
 harbor run -c aoa/bench.yaml
-uv run aoa/cost.py jobs/<name>
-uv run aoa/review_design.py jobs/<name>/<trial>
-python aoa/total.py jobs/<name>/<trial>  # add --angles <folder> if it was scored again
+uv run aoa/scoring/cost.py jobs/<name>
+uv run aoa/scoring/review_design.py jobs/<name>/<trial>
+python aoa/scoring/total.py jobs/<name>/<trial>  # add --angles <folder> if it was scored again
 ```
 
 The reviewers are Claude and Codex, through their own command line tools and logins, so they use subscriptions and no API
