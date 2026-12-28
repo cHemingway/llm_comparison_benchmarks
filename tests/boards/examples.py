@@ -9,10 +9,11 @@ from collections.abc import Callable
 
 from shapely.geometry import LineString, Point, box
 
-from . import crystal
-from .copper import polygons
-from .decoupling import judge_decoupling
-from .made_board import Spec
+from pcb_checks import crystal
+from pcb_checks.copper import polygons
+from pcb_checks.decoupling import judge_decoupling
+
+from .made import Spec
 
 INK, SOFT, SUPPLY, GROUND, OTHER, POUR = "#191919", "#666666", "#257de0", "#f47230", "#6a4ce2", "#fcebe1"
 ANSWERS = {"yes": ("✓ yes", "#006c10"), "partial": ("◐ partial", "#8a5a00"), "no": ("✗ no", "#b3261e")}
@@ -109,7 +110,7 @@ def pictures(limits: dict[str, dict], ids: dict[str, str]) -> dict[str, Picture]
     supply = limits[ids["decoupling"]] | {"pins": 2, "direct_pins": 2}
     return {
         "decoupling": Picture("Decoupling capacitors", ids["decoupling"], "Blue: supply. Orange: ground. Circles: vias. The limits are for a four-layer embedded board.",
-                              lambda s: judge_decoupling(s.design(), "U9", {}, [("1",), ("2",)], supply)[0], (-1.0, -3.1, 11.8, 3.1), [
+                              lambda s: judge_decoupling(s.design(), "U9", ["1", "2"], supply)[0], (-1.0, -3.1, 11.8, 3.1), [
             ("Short tracks, a ground via each", "Power comes along the track from above", supply_board()),
             ("Power reaches the pin first", "The order is not scored", supply_board(at_pin=True)),
             ("Power plane below, a power via each", "The pale blue area is the plane", supply_board(plane=True, cap_vias=True)),

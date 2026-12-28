@@ -7,7 +7,7 @@ import numpy as np
 
 
 def ratio(k: float) -> float:
-    """K(k) / K(k'), complete elliptic integrals."""
+    """K(k) / K(k'), complete elliptic integrals of the first kind, by the arithmetic-geometric mean."""
     def integral(m):
         a, b = 1.0, math.sqrt(max(1 - m * m, 1e-30))
         while abs(a - b) > 1e-12:
@@ -17,8 +17,17 @@ def ratio(k: float) -> float:
 
 
 def impedance(width: float, gap: float, height: float, er: float) -> float:
-    """A track with ground beside and below it: conformal mapping, or Hammerstad's microstrip formula if the side
-    ground is too far away to matter. The width allows for 35 um copper."""
+    """A track with ground beside and below it: the lower of two formulas, as the microstrip one is right once the side ground is too far away
+    to matter. Taking the lower one is our choice.
+
+    - Coplanar waveguide over ground: G. Ghione and C. Naldi, "Parameters of coplanar waveguides with lower ground plane", Electronics Letters
+      19 (1983), and B. C. Wadell, "Transmission Line Design Handbook" (1991), section 3.6.2. It is also equations 12.10 to 12.13 in
+      https://qucs.sourceforge.net/tech/node86.html
+    - Microstrip: E. O. Hammerstad, "Equations for microstrip circuit design", European Microwave Conference (1975), without its small
+      correction to the effective er of tracks narrower than the height.
+    - Width, for 35 um copper: w + t / pi * (1 + ln(2h / t)), the usual microstrip correction. We use it for both, and leave the gap as drawn.
+      It is in https://courses.egr.uh.edu/ECE/ECE5317/Class%20Notes/Notes%2011%205317-6351%20Waveguiding%20Structures%20Part%206%20%28Planar%20Transmission%20Lines%29.pdf
+    """
     width += 0.035 / math.pi * (1 + math.log(2 * height / 0.035))
     gap = max(gap, 0.02)
     k = width / (width + 2 * gap)

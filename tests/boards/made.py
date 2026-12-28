@@ -6,8 +6,8 @@ Nobody would build one: parts sit where the checks need them, and only the coppe
 from shapely.geometry import LineString, Point, box
 from shapely.ops import unary_union
 
-from .copper import Board, polygons
-from .design import Design
+from pcb_checks.copper import Board, polygons
+from pcb_checks.design import Design
 
 STACK = [{"copper": "top"}, {"mm": 0.2104, "er": 4.4}, {"copper": "inner1"}, {"mm": 1.065, "er": 4.6}, {"copper": "inner2"},
          {"mm": 0.2104, "er": 4.4}, {"copper": "bottom"}]

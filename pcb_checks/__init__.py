@@ -8,7 +8,7 @@ The board
   scoring container gets. tests/test_pcb_checks.py checks that they are the same.
 - files.py: the CSV tables and the Gerber archive. layout.py: size, distances, tracks, gaps between copper, and solder mask.
 - design.py: parts and nets, by the netlist. circuit.py: power and signals followed through the copper alone, to find what can't work.
-- parts.py: pinouts of the chips that briefs name, and kinds of logic. values.py: component values.
+- parts.py: kinds of logic, from the number. values.py: component values.
 
 Checks, which take their limits from the benchmark
 - decoupling.py, crystal.py, usb.py, mcu.py (ground, debug port): for any chip whose pins are in a table.
@@ -20,6 +20,5 @@ Scoring
 - review.py: two vendors' reviewers answer the rest. rp2350_facts.py: what they are told about an RP2350.
 - cost.py: parts, bare board and assembly, from the BOM.
 
-Testing the checks
-- faults.py: an editable copy of a real board's files. made_board.py: boards made up in code. examples.py: pictures of what passes and fails.
+What only tests and the documentation's pictures need is in tests/boards.
 """

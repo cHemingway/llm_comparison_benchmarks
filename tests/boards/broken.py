@@ -8,7 +8,7 @@ import shutil
 import zipfile
 from pathlib import Path
 
-from .copper import MM, Board, GerberFile, layer_role
+from pcb_checks.copper import MM, Board, GerberFile, layer_role
 
 
 class BoardCopy:

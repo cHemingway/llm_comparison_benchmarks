@@ -6,7 +6,7 @@
 
     uv run aoa/fixtures/draw_examples.py
 
-The general ones, such as decoupling, are in pcb_checks/examples.py. The RF line, matching network and VNA are here.
+The general ones, such as decoupling, are in tests/boards/examples.py. The RF line, matching network and VNA are here.
 A picture whose check a reviewer answers is marked so, and its answers are ours, by the rule.
 """
 
@@ -20,8 +20,10 @@ sys.path[:0] = [str(HERE.parent / "scoring"), str(HERE)]
 
 import check_design  # noqa: E402  (puts pcb_checks on the path)
 import review_board as rb  # noqa: E402
-from pcb_checks import checklist, examples  # noqa: E402
-from pcb_checks.examples import Picture  # noqa: E402
+from boards import examples  # noqa: E402
+from boards.examples import Picture  # noqa: E402
+
+from pcb_checks import checklist  # noqa: E402
 
 LIMITS = {i["id"]: i.get("limits", {}) for k in check_design.KINDS for i in checklist.load(check_design.HERE / f"checklist-{k}.json")["items"]}
 

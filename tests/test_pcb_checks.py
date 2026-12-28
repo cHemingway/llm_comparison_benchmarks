@@ -8,9 +8,10 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT))
+sys.path[:0] = [str(ROOT), str(ROOT / "tests")]
 
-from pcb_checks import crystal, decoupling, design, examples, files, layout, made_board, mcu, rf, rp2350, scoring, usb, values  # noqa: E402
+from boards import examples, made  # noqa: E402
+from pcb_checks import crystal, decoupling, design, files, layout, mcu, rf, rp2350, scoring, usb, values  # noqa: E402
 
 COPIES = sorted(ROOT.glob("*/*/tests/copper.py"))
 SCRIPTS = ["aoa/scoring/check_design.py", "aoa/scoring/cost.py", "aoa/scoring/review_design.py", "aoa/scoring/review_score.py", "aoa/scoring/score_job.py", "circuitgen/board_facts.py", "circuitgen/electrical_checks.py", "circuitgen/review_design.py"]
@@ -61,7 +62,7 @@ def test_board_size_is_to_the_middle_of_the_drawn_edge(tmp_path):
 
 def rp2354(**nets) -> design.Design:
     """An RP2354A with a crystal, a USB-C connector, a debug header, and a capacitor on two of its supply pins."""
-    s = made_board.Spec()
+    s = made.Spec()
     s.roles, s.chips = {"mcu": "U1", "usb": "J1"}, rp2350.CHIP
     pins = {pin: ["3V3", 3.0, 0.4 * i] for i, pin in enumerate(rp2350.CHIP["RP2350"]["vdd"])}
     pins |= {"21": ["XIN", -3.0, 0], "22": ["XOUT", -3.0, 0.4], "51": ["USB_N", 0, -3], "52": ["USB_P", 0.4, -3], "24": ["SWCLK", 0, 3], "25": ["SWD", 0.4, 3], "61": ["GND", 0, 0]}
@@ -89,12 +90,12 @@ def test_the_general_checks_work_on_an_rp2350():
     assert usb.data(d, {"max_ohm": 33})[0] == "yes"
     assert usb.data(rp2354(**{"51": "USB_P", "52": "USB_N"}), {"max_ohm": 33})[0] == "no"
     assert mcu.debug_port(d, {})[0] == "yes"
-    near = decoupling.decoupling(d, "U1", [(pin,) for pin in d.chip["vdd"]], {"max_mm": 3.5, "via_mm": 3})
+    near = decoupling.decoupling(d, "U1", d.chip["vdd"], {"max_mm": 3.5, "via_mm": 3})
     assert near["capacitors"] == ["C3"] and near["no_ground_via"] == ["C3"]
 
 
 def test_a_crystal_behind_a_series_resistor():
-    s = made_board.Spec()
+    s = made.Spec()
     s.roles, s.chips = {"mcu": "U1"}, rp2350.CHIP
     pins = {pin: ("3V3", 3.0, 0.4 * i) for i, pin in enumerate(rp2350.CHIP["RP2350"]["vdd"])}
     s.add("U1", "RP2354A", pins | {"21": ("XIN", -3.0, 0), "22": ("XOUT", -3.0, 0.4), "51": ("DM", 0, -3), "52": ("DP", 0.4, -3), "24": ("CK", 0, 3), "25": ("IO", 0.4, 3), "61": ("GND", 0, 0)})
@@ -114,8 +115,8 @@ def test_a_crystal_behind_a_series_resistor():
 
 
 def test_usb_on_a_type_b_socket_through_a_protection_part():
-    def made(plus="3", minus="2", ohms="27R"):
-        s = made_board.Spec()
+    def usb_board(plus="3", minus="2", ohms="27R"):
+        s = made.Spec()
         s.roles, s.chips = {"mcu": "U1", "usb": "J1"}, rp2350.CHIP
         pins = {pin: ("3V3", 3.0, 0.4 * i) for i, pin in enumerate(rp2350.CHIP["RP2350"]["vdd"])}
         s.add("U1", "RP2354A", pins | {"21": ("XIN", -3, 0), "22": ("XOUT", -3, 0.4), "51": ("DM", 0, -3), "52": ("DP", 0.4, -3), "24": ("CK", 0, 3), "25": ("IO", 0.4, 3), "61": ("GND", 0, 0)})
@@ -125,19 +126,20 @@ def test_usb_on_a_type_b_socket_through_a_protection_part():
         s.add("J1", "USB-B", {"1": ("5V", 0, -14), minus: ("M2", 1, -14), plus: ("P2", 2, -14), "4": ("GND", 3, -14)})
         return s.design()
     limits = {"min_ohm": 24, "max_ohm": 30, "yes_mm": 10}
-    d = made()
+    d = usb_board()
     assert usb.data(d, {"max_ohm": 33})[0] == "left"  # it may pass the line on
     d.through = [("USBLC6-2", (("1", "6"), ("3", "4")))]
     assert usb.data(d, {"max_ohm": 33}) == ("yes", "contacts joined: 1 for D+, 1 for D-")
     assert rp2350.usb_resistors(d, limits)[0] == "yes" and rp2350.usb_resistors(d, limits | {"yes_mm": 1})[0] == "partial"
-    assert rp2350.usb_resistors(made(ohms="0R"), limits)[0] == "no"
-    swapped = made(plus="2", minus="3")
+    assert rp2350.usb_resistors(usb_board(ohms="0R"), limits)[0] == "no"
+    swapped = usb_board(plus="2", minus="3")
     swapped.through = d.through
     assert usb.data(swapped, {"max_ohm": 33})[0] == "no"
 
 
-def test_rescoring_keeps_the_reviewers_other_answers():
-    sys.path.insert(0, str(ROOT / "circuitgen"))
+def test_rescoring_keeps_the_reviewers_other_answers(monkeypatch):
+    monkeypatch.syspath_prepend(str(ROOT / "circuitgen"))
+    monkeypatch.delitem(sys.modules, "review_design", raising=False)  # the AoA benchmark's has the same name
     import review_design
 
     items = [{"id": "a", "weight": 1}, {"id": "b", "weight": 3}]
@@ -147,7 +149,7 @@ def test_rescoring_keeps_the_reviewers_other_answers():
 
 
 def test_the_rf_checks_work_on_another_makers_radio():
-    s = made_board.Spec()
+    s = made.Spec()
     s.roles, s.chips = {"mcu": "U1"}, {"RADIO1": {"vdd": ("1",), "pins": {"RF_OUT": "2"}}}
     s.add("U1", "RADIO1", {"1": ("3V3", 0, 3), "2": ("RF", 3, 0), "61": ("GND", 0, 0)})
     s.two("C1", "1pF", "RF", "GND", 4, 0, 1.0)

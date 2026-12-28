@@ -27,11 +27,12 @@ from pcb_checks import cost  # noqa: E402
 from pcb_checks.cost import describe  # noqa: E402
 
 PRICES = HERE / "prices.json"
+BOARDS = 5  # made at once, as the brief says
 FULL, NONE = 25.0, 40.0  # dollars a board
 
 
 def price_trial(trial: Path, output: Path, prices: dict) -> dict:
-    return cost.price_trial(trial, output, prices, PRICES, (FULL, NONE))
+    return cost.price_trial(trial, output, prices, PRICES, BOARDS, (FULL, NONE))
 
 
 def main() -> None:
