@@ -33,7 +33,8 @@ uv run aoa/scoring/check_design.py <output folder> --json answers.json
 python aoa/scoring/review_score.py aoa/scoring/checklist-system.json reviewer-a.json reviewer-b.json --script answers.json
 ```
 
-`check_design.py` reads the netlist, BOM, `design.json`, `array.json` and Gerbers. It gives each answer with what it measured, and
+`check_design.py` holds the checks about the antennas, switches and VNA link, and takes the rest from `pcb_checks/`, where other
+benchmarks can use them. It reads the netlist, BOM, `design.json`, `array.json` and Gerbers. It gives each answer with what it measured, and
 leaves an item to the reviewers when it can't tell. For a board made to another brief, `--skip nrf5340,two_supplies` answers a
 checklist or single items *n/a*.
 
@@ -58,7 +59,8 @@ are rarely in the design files, so reviewers read them from the datasheet.
 
 ## Examples
 
-The checks that depend on layout are easier to see than to read. These are drawn by `aoa/fixtures/draw_examples.py`, which runs the real
+The checks that depend on layout are easier to see than to read. These are drawn by `aoa/fixtures/draw_examples.py`, with
+the general ones from `pcb_checks/examples.py`. It runs the real
 check on each made-up board, and a test fails if a check stops agreeing with its picture. Reviewers answer the last two, so
 their answers are ours, by the rule.
 
@@ -74,12 +76,12 @@ their answers are ours, by the rule.
 
 ![Decoupling examples](examples/decoupling.png)
 
-**Decoupling on other boards.** `judge_decoupling` in `check_design.py` takes any chip and its supply pins. The limits in
+**Decoupling on other boards.** `judge_decoupling` in `pcb_checks/decoupling.py` takes any chip and its supply pins. The limits in
 `capacitor_placement` suit a four-layer embedded board. An FPGA needs stricter ones, and a two-layer board such as a power supply can have
 looser ones. Pass different `limits` for those: none are set here yet.
 
 **Chips.** The chip checks work for the nRF5340 (aQFN94) and nRF52833 (QFN40). The pins are in
-`NRF_PINS` in `pcb_checks/parts.py`. Capacitors, matching parts and any different limits are in the `CHIPS` table here. Another nRF52 or
+`NRF_PINS` in `pcb_checks/parts.py`. Capacitors, matching parts and any different limits are in the `CHIPS` table in `pcb_checks/nordic.py`. Another nRF52 or
 nRF53 needs an entry in each and no new checks. 20 of the 22 items carry over to the
 nRF52833: the other two are about nRF5340 pins. The wording in `checklist-nrf5340.json`, which reviewers read, still names the nRF5340's pins
 and values. For the nRF52833, the net of each capacitor and the order of the matching parts are our reading of Nordic's parts list,
