@@ -1,12 +1,11 @@
 # harbor run -c circuitgen/bench.yaml
-# Three models on high effort, each in its own agent, on both tasks, three times: 18 trials, two at a time.
-# Harbor finishes one round of all six combinations before the next, so a job that is cut short is still balanced.
-# RERUN.md has the expected cost and time. Add -k 1 for a single round.
+# Three models on high effort, each in its own agent, once each with tscircuit: 3 trials, two at a time.
+# RERUN.md has the expected cost and time. Remove task_names to run the own-choice task too, and add -k 3 for three runs of each.
 n_concurrent_trials: 2
-n_samples: 3
 
 datasets:
   - path: ./variants/solartron
+    task_names: [solartron-tscircuit]
 
 # The excludes keep agent credentials and config out: do not remove them.
 artifacts:
