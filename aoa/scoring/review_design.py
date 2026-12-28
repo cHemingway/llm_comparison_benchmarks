@@ -319,6 +319,7 @@ def review(output: Path, results: Path, reviewers: dict[str, str] = REVIEWERS, s
 
 
 def main() -> None:
+    sys.stdout.reconfigure(encoding="utf-8")  # the evidence has ohm signs, which Windows can't write to a file or pipe
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("path", type=Path, help="a trial's folder, or a board's output folder")
     parser.add_argument("--results", type=Path, help="where to write, if not to the trial's folder")

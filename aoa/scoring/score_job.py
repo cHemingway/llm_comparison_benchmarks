@@ -56,6 +56,13 @@ def settle(trials: list[Path], answers: list[str]) -> None:
         path.write_text(json.dumps(saved | {item: answer}, indent=2), encoding="utf-8")
 
 
+def model(trial: Path) -> str:
+    """Which model made a trial's board, and its effort level."""
+    agent = json.loads((trial / "result.json").read_text(encoding="utf-8")).get("config", {}).get("agent", {})
+    name = (agent.get("model_name") or "?").rpartition("/")[2]
+    return " ".join(filter(None, (name, (agent.get("kwargs") or {}).get("reasoning_effort"))))
+
+
 def score_trial(trial: Path, angles: str, prices: dict) -> tuple[dict | None, list[str]]:
     """One board's total.json, and what is still needed before its total is final."""
     if not (trial / angles / "reward.txt").is_file():
@@ -73,12 +80,14 @@ def score_trial(trial: Path, angles: str, prices: dict) -> tuple[dict | None, li
     if None in scores.values():
         return None, needs
     for kind, score in scores.items():
+        rules = {i["id"]: i["rule"] for i in review_score.load(review_design.HERE / f"checklist-{kind}.json")["items"]}
         for item in score["settle"]:
-            needs.append(f"settle {trial.name}/{item}:")
+            needs += [f"settle {trial.name}/{item}:", f"    the rule: {rules[item]}"]
             for reviewer in review_design.REVIEWERS:
                 review = json.loads((trial / f"review-{kind}-{reviewer}.json").read_text(encoding="utf-8"))
                 needs += [f"    {reviewer} says {a['answer']}: {a['evidence']}" for a in review["items"] if a["id"] == item]
-    return total.total_trial(trial, angles), needs
+    settled = {k: v for score in scores.values() for k, v in score["settled"].items()}
+    return total.total_trial(trial, angles) | {"settled": settled}, needs
 
 
 def main() -> None:
@@ -87,6 +96,8 @@ def main() -> None:
     parser.add_argument("--angles", default="verifier")
     parser.add_argument("--settle", action="append", default=[], metavar="TRIAL/ITEM=ANSWER")
     args = parser.parse_args()
+    for stream in (sys.stdout, sys.stderr):  # the evidence has ohm signs, which Windows can't write to a file or pipe
+        stream.reconfigure(encoding="utf-8")
     # A job has a result.json of its own, so look for the trials first.
     trials = [p.parent for p in sorted(args.job.glob("*/result.json"))] or ([args.job] if (args.job / "result.json").is_file() else [])
     if not trials:
@@ -110,14 +121,30 @@ def main() -> None:
     def show(value: float | None) -> str:
         return "-" if value is None else f"{value:.3f}"
 
-    width = max(len(name) for name, _ in rows)
-    print(f"\n{'trial':{width}}  total  angle  review  cost")
+    table = [("trial", "model", "total", "angle", "review", "cost", "")]
     for name, result in rows:
-        parts = result["parts"] if result else {}
-        print(f"{name:{width}}  {show(result and result['total']):5}  {show(parts.get('angle')):5}  {show(parts.get('review')):6}  "
-              f"{show(parts.get('cost')):5}" + (f"  FAILED: {'; '.join(result['failed'])}" if result and result["failed"] else ""))
+        trial = next(t for t in trials if t.name == name)
+        parts, notes = (result or {}).get("parts", {}), []
+        if result and result["failed"]:
+            notes.append(f"FAILED: {'; '.join(result['failed'])}")
+        if result and result["total"] is None:
+            notes.append("not final")
+        if result and result.get("settled"):
+            notes.append("settled by hand: " + ", ".join(f"{k}={v}" for k, v in result["settled"].items()))
+        paid = json.loads((trial / "cost.json").read_text(encoding="utf-8")).get("unit_usd") if result else None
+        table.append((name, model(trial), show(result and result["total"]), show(parts.get("angle")), show(parts.get("review")),
+                      show(parts.get("cost")) + (f" (${paid:.2f})" if paid else ""), "; ".join(notes)))
+    widths = [max(map(len, column)) for column in zip(*table)]
+    print()
+    for line in table:
+        print("  ".join(f"{text:{width}}" for text, width in zip(line, widths)).rstrip())
+    weights = ", ".join(f"{k} {v:.0%}" for k, v in total.WEIGHTS.items())
+    print(f"\nMarks are from 0 to 1. The total is {weights}. Angle marks are from {args.angles}/.")
     if needs:
         print("\nNot final yet:\n" + "\n".join(needs))
+        if any(line.startswith("settle ") for line in needs):
+            print(f"\nTo settle an item, run this again with your answer: yes, partial, no or n/a\n"
+                  f"    uv run aoa/scoring/score_job.py {args.job} --angles {args.angles} --settle <trial>/<item>=<answer>")
         sys.exit(1)
 
 

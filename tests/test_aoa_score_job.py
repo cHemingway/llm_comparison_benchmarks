@@ -29,7 +29,8 @@ def job(tmp_path, monkeypatch):
     (tmp_path / "result.json").write_text("{}")
     for name in ("a", "b", "empty"):
         (tmp_path / name / "verifier").mkdir(parents=True)
-        (tmp_path / name / "result.json").write_text("{}")
+        agent = {"model_name": f"maker/model-{name}", "kwargs": {"reasoning_effort": "high"}}
+        (tmp_path / name / "result.json").write_text(json.dumps({"config": {"agent": agent}}))
         (tmp_path / name / "verifier/reward.txt").write_text("0.0" if name == "empty" else "0.7")
         (tmp_path / name / "verifier/angles.json").write_text(json.dumps({"mean_error": 30.0 if name == "empty" else 5.0}))
         output = tmp_path / name / "artifacts/app/output"
@@ -78,6 +79,7 @@ def test_scores_a_job_and_lists_what_to_settle(job, asked, monkeypatch, capsys):
     assert read(job / "b/total.json")["total"] is None
     assert read(job / "empty/total.json")["total"] == 0 and "empty" not in {name for name, _ in asked}
     assert "settle b/switch_speed:" in shown and "codex says no: codex looked" in shown and "settle a/" not in shown
+    assert "model-b high" in shown and "($32.50)" in shown and "from verifier/" in shown and "the rule: Each antenna switch" in shown
 
 
 def test_settling_finishes_the_job_without_asking_again(job, asked, monkeypatch, capsys):
@@ -86,6 +88,7 @@ def test_settling_finishes_the_job_without_asking_again(job, asked, monkeypatch,
     assert run(monkeypatch, job, "--settle", "b/switch_speed=yes") == 0
     assert len(asked) == before
     assert read(job / "b/total.json")["total"] == pytest.approx(0.78)
+    assert "settled by hand: switch_speed=yes" in capsys.readouterr().out
     assert read(job / "b/review-system.json")["settled"] == {"switch_speed": "yes"}
     assert read(job / "b/review-system-codex.json")["items"][0]["answer"] == "no"  # what the reviewer said is kept
     assert run(monkeypatch, job) == 0  # and it stays settled
@@ -121,3 +124,14 @@ def test_other_angle_scores_can_be_used(job, asked, monkeypatch):
     (job / "a/again/angles.json").write_text('{"mean_error": 2.0}')
     assert run(monkeypatch, job / "a", "--angles", "again") == 0
     assert read(job / "a/total.json")["parts"]["angle"] == 1
+
+
+def test_output_with_symbols_can_be_redirected(job, asked, monkeypatch):
+    import io
+    piped = io.TextIOWrapper(io.BytesIO(), encoding="cp1252")  # as Python opens it on Windows
+    answer = review_design.ask
+    monkeypatch.setattr(review_design, "ask", lambda *args: answer(*args).replace("looked", "measured 50 \u03a9"))
+    monkeypatch.setattr(sys, "stdout", piped)
+    assert run(monkeypatch, job) == 1
+    piped.flush()
+    assert "50 \u03a9" in piped.buffer.getvalue().decode()
