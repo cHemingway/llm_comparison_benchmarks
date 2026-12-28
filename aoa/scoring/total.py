@@ -32,21 +32,24 @@ def total(angle: float, error: float, reviews: list[dict], cost: float | None) -
     return {"total": 0.0 if ready and failed else weighted, "failed": failed, "without_failing": weighted, "parts": parts}
 
 
+def total_trial(trial: Path, angles: str = "verifier") -> dict:
+    """Read a trial's three parts, and write its total.json."""
+    def read(name: str) -> dict:
+        return json.loads((trial / name).read_text(encoding="utf-8"))
+
+    result = total(float((trial / angles / "reward.txt").read_text()), read(f"{angles}/angles.json")["mean_error"],
+                   [read("review-nrf5340.json"), read("review-system.json")], read("cost.json")["marks"])
+    result["angle_from"] = angles
+    (trial / "total.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
+    return result
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("trial", type=Path)
     parser.add_argument("--angles", default="verifier")
     args = parser.parse_args()
-    trial = args.trial
-
-    def read(name: str) -> dict:
-        return json.loads((trial / name).read_text(encoding="utf-8"))
-
-    result = total(float((trial / args.angles / "reward.txt").read_text()), read(f"{args.angles}/angles.json")["mean_error"],
-                   [read("review-nrf5340.json"), read("review-system.json")], read("cost.json")["marks"])
-    result["angle_from"] = args.angles
-    (trial / "total.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
-    print(json.dumps(result, indent=2))
+    print(json.dumps(total_trial(args.trial, args.angles), indent=2))
 
 
 if __name__ == "__main__":

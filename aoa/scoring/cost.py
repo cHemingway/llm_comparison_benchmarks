@@ -157,6 +157,27 @@ def price(output: Path, prices: dict) -> dict:
             "parts": {f"{k} {names[k]}".strip(): round(v, 4) for k, v in sorted(parts.items(), key=lambda i: -i[1])}}
 
 
+def price_trial(trial: Path, output: Path, prices: dict) -> dict:
+    """Price one board and write its cost.json. New parts are looked up and added to prices."""
+    if absent := [f for f in ("bom.csv", "netlist.csv", "gerbers.zip") if not (output / f).is_file()]:
+        result = {"error": f"missing {', '.join(absent)}", "marks": 0.0}
+    else:
+        try:
+            update_prices({row.get("lcsc", "") for row in read_csv(output / "bom.csv")}, prices)
+            result = price(output, prices)
+        except Exception as exc:  # an unreadable board gets no marks, and the others are still priced
+            result = {"error": f"{type(exc).__name__}: {exc}", "marks": 0.0}
+    (trial / "cost.json").write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")
+    return result
+
+
+def describe(result: dict) -> str:
+    return result.get("error") or (
+        f"${result['unit_usd']:.2f} a board, marks {result['marks']}"
+        + (f", no price for {', '.join(result['missing'])}" if result["missing"] else "")
+        + (f", not known if basic: {', '.join(result['library_unknown'])}" if result["library_unknown"] else ""))
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("job", type=Path, help="job folder, or one board's output folder with --board")
@@ -165,20 +186,8 @@ def main() -> None:
     trials = [(args.job, args.job)] if args.board else [
         (t.parent, t.parent / "artifacts" / "app" / "output") for t in sorted(args.job.glob("*/result.json"))]
     prices = json.loads(PRICES.read_text(encoding="utf-8"))
-    needed = ("bom.csv", "netlist.csv", "gerbers.zip")
     for trial, output in trials:
-        if absent := [f for f in needed if not (output / f).is_file()]:
-            result = {"error": f"missing {', '.join(absent)}", "marks": 0.0}
-        else:
-            try:
-                update_prices({row.get("lcsc", "") for row in read_csv(output / "bom.csv")}, prices)
-                result = price(output, prices)
-            except Exception as exc:  # an unreadable board gets no marks, and the others are still priced
-                result = {"error": f"{type(exc).__name__}: {exc}", "marks": 0.0}
-        (trial / "cost.json").write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")
-        print(f"{trial.name}: " + (result.get("error") or f"${result['unit_usd']:.2f} a board, marks {result['marks']}"
-              + (f", no price for {', '.join(result['missing'])}" if result["missing"] else "")
-              + (f", not known if basic: {', '.join(result['library_unknown'])}" if result["library_unknown"] else "")))
+        print(f"{trial.name}: {describe(price_trial(trial, output, prices))}")
 
 
 if __name__ == "__main__":
