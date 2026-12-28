@@ -8,15 +8,16 @@ ESP32-C3 WiFi, USB-C, and a case. Firmware is out of scope. The brief is
 
 | Part | Weight | How | State |
 | --- | --- | --- | --- |
-| Angle error | 40% | openEMS simulation of the Gerbers, then one fixed estimator | working prototype |
+| Angle error | 30% | openEMS simulation of the Gerbers, then one fixed estimator | working prototype |
+| Hidden test | 10% | further antenna tests, not described here because the models can read this repository | working, kept elsewhere |
 | Design review | 40% | checklists from Nordic's and Espressif's guides, reviewers from at least two vendors | checklists in [pull request 2](https://github.com/cHemingway/llm_comparison_benchmarks/pull/2) |
 | Unit cost at 5 off | 20% | `cost.py`: one price list for every board, full marks at $25 and none at $40 | working |
 
 `receiver/tests/score.py` also runs basic pass or fail checks. Its reward is the angle marks times the share of
 checks passed. Any dead antenna halves the marks. The rules and marks must be fixed before the first run.
 
-**A board fails, with a total of 0,** if the review confirms a fatal fault or its mean angle error is 15 degrees or more.
-Its three parts are still shown. A fatal fault is confirmed by the checking script or by all the reviewers. `total.py`
+**A board fails, with a total of 0,** if the review confirms a fatal fault or its mean angle error is 10 degrees or more.
+Its parts are still shown. A fatal fault is confirmed by the checking script or by all the reviewers. `total.py`
 puts the parts together.
 
 The angle score is worked out in `receiver/tests`, because Harbor copies only that folder into the scoring container. The
@@ -37,21 +38,24 @@ With these weights, one degree of angle error is worth about $2 of unit cost.
 The score is the mean error, counting any error above 30 degrees as 30. A mean of 2 degrees earns full marks, 5 earns
 0.7 and 15 or more earns none.
 
+The signal is 40 dB above the noise. That is about -65 dBm, or a 0 dBm tag 17 m away in the open. It was 20 dB until 28 December
+2026, which is about 170 m. Results below are at 40 dB unless they say otherwise.
+
 ### Test boards
 
 `fixtures/make_boards.py` makes 3 x 3 arrays with one known fault each, to show that the scorer tells good from bad.
 
 | Board | Mean error, degrees | Dead antennas | Marks |
 | --- | --- | --- | --- |
-| Middle antenna shorted to ground | 4.6 | 1 | 0.37 |
-| Circularly polarised patches, 50 mm apart | 4.6 | 0 | 0.74 |
-| Three feeds 5 to 9 mm too long | 5.8 | 0 | 0.64 |
-| Linearly polarised patches, all the same way round | 7.4 | 0 | 0.53 |
-| Linear patches, every other one turned by 90 degrees, in two groups | 9.2 | 0 | 0.41 |
-| Patches 9.5% too large | 9.9 | 0 | 0.35 |
-| Two antennas declared in each other's place | 15.1 | 0 | 0.00 |
+| Middle antenna shorted to ground | 3.7 | 1 | 0.41 |
+| Circularly polarised patches, 50 mm apart | 3.8 | 0 | 0.82 |
+| Linearly polarised patches, all the same way round | 4.3 | 0 | 0.77 |
+| Patches 9.5% too large | 5.0 | 0 | 0.70 |
+| Three feeds 5 to 9 mm too long | 5.1 | 0 | 0.70 |
+| Linear patches, every other one turned by 90 degrees, in two groups | 5.7 | 0 | 0.65 |
+| Two antennas declared in each other's place | 14.5 | 0 | 0.03 |
+| Ground plane missing under two thirds of the board | 15.2 | 6 | 0.00 |
 | 2 x 2 antennas, 100 mm apart | 18.8 | 0 | 0.00 |
-| Ground plane missing under two thirds of the board | 22.4 | 6 | 0.00 |
 
 The shorted antenna shows why angle error isn't enough: the other eight still find the direction. So an antenna more
 than 10 dB weaker than the array's best one counts as dead, and any dead antenna halves the marks. The boards with
@@ -64,19 +68,19 @@ degrees of the released v0.37.0, with the same dead antennas.
 ### Grid
 
 The simulation uses cells of 1 mm along the board. At first they were 2 mm, and a rounding fault left some patch edges
-without grid lines, so the Opus 5.6 pilot board scored 11.9 degrees. With the fault fixed it scored 4.7 at 2 mm, 3.7 at
+without grid lines, so the Opus 5.6 pilot board scored 11.9 degrees (all figures here are at 20 dB). With the fault fixed it scored 4.7 at 2 mm, 3.7 at
 1 mm and 3.5 at 0.5 mm. The Astra pilot board scored 4.3, 4.2 and 4.3. So small gaps between boards can come from the
-grid. Check a board at 0.5 mm if its error is near 15 degrees or an antenna is near the 10 dB limit.
+grid. Check a board at 0.5 mm if its error is near 10 degrees or an antenna is near the 10 dB limit.
 
 ### Earlier receivers
 
 Two boards from [llm-ble-aoa-locator](https://github.com/cHemingway/llm-ble-aoa-locator) were converted to the brief's
 format with `fixtures/convert_locator.py`. They were designed to a different brief, so this tests the scorer and doesn't compare the models.
 
-| Board | This scorer | The board's own published simulation, through the same estimator | Time on an RTX 4070 |
-| --- | --- | --- | --- |
-| astra6.3 | 7.1 | 7.4 | 70 seconds |
-| opus5.5 | fails on every grid, at 20 to 25 | 6.8 | 4 minutes |
+| Board | This scorer | This scorer at 20 dB | The board's own published simulation, through the same estimator at 20 dB | Time on an RTX 4070 |
+| --- | --- | --- | --- | --- |
+| astra6.3 | 5.4 | 7.1 | 7.4 | 70 seconds |
+| opus5.5 | 12.9 | 20 to 25, depending on the grid | 6.8 | 4 minutes |
 
 The opus5.5 board matches its patches with a stub and coplanar lines that have 0.3 mm gaps. The mesh puts fine lines
 across such gaps only. Seven of its antennas are badly mistuned on every grid. How many count as dead ranges from 1 to 7,
@@ -106,14 +110,17 @@ under `library_unknown` in `cost.json`.
 
 ## Pilot results
 
+These runs came before the hidden test, so angle error is 40% of their totals. `total.py` and `score_job.py` need
+`--no-hidden` for them.
+
 One run each on 27 and 28 December 2026, through Claude Code and Codex on subscriptions. With one run each, small gaps may
 be chance.
 
 | | Claude Opus 5.6 (high) | gpt-6.3-astra (high) | gpt-6.3-astra (extra high) |
 | --- | --- | --- | --- |
-| **Total** | **0.750** | **0.688** | **0.650** |
-| Mean angle error, degrees | 3.7 | 4.2 | 7.2 |
-| Angle marks (40%) | 0.833 | 0.784 | 0.545 |
+| **Total** | **0.788** | **0.708** | **0.752** |
+| Mean angle error, degrees | 2.7 | 3.7 | 4.0 |
+| Angle marks (40%) | 0.928 | 0.833 | 0.801 |
 | Design review marks (40%) | 0.865 | 0.937 | 0.925 |
 | Cost each, 5 boards | $34.71 | $42.92 | $35.39 |
 | Cost marks (20%) | 0.352 | 0 | 0.308 |
@@ -121,8 +128,10 @@ be chance.
 | Design time without pauses, minutes | 86 | 22 | 35 |
 | Tokens in / out | 30.5 M / 269 k | 10.0 M / 47 k | 21.8 M / 73 k |
 
+- Until the signal went from 20 to 40 dB, the errors were 3.7, 4.2 and 7.2 degrees and the totals 0.750, 0.688 and 0.650. The
+  change was made after these results had been seen, and it put the extra high board ahead of the high one.
 - The models worked from commit a82c6a3. The first scores used a 2 mm grid with a fault (see Grid) and were 11.9, 4.3 and
-  6.6 degrees. The scorer was corrected after the first two boards had been seen, which put Opus ahead of Astra on angle.
+  6.6 degrees at 20 dB. The scorer was corrected after the first two boards had been seen, which put Opus ahead of Astra on angle.
 - The reviewers disagreed on one answer, the extra high board's switch speed, because its datasheet gives only a typical
   time. It was settled as a yes, which is worth 0.01.
 - Both reviewers marked Opus's USB pair as over 99 ohm. With solder mask it works out at about 94 ohm. The score keeps
@@ -173,6 +182,8 @@ what is missing:
 ```powershell
 uv run aoa/scoring/score_job.py jobs/<name> --settle <trial>/switch_speed=yes
 ```
+
+The hidden test is run separately, and leaves its marks in each trial's `hidden.json`. There is no total without it.
 
 Add `--angles <folder>` if the angle error was scored again. `cost.py`, `review_design.py` and `total.py` also work on
 their own.

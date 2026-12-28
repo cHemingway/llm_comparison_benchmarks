@@ -21,7 +21,9 @@ FREQUENCIES = (CHANNELS[:, None] * (1 + SHIFTS)).ravel()
 VIEW = 60.0  # degrees from straight ahead that tags may be at
 DIRECTIONS = 150
 POLARISATIONS = 4
-SNR = 20.0  # dB per sample for an ideal isotropic antenna of the right polarisation
+# dB per sample for an ideal isotropic antenna of the right polarisation. About -65 dBm, with a noise floor near -105 dBm:
+# a 0 dBm tag 17 m away in the open.
+SNR = 40.0
 DEAD = 10.0  # dB below the array's best antenna at which an antenna counts as not working
 CAP = 30.0  # degrees: errors above this count as this
 GRID = 0.1  # mm, for tracing feed tracks
