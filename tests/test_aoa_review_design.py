@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).parents[1]
-sys.path[:0] = [str(ROOT / "aoa"), str(ROOT / "aoa/fixtures")]
+sys.path[:0] = [str(ROOT / "aoa/scoring"), str(ROOT / "aoa/fixtures")]
 pytest.importorskip("check_design")  # until the checklists are merged
 import check_design  # noqa: E402
 import review_design  # noqa: E402
@@ -20,7 +20,7 @@ import review_score  # noqa: E402
 @pytest.fixture
 def trial(tmp_path, monkeypatch):
     left = {"nrf5340": {"hfxo_crystal": "read its datasheet"}, "system": {"switch_speed": "", "switch_dc": ""}}
-    items = {k: review_score.load(ROOT / f"aoa/checklist-{k}.json")["items"] for k in left}
+    items = {k: review_score.load(ROOT / f"aoa/scoring/checklist-{k}.json")["items"] for k in left}
     script = {k: {"items": [{"id": i["id"], "answer": "n/a", "evidence": ""} for i in items[k] if i["id"] not in left[k]], "left": left[k]} for k in left}
     (tmp_path / "netlist.csv").write_text("")
     monkeypatch.setattr(check_design, "read", lambda output: None)

@@ -4,8 +4,8 @@
 # ///
 """Price each finished board as JLCPCB would for 5: the bare board, assembly and parts.
 
-    uv run aoa/cost.py jobs/<name>
-    uv run aoa/cost.py --board <output folder>
+    uv run aoa/scoring/cost.py jobs/<name>
+    uv run aoa/scoring/cost.py --board <output folder>
 
 Fees come from fabrication.json and parts from prices.json, so every board pays the same for the same thing. A part
 that isn't in prices.json yet is looked up once at LCSC, and in JLCPCB's stock list for whether it is a basic part,
@@ -28,9 +28,10 @@ import urllib.request
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+AOA = HERE.parent
 PRICES = HERE / "prices.json"
 FEES = json.loads((HERE / "fabrication.json").read_text(encoding="utf-8"))
-TESTS = next(HERE.glob("receiver/tests"), None) or next(HERE.parent.glob("variants/receiver/*/tests"))
+TESTS = next(AOA.glob("receiver/tests"), None) or next(AOA.parent.glob("variants/receiver/*/tests"))
 sys.path.insert(0, str(TESTS))
 from copper import Board  # noqa: E402
 
