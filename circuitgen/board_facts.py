@@ -20,7 +20,6 @@ import re
 import sys
 import time
 import urllib.request
-import zipfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -81,11 +80,9 @@ def size(output: Path) -> dict:
     """Overall width and height and the area inside the outline, in mm."""
     archive = output / "gerbers.zip"
     outline, width = Board(archive).outline, 0.0
-    with zipfile.ZipFile(archive) as z:
-        for info in z.infolist():
-            text = "" if info.is_dir() else z.read(info).decode("utf-8", "replace")
-            if text and layer_role(info.filename, text) == "outline":
-                width = max((i.aperture.equivalent_width(MM) for i in GerberFile.from_string(text).objects if hasattr(i, "aperture")), default=0.0)
+    for name, text in gerber_texts(archive):
+        if text and layer_role(name, text) == "outline":
+            width = max((i.aperture.equivalent_width(MM) for i in GerberFile.from_string(text).objects if hasattr(i, "aperture")), default=0.0)
     edge = outline.buffer(-width / 2, join_style="mitre")  # the edge is the middle of the drawn line
     x0, y0, x1, y1 = edge.bounds
     return {"width_mm": round(x1 - x0, 1), "height_mm": round(y1 - y0, 1), "area_cm2": round(edge.area / 100, 1)}
@@ -120,9 +117,11 @@ def main() -> None:
               + (f"\n  no price for: {', '.join(missing)}" if missing else ""))
 
 
-sys.path.insert(0, str(TESTS))
+sys.path[:0] = [str(TESTS), str(ROOT)]
 from copper import MM, Board, GerberFile, layer_role  # noqa: E402
 from score import read_csv  # noqa: E402
+
+from pcb_checks.files import gerber_texts  # noqa: E402
 
 if __name__ == "__main__":
     main()

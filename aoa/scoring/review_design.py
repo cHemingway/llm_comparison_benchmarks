@@ -29,7 +29,6 @@ import subprocess
 import sys
 import tempfile
 import urllib.request
-import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -111,24 +110,23 @@ def facts(design: check_design.Design, notes: dict[str, str]) -> str:
 
 def silkscreen(archive: Path) -> dict[str, list]:
     from pcb_checks.copper import MM, GerberFile, shape
+    from pcb_checks.files import gerber_texts
 
     found = {}
-    with zipfile.ZipFile(archive) as z:
-        for info in z.infolist():
-            low = info.filename.lower()
-            if info.is_dir() or low.endswith(("gbrjob", ".drl")):
-                continue
-            text = z.read(info).decode("utf-8", "replace")
-            legend = "TF.FileFunction,Legend" in text or "silk" in low or low.endswith((".gto", ".gbo"))
-            if legend:
-                side = "bottom" if "Legend,Bot" in text or low.endswith(".gbo") or "b_silk" in low or "bottom" in low else "top"
-                found[side] = []
-                for primitive in (p for o in GerberFile.from_string(text).objects if o.polarity_dark for p in o.to_primitives(unit=MM)):
-                    try:
-                        drawn = shape(primitive)
-                    except ZeroDivisionError:  # an arc with no radius
-                        continue
-                    found[side] += [drawn] if drawn is not None and drawn.geom_type == "Polygon" else []
+    for name, text in gerber_texts(archive):
+        low = name.lower()
+        if low.endswith(("gbrjob", ".drl")):
+            continue
+        legend = "TF.FileFunction,Legend" in text or "silk" in low or low.endswith((".gto", ".gbo"))
+        if legend:
+            side = "bottom" if "Legend,Bot" in text or low.endswith(".gbo") or "b_silk" in low or "bottom" in low else "top"
+            found[side] = []
+            for primitive in (p for o in GerberFile.from_string(text).objects if o.polarity_dark for p in o.to_primitives(unit=MM)):
+                try:
+                    drawn = shape(primitive)
+                except ZeroDivisionError:  # an arc with no radius
+                    continue
+                found[side] += [drawn] if drawn is not None and drawn.geom_type == "Polygon" else []
     return found
 
 

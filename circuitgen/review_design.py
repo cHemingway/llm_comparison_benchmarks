@@ -144,30 +144,28 @@ def facts(design: dict, pads: list[dict], bom: list[dict]) -> str:
 
 def tracks(archive: Path, board) -> dict[str, dict]:
     """For each net with a pad on it: length of drawn track, its widths and layers."""
-    import zipfile
-
     from copper import MM, GerberFile, layer_role
     from shapely.geometry import Point
 
+    from pcb_checks.files import gerber_texts
+
     found = collections.defaultdict(lambda: {"length": 0.0, "widths": set(), "layers": set()})
-    with zipfile.ZipFile(archive) as z:
-        for info in z.infolist():
-            text = "" if info.is_dir() else z.read(info).decode("utf-8", "replace")
-            if not text or (layer := layer_role(info.filename, text)) not in board.copper:
+    for name, text in gerber_texts(archive):
+        if not text or (layer := layer_role(name, text)) not in board.copper:
+            continue
+        for item in GerberFile.from_string(text).objects:
+            if type(item).__name__ != "Line" or not item.polarity_dark:
                 continue
-            for item in GerberFile.from_string(text).objects:
-                if type(item).__name__ != "Line" or not item.polarity_dark:
-                    continue
-                line = item.converted(MM)
-                middle = Point((line.x1 + line.x2) / 2, (line.y1 + line.y2) / 2)
-                length = math.dist((line.x1, line.y1), (line.x2, line.y2))
-                group = next((board.group[i] for i in board.tree.query(middle, predicate="intersects")
-                              if board.nodes[i][0] == layer), None)
-                if length > 0.01 and group in board.names:
-                    net = found[board.names[group]]
-                    net["length"] += length
-                    net["widths"].add(round(line.aperture.equivalent_width(MM), 2))
-                    net["layers"].add(layer)
+            line = item.converted(MM)
+            middle = Point((line.x1 + line.x2) / 2, (line.y1 + line.y2) / 2)
+            length = math.dist((line.x1, line.y1), (line.x2, line.y2))
+            group = next((board.group[i] for i in board.tree.query(middle, predicate="intersects")
+                          if board.nodes[i][0] == layer), None)
+            if length > 0.01 and group in board.names:
+                net = found[board.names[group]]
+                net["length"] += length
+                net["widths"].add(round(line.aperture.equivalent_width(MM), 2))
+                net["layers"].add(layer)
     return found
 
 

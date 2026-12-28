@@ -2,6 +2,7 @@
 
 import subprocess
 import sys
+import zipfile
 from pathlib import Path
 
 import pytest
@@ -9,10 +10,10 @@ import pytest
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from pcb_checks import parts, scoring, values  # noqa: E402
+from pcb_checks import files, parts, scoring, values  # noqa: E402
 
 COPIES = sorted(ROOT.glob("*/*/tests/copper.py"))
-SCRIPTS = ["aoa/scoring/check_design.py", "aoa/scoring/cost.py", "aoa/scoring/review_design.py", "aoa/scoring/review_score.py", "aoa/scoring/score_job.py", "circuitgen/electrical_checks.py", "circuitgen/review_design.py"]
+SCRIPTS = ["aoa/scoring/check_design.py", "aoa/scoring/cost.py", "aoa/scoring/review_design.py", "aoa/scoring/review_score.py", "aoa/scoring/score_job.py", "circuitgen/board_facts.py", "circuitgen/electrical_checks.py", "circuitgen/review_design.py"]
 
 
 def test_the_copies_are_found():
@@ -28,6 +29,15 @@ def test_task_copies_match_the_library(copy):
 def test_script_starts_from_another_folder(script, tmp_path):
     done = subprocess.run([sys.executable, str(ROOT / script), "--help"], cwd=tmp_path, capture_output=True, text=True)
     assert done.returncode == 0, done.stderr
+
+
+def test_files_too_large_to_be_a_layer_are_not_read(tmp_path, monkeypatch):
+    monkeypatch.setattr(files, "MAX_BYTES", 10)
+    with zipfile.ZipFile(tmp_path / "gerbers.zip", "w") as z:
+        z.writestr("folder/", "")
+        z.writestr("small.gbr", "0123456789")
+        z.writestr("large.gbr", "0123456789a")
+    assert list(files.gerber_texts(tmp_path / "gerbers.zip")) == [("small.gbr", "0123456789")]
 
 
 def test_weighted_mean():
