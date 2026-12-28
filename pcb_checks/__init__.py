@@ -7,7 +7,8 @@ The board
 - copper.py: what is really connected, from the Gerbers. Each task's tests/ folder has its own copy, because that folder is all the
   scoring container gets. tests/test_pcb_checks.py checks that they are the same.
 - files.py: the CSV tables and the Gerber archive. layout.py: size, distances, tracks, gaps between copper, and solder mask.
-- design.py: parts and nets, by the netlist. circuit.py: power and signals followed through the copper alone, to find what can't work.
+- design.py: parts and nets, by the netlist or by the copper alone. circuit.py: power and signals followed through a design's copper, to find
+  what can't work.
 - parts.py: kinds of logic, from the number. values.py: component values.
 
 Checks, which take their limits from the benchmark

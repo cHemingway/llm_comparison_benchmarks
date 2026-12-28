@@ -36,7 +36,7 @@ TESTS = next(HERE.glob("solartron/tests"), None) or next(ROOT.glob("variants/sol
 sys.path[:0] = [str(TESTS), str(HERE), str(ROOT)]
 
 import stages  # noqa: E402
-from electrical_checks import by_netlist  # noqa: E402
+from electrical_checks import read_board  # noqa: E402
 from pcb_checks import checklist  # noqa: E402
 from pcb_checks.rp2350 import CHECKS, RP2350_PINS  # noqa: E402
 from pcb_checks.rp2350_facts import MAX_NEIGHBOURS, facts, measurements, part_names  # noqa: E402
@@ -161,7 +161,7 @@ def by_script(output: Path, kind: str, rules: dict) -> tuple[list[dict], dict[st
     """The items that the design files settle, and what was measured for others that need a reviewer."""
     if kind != "guide":
         return [], {}
-    found = checklist.answer(by_netlist(output), {kind: rules}, CHECKS)[kind]
+    found = checklist.answer(read_board(output), {kind: rules}, CHECKS)[kind]
     return [i | {"by": "script"} for i in found["items"]], {name: why for name, why in found["left"].items() if name in CHECKS}
 
 

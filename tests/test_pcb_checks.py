@@ -191,11 +191,12 @@ def test_the_library_does_not_import_a_benchmark():
         assert not imported & names, path.name
 
 
-def test_the_two_value_readers_agree_on_ordinary_values():
-    for text in ("100nF", "4u7", "4.7uF", "15pF", "2.2 uF", "10u 10V", "100NF", "10UF", "4U7", "100 NF", "10UF 10V", "100N"):
-        assert values.farads(text) == pytest.approx(values.number(text, "C"))
-    for text in ("4k7", "27R", "470", "5.1k", "1M", "100 k", "5.1 k", "22 R", "10m"):
-        assert values.ohms(text) == pytest.approx(values.number(text, "R"))
+def test_values_are_read_in_their_usual_forms():
+    for texts, farads in ((("100nF", "100NF", "100 NF", "100N", "0402 100nF"), 100e-9), (("4u7", "4.7uF", "4U7", "4.7 µF"), 4.7e-6), (("10u 10V", "10UF 10V", "10UF"), 10e-6), (("15pF", "15 pF"), 15e-12)):
+        for text in texts:
+            assert values.number(text, "C") == pytest.approx(farads), text
+    for text, ohms in {"4k7": 4700, "27R": 27, "27 Ohm": 27, "10kΩ": 10e3, "470": 470, "5.1k": 5100, "1M": 1e6, "100 k": 100e3, "22 R": 22, "10m": 0.01, "330 1/4W": 330}.items():
+        assert values.number(text, "R") == pytest.approx(ohms), text
 
 
 def test_capital_units_keep_mega_and_milli_apart():
@@ -204,12 +205,40 @@ def test_capital_units_keep_mega_and_milli_apart():
     assert values.number("100 NP0", "C") is None
 
 
-def test_resistor_part_numbers():
+def test_resistor_part_numbers_packages_and_arrays():
     for text, ohms in {"0402WGF270JTCE": 27, "0805W8F2201T5E": 2200, "0603WAF510KT5E": 5.1, "0603WAF1002T5E": 10e3, "4D03WGJ0103T5E": 10e3,
-                       "0402 27R": 27, "0603 4.7k": 4700, "1210R": 1210, "4x 100k": 100e3, "330 1/4W": 330}.items():
-        assert values.ohms(text) == pytest.approx(ohms), text
+                       "0402 27R": 27, "0603 4.7k": 4700, "1210R": 1210, "4x 100k": 100e3, "4 x 100k": 100e3, "4x100k": 100e3}.items():
+        assert values.number(text, "R") == pytest.approx(ohms), text
     for text in ("0402", "0805XYZ1234", "RC0402FR-0727RL"):
-        assert values.ohms(text) is None, text
+        assert values.number(text, "R") is None, text
+
+
+def test_a_design_by_its_copper_follows_breaks_and_shorts_and_not_the_netlist():
+    def pad(ref, pin, net, x):
+        return {"ref": ref, "pin": pin, "net": net, "x": x, "y": 0.0, "side": "top"}
+
+    class Copper:
+        """Pieces 10 mm wide, and no copper from 50 mm on."""
+        def group_at(self, x, y, side):
+            return int(x // 10) if x < 50 else None
+    pads = [pad("U1", "1", "A", 1), pad("U1", "2", "A", 11), pad("U2", "1", "B", 2), pad("U3", "1", "GND", 21), pad("U3", "1", "GND", 31), pad("U4", "1", "GND", 32),
+            pad("U5", "1", "GND", 60), pad("U6", "1", "", 41)]
+    d = design.Design(pads, {}, {}, Copper())
+    wired = d.by_copper()
+    assert wired.of["U1"]["1"] != wired.of["U1"]["2"]  # one net, broken
+    assert wired.of["U1"]["1"] == wired.of["U2"]["1"]  # two nets, shorted
+    assert wired.of["U3"]["1"] == wired.of["U4"]["1"] == wired.ground  # joined by two pads of one pin
+    assert wired.of["U5"]["1"] != wired.ground and wired.of["U6"]["1"]
+    assert wired.pins_on(wired.ground) == [("U3", "1"), ("U4", "1")]
+    assert d.of["U1"] == {"1": "A", "2": "A"} and d.ground == "GND"
+
+
+def test_a_resistor_array_is_four_resistors():
+    pads = [{"ref": "RN1", "pin": str(n), "net": net, "x": 0.0, "y": 0.0, "side": "top"} for n, net in enumerate("ABCDEFGH", 1) if net != "F"]  # an open pin with no row
+    d = design.Design(pads, {"RN1": {"value": "4x 22R"}}, {})
+    assert d.across("A") == [("RN1", "H")] and d.across("E", "R") == [("RN1", "D")] and d.across("C") == [] and d.across("A", "C") == []
+    assert d.value("RN1") == 22
+    assert design.Design(pads, {}, {}).across("A") == []  # not in the BOM, so not fitted
 
 
 def test_parts_that_need_a_person_have_no_pinout_or_voltage():

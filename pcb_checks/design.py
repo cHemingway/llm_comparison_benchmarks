@@ -1,10 +1,11 @@
 """A finished board as its netlist, BOM and copper together, to ask what is connected to what.
 
-It goes by the netlist's nets, and checks them against the copper where that matters. circuit.py goes by the copper alone.
+It goes by the netlist's nets, and checks them against the copper where that matters. by_copper() gives the same board by its copper alone,
+which circuit.py follows power and signals through.
 """
 
 import collections
-import csv
+import copy
 import json
 import math
 import re
@@ -14,13 +15,14 @@ from shapely.geometry import MultiPoint, Point, Polygon
 from shapely.ops import unary_union
 
 from .copper import Board, polygons
+from .files import read_csv
 from .layout import read_tracks
 from .values import number
 
 LINKS = ("JP", "SB", "SJ")
 HEADERS = ("J", "P", "CN", "CON", "CONN", "X", "H", "HDR", "TC")
 CONNECTOR = re.compile(r"SWD|JTAG|DBG|DEBUG|CONN|HEADER|HDR|SOCKET|TAG-?CONNECT|POGO|JST|MOLEX", re.IGNORECASE)
-OTHER_PARTS = ("", "R", "RN", "C", "L", "FB", "F", "D", "LED", "Q", "U", "IC", "Y", "XTAL", "SW", "S", "K", "TP", "TVS", "ESD", "BT", "ANT", "AE", "FID", "MH", *LINKS)
+OTHER_PARTS = ("", "R", "C", "L", "FB", "F", "D", "LED", "Q", "U", "IC", "Y", "XTAL", "SW", "S", "K", "TP", "TVS", "ESD", "BT", "ANT", "AE", "FID", "MH", *LINKS)
 GROUND = re.compile(r"^/?(.*/)?(P|A|D)?GND\w*$|^VSS$", re.IGNORECASE)
 
 
@@ -37,14 +39,8 @@ class Design:
     def __init__(self, pads: list[dict], bom: dict[str, dict], roles: dict, board=None, stackup: list[dict] | None = None, chips: dict[str, dict] | None = None,
                  ground: str = "", crystals: dict[str, float] | None = None, through: list[tuple] = ()):
         self.crystals, self.through = crystals or {}, through
-        self.pads, self.bom, self.roles, self.board, self.stackup, chips = pads, bom, roles, board, stackup or [], chips or {}
-        self.of, self.on = collections.defaultdict(dict), collections.defaultdict(list)
-        self.at = collections.defaultdict(list)
-        for pad in pads:
-            self.of[pad["ref"]].setdefault(pad["pin"], pad["net"])
-            self.at[pad["ref"], pad["pin"]].append(pad)
-            if pad["net"]:
-                self.on[pad["net"]].append(pad)
+        self.bom, self.roles, self.board, self.stackup, chips = bom, roles, board, stackup or [], chips or {}
+        self._index(pads)
         grounds = [n for n in self.on if GROUND.match(n)]
         self.ground = ground or max(grounds, key=lambda n: len(self.on[n]), default="")
         self.mcu, self.wifi, self.usb = (roles.get(k) for k in ("mcu", "wifi", "usb"))
@@ -53,29 +49,76 @@ class Design:
         self.chip_name = next((n for n, c in chips.items() if n.lower() in self.text(self.mcu).lower()
                                and 2 * len({*c["vdd"], *c["pins"].values()} & set(self.of[self.mcu])) >= len({*c["vdd"], *c["pins"].values()})), "")
         self.chip = chips.get(self.chip_name, {})
-        self._pieces = {}
+
+    def _index(self, pads: list[dict]) -> None:
+        """of: the net on each pin of a part. on: the pads on a net. at: the pads of a pin."""
+        self.pads, self._pieces = pads, {}
+        self.of, self.on, self.at = collections.defaultdict(dict), collections.defaultdict(list), collections.defaultdict(list)
+        for pad in pads:
+            self.of[pad["ref"]].setdefault(pad["pin"], pad["net"])
+            self.at[pad["ref"], pad["pin"]].append(pad)
+            if pad["net"]:
+                self.on[pad["net"]].append(pad)
+
+    def by_copper(self) -> "Design":
+        """The same board with a net for each piece of copper instead of the netlist's, so a broken track or a short counts.
+        Pads of one pin are one piece of metal, so they join the copper they sit on. A pad on no copper has a net of its own."""
+        joined, first, nets = {}, {}, []
+
+        def root(net):
+            while net in joined:
+                net = joined[net]
+            return net
+        for n, pad in enumerate(self.pads):
+            piece = self.board.group_at(pad["x"], pad["y"], pad["side"])
+            nets.append(f"pad {n}" if piece is None else f"copper {piece}")
+            one, other = root(first.setdefault((pad["ref"], pad["pin"]), nets[-1])), root(nets[-1])
+            if one != other:
+                joined[other] = one
+        found = copy.copy(self)
+        found._index([pad | {"net": root(net)} for pad, net in zip(self.pads, nets)])
+        found.ground = collections.Counter(new["net"] for old, new in zip(self.pads, found.pads) if old["net"] == self.ground).most_common(1)[0][0] if self.ground else ""
+        return found
 
     # parts
     def text(self, ref: str) -> str:
         return " ".join(str(v) for v in self.bom.get(ref, {}).values() if v)
 
+    def part(self, ref: str) -> str:
+        """Its value and part number only, to look it up by. Its footprint can name another part."""
+        row = self.bom.get(ref, {})
+        return f"{row.get('value', '')} {row.get('mpn', '')}".strip()
+
     def fitted(self, ref: str) -> bool:
         return ref in self.bom
 
     def kind(self, ref: str) -> str:
-        return re.match(r"[A-Za-z]*", ref)[0].upper()
+        """The letters of its reference. A resistor array, RN, counts as R."""
+        letters = re.match(r"[A-Za-z]*", ref)[0].upper()
+        return "R" if letters == "RN" else letters
 
     def value(self, ref: str) -> float | None:
-        return number(self.bom.get(ref, {}).get("value", ""), self.kind(ref)[0]) if self.kind(ref) in ("C", "R", "L") else None
+        row = self.bom.get(ref, {})
+        return number(row.get("value") or row.get("mpn") or "", self.kind(ref)) if self.kind(ref) in ("C", "R", "L") else None
 
     def across(self, net: str, kinds: str = "C R L FB", fitted: bool = True) -> list[tuple[str, str]]:
-        """Two-pin parts on a net, with the net at their other end. fitted=False also gives empty places."""
-        found = {}
-        for pad in self.on.get(net, []):
-            nets = list(self.of[pad["ref"]].values())
-            if self.kind(pad["ref"]) in kinds.split() and len(nets) == 2 and (self.fitted(pad["ref"]) or not fitted):
-                found[pad["ref"]] = nets[0] if nets[1] == net else nets[1]
-        return sorted(found.items())
+        """Two-pin parts on a net, with the net at their other end, and the resistors of an array of four, whose pins face each other.
+        fitted=False also gives empty places."""
+        found = set()
+        for ref, pin in self.pins_on(net):
+            if self.kind(ref) in kinds.split() and (self.fitted(ref) or not fitted):
+                pins = self.of[ref]
+                if ref.upper().startswith("RN"):
+                    other = str(9 - int(pin)) if pin.isdigit() else ""
+                else:
+                    other = next((p for p in pins if p != pin), "") if len(pins) == 2 else ""
+                if other in pins:
+                    found.add((ref, pins[other]))
+        return sorted(found)
+
+    def pins_on(self, net: str) -> list[tuple[str, str]]:
+        """The pins on a net, by ref and pin, each once however many pads it has."""
+        return list(dict.fromkeys((p["ref"], p["pin"]) for p in self.on.get(net, [])))
 
     def jumps(self, net: str) -> list[tuple[str, str]]:
         """Jumpers and solder links on a net, with each net they can join it to. They needn't be in the BOM.
@@ -201,14 +244,11 @@ class Design:
         return found
 
 
-def read(output: Path, make=Design, board: Board | None = None) -> Design:
-    """A board from its output folder. make builds it from the pads, BOM, design.json and board, which is read unless it is given."""
-    def rows(name):
-        with (output / name).open(encoding="utf-8-sig", newline="") as file:
-            return list(csv.DictReader(file))
+def read(output: Path, make=Design) -> Design:
+    """A board from its output folder. make builds it from the pads, BOM, design.json and board."""
     # KiCad gives an open pin a net of its own, such as unconnected-(U5-D+-Pad13).
-    pads = [{"ref": r["ref"], "pin": r["pin"], "net": "" if r["net"].startswith("unconnected-(") else r["net"], "x": float(r["x_mm"]), "y": float(r["y_mm"]), "side": r["side"].lower()} for r in rows("netlist.csv")]
-    bom = {ref.strip(): row for row in rows("bom.csv") for ref in re.split(r"[,;\s]+", row["ref"]) if ref.strip()}
-    board = board or Board(output / "gerbers.zip")
+    pads = [{"ref": r["ref"], "pin": r["pin"], "net": "" if r["net"].startswith("unconnected-(") else r["net"], "x": float(r["x_mm"]), "y": float(r["y_mm"]), "side": r["side"].lower()} for r in read_csv(output / "netlist.csv")]
+    bom = {ref.strip(): row for row in read_csv(output / "bom.csv") for ref in re.split(r"[,;\s]+", row["ref"]) if ref.strip()}
+    board = Board(output / "gerbers.zip")
     board.tracks = read_tracks(output / "gerbers.zip")
     return make(pads, bom, json.loads((output / "design.json").read_text(encoding="utf-8-sig")), board)

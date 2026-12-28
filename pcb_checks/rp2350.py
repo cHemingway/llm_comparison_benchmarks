@@ -2,7 +2,6 @@
 
 from . import crystal, decoupling, usb
 from .circuit import Circuit
-from .design import Design
 from .layout import nearest
 
 # RP2350A pin names, QFN-60 (the RP2354A is the same package with flash inside).
@@ -33,10 +32,9 @@ SUPPLIES = [str(n) for n, name in enumerate(RP2350_PINS, 1) if name in ("IOVDD",
 FAULT_LIMITS = {"decoupling": {"count": 4, "max_mm": 10, "via_mm": 3}, "crystal": {"overload": 3, "unrated_pf": 20}, "usb": {"max_ohm": 100}}
 
 
-def faults(c: Circuit, d: Design) -> tuple[list[tuple], list[tuple]]:
-    """What is wrong around the chip, as (check, detail): faults that stop it working, and other things to note.
-    c follows its power through the copper, and d is the same board by its netlist."""
-    fatal, other = [], []
+def faults(c: Circuit) -> tuple[list[tuple], list[tuple]]:
+    """What is wrong around the chip, as (check, detail): faults that stop it working, and other things to note."""
+    d, fatal, other = c.design, [], []
 
     # MCU power
     ground = c.node(c.mcu, 61)
@@ -46,9 +44,9 @@ def faults(c: Circuit, d: Design) -> tuple[list[tuple], list[tuple]]:
     for pin in (1, 11, 20, 30, 38, 44, 45, 49, 53, 54):
         supply[pin] = c.volts.get(c.node(c.mcu, pin))
     analogue = c.node(c.mcu, 46)
-    supply[46] = c.volts.get(analogue) or next((c.volts[o] for o, r, _ in c.links[analogue] if o in c.volts and (r or 0) <= 100), None)
+    supply[46] = c.volts.get(analogue) or next((c.volts[o] for o, r, _ in c.links(analogue) if o in c.volts and (r or 0) <= 100), None)
     unsure = [p for p, v in supply.items() if v is None and (c.node(c.mcu, p) in c.unsure or
-              p == 46 and any(other_end in c.unsure for other_end, _, _ in c.links[analogue]))]
+              p == 46 and any(other_end in c.unsure for other_end, _, _ in c.links(analogue)))]
     if unsure:
         other.append(("MCU power", f"couldn't tell the voltage on MCU pins {unsure}, from {', '.join(sorted(set(c.unknown)))}"))
     if dead := [p for p, v in supply.items() if v is None and p not in unsure]:
@@ -61,7 +59,7 @@ def faults(c: Circuit, d: Design) -> tuple[list[tuple], list[tuple]]:
     else:
         rail = core.pop()
         coil = c.node(c.mcu, 48)
-        own = any(o == rail and ref.startswith("L") for o, _, ref in c.links[coil]) if coil is not None else False
+        own = any(o == rail and ref.startswith("L") for o, _, ref in c.links(coil)) if coil is not None else False
         if own:
             if c.node(c.mcu, 50) != rail:
                 fatal.append(("MCU core supply", "the regulator's feedback, pin 50, isn't on the core supply"))

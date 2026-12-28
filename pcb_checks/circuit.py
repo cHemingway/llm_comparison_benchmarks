@@ -1,14 +1,13 @@
 """Following power and signals through a board's copper and parts, to find what can't work.
 
-Connections come from the copper, not from the netlist, so a broken track counts. design.py goes by the netlist's nets instead.
+Connections come from the copper, not from the netlist, so a broken track counts.
 """
 
-import collections
 import dataclasses
 import re
 
+from .design import Design
 from .parts import find
-from .values import ohms
 
 LED_MA = 0.3  # far below what any isolator here needs to switch
 
@@ -24,77 +23,36 @@ class Parts:
     converters: tuple = ()  # isolated supplies
     regulators: tuple = ()
     load_switches: tuple = ()
-    usb_esd: tuple = ()
     fets: str = "(?!)"
 
 
 class Circuit:
-    """The board as parts joined by pieces of copper. A node is a piece's number.
+    """Power and signals on a design, followed through its copper. A node is a net of design.by_copper(), which is self.wired here.
 
-    pads, bom: the netlist's and BOM's rows. mcu: its ref, and gpio tells which of its pins are GPIOs.
-    supply: the ref, pin and voltage that power comes in on. grounds: the ref and pin of the ground there, then of each isolated one.
-    main: parts that are known without a pinout here. inputs: what drives a pin from outside the board, by (ref, pin)."""
+    gpio: tells which of the MCU's pins are GPIOs. supply: the ref, pin and voltage that power comes in on.
+    grounds: the ref and pin of the ground there, then of each isolated one. main: parts that are known without a pinout here.
+    inputs: what drives a pin from outside the board, by (ref, pin)."""
 
-    def __init__(self, pads: list[dict], bom: list[dict], board, parts: Parts, mcu: str, gpio, supply: tuple, grounds: list[tuple], main=(), inputs=None,
-                 ground_names: str = "a known ground"):
-        self.pads, self.board, self.parts, self.mcu, self.gpio, self.supply = pads, board, parts, mcu, gpio, supply
+    def __init__(self, design: Design, parts: Parts, gpio, supply: tuple, grounds: list[tuple], main=(), inputs=None, ground_names: str = "a known ground"):
+        self.design, self.wired, self.parts, self.mcu, self.gpio, self.supply = design, design.by_copper(), parts, design.mcu, gpio, supply
         self.ground_names = ground_names
-        self.main, self.inputs = {mcu, *main}, inputs or {}
-        self.text, self.value = collections.defaultdict(str), {}
-        for row in bom:
-            for ref in re.split(r"[,; ]+", row.get("ref", "")):
-                self.text[ref] = f"{row.get('value', '')} {row.get('mpn', '')}"  # not the footprint: it can name another part
-                self.value[ref] = row.get("value") or row.get("mpn", "")
-        # Pads of one pin are one piece of metal, so they join the copper they sit on.
-        self.parent: dict = {}
-        self.pins: dict[str, dict[str, object]] = collections.defaultdict(dict)
-        self.name: dict = {}
-        for number, pad in enumerate(self.pads):
-            node = self.board.group_at(pad["x"], pad["y"], pad["side"])
-            node = f"loose{number}" if node is None else node
-            first = self.pins[pad["ref"]].setdefault(pad["pin"], node)
-            if self.root(first) != self.root(node):
-                self.parent[self.root(node)] = self.root(first)
-            self.name.setdefault(node, pad["net"] or f"{pad['ref']}.{pad['pin']}")
-        for pins in self.pins.values():
-            for pin in pins:
-                pins[pin] = self.root(pins[pin])
-        self.at = collections.defaultdict(list)
-        for ref, pins in self.pins.items():
-            for pin, node in pins.items():
-                self.at[node].append((ref, pin))
-        self.links = collections.defaultdict(list)  # node -> (other node, ohms, ref)
-        for ref, pins in self.pins.items():
-            for a, b, r in self.passive(ref, pins):
-                if a in pins and b in pins:
-                    self.links[pins[a]].append((pins[b], r, ref))
-                    self.links[pins[b]].append((pins[a], r, ref))
+        self.main, self.inputs = {self.mcu, *main}, inputs or {}
         self.grounds = [self.node(*ground) for ground in grounds]
         self.ground = self.grounds[0]
         self.kinds()
         self.power()
 
-    def root(self, node):
-        while self.parent.get(node, node) != node:
-            node = self.parent[node]
-        return node
+    def node(self, ref, pin) -> str | None:
+        return self.wired.of.get(ref, {}).get(str(pin))
 
-    def node(self, ref, pin):
-        return self.pins.get(ref, {}).get(str(pin))
-
-    def passive(self, ref, pins):
-        if ref.startswith("RN"):
-            return [(str(n), str(9 - n), ohms(self.value.get(ref, ""))) for n in range(1, 5)]
-        if re.match(r"R\d", ref):
-            return [("1", "2", ohms(self.value.get(ref, "")))]
-        if re.match(r"(FB|F|L)\d", ref):
-            return [("1", "2", 0.0)]
-        return []
+    def links(self, node) -> list[tuple]:
+        """What a node is joined to through one resistor, ferrite, fuse or inductor: the other node, the ohms and the ref."""
+        return [(other, self.design.value(ref) if self.design.kind(ref) == "R" else 0.0, ref) for ref, other in self.wired.across(node, "R FB F L")]
 
     def kinds(self):
         self.reg_in, self.reg_out, self.optos, self.gates, self.unknown = {}, {}, {}, {}, []
-        for ref in self.pins:
-            text = self.text[ref]
+        for ref in self.wired.of:
+            text = self.design.part(ref)
             if found := find(self.parts.registers_in, text):
                 self.reg_in[ref] = found
             elif found := find(self.parts.registers_out, text):
@@ -103,7 +61,7 @@ class Circuit:
                 self.optos[ref] = found
             elif found := find(self.parts.gates, text):
                 self.gates[ref] = found
-            elif not (any(find(table, text) for table in (self.parts.converters, self.parts.regulators, self.parts.load_switches, self.parts.usb_esd))
+            elif not (any(find(table, text) for table in (self.parts.converters, self.parts.regulators, self.parts.load_switches, self.design.through))
                       or re.search(self.parts.fets, text) or ref in self.main
                       or not re.match(r"(U|Q|IC|PS|OK|OC|T)\d", ref)):
                 self.unknown.append(ref)
@@ -120,8 +78,8 @@ class Circuit:
         for ref, part in self.reg_out.items():
             for pin in part["data"]:
                 self.drive(ref, pin, ("command", ref, pin))
-        for ref in self.pins:
-            if re.search(self.parts.fets, self.text[ref]):
+        for ref in self.wired.of:
+            if re.search(self.parts.fets, self.design.part(ref)):
                 self.drive(ref, "3", ("gate", ref, "1"))
         for (ref, pin), what in self.inputs.items():
             self.drive(ref, pin, what)
@@ -142,9 +100,9 @@ class Circuit:
             if node is None or node in self.volts or node in grounds:
                 continue
             self.volts[node] = volts
-            queue += [(other, volts) for other, r, _ in self.links[node] if r is not None and r < 1]
-            for part, pin in self.at[node]:
-                text = self.text[part]
+            queue += [(other, volts) for other, r, _ in self.links(node) if r is not None and r < 1]
+            for part, pin in self.wired.pins_on(node):
+                text = self.design.part(part)
                 if found := find(self.parts.converters, text):
                     plus, minus, out, back, made = found
                     if pin == plus and self.node(part, minus) == self.ground and self.node(part, back) in self.grounds[1:]:
@@ -172,11 +130,11 @@ class Circuit:
         while unset:
             if (node := unset.pop()) is not None and node not in self.unsure | set(self.volts) | grounds:
                 self.unsure.add(node)
-                unset += [other for other, r, _ in self.links[node] if r is not None and r < 1]
-                for part, pin in self.at[node]:  # and what is made from them
-                    if (found := find(self.parts.regulators, self.text[part])) and pin == found[0][0]:
+                unset += [other for other, r, _ in self.links(node) if r is not None and r < 1]
+                for part, pin in self.wired.pins_on(node):  # and what is made from them
+                    if (found := find(self.parts.regulators, self.design.part(part))) and pin == found[0][0]:
                         unset.append(self.node(part, found[0][2]))
-                    elif (found := find(self.parts.load_switches, self.text[part])) and pin == found[0]:
+                    elif (found := find(self.parts.load_switches, self.design.part(part))) and pin == found[0]:
                         unset.append(self.node(part, found[2]))
 
     def powered(self, ref, part):
@@ -197,11 +155,11 @@ class Circuit:
             return "low"
         if self.driven(node):
             return None
-        pulls = {self.level_of_rail(other) for other, _, _ in self.links[node]} - {None}
+        pulls = {self.level_of_rail(other) for other, _, _ in self.links(node)} - {None}
         return pulls.pop() if len(pulls) == 1 else None
 
     def driven(self, node) -> bool:
-        return node in self.driver or any(ref == self.mcu and self.gpio(pin) for ref, pin in self.at[node])
+        return node in self.driver or any(ref == self.mcu and self.gpio(pin) for ref, pin in self.wired.pins_on(node))
 
     def level_of_rail(self, node):
         return "high" if node in self.volts else "low" if node in self.grounds else None
@@ -212,7 +170,7 @@ class Circuit:
         if node is None or node in seen or self.level_of_rail(node):
             return set()
         seen.add(node)
-        found = {("gpio", pin) for ref, pin in self.at[node] if ref == self.mcu and self.gpio(pin)}
+        found = {("gpio", pin) for ref, pin in self.wired.pins_on(node) if ref == self.mcu and self.gpio(pin)}
         for what in self.driver.get(node, []):
             if what[0] == "gate":
                 part = self.gates.get(what[1])
@@ -231,7 +189,7 @@ class Circuit:
                 found.add(what)
         # An MCU pin on the far side of a resistor counts, but this node's own driver wins.
         if not found:
-            for other, r, _ in self.links[node]:
+            for other, r, _ in self.links(node):
                 found |= self.sources(other, seen)
         return found
 
@@ -240,13 +198,13 @@ class Circuit:
         if fault := self.powered(ref, part):
             return fault
         ends = [self.node(ref, pin) for pin in led]
-        if None in ends or any(len(self.at[e]) < 2 for e in ends):
+        if None in ends or any(len(self.wired.pins_on(e)) < 2 for e in ends):
             return f"{ref}'s LED isn't connected at both ends"
-        rails = [self.level_of_rail(e) or next((self.level_of_rail(o) for o, _, _ in self.links[e] if self.level_of_rail(o)
+        rails = [self.level_of_rail(e) or next((self.level_of_rail(o) for o, _, _ in self.links(e) if self.level_of_rail(o)
                  and not self.driven(e)), None) for e in ends]
         if rails[0] == "low" or rails[1] == "high":
             return f"{ref}'s LED is the wrong way round"
-        in_series = [r for e in ends if not self.level_of_rail(e) for _, r, _ in self.links[e] if r]
+        in_series = [r for e in ends if not self.level_of_rail(e) for _, r, _ in self.links(e) if r]
         if in_series and (current := (self.supply[2] - 1.4) / min(in_series) * 1000) < LED_MA:
             return f"{ref}'s LED gets at most {current:.2f} mA through {min(in_series):g} ohm"
         return None
@@ -282,7 +240,7 @@ class Circuit:
         return problems
 
     def gpios(self) -> list[tuple]:
-        return [(self.mcu, pin) for pin in self.pins[self.mcu] if self.gpio(pin)]
+        return [(self.mcu, pin) for pin in self.wired.of[self.mcu] if self.gpio(pin)]
 
     def readable(self, broken) -> set[str]:
         """Input registers whose data gets to the MCU: the ones feeding it, and those feeding them."""
@@ -310,16 +268,16 @@ class Circuit:
 
     def joined(self, first: str, second: str, isolators) -> bool:
         """Can one part be reached from the other without going through an isolating part?"""
-        seen, queue = set(), list(self.pins[first].values())
+        seen, queue = set(), list(self.wired.of[first].values())
         while queue:
             n = queue.pop()
             if n in seen:
                 continue
             seen.add(n)
-            for ref, _ in self.at[n]:
+            for ref, _ in self.wired.pins_on(n):
                 if ref not in isolators:
-                    queue += [m for m in self.pins[ref].values() if m not in seen]
-        return bool(seen & set(self.pins[second].values()))
+                    queue += [m for m in self.wired.of[ref].values() if m not in seen]
+        return bool(seen & set(self.wired.of[second].values()))
 
 
 def from_gpio(found):
