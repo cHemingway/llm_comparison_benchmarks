@@ -84,13 +84,14 @@ def rank(results: list[dict]) -> list[dict]:
     return sorted(results, key=lambda r: (all(r[k]["passes"] for k in FAILS), r["score"] or 0), reverse=True)
 
 
-def total(output: Path, parts: dict | None, results: Path, prices: dict) -> dict:
+def total(output: Path, power: dict, results: Path, prices: dict) -> dict:
+    """power: what efficiency() gives, or its mark as None and what it needs."""
     supply = check_supply.read(output)
     script = checklist.answer(supply, check_supply.lists(), check_supply.CHECKS)
     checks = {kind: verdict(kind, script[kind], results) for kind in FAILS}
     size = check_supply.size(supply)
     size["mark"] = None if size["not_in_bodies"] else mark("size_cm3", size["size_cm3"])
-    power, money = efficiency(parts) if parts else {"mark": None, "needs": "losses.json"}, price(output, prices)
+    money = price(output, prices)
     needs = [f"{k}: {v['needs']}" for k, v in (*checks.items(), ("cost", money), ("efficiency", power)) if v.get("needs")]
     if size["not_in_bodies"]:
         needs.append(f"size: rows in bodies.csv for {', '.join(size['not_in_bodies'])}")
@@ -107,7 +108,8 @@ def main() -> None:
     args = parser.parse_args()
     results = args.results or args.output
     prices = json.loads(PRICES.read_text(encoding="utf-8")) if PRICES.is_file() else {}
-    result = total(args.output, json.loads(args.losses.read_text(encoding="utf-8")) if args.losses else None, results, prices)
+    power = efficiency(json.loads(args.losses.read_text(encoding="utf-8"))) if args.losses else {"mark": None, "needs": "losses.json"}
+    result = total(args.output, power, results, prices)
     (results / "total.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
     print(json.dumps(result, indent=2))
 

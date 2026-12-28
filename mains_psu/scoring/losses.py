@@ -9,12 +9,13 @@ losses.json holds typical datasheet values at 25 C for the parts in the design's
 - "regulator", if a linear one follows: {"input_v", "ground_a": [no load, 50 mA]}
 - converter: "reservoir_f", "bias_a": the chip's own supply current, "bias_v" if that comes from a low rail instead of the reservoir,
   "limit_a": typical current limit, "least_a": the peak current it falls to before pulses are skipped, if it isn't fixed, "delay_s": from the limit to turning off, "max_hz", "rds_ohm",
-  "inductor": {"h", "ohm"}, "diode": {"drop", "ohm", "recovery_s"}, "node_f": all capacitance at the switch node, "overlap_s": turn-off time
+  "inductor": {"h", "ohm"}, "diode": {"drop", "ohm", "recovery_s"}
 - dropper: "series_f", "bleed_ohm" across it, "clamp_v": what the shunt holds the reservoir at
 - "across_mains_ohm" and "across_reservoir_ohm": resistors there, if any
 
 The converter makes pulses that each end at its current limit, and as many as the load needs, as the UCC2888x and LinkSwitch-TN do. One with
-least_a runs at max_hz and lowers its peak current instead, until that is reached, as the VIPer parts do. Core loss isn't included.
+least_a runs at max_hz and lowers its peak current instead, until that is reached, as the VIPer parts do. Core loss isn't included. The capacitance at the switch node
+and the turn-off time aren't in datasheets in a form that can be compared, so ASSUMED has one figure for every design.
 """
 
 import argparse
@@ -23,6 +24,7 @@ import math
 from pathlib import Path
 
 STEPS = 4000  # in one mains cycle
+ASSUMED = {"node_f": 60e-12, "overlap_s": 50e-9}
 
 
 def reservoir(d: dict, watts: float, volts: float, hz: float) -> tuple[float, float]:
@@ -75,7 +77,7 @@ def converter(d: dict, amps: float, volts: float, hz: float) -> dict:
         square = (peak ** 2 + peak * valley + valley ** 2) / 3
         lost = {
             "switch on": pulses * square * on * d["rds_ohm"],
-            "switching": pulses * (d["node_f"] * bulk ** 2 / 2 + bulk * peak * d["overlap_s"] / 2 + bulk * valley * diode["recovery_s"] / 2),
+            "switching": pulses * (ASSUMED["node_f"] * bulk ** 2 / 2 + bulk * peak * ASSUMED["overlap_s"] / 2 + bulk * valley * diode["recovery_s"] / 2),
             "inductor": pulses * square * (on + off) * inductor["ohm"],
             "diode": pulses * off * ((peak + valley) / 2 * diode["drop"] + square * diode["ohm"]),
             "chip's supply": d["bias_a"] * d.get("bias_v", bulk),

@@ -1,5 +1,5 @@
 {
-  "note": "Everything that can be adjusted without touching a script. Not agreed yet. The checklists' own limits are in their files. Keep instruction.md and README.md in step",
+  "note": "Everything that can be adjusted without touching a script. Agreed by Chris on 2026-12-28. The checklists' own limits are in their files. Keep instruction.md and README.md in step",
   "weights": {"size": 1, "cost": 1, "efficiency": 1},
   "marks": {
     "note": "[full marks, no marks], with a straight line between",
@@ -9,6 +9,7 @@
     "efficiency_20ma": [0.6, 0.2],
     "efficiency_50ma": [0.7, 0.35]
   },
+  "efficiency_agreement": 0.1,
   "boards": 50,
   "hand_formed_usd": 0.30,
   "below_board_mm": 2.0,

@@ -4,4 +4,5 @@ Dockerfile text eol=lf
 agents-image/antigravity-openrouter/agy text eol=lf
 # The same bytes on every computer, because Harbor hashes the tasks.
 circuitgen/** text=auto eol=lf
+mains_psu/** text=auto eol=lf
 *.pdf binary

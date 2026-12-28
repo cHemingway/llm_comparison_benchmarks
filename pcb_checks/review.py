@@ -299,3 +299,51 @@ def review(output: Path, results: Path, checklists: dict, system: str, read: Cal
         told = list(pool.map(one, jobs))
     scores, lines = finish(results, checklists, reviewers)
     return scores, told + lines
+
+
+# ---- a job of several trials ----
+
+def settle(trials: list[Path], answers: list[str], kinds: tuple[str, ...]) -> None:
+    """Save answers given as <trial>/<item>=<answer>, after checking all of them."""
+    names, checked = {t.name: t for t in trials}, []
+    for text in answers:
+        where, _, answer = text.partition("=")
+        name, _, item = where.rpartition("/")
+        if not name and len(trials) == 1:
+            name = trials[0].name
+        if name not in names:
+            raise ValueError(f"{text}: no trial called {name!r}")
+        if answer not in (*POINTS, "n/a"):
+            raise ValueError(f"{text}: the answer must be yes, partial, no or n/a")
+        open_items = set()
+        for kind in kinds:
+            path = names[name] / f"review-{kind}.json"
+            if path.is_file():
+                found = json.loads(path.read_text(encoding="utf-8"))
+                open_items |= {*found["settle"], *found.get("settled", {})}
+        if item not in open_items:
+            raise ValueError(f"{text}: that item doesn't need settling")
+        checked.append((names[name] / SETTLED, item, answer))
+    for path, item, answer in checked:
+        saved = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+        path.write_text(json.dumps(saved | {item: answer}, indent=2), encoding="utf-8")
+
+
+def model(trial: Path) -> str:
+    """Which model made a trial's board, and its effort level."""
+    agent = json.loads((trial / "result.json").read_text(encoding="utf-8")).get("config", {}).get("agent", {})
+    name = (agent.get("model_name") or "?").rpartition("/")[2]
+    return " ".join(filter(None, (name, (agent.get("kwargs") or {}).get("reasoning_effort"))))
+
+
+def to_settle(trial: Path, scores: dict, checklists: dict) -> list[str]:
+    """What a person has to settle on a trial, with the rule and what each reviewer said."""
+    lines = []
+    for kind, found in scores.items():
+        rules = {i["id"]: i["rule"] for i in checklists[kind]["items"]}
+        for item in found["settle"]:
+            lines += [f"settle {trial.name}/{item}:", f"    the rule: {rules[item]}"]
+            for reviewer in REVIEWERS:
+                given = json.loads((trial / f"review-{kind}-{reviewer}.json").read_text(encoding="utf-8"))
+                lines += [f"    {reviewer} says {a['answer']}: {a['evidence']}" for a in given["items"] if a["id"] == item]
+    return lines

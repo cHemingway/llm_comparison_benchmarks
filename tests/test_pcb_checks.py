@@ -24,7 +24,8 @@ ADDED = ("import math\n", """    poly = primitive.to_arc_poly()
             poly.arc_centers[i] = None
     points = list(poly.approx""")
 COPIES = sorted(ROOT.glob("*/*/tests/copper.py"))
-SCRIPTS = ["aoa/scoring/check_design.py", "aoa/scoring/cost.py", "aoa/scoring/review_design.py", "aoa/scoring/review_score.py", "aoa/scoring/score_job.py", "circuitgen/board_facts.py", "circuitgen/electrical_checks.py", "circuitgen/review_design.py"]
+SCRIPTS = ["aoa/scoring/check_design.py", "aoa/scoring/cost.py", "aoa/scoring/review_design.py", "aoa/scoring/review_score.py", "aoa/scoring/score_job.py", "circuitgen/board_facts.py", "circuitgen/electrical_checks.py", "circuitgen/review_design.py",
+           "mains_psu/scoring/check_supply.py", "mains_psu/scoring/losses.py", "mains_psu/scoring/review_supply.py", "mains_psu/scoring/score_supplies.py", "mains_psu/scoring/total_supply.py"]
 
 
 def test_the_copies_are_found():

@@ -1,8 +1,8 @@
-# Mains power supply benchmark (in preparation)
+# Mains power supply benchmark
 
 Each model designs a small non-isolated supply: 230 V AC in, +5 V at 50 mA out, with 0 V on the mains neutral. The brief is
-[supply/instruction.md](supply/instruction.md). No model has run it. The scoring scripts are written and were tried on one
-of TI's boards, but the brief, marks and limits are still a proposal.
+[supply/instruction.md](supply/instruction.md). Chris agreed the brief, marks and limits on
+2026-12-28. No model has run it yet. The scoring was tried on one of TI's boards.
 
 **The finished supplies are live and have no isolation.** Nothing here has been built or tested. Passing this benchmark doesn't make a design safe
 to build.
@@ -75,7 +75,7 @@ Its spacing passes. This was measured on the top copper Gerber, with nets from t
 ## Can efficiency be scored without building the supply?
 
 Yes, to about 10% of the input power at 20 and 50 mA. [losses.py](scoring/losses.py) takes typical datasheet values and nothing in it was adjusted
-to fit. Two of its values, 60 pF at the switch node and 50 ns to turn off, are assumptions. Against published measurements at 230 V:
+to fit. Two figures, 60 pF at the switch node and 50 ns to turn off, are assumed, and are the same for every design. Against published measurements at 230 V:
 
 | | Load | Model | Measured |
 | --- | --- | --- | --- |
@@ -98,7 +98,8 @@ to fit. Two of its values, 60 pF at the switch node and 50 ns to turn off, are a
 - **Left out:** the UCC28881 board at 22 mA, where the model gives 370 mW and TI measured 441. That board has a 16 V zener across its output, which TI says takes about 300 mW with no load.
 - **Droppers** use a model of the capacitor, resistor and clamp, which hasn't been compared with a measurement.
 
-Somebody has to enter each design's datasheet values in a losses.json, described in the script.
+Claude and Codex each look up a design's datasheet values, and the score uses the mean of the two results. If their efficiency marks are more than
+0.1 apart, or the circuit is of a kind the model doesn't cover, a person has to settle it. This step has only been tested with made-up replies.
 
 ## Trying it on TI's board
 
@@ -151,22 +152,44 @@ Claude Sonnet 5.6 and GPT-6.3 Astra each reviewed the board once, on 2026-12-28.
 
 This is one run on one board, so it doesn't show how often they miss a fault or fail a sound design.
 
-## Scoring a design
+## Running it
+
+Build the images once, from the top of the repository. The second adds KiCad 10 and ngspice to the first:
 
 ```
-uv run mains_psu/scoring/check_supply.py <output folder>
-uv run mains_psu/scoring/review_supply.py <output folder> --results <folder>
-uv run mains_psu/scoring/total_supply.py <output folder> --losses <losses.json> --results <folder>
+docker build -t bench-agents:local agents-image
+docker build -t bench-mains-psu:local mains_psu/image
 ```
 
-The second command asks Claude and Codex for two reviews each, on their subscriptions. Add `--prepare` to make their files and stop. They see the
-schematic, copper, bodies, calculations, notes and datasheets, but not which model made the design.
+Make the task, and check the setup without a model. This should score 0:
 
-total_supply.py lists what is still needed, and gives no score until it has everything.
+```
+python make_variants.py mains_psu/supply mains_psu/tools.csv --force
+harbor run -c mains_psu/bench.yaml -a nop
+```
+
+Then run the three models (uses subscriptions and paid OpenRouter credit, up to 5 hours each), and score the job:
+
+```
+harbor run -c mains_psu/bench.yaml
+uv run mains_psu/scoring/score_supplies.py jobs/<name>
+```
+
+Harbor's own reward only says whether the files are complete and agree with each other. The score comes from score_supplies.py. It checks, prices, reviews and ranks
+every supply, on the Claude and Codex subscriptions, then lists anything a person has to settle. Finished answers are kept. Run it again to carry on, or with
+an answer:
+
+```
+uv run mains_psu/scoring/score_supplies.py jobs/<name> --settle <trial>/single_faults=yes
+```
+
+If the efficiencies need settling, put a losses.json in the trial's folder, as described in losses.py.
+
+For a design that isn't from a job, use check_supply.py, review_supply.py and total_supply.py in the same folder. `review_supply.py --prepare` makes the
+reviewers' files and asks nobody. The reviewers aren't told which model made a design.
 
 ## Still to do
 
-1. Agree the brief, marks and limits.
+1. Build the image and do the run without a model.
 2. Run the reviewers on a sound design, to see whether they pass it.
 3. Check the cost marks against a design with every part priced.
-4. Harbor task, image and config.

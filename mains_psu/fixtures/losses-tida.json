@@ -1,5 +1,5 @@
 {
-  "source": "TIDA-010060 schematic. UCC28880 datasheet, and typical values of the diodes. node_f and overlap_s are assumed, the same for every converter so far",
+  "source": "TIDA-010060 schematic. UCC28880 datasheet, and typical values of the diodes.",
   "kind": "converter",
   "output_v": 3.3,
   "preload_a": 0,
@@ -13,7 +13,5 @@
   "max_hz": 62000,
   "rds_ohm": 32,
   "inductor": {"h": 1.2e-3, "ohm": 3.77},
-  "diode": {"drop": 0.85, "ohm": 0.5, "recovery_s": 5e-8},
-  "node_f": 6e-11,
-  "overlap_s": 5e-8
+  "diode": {"drop": 0.85, "ohm": 0.5, "recovery_s": 5e-8}
 }
