@@ -11,61 +11,87 @@ from .layout import nearest
 from .lines import tracks_of
 
 
+def beyond(d: Design, name: str) -> list[str]:
+    """The net on a pin, and those past a resistor that limits the crystal's drive."""
+    net = d.net(name)
+    return [net, *(o for _, o in d.across(net, "R") if o not in ("", d.ground, d.vdd()))]
+
+
+def placed(d: Design, a: str, b: str) -> tuple[str | None, list[str]]:
+    """The crystal or oscillator joined to both of these pins, and the net it is on at each side."""
+    for one in beyond(d, a):
+        for two in beyond(d, b):
+            for r in sorted(d.ends(one, d.mcu) & d.ends(two, d.mcu)):
+                if d.kind(r) in ("X", "Y", "XTAL") or (d.kind(r) in ("U", "Q") and re.search(r"\d\s*[Mk]Hz|32[.,]?768", d.text(r), re.IGNORECASE)):
+                    return r, [one, two]
+    return None, [d.net(a), d.net(b)]
+
+
 def between(d: Design, a: str, b: str) -> str | None:
-    """The crystal or oscillator joined to both of these pins."""
-    return next((r for r in sorted(d.ends(d.net(a), d.mcu) & d.ends(d.net(b), d.mcu)) if d.kind(r) in ("X", "Y", "XTAL") or (d.kind(r) in ("U", "Q") and re.search(r"\d\s*[Mk]Hz|32[.,]?768", d.text(r), re.IGNORECASE))), None)
+    return placed(d, a, b)[0]
+
+
+def rated(d: Design, ref: str) -> float | None:
+    """The load capacitance a crystal is made for, in pF."""
+    text = d.text(ref)
+    if known := next((v for name, v in d.crystals.items() if name in text.upper()), None):
+        return known * 1e12
+    match = re.search(r"(\d+(?:\.\d+)?)\s*pF", text, re.IGNORECASE)
+    return float(match[1]) if match else None
 
 
 def fast(d: Design, lim: dict, a: str, b: str, mhz: float) -> tuple[str, str]:
-    """Whether a crystal of this frequency is there, without capacitors that overload it."""
-    ref = between(d, a, b)
-    if not ref or d.net(a) == d.net(b):
+    """Whether a crystal of this frequency is there, without capacitors that overload it. One that doesn't give its load is taken to be made
+    for lim's unrated_pf, if there is one."""
+    ref, nets = placed(d, a, b)
+    if not ref or nets[0] == nets[1]:
         return "no", f"no crystal between {a} and {b}"
-    match = re.search(r"(\d+(?:\.\d+)?)\s*MHz", d.text(ref), re.IGNORECASE)
-    if match and float(match[1]) != mhz:
-        return "no", f"{ref} is {match[0]}"
-    rated = re.search(r"(\d+(?:\.\d+)?)\s*pF", d.text(ref), re.IGNORECASE)
-    load = max(sum(d.farads(d.net(n)).values()) for n in (a, b)) * 1e12 / 2 + 2
-    if rated and load > lim["overload"] * float(rated[1]):
-        return "no", f"{ref} is made for {rated[0]} and its capacitors load it with {load:g} pF"
+    speeds = re.findall(r"(\d+(?:\.\d+)?)\s*MHz", d.text(ref), re.IGNORECASE)
+    if speeds and mhz not in map(float, speeds):
+        return "no", f"{ref} is {speeds[0]} MHz, not {mhz:g} MHz"
+    made_for = rated(d, ref) or lim.get("unrated_pf")
+    load = max(sum(d.farads(n).values()) for n in nets) * 1e12 / 2 + 2
+    if made_for and load > lim["overload"] * made_for:
+        return "no", f"{ref} is made for {made_for:g} pF and its capacitors load it with {load:g} pF"
     return LEFT, f"{ref} [{d.text(ref)}] is connected correctly: read its load, tolerance and resistance from the datasheet"
 
 
 def load(d: Design, lim: dict, a: str, b: str) -> tuple[str, str]:
-    """Whether its capacitors are equal and suit the load it is made for, with 4 pF on each side from the pin and tracks."""
-    values = [sum(d.farads(d.net(n)).values()) * 1e12 for n in (a, b)]
+    """Whether its capacitors are equal and suit the load it is made for, with lim's stray_pf (or 4 pF) on each side from the pin and tracks."""
+    ref, nets = placed(d, a, b)
+    values = [sum(d.farads(n).values()) * 1e12 for n in nets]
     if values == [0, 0]:
         return ("yes", "no external capacitors") if d.chip.get("crystal_capacitors_inside") else ("no", f"no capacitors, and the {d.chip_name} has none inside")
     if abs(values[0] - values[1]) > 0.1 * max(values):
         return "no", f"unequal: {values[0]:g} and {values[1]:g} pF"
-    ref = between(d, a, b)
-    match = re.search(r"(\d+(?:\.\d+)?)\s*pF", d.text(ref) if ref else "", re.IGNORECASE)
-    if not match:
+    made_for = rated(d, ref) if ref else None
+    if not made_for:
         return LEFT, f"two of {values[0]:g} pF: compare with the crystal's load capacitance"
-    away = abs(values[0] - (2 * float(match[1]) - 4))
-    return ("yes" if away <= lim["yes_pf"] else "partial" if away <= lim["partial_pf"] else "no"), f"{values[0]:g} pF each for a {match[0]} crystal, {away:.1f} pF out"
+    away = abs(values[0] - (2 * made_for - lim.get("stray_pf", 4)))
+    return ("yes" if away <= lim["yes_pf"] else "partial" if away <= lim["partial_pf"] else "no"), f"{values[0]:g} pF each for a {made_for:g} pF crystal, {away:.1f} pF out"
 
 
 def layout(d: Design, lim: dict, a: str, b: str) -> tuple[str, str]:
-    """Whether it is close to the chip, on one layer, with equal tracks and no other signal near them."""
-    ref = between(d, a, b)
+    """Whether it is close to the chip, on one layer, with equal tracks and no other signal near them. A series resistor's two nets count as one."""
+    ref, nets = placed(d, a, b)
     if not ref:
         return "no", f"no crystal between {a} and {b}"
-    nets = [d.net(a), d.net(b)]
+    sides = [{n, d.net(name)} for n, name in zip(nets, (a, b))]
+    both = sides[0] | sides[1]
     pads = [d.pad(ref, n) for n in nets]
     far = max(nearest([p], d.at[d.mcu, d.chip["pins"][n]]) for p, n in zip(pads, (a, b)))
-    own = [d.copper(n, pads[0]["side"]) for n in nets]
+    own = [d.copper(n, pads[0]["side"]) for n in both]
     faults = []
     if pads[0]["side"] != d.at[d.mcu, d.chip["pins"][a]][0]["side"] or any(c.intersects(Point(x, y)) for c in own for x, y, _ in d.board.holes):
         faults.append("changes layer")
     body = MultiPoint([(p["x"], p["y"]) for p in d.pads if p["ref"] == ref]).envelope.buffer(0.01)
     side = pads[0]["side"]
     for layer in (side, *d.below(side)[:1]):
-        quiet = unary_union([d.copper(d.ground, layer), *(d.copper(n, layer) for n in nets)])
+        quiet = unary_union([d.copper(d.ground, layer), *(d.copper(n, layer) for n in both)])
         if any(p.intersects(body) and not p.intersects(quiet) for p in d.board.copper[layer]):
             faults.append(f"another signal crosses it on {layer}")
     # Both sides need the same stray capacitance, and that goes with the length of track, branches included.
-    lengths = [unary_union([LineString([t[1:3], t[3:5]]) for t in tracks_of(d, [n])]).length for n in nets]
+    lengths = [unary_union([LineString([t[1:3], t[3:5]]) for t in tracks_of(d, sorted(n))]).length for n in sides]
     if all(lengths) and abs(lengths[0] - lengths[1]) > lim["match_mm"]:
         faults.append(f"its tracks are {lengths[0]:.1f} and {lengths[1]:.1f} mm long")
     found = f"{ref} is {far:.1f} mm from the pins" + "".join(f"; {f}" for f in faults)

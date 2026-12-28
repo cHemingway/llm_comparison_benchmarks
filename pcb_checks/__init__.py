@@ -13,7 +13,7 @@ The board
 Checks, which take their limits from the benchmark
 - decoupling.py, crystal.py, usb.py, mcu.py (ground, debug port): for any chip whose pins are in a table.
 - rf.py: a radio's matching network and RF line. lines.py and impedance.py: any controlled-impedance line.
-- nordic.py, rp2350.py, esp32c3.py: one maker's chip or module.
+- nordic.py, rp2350.py, esp32c3.py: one maker's chip or module, using the general checks above.
 
 Scoring
 - checklist.py: answers a checklist by script, and scores the answers. scoring.py: points and weighted scores.

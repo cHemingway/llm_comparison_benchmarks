@@ -93,6 +93,59 @@ def test_the_general_checks_work_on_an_rp2350():
     assert near["capacitors"] == ["C3"] and near["no_ground_via"] == ["C3"]
 
 
+def test_a_crystal_behind_a_series_resistor():
+    s = made_board.Spec()
+    s.roles, s.chips = {"mcu": "U1"}, rp2350.CHIP
+    pins = {pin: ("3V3", 3.0, 0.4 * i) for i, pin in enumerate(rp2350.CHIP["RP2350"]["vdd"])}
+    s.add("U1", "RP2354A", pins | {"21": ("XIN", -3.0, 0), "22": ("XOUT", -3.0, 0.4), "51": ("DM", 0, -3), "52": ("DP", 0.4, -3), "24": ("CK", 0, 3), "25": ("IO", 0.4, 3), "61": ("GND", 0, 0)})
+    s.two("R1", "1k", "XOUT", "XTAL", -4.0, 0.4, -1.0)
+    s.add("Y1", "12MHz ABM8-272-T3", {1: ("XIN", -6, 0), 2: ("GND", -7, 0), 3: ("XTAL", -6, 1), 4: ("GND", -7, 1)})
+    s.two("C1", "15pF", "XIN", "GND", -8, 0, -1.0)
+    s.two("C2", "15pF", "XTAL", "GND", -8, 1, -1.0)
+    limits = {"min_ohm": 900, "max_ohm": 1100, "yes_pf": 4, "partial_pf": 8, "stray_pf": 6}
+    d = s.design()
+    assert crystal.placed(d, "XIN", "XOUT") == ("Y1", ["XIN", "XTAL"])
+    assert rp2350.crystal_circuit(d, limits)[0] == "left"  # nothing says what load it is made for
+    d.crystals = {"ABM8-272": 10e-12}
+    assert rp2350.crystal_circuit(d, limits)[0] == "yes"
+    assert crystal.fast(d, {"overload": 3}, "XIN", "XOUT", 12)[0] == "left"
+    d.bom["R1"]["value"] = "10k"
+    assert rp2350.crystal_circuit(d, limits)[0] == "partial"
+
+
+def test_usb_on_a_type_b_socket_through_a_protection_part():
+    def made(plus="3", minus="2", ohms="27R"):
+        s = made_board.Spec()
+        s.roles, s.chips = {"mcu": "U1", "usb": "J1"}, rp2350.CHIP
+        pins = {pin: ("3V3", 3.0, 0.4 * i) for i, pin in enumerate(rp2350.CHIP["RP2350"]["vdd"])}
+        s.add("U1", "RP2354A", pins | {"21": ("XIN", -3, 0), "22": ("XOUT", -3, 0.4), "51": ("DM", 0, -3), "52": ("DP", 0.4, -3), "24": ("CK", 0, 3), "25": ("IO", 0.4, 3), "61": ("GND", 0, 0)})
+        s.two("R1", ohms, "DP", "P1", 0.4, -5, 1.0)
+        s.two("R2", ohms, "DM", "M1", 0, -6, 1.0)
+        s.add("U2", "USBLC6-2SC6", {1: ("P1", 0, -9), 6: ("P2", 0, -10), 3: ("M1", 2, -9), 4: ("M2", 2, -10), 2: ("GND", 1, -9), 5: ("5V", 1, -10)})
+        s.add("J1", "USB-B", {"1": ("5V", 0, -14), minus: ("M2", 1, -14), plus: ("P2", 2, -14), "4": ("GND", 3, -14)})
+        return s.design()
+    limits = {"min_ohm": 24, "max_ohm": 30, "yes_mm": 10}
+    d = made()
+    assert usb.data(d, {"max_ohm": 33})[0] == "left"  # it may pass the line on
+    d.through = [("USBLC6-2", (("1", "6"), ("3", "4")))]
+    assert usb.data(d, {"max_ohm": 33}) == ("yes", "contacts joined: 1 for D+, 1 for D-")
+    assert rp2350.usb_resistors(d, limits)[0] == "yes" and rp2350.usb_resistors(d, limits | {"yes_mm": 1})[0] == "partial"
+    assert rp2350.usb_resistors(made(ohms="0R"), limits)[0] == "no"
+    swapped = made(plus="2", minus="3")
+    swapped.through = d.through
+    assert usb.data(swapped, {"max_ohm": 33})[0] == "no"
+
+
+def test_rescoring_keeps_the_reviewers_other_answers():
+    sys.path.insert(0, str(ROOT / "circuitgen"))
+    import review_design
+
+    items = [{"id": "a", "weight": 1}, {"id": "b", "weight": 3}]
+    found = review_design.grade([{"id": "a", "answer": "yes", "evidence": "seen"}, {"id": "b", "answer": "yes", "evidence": "seen"},
+                                 {"id": "b", "answer": "no", "evidence": "measured", "by": "script"}], items)
+    assert found["score"] == 0.25 and "by" not in found["items"][0] and found["items"][1]["by"] == "script"
+
+
 def test_the_rf_checks_work_on_another_makers_radio():
     s = made_board.Spec()
     s.roles, s.chips = {"mcu": "U1"}, {"RADIO1": {"vdd": ("1",), "pins": {"RF_OUT": "2"}}}

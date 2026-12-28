@@ -36,9 +36,9 @@ sys.path[:0] = [str(TESTS), str(ROOT)]
 import score  # noqa: E402
 from shapely.geometry import Point  # noqa: E402
 
-from known_parts import PARTS  # noqa: E402
+from known_parts import CRYSTALS, PARTS, USB_ESD  # noqa: E402
 
-from pcb_checks import rp2350  # noqa: E402
+from pcb_checks import design, rp2350  # noqa: E402
 from pcb_checks.circuit import Circuit  # noqa: E402
 from pcb_checks.copper import Board  # noqa: E402
 from pcb_checks.layout import mask_covers, too_close  # noqa: E402
@@ -63,6 +63,14 @@ class MeterCircuit(Circuit):
         super().__init__(pads, bom, Board(output / "gerbers.zip"), PARTS, mcu, rp2350_gpio, (self.usb, "1", 5.0), [(self.usb, "4"), (self.dsub, "37")],
                          main=(self.dsub, self.usb), inputs={(self.dsub, str(pin)): ("meter", pin) for pin in range(1, 37)}, ground_names="the USB or meter ground")
         self.usb_ground, self.meter_ground = self.grounds
+
+
+def by_netlist(output: Path, board: Board | None = None) -> design.Design:
+    """The board as the checks that any benchmark can use take it."""
+    def make(pads, bom, roles, board):
+        ground = next((p["net"] for p in pads if p["ref"] == roles["usb"] and p["pin"] == "4"), "")  # not the meter's
+        return design.Design(pads, bom, roles, board, chips=rp2350.CHIP, ground=ground, crystals=CRYSTALS, through=USB_ESD)
+    return design.read(output, make, board)
 
 
 def check(output: Path, checks: dict | None = None) -> dict:
@@ -103,7 +111,7 @@ def check(output: Path, checks: dict | None = None) -> dict:
     if c.text[c.mcu].strip() and not re.search(r"RP2354A", c.text[c.mcu], re.IGNORECASE):
         add("guide", "RP2354A", f"{c.mcu} is {c.text[c.mcu]}, which has no flash, and the design has none either")
 
-    for where, found in zip((fatal, other), rp2350.faults(c, c.usb)):
+    for where, found in zip((fatal, other), rp2350.faults(c, by_netlist(output, c.board))):
         for name, detail in found:
             add("guide", name, detail, where)
 

@@ -6,7 +6,7 @@ to the reviewers. A new benchmark doesn't need one.
 
 from pcb_checks.circuit import Parts
 
-# Load capacitance each crystal is made for.
+# Load capacitance each crystal is made for, which its part number doesn't give.
 CRYSTALS = {"ABM8-272": 10e-12, "X322512MSB4SI": 20e-12}
 
 # Pinouts, by a pattern in the BOM's value and part number.
@@ -55,4 +55,4 @@ SWITCHES = [(r"TPS22919", ("1", "2", "6", "3"))]  # load switches: in, ground, o
 FETS = r"AO340[01]"  # gate 1, source 2, drain 3
 USB_ESD = [(r"USBLC6-2", (("1", "6"), ("3", "4")))]
 
-PARTS = Parts(LOGIC, REGISTERS_IN, REGISTERS_OUT, OPTOS, CONVERTERS, REGULATORS, SWITCHES, USB_ESD, FETS, CRYSTALS)
+PARTS = Parts(LOGIC, REGISTERS_IN, REGISTERS_OUT, OPTOS, CONVERTERS, REGULATORS, SWITCHES, USB_ESD, FETS)

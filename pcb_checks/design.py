@@ -26,12 +26,17 @@ GROUND = re.compile(r"^/?(.*/)?(P|A|D)?GND\w*$|^VSS$", re.IGNORECASE)
 
 class Design:
     """pads: the netlist's rows. bom: each part's row. roles: which part is the mcu, usb, wifi or power_input, and the switches, from design.json.
-    stackup: copper and laminate from top to bottom. chips: what checks may know of each chip by name, with "vdd" pins and other "pins" by name."""
+    stackup: copper and laminate from top to bottom. chips: what checks may know of each chip by name, with "vdd" pins and other "pins" by name.
+    crystals: the load capacitance, in farads, that crystals of these names are made for, where a BOM may not say.
+    ground: the chip's, for a board with more than one or with nets named otherwise. through: protection parts that a line goes in and out of,
+    as a pattern for the BOM's text and the pairs of pins."""
 
     ROLES = ("mcu", "wifi", "usb", "power_input")  # and the switches
     SWITCH = "switch"  # what a reviewer is told they are
 
-    def __init__(self, pads: list[dict], bom: dict[str, dict], roles: dict, board=None, stackup: list[dict] | None = None, chips: dict[str, dict] | None = None):
+    def __init__(self, pads: list[dict], bom: dict[str, dict], roles: dict, board=None, stackup: list[dict] | None = None, chips: dict[str, dict] | None = None,
+                 ground: str = "", crystals: dict[str, float] | None = None, through: list[tuple] = ()):
+        self.crystals, self.through = crystals or {}, through
         self.pads, self.bom, self.roles, self.board, self.stackup, chips = pads, bom, roles, board, stackup or [], chips or {}
         self.of, self.on = collections.defaultdict(dict), collections.defaultdict(list)
         self.at = collections.defaultdict(list)
@@ -41,7 +46,7 @@ class Design:
             if pad["net"]:
                 self.on[pad["net"]].append(pad)
         grounds = [n for n in self.on if GROUND.match(n)]
-        self.ground = max(grounds, key=lambda n: len(self.on[n]), default="")
+        self.ground = ground or max(grounds, key=lambda n: len(self.on[n]), default="")
         self.mcu, self.wifi, self.usb = (roles.get(k) for k in ("mcu", "wifi", "usb"))
         self.switches = set(roles.get("switches", []))
         # The same chip is sold in other packages, so half of the pin names must fit. Pins on no net may have no row.
@@ -196,14 +201,14 @@ class Design:
         return found
 
 
-def read(output: Path, make=Design) -> Design:
-    """A board from its output folder. make builds it from the pads, BOM, design.json and board."""
+def read(output: Path, make=Design, board: Board | None = None) -> Design:
+    """A board from its output folder. make builds it from the pads, BOM, design.json and board, which is read unless it is given."""
     def rows(name):
         with (output / name).open(encoding="utf-8-sig", newline="") as file:
             return list(csv.DictReader(file))
     # KiCad gives an open pin a net of its own, such as unconnected-(U5-D+-Pad13).
     pads = [{"ref": r["ref"], "pin": r["pin"], "net": "" if r["net"].startswith("unconnected-(") else r["net"], "x": float(r["x_mm"]), "y": float(r["y_mm"]), "side": r["side"].lower()} for r in rows("netlist.csv")]
     bom = {ref.strip(): row for row in rows("bom.csv") for ref in re.split(r"[,;\s]+", row["ref"]) if ref.strip()}
-    board = Board(output / "gerbers.zip")
+    board = board or Board(output / "gerbers.zip")
     board.tracks = read_tracks(output / "gerbers.zip")
     return make(pads, bom, json.loads((output / "design.json").read_text(encoding="utf-8-sig")), board)

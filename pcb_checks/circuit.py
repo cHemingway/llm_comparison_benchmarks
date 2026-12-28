@@ -26,7 +26,6 @@ class Parts:
     load_switches: tuple = ()
     usb_esd: tuple = ()
     fets: str = "(?!)"
-    crystals: dict = dataclasses.field(default_factory=dict)  # name: load capacitance
 
 
 class Circuit:
