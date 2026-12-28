@@ -158,7 +158,11 @@ def high_voltage(**bigger):
         spec.parts["U1"][2][pin][0] = "VDD_NRF"
     for ref in ("C2", "C16", "C8", "C9", "C10", "C11", "C12", "C13", "C14", "C15"):
         spec.parts[ref][2]["1"][0] = "VDD_NRF"
-    spec.two("C19", "4.7uF", "5V", "GND", *(v * 1.4 for v in review_board.place("E1")), -0.6)
+    x, y = review_board.place("E1")
+    spec.two("C19", "4.7uF", "5V", "GND", x * 1.4, y * 1.4, -0.6)
+    spec.power_vias.remove(("3V3", x, y))
+    spec.lines += [("5V", x, y, x * 1.4, y * 1.4, 0.15, "top"), ("5V", x * 1.4, y * 1.4, -3, -10, 0.3, "bottom")]  # to D1
+    spec.power_vias += [("5V", x * 1.4, y * 1.4), ("5V", -3, -10)]
     for ref, value in bigger.items():
         spec.parts[ref][0] = value
     return spec
@@ -206,7 +210,7 @@ def test_32_khz_crystal(crystal, capacitors, new, old):
 
 
 @pytest.mark.parametrize("name, expected", [
-    ("decoupling", "yes yes partial partial partial partial yes no"), ("crystal", "yes partial partial no"), ("rf-path", "yes partial no no"),
+    ("decoupling", "yes yes yes partial partial partial partial no no"), ("crystal", "yes partial partial partial no"), ("rf-path", "yes yes no no"),
     ("matching-ground", "yes partial no"), ("vna-link", "yes partial no")])
 def test_example_pictures_match_the_checks(name, expected):
     """If this fails, a check or a limit changed: run draw_examples.py again and look at the pictures."""

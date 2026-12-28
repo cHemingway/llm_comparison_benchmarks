@@ -30,40 +30,44 @@ LIMITS = {i["id"]: i.get("limits", {}) for k in check_design.KINDS for i in chec
 
 # ---- decoupling: a chip with two supply pins, and a capacitor for each ----
 
-def supply_board(out=1.5, shared=False, ground_via=0.7, joined=True, plane=False, power_via=False, at_pin=False):
+def supply_board(out=1.5, shared=False, ground_via=0.7, joined=True, plane=False, at_pin=False, pin_vias=False, cap_vias=False):
+    """Power comes along a track from the regulator above, or through a plane on the third layer."""
     s = review_board.Spec()
     s.array = {"stackup": review_board.STACK}
     s.add("U9", "any chip", {"1": ("VDD", 3.0, 1.5), "2": ("VDD", 3.0, -1.5), "3": ("GND", 0, 0), "4": ("", -3.0, 1.5), "5": ("", -3.0, -1.5)})
+    x = 3.0 + out
     for ref, y in (("C101", 1.5), ("C102", -1.5)):
-        x = 3.0 + out
         s.two(ref, "100nF", "VDD", "GND", x, y, 1.0)
         s.no_ground.append(("top", box(3.0, y - 0.75, x + 0.55, y + 0.75)))
         if joined:
             s.lines.append(("VDD", 3.0, y, x, y, 0.2, "top"))
-        else:
-            s.lines += [("VDD", 3.0, y, 3.7, y, 0.2, "top"), ("VDD", x, y, x, y - 0.7, 0.2, "top")]
-            s.power_vias += [("VDD", 3.7, y), ("VDD", x, y - 0.7)]
-        if at_pin:
-            s.lines.append(("VDD", 3.0, y, 2.2, y, 0.2, "top"))
-            s.power_vias.append(("VDD", 2.2, y))
-        if power_via:
+        if pin_vias:
+            s.lines.append(("VDD", 3.0, y, 3.7 if not joined else 2.2, y, 0.2, "top"))
+            s.power_vias.append(("VDD", 3.7 if not joined else 2.2, y))
+        if cap_vias:
             s.lines.append(("VDD", x, y, x, y - 0.7, 0.2, "top"))
             s.power_vias.append(("VDD", x, y - 0.7))
         if not shared:
             s.vias.append((x + 1.0 + ground_via, y))
     if shared:
-        s.vias.append((3.0 + out + 1.0 + ground_via, 0))
-    if plane or not joined:
-        s.planes.append(("VDD", "inner2", box(-6, -5, 14, 5)))
-    if plane and not power_via:
-        s.power_vias.append(("VDD", 2.2, 0.9))
-        s.lines.append(("VDD", 3.0, 1.5, 2.2, 0.9, 0.2, "top"))
-    s.no_ground += [(layer, Point(x, y).buffer(0.45)) for _, x, y in s.power_vias for layer in ("inner1", "bottom")]
+        s.vias.append((x + 1.0 + ground_via, 0))
+    if plane:
+        s.planes.append(("VDD", "inner2", box(-6, -5, 14, 8)))
+        s.add("U8", "regulator", {"1": ("VDD", 0, 6)})
+        s.lines.append(("VDD", 0, 6, 1, 6, 0.2, "top"))
+        s.power_vias.append(("VDD", 0, 6))
+    else:
+        along = 2.2 if at_pin else x
+        s.add("U8", "regulator", {"1": ("VDD", along, 6)})
+        s.lines.append(("VDD", along, 6, along, -1.5, 0.2, "top"))
+        s.no_ground.append(("top", box(along - 0.35, -1.5, along + 0.35, 6.5)))
+        if at_pin:
+            s.lines += [("VDD", along, y, 3.0, y, 0.2, "top") for y in (1.5, -1.5)]
     return s
 
 
 def judge_supply(s):
-    return check_design.judge_decoupling(s.design(), "U9", {("1",): "pin 1", ("2",): "pin 2"}, [], LIMITS["capacitor_placement"] | {"pins": 0, "direct_pins": 0})[0]
+    return check_design.judge_decoupling(s.design(), "U9", {}, [("1",), ("2",)], LIMITS["capacitor_placement"] | {"pins": 2, "direct_pins": 2})[0]
 
 
 def judge(item):
@@ -112,22 +116,24 @@ def links(x=21, *edits):
 
 PICTURES = {
     "decoupling": ("Decoupling capacitors", "capacitor_placement", judge_supply, (-1.0, -3.1, 11.8, 3.1), [
-        ("Short tracks, a ground via each", "", supply_board()),
+        ("Short tracks, a ground via each", "Power comes along the track from above", supply_board()),
         ("Power reaches the pin first", "The order is not scored", supply_board(at_pin=True)),
+        ("Power plane below, a power via each", "The pale blue area is the plane", supply_board(plane=True, cap_vias=True)),
         ("Two capacitors share a ground via", "", supply_board(shared=True)),
         ("Ground via 3.2 mm away", "Over the 3 mm limit", supply_board(ground_via=3.2)),
-        ("Joined only through a power plane", "No track from pin to capacitor", supply_board(out=2.4, joined=False)),
-        ("Power plane below, no power via", "The pale blue area is the plane", supply_board(plane=True)),
-        ("Power plane below, a power via each", "", supply_board(plane=True, power_via=True)),
+        ("Joined only through the power plane", "No track from pin to capacitor", supply_board(out=2.4, joined=False, plane=True, pin_vias=True, cap_vias=True)),
+        ("Power plane, vias only at the pins", "The capacitors have none of their own", supply_board(plane=True, pin_vias=True)),
+        ("Power plane, no power vias at all", "Nothing joins the pins to power", supply_board(plane=True)),
         ("Capacitors 6 mm away", "Over the 3.5 mm limit", supply_board(out=6.0))]),
     "crystal": ("32 MHz crystal", "hfxo_layout", judge("hfxo_layout"), XTAL, [
-        ("Close, on one layer, nothing beneath", "", edited()),
+        ("Close, with nothing beneath", "Tracks of similar length, on one layer", edited()),
         ("A signal crosses on the next layer", "", edited(rb.line("CTL1", 4.0, 3.6, 9.0, 3.6, 0.15, "inner1"))),
+        ("A stub on one track", "Uneven tracks give uneven capacitance", rb.faulty("a stub on one crystal track")),
         ("Crystal 7 mm away", "Over the 5 mm limit", edited(rb.no_line("XC1"), rb.no_line("XC2"), rb.move("X1", 4.5, 0), rb.line("XC1", *rb.place(rb.AQFN["XC1"]), 9.7, 3.0, 0.12, "top"), rb.line("XC2", *rb.place(rb.AQFN["XC2"]), 9.7, 4.2, 0.12, "top"))),
         ("7 mm away and crossed", "", edited(rb.no_line("XC1"), rb.no_line("XC2"), rb.move("X1", 4.5, 0), rb.line("XC1", *rb.place(rb.AQFN["XC1"]), 9.7, 3.0, 0.12, "top"), rb.line("XC2", *rb.place(rb.AQFN["XC2"]), 9.7, 4.2, 0.12, "top"), rb.line("CTL1", 8.5, 3.6, 12.0, 3.6, 0.15, "inner1")))]),
     "rf-path": ("Under the RF line", "rf_clear_below", judge("rf_clear_below"), RF, [
         ("Unbroken ground beneath", "", edited()),
-        ("One track, beyond the ground", "On the bottom layer", rb.faulty("one track beyond the RF line's ground")),
+        ("Tracks beyond the ground", "On the bottom layer: the ground shields them", rb.variant("tracks beyond the RF line's ground")),
         ("A track between the line and its ground", "On the second layer", rb.faulty("track between the RF line and its ground")),
         ("A slot in the ground", "Cut through every layer", rb.faulty("slot in the ground under the RF line"))]),
     "matching-ground": ("First matching capacitor's ground", "rf_match_ground", judge("rf_match_ground"), MATCH, [
@@ -168,7 +174,8 @@ def fill(ax, shape, **style):
 def draw_board(ax, s, view):
     d = s.design()
     window = box(*view)
-    for net, layer, shape in s.planes:
+    power = "U9" in s.parts  # elsewhere the power plane is beside the point
+    for net, layer, shape in s.planes if power else ():
         fill(ax, shape.intersection(window), fc="#dbe9fb", ec="none", zorder=0)
     fill(ax, d.copper("GND", "top").intersection(window), fc=POUR, ec="none", alpha=0.75, zorder=1)
     for layer, shape in s.no_ground:
@@ -219,7 +226,7 @@ def draw_board(ax, s, view):
         if x1 - x0 > 1.2:
             ax.text(x0 + 0.15 * (x1 - x0), (y0 + y1) / 2, "chip", rotation=90, ha="center", va="center", fontsize=8.5, color=SOFT, zorder=6)
     small = 0.12 if view[2] - view[0] < 6 else 0.24 if view[2] - view[0] < 20 else 0.4
-    for net, x, y in [*(("GND", *v) for v in s.vias), *s.power_vias]:
+    for net, x, y in [*(("GND", *v) for v in s.vias), *(s.power_vias if power else ())]:
         if window.buffer(-small).contains(Point(x, y)):
             fill(ax, Point(x, y).buffer(small), fc=colour(net), ec=INK, lw=0.7, zorder=7)
             fill(ax, Point(x, y).buffer(small * 0.4), fc="white", ec=INK, lw=0.4, zorder=7.1)

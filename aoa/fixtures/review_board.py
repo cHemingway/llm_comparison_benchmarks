@@ -79,6 +79,8 @@ class Spec:
             for where, shape in self.no_ground:
                 if where == layer:
                     ground = ground.difference(shape)
+            if self.power_vias:
+                ground = ground.difference(unary_union([Point(x, y).buffer(0.45) for _, x, y in self.power_vias]))
             board.copper[layer] = [p for s in shapes for p in polygons(s)] + polygons(ground)
         board._connect()
         return Design(pads, bom, self.roles, board, self.array)
@@ -94,6 +96,11 @@ class Spec:
         joined = LineString([(jx, jy), (x, y)]).buffer(0.06)
         inside = LineString([(jx, jy), (2.2, jy)]).buffer(0.06)
         return unary_union([ground, island, inside, *([joined] if self.join_j31 else [])])
+
+
+def capacitor_via(s, ref):
+    """On the track from the chip, just before the capacitor."""
+    return tuple(round(v * 0.9, 3) for v in s.parts[ref][2]["1"][1:])
 
 
 def good() -> Spec:
@@ -181,6 +188,11 @@ def good() -> Spec:
     s.add("U5", "AP7361C-33", {1: ("5V", 5, -10), 2: ("GND", 6, -10), 3: ("3V3", 7, -10)}, "SOT-223")
     s.add("J5", "SWD", {1: ("3V3", 10, 20), 2: ("SWDIO", 11.3, 20), 3: ("GND", 12.6, 20), 4: ("SWDCLK", 13.9, 20)}, "header")
 
+    # 3.3 V on the third layer, from the regulator to every supply pin and capacitor.
+    s.planes.append(("3V3", "inner2", unary_union([box(-7, -7, 3.3, 7), box(2, -11, 7.6, -6)])))
+    s.power_vias += [("3V3", *place(p)) for p in (*VDD, AQFN["VDDH"])] + [("3V3", 7, -10)]
+    s.power_vias += [("3V3", *capacitor_via(s, ref)) for ref in ("C2", "C16", "C8", *(f"C{i}" for i in range(10, 16)))]  # C9 is beyond the plane
+
     s.roles = {"mcu": "U1", "wifi": "U2", "usb": "J1", "power_input": "J2", "vna": "J3", "switches": ["U3"]}
     keep = unary_union([LineString([(x1, y1), (x2, y2)]).buffer(w / 2 + GAP + 0.35) for _, x1, y1, x2, y2, w, _ in s.lines])
     keep = keep.union(box(-3.6, -3.6, 5.0, 3.6))
@@ -252,14 +264,11 @@ def no_line(name):
     return edit
 
 
-def power_plane(vias):
-    """3.3 V under the chip on the third layer, with a via at each capacitor or only at one."""
+def cut_power(*refs, pin=None):
+    """Without the vias from the 3.3 V plane to these capacitors, and to this pin of the chip."""
     def edit(s):
-        s.planes.append(("3V3", "inner2", box(-7, -7, 2.6, 7)))
-        for ref in ("C2", "C16", *(f"C{i}" for i in range(8, 16))) if vias else ("C2",):
-            x, y = s.parts[ref][2]["1"][1:]
-            s.power_vias.append(("3V3", x * 0.9, y * 0.9))
-            s.no_ground += [(layer, Point(x * 0.9, y * 0.9).buffer(0.45)) for layer in ("inner1", "bottom")]
+        gone = [capacitor_via(s, ref) for ref in refs] + ([place(pin)] if pin else [])
+        s.power_vias = [v for v in s.power_vias if v[1:] not in gone]
     return edit
 
 
@@ -412,7 +421,7 @@ FAULTS = {
     "slot in the ground under the RF line": (each(*(cut(n, box(12, -4, 13.1, 6)) for n in ("inner1", "inner2", "bottom"))), {"rf_clear_below": "no"}),
     "track under the RF line beyond a solder link": (each(renamed("R20", "JP20"), line("CTL2", 25, -4, 25, 8, 0.2, "inner1")), {"rf_clear_below": "no"}),
     "a flip-flop drives the switch": (clocked, {"antenna_control": "no"}),
-    "DECD tied to 3.3 V": (rail("DECD", "3V3"), {"dec_pins": "no"}),
+    "DECD tied to 3.3 V": (each(rail("DECD", "3V3"), lambda s: setattr(s, "lines", [("3V3", *n[1:]) if n[0] == "DECD" else n for n in s.lines])), {"dec_pins": "no"}),
     "DC/DC inductor of 1 uH": (value("L2", "1uH"), {"dcdc": "partial"}),
     "DC/DC outputs swapped": (each(net("L2", 2, "DECD"), net("L3", 2, "DECR")), {"dcdc": "no"}),
     "two capacitors short on VDD": (remove("C11", "C12"), {"vdd_capacitors": "partial"}),
@@ -423,7 +432,9 @@ FAULTS = {
     "DEC capacitor joined by no track": (no_line("DECA"), {"capacitor_placement": "partial"}),
     "VDD capacitors joined by no track": (no_line("3V3"), {"capacitor_placement": "partial"}),
     "capacitors share ground vias": (lambda s: setattr(s, "vias", s.vias[:17:4] + [v for v in s.vias[17:] if math.hypot(*v) > 9 or max(map(abs, v)) < 2]), {"capacitor_placement": "partial"}),
-    "3.3 V plane with one via for all the capacitors": (power_plane(vias=False), {"capacitor_placement": "partial"}),
+    "3.3 V plane with one via for all the capacitors": (cut_power("C16", "C8", *(f"C{i}" for i in range(10, 16))), {"capacitor_placement": "partial"}),
+    "a VDD pin and its capacitor not joined to 3.3 V": (cut_power("C12", pin="AG1"), {"supply_mode": "no", "capacitor_placement": "no"}),
+    "a stub on one crystal track": (line("XC2", 5.2, 4.2, 4.0, 5.0, 0.12, "top"), {"hfxo_layout": "partial"}),
     "DEC capacitor 12 mm away": (move("C5", 0, 11), {"capacitor_placement": "no"}),
     "no resistor on VBUS": (each(rail("NRF_VBUS", "VBUS"), remove("R1")), {"usb_supply": "partial"}),
     "VBUS pin open": (net("U1", "A5", ""), {"usb_supply": "no"}),
@@ -443,7 +454,6 @@ FAULTS = {
     "matching capacitor doesn't join J31": (unjoined, {"rf_match_ground": "no"}),
     "matching parts spread out": (move("L1", 3, 0), {"rf_match_layout": "partial"}),
     "track between the RF line and its ground": (line("CTL2", 12, -4, 12, 8, 0.2, "inner1"), {"rf_clear_below": "no"}),
-    "one track beyond the RF line's ground": (line("CTL2", 12, -4, 12, 8, 0.2, "bottom"), {"rf_clear_below": "partial"}),
     "RF line too wide": (widen("RF", 1.0), {"rf_line": "no"}),
     "no ground vias beside the RF line": (lambda s: setattr(s, "vias", [v for v in s.vias if abs(v[1] - ANT_Y) > 3.6 or v[0] < 6]), {"rf_line": "partial"}),
     "ten vias in the die pad": (fewer_pad_vias(10), {"die_pad_vias": "partial"}),
@@ -495,7 +505,7 @@ VARIANTS = {
     "DC/DC inductors not fitted": (fit_none("L2", "L3"), {}),
     "inductors without a current rating": (each(value("L2", "10uH"), value("L3", "10uH")), {"dcdc": "left"}),
     "ferrite in the USB supply": (each(net("R1", 1, "VBUS_F"), lambda s: s.two("FB1", "600R", "VBUS", "VBUS_F", -6.0, 6.0, 1.0)), {}),
-    "3.3 V plane with a via at each capacitor": (power_plane(vias=True), {}),
+    "tracks beyond the RF line's ground": (each(line("CTL2", 12, -4, 12, 8, 0.2, "bottom"), line("CTL3", 14, -4, 14, 8, 0.2, "bottom")), {}),
     "pull-up to the chip's own supply": (lambda s: s.two("R60", "10k", "3V3", "RESET", 14, 14, 1.0), {}),
 }
 
