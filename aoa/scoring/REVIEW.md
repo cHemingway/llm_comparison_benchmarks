@@ -47,18 +47,20 @@ What it has been tried on:
   exercises only the system checklist.
 - Nordic's own nRF5340 layout and edited copies, in a separate audit that found 21 bugs. They are fixed and each has a test. The layout isn't in
   this repository because it is Nordic's.
-- No model's nRF5340 board yet, so expect some corrections when the first one arrives.
+- The three nRF5340 boards from the pilot runs, which it reads without errors.
 
 For the USB pair it solves the field in a cross-section taken from the Gerbers, with JLCPCB's solder mask, and gives reviewers the impedance.
 Their own estimates for one pilot board were 6 to 20 ohm too high.
 
-It doesn't check that VDDH is 0.3 V above VDD in high voltage mode, or a 32.768 kHz crystal's resistance and shunt capacitance.
+In high voltage mode, firmware sets VDD, so the script compares VDDH with the voltage in the VDD net's name. A name like `VDD_NRF` gives
+none, and any allowed VDDH is enough for the lowest setting. A 32.768 kHz crystal's shunt capacitance and resistance
+are rarely in the design files, so reviewers read them from the datasheet.
 
 **Chips.** The chip checks work for the nRF5340 (aQFN94) and nRF52833 (QFN40). Pins, capacitors, matching parts and any different limits are
 in the `CHIPS` table, so another nRF52 or nRF53 needs an entry there and no new checks. 20 of the 22 items carry over to the
 nRF52833: the other two are about nRF5340 pins. The wording in `checklist-nrf5340.json`, which reviewers read, still names the nRF5340's pins
 and values. For the nRF52833, the net of each capacitor and the order of the matching parts are our reading of Nordic's parts list,
-and the die pad's 9 vias are our number.
+the 0.3 V that VDDH needs above VDD is taken from the nRF5340, and the die pad's 9 vias are our number.
 
 It also assumes an ESP32-C3-WROOM-02 or MINI-1 module, and RF lines drawn as tracks. Anything else goes to the reviewers.
 If `feed` in `array.json` is beside the switch, the feed line counts as part of the antenna and `feed_lines` also goes to them.

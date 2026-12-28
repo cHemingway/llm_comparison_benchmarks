@@ -74,7 +74,7 @@ CHIPS = {
         "dcdc": {"DCC": ("DEC4", 10e-6)}, "crystal_capacitors_inside": False, "usb_needed": False,
         "match": [("C", 0.9, 1.1), ("L", 4.2, 5.2), ("C", 1.1, 1.3), ("L", 2.0, 2.4)],
         "limits": {"vdd_capacitors": {"yes_100nf": 2, "yes_1uf": 2, "partial_count": 2}, "capacitor_placement": {"yes_pins": 4, "partial_pins": 3},
-                   "die_pad_vias": {"yes": 9, "partial": 5}},
+                   "die_pad_vias": {"yes": 9, "partial": 5}, "lfxo": {"load_pf": 12.5, "kohm": 100}},
     },
 }
 LINKS = ("JP", "SB", "SJ")
@@ -347,7 +347,7 @@ def vdd(d: Design) -> str:
 
 
 @check("supply_mode")
-def supply_mode(d, _):
+def supply_mode(d, lim):
     rail, high = vdd(d), nrf(d, "VDDH")
     loose = [p for p in d.chip["vdd"] if d.of[d.mcu].get(p, "") != rail or not rail]
     if loose or not high:
@@ -362,7 +362,12 @@ def supply_mode(d, _):
     chips = {r for n in d.fed(rail) for r in d.ends(n, d.mcu) if d.kind(r) in ("U", "IC", "Q", "D")}
     if chips:
         return LEFT, f"high voltage mode: does {', '.join(sorted(chips))} supply {rail} or only use it?"
-    return "yes", f"high voltage mode, VDDH on {high}, nothing else drives {rail}"
+    found = f"high voltage mode, VDDH on {high}, {volts} V, nothing else drives {rail}"
+    # The chip makes VDD from VDDH, at 1.8 to 3.3 V as firmware sets it.
+    made = d.volts(rail)
+    if made is not None and not 1.8 <= made <= min(3.3, volts - lim["drop_v"] + 1e-9):
+        return "partial", f"{found}, but it can't make {made} V from that"
+    return "yes", found
 
 
 @check("vregh_load")
@@ -603,10 +608,30 @@ def hfxo_layout(d, lim):
 
 
 @check("lfxo")
-def lfxo(d, _):
+def lfxo(d, lim):
     ref = crystal(d, "XL1", "XL2")
     if ref:
-        return LEFT, f"{ref} [{d.text(ref)}] is on XL1 and XL2 with {[f'{sum(d.farads(nrf(d, n)).values()) * 1e12:g} pF' for n in ('XL1', 'XL2')]}: read its load capacitance"
+        text, outside = d.text(ref), [sum(d.farads(nrf(d, n)).values()) * 1e12 for n in ("XL1", "XL2")]
+        found = f"{ref} [{text}] is on XL1 and XL2 with {outside[0]:g} and {outside[1]:g} pF"
+        faults = []
+        if outside == [0, 0] and not d.chip["crystal_capacitors_inside"]:
+            faults.append(f"the {d.chip_name} has no capacitors inside")
+        elif abs(outside[0] - outside[1]) > 0.1 * max(outside):
+            faults.append("they aren't equal")
+        # A text with two figures may give the shunt capacitance too, so only a lone one is sure to be the load.
+        rated = re.findall(r"(\d+(?:\.\d+)?)\s*pF", text, re.IGNORECASE)
+        if len(rated) == 1:
+            load = float(rated[0])
+            if load > lim["load_pf"]:
+                faults.append(f"its load is over {lim['load_pf']} pF")
+            if any(outside) and max(abs(c - (2 * load - 5)) for c in outside) > lim["margin_pf"]:
+                faults.append(f"it needs about {2 * load - 5:g} pF each")
+        resistance = re.search(r"(\d+(?:\.\d+)?)\s*k\s*(?:ohms?|[Ω\u2126])", text, re.IGNORECASE)
+        if resistance and float(resistance[1]) > lim["kohm"]:
+            faults.append(f"its resistance is over {lim['kohm']} kohm")
+        if faults:
+            return "partial", f"{found}, but {' and '.join(faults)}"
+        return LEFT, f"{found}: read its load capacitance, shunt capacitance (up to {lim['shunt_pf']} pF) and series resistance (up to {lim['kohm']} kohm) from the datasheet"
     stray = [r for r in d.bom if re.search(r"32[.,]?768", d.text(r))]
     return ("no", f"{stray[0]} isn't between XL1 and XL2") if stray else ("n/a", "no 32.768 kHz crystal")
 

@@ -103,6 +103,13 @@ def test_chip_table_is_complete():
             assert set(limits) <= set(next(i for i in LISTS["nrf5340"]["items"] if i["id"] == item)["limits"])
 
 
+def one_answer(design, item: str) -> str:
+    one = {"nrf5340": {"items": [i for i in LISTS["nrf5340"]["items"] if i["id"] == item]}}
+    result = check_design.answer(design, one)["nrf5340"]
+    assert "check failed" not in str(result["left"]), result
+    return result["items"][0]["answer"] if result["items"] else "left"
+
+
 def nrf52833(**changed) -> check_design.Design:
     """The chip and the parts that hang on its pins, with no copper."""
     pins = {str(n): "" for n in range(1, 41)} | dict.fromkeys(("8", "9", "18", "30", "40"), "3V0") | dict.fromkeys(("25", "37", "41"), "GND")
@@ -127,9 +134,7 @@ def nrf52833(**changed) -> check_design.Design:
     ("supply_mode", {}, "yes"), ("supply_mode", {"pins": {"18": ""}}, "no"),
 ])
 def test_nrf52833(item, changed, expected):
-    one = {"nrf5340": {"items": [i for i in LISTS["nrf5340"]["items"] if i["id"] == item]}}
-    result = check_design.answer(nrf52833(**changed), one)["nrf5340"]
-    assert [i["answer"] for i in result["items"]] == [expected], result
+    assert one_answer(nrf52833(**changed), item) == expected
 
 
 def test_a_chip_beside_the_crystal_pins_is_not_a_crystal():
@@ -172,6 +177,32 @@ def test_high_voltage_mode_with_a_second_supply_goes_to_reviewers():
     del spec.parts["FB2"]
     spec.two("R61", "10k", "VDD_NRF", "EN", 10, 10, 1.0)  # a pull-up is no load on the ESP32-C3's supply
     assert answers(spec.design())["vregh_load"] == "yes"
+
+
+@pytest.mark.parametrize("high, rail, expected", [
+    ("3V6", "NRF_3V3", "yes"), ("3V5", "NRF_3V3", "partial"), ("3V3", "NRF_3V0", "yes"), ("3V3", "NRF_1V8", "yes"), ("5V", "NRF_3V6", "partial"),
+    ("5V", "NRF_1V2", "partial"), ("2V5", "VDD_NRF", "yes"), ("2V4", "VDD_NRF", "no")])
+def test_high_voltage_mode_leaves_room_for_the_regulator(high, rail, expected):
+    assert one_answer(nrf52833(pins={"9": high} | dict.fromkeys(("8", "18", "30", "40"), rail)), "supply_mode") == expected
+
+
+@pytest.mark.parametrize("crystal, capacitors, new, old", [
+    ("32.768kHz", None, "left", "partial"), ("32.768kHz 7pF 70kohm", None, "left", "partial"), ("32.768kHz 12.5pF", None, "partial", "partial"),
+    ("32.768kHz 12.5pF", ("20pF", "20pF"), "partial", "left"), ("32.768kHz 7pF 95kΩ", ("9pF", "9pF"), "partial", "left"),
+    ("32.768kHz 7pF 110 kOhm", ("9pF", "9pF"), "partial", "partial"), ("32.768kHz 7pF", ("9pF", "9pF"), "left", "left"),
+    ("32.768kHz 7pF", ("9pF", "15pF"), "partial", "partial"), ("32.768kHz 7pF", ("22pF", "22pF"), "partial", "partial"),
+    ("32.768kHz 7pF 1.2pF", ("22pF", "22pF"), "left", "left")])
+def test_32_khz_crystal(crystal, capacitors, new, old):
+    """On the nRF5340, then on the nRF52833, which allows more and has no capacitors inside."""
+    parts = {"X2": (crystal, "XL1", "XL2")} | {f"C6{i}": (c, f"XL{i + 1}", "GND") for i, c in enumerate(capacitors or ())}
+    assert one_answer(nrf52833(pins={"2": "XL1", "3": "XL2"}, **parts), "lfxo") == old
+    spec = review_board.good()
+    for i, name in enumerate(("XL1", "XL2")):
+        spec.parts["U1"][2][check_design.AQFN[name]][0] = name
+        if capacitors:
+            spec.two(f"C6{i}", capacitors[i], name, "GND", -8, -4 - i, 1.0)
+    spec.two("X2", crystal, "XL1", "XL2", -6, -4, 1.0)
+    assert answers(spec.design())["lfxo"] == new
 
 
 def test_logic_families():
