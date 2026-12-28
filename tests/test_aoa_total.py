@@ -48,3 +48,11 @@ def test_reads_a_trial_folder(tmp_path, monkeypatch):
     monkeypatch.setattr(sys, "argv", ["total.py", str(tmp_path)])
     total.main()
     assert json.loads((tmp_path / "total.json").read_text())["total"] == pytest.approx(0.74)
+
+    (tmp_path / "verifier-new").mkdir()
+    (tmp_path / "verifier-new/reward.txt").write_text("1.0")
+    (tmp_path / "verifier-new/angles.json").write_text('{"mean_error": 2.0}')
+    monkeypatch.setattr(sys, "argv", ["total.py", str(tmp_path), "--angles", "verifier-new"])
+    total.main()
+    result = json.loads((tmp_path / "total.json").read_text())
+    assert result["total"] == pytest.approx(0.86) and result["angle_from"] == "verifier-new"
