@@ -100,6 +100,30 @@ A part that LCSC doesn't sell has to be priced by hand before the board gets cos
 extended comes from a copy of JLCPCB's stock list. If that can't be read the part counts as extended, and is listed
 under `library_unknown` in `cost.json`.
 
+## Pilot results
+
+One run each on 27 and 28 December 2026, through Claude Code and Codex on subscriptions. With one run each, small gaps may
+be chance.
+
+| | Claude Opus 5.6 (high) | gpt-6.3-astra (high) | gpt-6.3-astra (extra high) |
+| --- | --- | --- | --- |
+| **Total** | **0.750** | **0.688** | **0.650** |
+| Mean angle error, degrees | 3.7 | 4.2 | 7.2 |
+| Angle marks (40%) | 0.833 | 0.784 | 0.545 |
+| Design review marks (40%) | 0.865 | 0.937 | 0.925 |
+| Cost each, 5 boards | $34.71 | $42.92 | $35.39 |
+| Cost marks (20%) | 0.352 | 0 | 0.308 |
+| Antennas, all working | 8 | 4 | 8 |
+| Design time without pauses, minutes | 86 | 22 | 35 |
+| Tokens in / out | 30.5 M / 269 k | 10.0 M / 47 k | 21.8 M / 73 k |
+
+- The models worked from commit a82c6a3. The first scores used a 2 mm grid with a fault (see Grid) and were 11.9, 4.3 and
+  6.6 degrees. The scorer was corrected after the first two boards had been seen, which put Opus ahead of Astra on angle.
+- The reviewers disagreed on one answer, the extra high board's switch speed, because its datasheet gives only a typical
+  time. It was settled as a yes, which is worth 0.01.
+- Both reviewers marked Opus's USB pair as over 99 ohm. With solder mask it works out at about 94 ohm. The score keeps
+  their answer, which is worth less than 0.01.
+
 ## Limits
 
 - Nothing has been compared with a measured board.
@@ -137,7 +161,7 @@ All three models (paid, takes hours):
 harbor run -c aoa/bench.yaml
 uv run aoa/cost.py jobs/<name>
 uv run aoa/review_design.py jobs/<name>/<trial>
-python aoa/total.py jobs/<name>/<trial>
+python aoa/total.py jobs/<name>/<trial>  # add --angles <folder> if it was scored again
 ```
 
 The reviewers are Claude and Codex, through their own command line tools and logins, so they use subscriptions and no API
