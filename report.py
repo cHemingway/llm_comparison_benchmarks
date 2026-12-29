@@ -111,6 +111,10 @@ def describe(job: Path, rows: list[dict]) -> list[dict]:
         for number, r in enumerate(group, start=1):
             r["run"], r["of"] = number, len(group)
             r["label"] = f"{r['name']}, {r['tool']}" + (f", run {number}" if len(group) > 1 else "")
+    labels = [r["label"] for r in described]
+    for r in described:
+        if labels.count(r["label"]) > 1 and r["effort"]:  # the same model and tool at two effort levels
+            r["label"] += f", {r['effort']}"
     return described
 
 

@@ -75,3 +75,9 @@ def test_every_check_has_its_own_ref(name, count):
     refs = [i["ref"] for p in sorted(folder.glob("checklist-*.json")) for i in json.loads(p.read_text(encoding="utf-8"))["items"]]
     assert len(refs) == len(set(refs)) == count
     assert not [r for r in refs if not re.fullmatch(r"[B-Z]\d+", r)]  # A is for the automatic checks
+
+
+def test_labels_tell_effort_levels_apart(tmp_path):
+    rows = [{"trial": f"t{e}", "task": "x/board", "agent": "a", "model": "m/some-model-1", "effort": e} for e in ("high", "xhigh")]
+    labels = [r["label"] for r in report.describe(tmp_path, rows)]
+    assert len(set(labels)) == 2 and labels[0].endswith(", high")

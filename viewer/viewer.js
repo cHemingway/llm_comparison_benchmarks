@@ -555,7 +555,8 @@ async function start() {
   }
   if (at.report) $("report").href = at.report;
   else $("report").hidden = true;
-  $("trial").append(...index.trials.map((t) => el("option", { value: t.trial }, `${t.model}, ${t.tools}`)));
+  const names = index.trials.map((t) => `${t.model}, ${t.tools}`);
+  $("trial").append(...index.trials.map((t, i) => el("option", { value: t.trial }, names.filter((n) => n === names[i]).length > 1 ? t.label : names[i])));
   $("trial").addEventListener("change", () => pick($("trial").value));
   matchMedia("(min-width: 1000px)").addEventListener("change", () => show(wanted));
   pick(params.get("trial"));
