@@ -13,7 +13,7 @@ from shapely.geometry import Point, Polygon, box
 from shapely.ops import unary_union
 from shapely.strtree import STRtree
 
-sys.path.insert(0, str(Path(__file__).parents[1] / "aoa/receiver/tests"))
+sys.path.insert(0, str(Path(__file__).parents[1] / "benchmarks/aoa/receiver/tests"))
 import angles  # noqa: E402
 import em  # noqa: E402
 

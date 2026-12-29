@@ -27,7 +27,7 @@ from transcripts import main_steps  # noqa: E402
 
 TOLERANCE = 0.10
 SESSIONS = ["skidl", "kicad", "konnect", "skidl-review"]
-STAGES = json.loads((HERE.parent / "circuitgen" / "stages.json").read_text(encoding="utf-8"))
+STAGES = json.loads((HERE.parent / "benchmarks/circuitgen/scoring/stages.json").read_text(encoding="utf-8"))
 CATEGORIES = list(STAGES)
 
 

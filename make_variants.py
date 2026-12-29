@@ -3,10 +3,10 @@
 # ///
 """Write one copy of a Harbor task per CSV row, filling {{placeholders}} in instruction.md.
 
-    uv run make_variants.py tasks/mytask substitutions.csv [--out variants]
+    uv run make_variants.py benchmarks/mybench/mytask substitutions.csv [--out variants]
 
 The CSV header names the placeholders. An optional "name" column names each variant
-(otherwise the row number is used). Run the result with: harbor run -c bench.yaml -p variants/mytask
+(otherwise the row number is used). Run the result with: harbor run -c benchmarks/mybench/bench.yaml
 """
 
 import argparse

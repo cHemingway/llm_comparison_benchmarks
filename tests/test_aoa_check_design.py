@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-AOA = Path(__file__).resolve().parent.parent / "aoa"
+AOA = Path(__file__).resolve().parent.parent / "benchmarks/aoa"
 sys.path[:0] = [str(AOA / "scoring"), str(AOA / "fixtures")]
 
 import check_design  # noqa: E402  (puts pcb_checks on the path)

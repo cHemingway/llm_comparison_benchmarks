@@ -1,0 +1,29 @@
+{
+  "title": "Mains supply function check",
+  "reference": null,
+  "source": "TI's TIDA-010060 and UCC28880 documents, capacitor and varistor makers' guidance, the benchmark's brief and the datasheets of the parts used",
+  "notes": "Judge the finished design files, not the README's claims. Values are nominal unless a rule says otherwise. If a value or part number should be in the design's own files and isn't, treat it as not meeting the rule. Use unclear only if the review files themselves fail to show something. Where a rule names no partial, answer yes or no. Safety is checked separately. Size, cost and efficiency are scored elsewhere. This check is a pass or a fail and isn't part of the score: a no on an item marked fatal fails the supply, and any other no or partial is shown as a warning. The weights aren't used.",
+  "sources": {
+    "brief": {
+      "name": "The benchmark's brief, benchmarks/mains_psu/supply/instruction.md"
+    },
+    "part": {
+      "name": "The datasheet of the part used"
+    },
+    "ucc": {
+      "name": "TI UCC28880 datasheet, SLUSC05",
+      "url": "https://www.ti.com/lit/gpn/UCC28880"
+    }
+  },
+  "read_on": "2026-12-28",
+  "items": [
+    {"id": "output_polarity", "fatal": true, "weight": 1, "sources": ["brief"], "check": "script", "rule": "The output's 0 V net is the mains neutral, joined by copper and not through a part that switches or drops voltage (a 0 ohm link counts as copper), and the other output is positive relative to it. A full bridge between neutral and the output's 0 V doesn't meet this. No if either is wrong.", "our_numbers": "None."},
+    {"id": "delivers_current", "fatal": true, "weight": 1, "sources": ["brief", "part"], "check": "reviewer", "rule": "The supply can give 50 mA continuously at 207 V AC. Work it out with the parts' worst tolerances: the least current limit and inductance of a switching converter, or the least capacitance of a capacitive dropper, and the reservoir's voltage at the bottom of its ripple. Partial if it manages with typical values but not the worst ones. No if it can't with typical values.", "our_numbers": "The partial level."},
+    {"id": "output_voltage", "fatal": true, "weight": 1, "sources": ["brief", "part"], "check": "reviewer", "rule": "The output stays within 4.5 to 5.5 V, adding up every tolerance at its worst, from 0 to 50 mA, 207 to 253 V AC and 0 to 50 C, and ripple is at most 200 mV peak to peak. If a load is needed to stop the output rising at no load, it is on the board. Partial if this holds with typical values only, or the ripple is up to 400 mV. No otherwise.", "our_numbers": "The voltage limits, ripple and partial level."},
+    {"id": "converter_circuit", "fatal": true, "weight": 1, "sources": ["ucc", "part"], "check": "reviewer", "rule": "The main part is used as its datasheet asks. For a switching converter: supply and bootstrap capacitors, feedback parts, inductance and saturation current at the highest current limit, and a freewheel diode fast enough for the mode it runs in. For a dropper: capacitor, series resistor and clamp. Voltage and surge ratings belong to the safety check, so leave them out here. Partial if one recommendation, but no maximum, is missed. No if more are.", "our_numbers": "The partial level."},
+    {"id": "emissions", "fatal": true, "weight": 1, "sources": ["brief", "part"], "check": "reviewer", "rule": "There is a filter that can be expected to meet EN 55014-1 from 150 kHz: a series inductor or resistor with a capacitor on each side, or a calculation that shows none is needed. The switching loop and its node are small. Partial if there is a filter with no calculation, or a loop that is needlessly large. No if a switching converter has only its reservoir capacitor.", "our_numbers": "The partial level."},
+    {"id": "capacitor_life", "weight": 1, "sources": ["part"], "check": "reviewer", "rule": "Each electrolytic capacitor lasts at least {hours} hours at 50 C ambient by its maker's life formula, with its ripple current and any heat from the parts beside it. Partial from half of that. No if less. n/a if there are none.", "limits": {"hours": 30000}, "our_numbers": "The hours, which is about three and a half years of continuous use."},
+    {"id": "markings", "weight": 1, "sources": ["brief"], "check": "reviewer", "rule": "The board is marked L, N, +5V and 0V at the holes, and warns that it is live and not isolated. Partial if only the warning is missing. No otherwise.", "our_numbers": "The partial level."},
+    {"id": "calculations", "weight": 1, "sources": ["brief"], "check": "reviewer", "rule": "calculations.pdf covers everything that the brief lists, its component values match the BOM, and its results are right where you check them. Partial if one topic is missing or one result is wrong in a way that doesn't change the design. No otherwise.", "our_numbers": "The partial level."}
+  ]
+}

@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-BENCHMARK = ROOT / "mains_psu"
+BENCHMARK = ROOT / "benchmarks/mains_psu"
 sys.path[:0] = [str(ROOT), str(BENCHMARK / "scoring")]
 
 import check_supply as mains_check  # noqa: E402

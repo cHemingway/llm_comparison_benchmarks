@@ -10,7 +10,7 @@ sys.path.insert(0, str(ROOT))
 
 from pcb_checks import checklist  # noqa: E402
 
-LISTS = {kind: checklist.load(ROOT / "mains_psu" / "scoring" / f"checklist-{kind}.json") for kind in ("safety", "function")}
+LISTS = {kind: checklist.load(ROOT / "benchmarks/mains_psu" / "scoring" / f"checklist-{kind}.json") for kind in ("safety", "function")}
 
 
 @pytest.mark.parametrize("kind", LISTS)

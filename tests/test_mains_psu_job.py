@@ -3,6 +3,7 @@
     uv run --with pytest --with shapely==2.1.2 --with gerbonara==1.6.3 --with matplotlib --with pymupdf pytest tests/test_mains_psu_job.py
 """
 
+import importlib.util
 import json
 import shutil
 import subprocess
@@ -13,9 +14,13 @@ from test_mains_psu_review import answering, board  # noqa: F401  (board is a fi
 from test_mains_psu_scoring import BENCHMARK, TIDA, make, table  # noqa: F401
 
 import read_losses  # noqa: E402
-import score_supplies  # noqa: E402
 import total_supply  # noqa: E402
 from pcb_checks import review  # noqa: E402
+
+# by path, because AoA has a score_job.py too
+spec = importlib.util.spec_from_file_location("mains_score_job", BENCHMARK / "scoring/score_job.py")
+score_supplies = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(score_supplies)
 
 
 def finish(output):
@@ -79,7 +84,7 @@ def asker(monkeypatch, answers: dict, losses=lambda reviewer: TIDA) -> list:
 
 
 def run(monkeypatch, *args) -> int:
-    monkeypatch.setattr(sys, "argv", ["score_supplies.py", *map(str, args)])
+    monkeypatch.setattr(sys, "argv", ["score_job.py", *map(str, args)])
     try:
         score_supplies.main()
     except SystemExit as stop:

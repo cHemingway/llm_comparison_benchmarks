@@ -1,6 +1,6 @@
 """Pictures of what a layout check passes and fails, drawn from made-up boards that the check itself judges.
 
-A benchmark draws them with the limits from its own checklist, and adds its own: aoa/fixtures/draw_examples.py does both.
+A benchmark draws them with the limits from its own checklist, and adds its own: benchmarks/aoa/fixtures/draw_examples.py does both.
 Needs matplotlib. Where reviewers answer an item, the answers here are ours, by the rule.
 """
 
