@@ -3,7 +3,7 @@
 // ?job=<folder>&trial=<name>                              files on this web server, for testing
 // ?repo=<owner>/<name>&ref=<branch>&job=<folder>&trial=   files in a public GitHub repository
 //
-// ref is main if left out. The job folder needs viewer.json, which summarise.py writes. Everything loaded is treated as untrusted: text goes in as
+// ref is main if left out, and with no job the page shows the published one. The job folder needs viewer.json, which summarise.py writes. Everything loaded is treated as untrusted: text goes in as
 // text, and markdown is cleaned by DOMPurify.
 "use strict";
 
@@ -22,7 +22,7 @@ let netlist, board;  // of the trial shown: promises, or null if it has no such 
 // ---- Where files are
 
 function source() {
-  const given = params.has("job") ? Object.fromEntries(params) : PUBLISHED;
+  const given = { ...(params.has("job") ? {} : PUBLISHED), ...Object.fromEntries(params) };
   if (!given.repo) {
     const base = new URL(`${given.job.replace(/\/+$/, "")}/`, location.href);
     if (base.origin !== location.origin) throw new Error("job must be a folder on this web server, or a folder in a repo");
