@@ -28,8 +28,9 @@ from pcb_checks.layout import board_size  # noqa: E402
 
 KINDS = ("safety", "function")
 LIMITS = json.loads((HERE / "limits.json").read_text(encoding="utf-8"))
-CLAMP = re.compile(r"varistor|\bMOV\b|\bTVS\b|SMAJ|SMBJ|SMCJ|P6KE|1\.5KE", re.IGNORECASE)
+CLAMP = re.compile(r"varistor|\bMOV\b|\bTVS\b|transient|\bSM[A-DF]J?\d|P[46]SM|P[46]KE|1\.5(KE|SMC)|\b5KP", re.IGNORECASE)
 MAKERS = re.compile(r"claude|anthropic|openai|codex|chatgpt|\bgpt|gemini|\bopus\b|\bsonnet\b|\bastra\b", re.IGNORECASE)
+JOINED = "closer than the limit, but a small resistor joins the nets, so work out the voltage across it"
 CLAMP_REFS = ("RV", "MOV", "VR", "VDR", "TVS")
 
 
@@ -46,7 +47,16 @@ class Supply(design.Design):
         self.thickness = float(info.get("thickness_mm", 1.6))
 
     def clamps(self) -> list[str]:
-        return [r for r in self.bom if self.kind(r) in CLAMP_REFS or CLAMP.search(self.text(r))]
+        """Those across the mains or the reservoir. One on the 5 V output does nothing for the spacing."""
+        found = [r for r in self.bom if self.kind(r) in CLAMP_REFS or CLAMP.search(self.text(r))]
+        nets = {r: [self.volts_on[n] for n in set(self.of.get(r, {}).values()) if n in self.volts_on] for r in found}
+        return [r for r in found if not nets[r] or any(rms(a, b) >= LIMITS["spacing"]["low_voltage"] for a in nets[r] for b in nets[r])]
+
+    def joined(self, a: str, b: str) -> str | None:
+        """The small resistor that joins two steady nets, if there is one, so that they rise and fall together."""
+        if self.volts_on[a][2] != "steady" or self.volts_on[b][2] != "steady":
+            return None
+        return next((r for r, other in self.across(a, "R") if other == b and (self.value(r) or math.inf) <= LIMITS["spacing"]["joined_ohm"]), None)
 
     # for the reviewers
     def close_ups(self) -> list[str]:
@@ -149,7 +159,7 @@ def board_spacing(d: Supply, _) -> tuple[str, str]:
         return "no", "; ".join(shorts[:5])
     if missing := unknown(d):
         return LEFT, f"no usable voltage for {', '.join(missing)}"
-    under, slotted, pins, closest = [], [], [], []
+    under, slotted, pins, joined, closest = [], [], [], [], []
     for gap in spacing.copper_gaps(d, copper, spacing.cutouts(d.output / "gerbers.zip")):
         if (need := limits(d, *gap.nets)) is None:
             continue
@@ -157,7 +167,10 @@ def board_spacing(d: Supply, _) -> tuple[str, str]:
         text = f"{gap}, needs {max(air, surface):.2f} for {volts:.0f} V"
         closest.append((gap.mm / max(air, surface), text))
         if gap.mm < max(air, surface) - 0.005:
-            (pins if gap.package else slotted if gap.slot and gap.mm >= air else under).append(text)
+            if resistor := d.joined(*gap.nets):
+                joined.append(f"{text}, joined by {resistor}")
+            else:
+                (pins if gap.package else slotted if gap.slot and gap.mm >= air else under).append(text)
     if under:
         return "no", "; ".join(under)
     if not closest:
@@ -165,6 +178,8 @@ def board_spacing(d: Supply, _) -> tuple[str, str]:
     notes = [f"closest: {'; '.join(t for _, t in sorted(closest)[:4])}"]
     if pins:
         notes.append(f"compare with the package's land pattern: {'; '.join(pins)}")
+    if joined:
+        notes.append(f"{JOINED}: {'; '.join(joined)}")
     if slotted:
         notes.append(f"there is a slot, so work out the way round it: {'; '.join(slotted)}")
     return LEFT, "the script finds enough space, if voltages.csv is right. " + ". ".join(notes)
@@ -177,7 +192,7 @@ def body_spacing(d: Supply, _) -> tuple[str, str]:
     metal, (copper, shorts) = [s for s in d.bodies if s.metal], spacing.net_copper(d)
     if shorts:
         return LEFT, "nets are shorted, so which copper is which isn't known. See board_spacing"
-    under, closest = [], []
+    under, joined, closest = [], [], []
 
     def compare(names: str, a: str, b: str, measure) -> None:
         if a == b or (need := limits(d, a, b)) is None:
@@ -186,7 +201,8 @@ def body_spacing(d: Supply, _) -> tuple[str, str]:
         text = f"{names} ({a} to {b}) {found:.2f} mm, needs {need[1]:.2f}"
         closest.append((found / need[1], text))
         if found < need[1] - 0.005:
-            under.append(text)
+            resistor = d.joined(a, b)
+            (joined if resistor else under).append(f"{text}, joined by {resistor}" if resistor else text)
 
     for n, one in enumerate(metal):
         for other in metal[n + 1:]:
@@ -200,6 +216,8 @@ def body_spacing(d: Supply, _) -> tuple[str, str]:
     if under:
         return "no", "; ".join(under)
     notes = [f"closest: {'; '.join(t for _, t in sorted(closest)[:4])}"] if closest else ["no metal bodies at different voltages"]
+    if joined:
+        notes.append(f"{JOINED}: {'; '.join(joined)}")
     if absent:
         notes.append(f"not in bodies.csv: {', '.join(absent)}")
     if cans := [r for r in d.bom if re.search(r"electrolytic|\bCP_|CAPAE", d.text(r), re.IGNORECASE) and not any(s.ref == r and s.metal for s in d.bodies)]:

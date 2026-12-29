@@ -126,6 +126,9 @@ These are functional distances for a clean, dry, closed case, which is pollution
 - **Along the surface:** IEC 60335-1 table 18, creepage for functional insulation at pollution degree 1. The figures come from
   [a web page that reproduces the table](https://philipmcgaw.com/creepage-and-clearance/) and haven't been checked against the standard itself.
 
+Two steady nets joined by a resistor of 1 kΩ or less rise and fall together, so if they are too close the script leaves them to the reviewers. The first trial showed that
+taking their lowest and highest voltages as separate was wrong, and that the script didn't know P6SMB surge clamps.
+
 At pollution degree 2 the same table asks for 3.2 mm at 400 V on ordinary FR-4 instead of 0.75 mm, so the limits depend on the case keeping dirt and
 damp out.
 

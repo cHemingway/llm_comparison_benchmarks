@@ -16,6 +16,7 @@
   "mains": {"volts": 230, "hz": 50},
   "spacing": {
     "low_voltage": 50,
+    "joined_ohm": 1000,
     "surface": [[125, 0.25], [250, 0.42], [400, 0.75], [500, 1.0], [630, 1.8], [800, 1.8]],
     "air_mm": 0.5,
     "air_unclamped_mm": 1.5

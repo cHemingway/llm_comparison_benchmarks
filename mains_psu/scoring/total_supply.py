@@ -46,7 +46,8 @@ def efficiency(parts: dict) -> dict:
 
 
 def price(output: Path, prices: dict) -> dict:
-    """The cost of one supply, with an allowance for each part formed by hand. Its mark is None until every price is known."""
+    """The cost of one supply, with an allowance for each part formed by hand. Its mark is None until every price is known.
+    A part that isn't on the list of JLCPCB's stock counts as an extended one, which adds at most $0.06 to each of 50 supplies."""
     boards = LIMITS["boards"]
     if str(boards) not in cost.FEES["bare"]:
         return {"mark": None, "needs": f"JLCPCB quotes for {boards} bare boards in pcb_checks/fabrication.json"}
@@ -55,9 +56,9 @@ def price(output: Path, prices: dict) -> dict:
     result = cost.price(output, prices, boards, xray=any(HIDDEN_JOINTS.search(" ".join(row.values())) for row in rows))
     by_hand = sum(row.get("hand_formed", "").lower() == "yes" for row in rows)
     dollars = result["unit_usd"] + by_hand * LIMITS["hand_formed_usd"]
-    known = not (result["missing"] or result["library_unknown"])
+    known = not result["missing"]
     return result | {"formed_by_hand": by_hand, "with_hand_forming_usd": round(dollars, 2), "mark": mark("cost_usd", dollars) if known else None,
-                     **({} if known else {"needs": f"prices for {', '.join(result['missing'] + result['library_unknown'])}"})}
+                     **({} if known else {"needs": f"prices for {', '.join(result['missing'])}"})}
 
 
 def verdict(kind: str, script: dict, results: Path) -> dict:

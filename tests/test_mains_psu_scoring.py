@@ -103,6 +103,32 @@ def test_line_to_neutral_needs_more_ahead_of_the_clamp(make):
     assert mains_check.board_spacing(make([(15, 5, 15, 11.2, 2), (5, 5, 15, 5, 1)], parts=("C1",)), {})[0] == "no"  # with no clamp
 
 
+def add_part(supply, ref, value, mpn, nets):
+    supply.bom[ref] = {"ref": ref, "value": value, "mpn": mpn}
+    supply._index([*supply.pads, *({"ref": ref, "pin": str(n), "net": net, "x": 0, "y": 0, "side": "top"} for n, net in enumerate(nets, 1))])
+
+
+@pytest.mark.parametrize("mpn", ["P6SMB440CA", "SMBJ350CA", "P6KE440CA", "SMF350A", "1.5SMC440CA", "V14E320P MOV"])
+def test_the_surge_clamp_is_recognised(make, mpn):
+    d = make([(15, 5, 15, 11.2, 2), (5, 5, 15, 5, 1)], parts=("C1",))
+    add_part(d, "D5", "", mpn, ("BULK", "N"))
+    assert d.clamps() == ["D5"] and mains_check.board_spacing(d, {})[0] == mains_check.LEFT
+
+
+def test_a_clamp_on_the_output_is_not_a_surge_clamp(make):
+    d = make(parts=("C1",))
+    add_part(d, "D6", "", "SMF6.0A", ("OUT", "N"))
+    assert d.clamps() == []
+
+
+@pytest.mark.parametrize(("ohms", "answer"), [("47", mains_check.LEFT), ("1M", "no")])
+def test_nets_joined_by_a_small_resistor_are_left_to_reviewers(make, ohms, answer):
+    d = make([(15, 5, 15, 11.95, 2), (5, 5, 15, 5, 1)], volts={"N": (0, 0, "steady")})  # 0.55 mm, too little for 358 V
+    add_part(d, "R2", ohms, "", ("BULK", "N"))
+    found, why = mains_check.board_spacing(d, {})
+    assert found == answer and ("joined by R2" in why) == (answer == mains_check.LEFT)
+
+
 def test_a_slot_is_left_to_reviewers(make):
     tracks = [(15, 5, 15, 11.95, 2), (5, 5, 15, 5, 1)]  # 0.55 mm: enough through air only
     assert mains_check.board_spacing(make(tracks), {})[0] == "no"
