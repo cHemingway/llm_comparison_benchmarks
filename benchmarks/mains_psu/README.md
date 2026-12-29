@@ -2,7 +2,7 @@
 
 Each model designs a small non-isolated supply: 230 V AC in, +5 V at 50 mA out, with 0 V on the mains neutral. The brief is
 [supply/instruction.md](supply/instruction.md). Chris agreed the brief, marks and limits on
-2026-12-28. The first trial, below, had three designs. The scoring was also tried on one of TI's boards.
+2026-12-28. The first trial, below, had four designs. The scoring was also tried on one of TI's boards.
 
 **The finished supplies are live and have no isolation.** Nothing here has been built or tested. Passing this benchmark doesn't make a design safe
 to build.
