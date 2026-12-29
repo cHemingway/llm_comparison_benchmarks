@@ -1,0 +1,39 @@
+{
+  "model": "claude-code/claude-sonnet-5-6",
+  "analysis_cost_usd": 0.13423200000000002,
+  "stages": [
+    {
+      "stage": "schematic & research",
+      "steps": "1-32, 34-35, 62-70, 74-76, 79-88, 92-102, 104",
+      "time_s": 638.1,
+      "input_tokens": 4373506,
+      "cached_tokens": 4285256,
+      "output_tokens": 17777,
+      "tool_calls": 53,
+      "cost_usd": 3.131182,
+      "cost_estimated": false
+    },
+    {
+      "stage": "pcb",
+      "steps": "33, 36-61, 71-73, 77-78, 89-91",
+      "time_s": 387.2,
+      "input_tokens": 2831087,
+      "cached_tokens": 2782182,
+      "output_tokens": 16698,
+      "tool_calls": 32,
+      "cost_usd": 2.172033,
+      "cost_estimated": false
+    },
+    {
+      "stage": "other",
+      "steps": "103, 105-106",
+      "time_s": 104.2,
+      "input_tokens": 438163,
+      "cached_tokens": 435308,
+      "output_tokens": 4701,
+      "tool_calls": 2,
+      "cost_usd": 0.385003,
+      "cost_estimated": false
+    }
+  ]
+}

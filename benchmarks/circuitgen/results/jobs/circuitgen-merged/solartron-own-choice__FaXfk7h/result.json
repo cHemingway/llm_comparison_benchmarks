@@ -1,0 +1,157 @@
+{
+    "schema_version": 1,
+    "id": "eca8bfb9-da68-4723-beec-d12c9cf619fb",
+    "task_name": "circuitgen/solartron-own-choice",
+    "trial_name": "solartron-own-choice__FaXfk7h",
+    "trial_uri": "file:///~/repos/llm_benchmarks/jobs/circuitgen-1-astra/solartron-own-choice__FaXfk7h",
+    "task_id": {
+        "path": "variants\\solartron\\solartron-own-choice"
+    },
+    "source": "solartron",
+    "task_checksum": "2137f456c669c9c37fa2a5e625cc35855a5615d33baf39ba56e37fc56194e784",
+    "config": {
+        "schema_version": 1,
+        "task": {
+            "path": "variants\\solartron\\solartron-own-choice",
+            "git_url": null,
+            "git_commit_id": null,
+            "name": null,
+            "ref": null,
+            "overwrite": false,
+            "download_dir": null,
+            "source": "solartron"
+        },
+        "trial_name": "solartron-own-choice__FaXfk7h",
+        "trials_dir": "jobs\\circuitgen-1-astra",
+        "install_only": false,
+        "atif_versions": null,
+        "atif_allow_major_conversion": false,
+        "timeout_multiplier": 1.0,
+        "agent_timeout_multiplier": null,
+        "verifier_timeout_multiplier": null,
+        "agent_setup_timeout_multiplier": null,
+        "environment_build_timeout_multiplier": null,
+        "agent": {
+            "name": "codex",
+            "import_path": null,
+            "model_name": "openai/gpt-6.3-astra",
+            "base_url": null,
+            "model_api_key_name": null,
+            "model_api_format": null,
+            "skip_model_parsing": false,
+            "n_concurrent": null,
+            "concurrency_group": null,
+            "skills": [],
+            "override_timeout_sec": null,
+            "override_setup_timeout_sec": null,
+            "max_timeout_sec": null,
+            "resume_trajectory": false,
+            "load_trajectory": null,
+            "extra_allowed_hosts": [],
+            "kwargs": {
+                "skip_install": true,
+                "reasoning_effort": "high"
+            },
+            "env": {
+                "CODEX_FORCE_AUTH_JSON": "****"
+            },
+            "mcp_servers": []
+        },
+        "user_agent": null,
+        "environment": {
+            "type": "docker",
+            "import_path": null,
+            "force_build": false,
+            "delete": true,
+            "stream": false,
+            "record": false,
+            "cpu_enforcement_policy": "auto",
+            "memory_enforcement_policy": "auto",
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "override_gpus": null,
+            "override_tpu": null,
+            "mounts": null,
+            "extra_docker_compose": [],
+            "kwargs": {},
+            "extra_allowed_hosts": []
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "disable": false
+        },
+        "override_error_policy": {},
+        "artifacts": [
+            {
+                "source": "/tmp",
+                "destination": null,
+                "exclude": [
+                    "codex-secrets",
+                    "harbor-*",
+                    "claude-*",
+                    "node-compile-cache",
+                    "__pycache__",
+                    "node_modules"
+                ],
+                "service": null
+            }
+        ],
+        "extra_instruction_paths": [],
+        "extra_instructions": [],
+        "job_id": "96ae5e2c-a233-432f-8427-e15c02234b0e",
+        "source_trial": null
+    },
+    "agent_info": {
+        "name": "codex",
+        "version": "0.179.0",
+        "model_info": {
+            "name": "gpt-6.3-astra",
+            "provider": "openai"
+        }
+    },
+    "agent_result": {
+        "n_input_tokens": 7642756,
+        "n_cache_tokens": 7502746,
+        "n_output_tokens": 39176,
+        "cost_usd": 5.6882184,
+        "model_usage": {
+            "gpt-6.3-astra": {
+                "n_input_tokens": 7642756,
+                "n_cache_tokens": 7502746,
+                "n_output_tokens": 39176,
+                "cost_usd": 5.6882184
+            }
+        },
+        "rollout_details": null,
+        "metadata": null
+    },
+    "verifier_result": {
+        "rewards": {
+            "reward": 1.0
+        }
+    },
+    "verifier_environment_mode": "separate",
+    "exception_info": null,
+    "started_at": "2026-12-23T16:54:35.972671Z",
+    "finished_at": "2026-12-23T17:14:07.749362Z",
+    "environment_setup": {
+        "started_at": "2026-12-23T16:54:36.165646Z",
+        "finished_at": "2026-12-23T16:54:40.785470Z"
+    },
+    "agent_setup": {
+        "started_at": "2026-12-23T16:54:40.785522Z",
+        "finished_at": "2026-12-23T16:54:41.810813Z"
+    },
+    "agent_execution": {
+        "started_at": "2026-12-23T16:54:41.811076Z",
+        "finished_at": "2026-12-23T17:13:37.298665Z"
+    },
+    "verifier": {
+        "started_at": "2026-12-23T17:13:48.353917Z",
+        "finished_at": "2026-12-23T17:14:07.749339Z"
+    },
+    "step_results": null,
+    "reward_valid": true
+}

@@ -1,0 +1,7 @@
+{
+  "name": "llm_circuitgen_tests",
+  "project": "https://github.com/cHemingway/llm_circuitgen_tests/blob/9a83c9b/README.md#results",
+  "note": "Those designs are from an earlier benchmark with a different setup: an older Claude Code session with a person present, a shorter brief that named the tool, and no required output files. Time and cost are copied from that repository's README: time is the active time, without waits, and cost is Claude Code's estimate at API prices.",
+  "agent_s": 11460,
+  "url": "https://github.com/cHemingway/llm_circuitgen_tests/tree/479aeb3e8eeebc3a4f5baf1406e29331f173ba83/tscircuit"
+}

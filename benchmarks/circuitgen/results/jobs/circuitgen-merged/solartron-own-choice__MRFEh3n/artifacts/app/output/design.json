@@ -1,0 +1,21 @@
+{
+  "mcu": "U1",
+  "dsub": "J3",
+  "usb": "J1",
+  "dsub_side": "bottom",
+  "usb_side": "top",
+  "isolators": [
+    "U4",
+    "U5",
+    "U6",
+    "U7",
+    "U8",
+    "U9",
+    "U10"
+  ],
+  "tools": [
+    "KiCad 10.0.9",
+    "Python 3.12.3 (schematic and layout scripts)",
+    "numba/numpy grid router (scripts/router.py)"
+  ]
+}

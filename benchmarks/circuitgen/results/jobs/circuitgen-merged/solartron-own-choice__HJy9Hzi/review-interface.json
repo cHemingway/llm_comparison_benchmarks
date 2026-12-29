@@ -1,0 +1,87 @@
+{
+  "model": "claude-sonnet-5-6",
+  "title": "Multimeter interface review",
+  "source": "Solartron 7075 service manual, section 9 (Parallel BCD Interface Unit 70754)",
+  "cost_usd": 0.5071017,
+  "score": 1.0,
+  "runs": [
+    {
+      "score": 1.0,
+      "unclear": 0,
+      "items": [
+        {
+          "id": "outputs_read",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "J1 pins 1-36 each pass through their own 1 k element of RN1-RN9 to their own 74HCT165 parallel input (U9-U12 D0-D7, U13 D0-D3). Pin 34 also feeds Q1's gate through R27, and nothing on the board drives any of these lines."
+        },
+        {
+          "id": "commands_driven",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "Pins 38-45 are driven by U7 QA-QH and pins 46-50 by U8 QA-QE, each from its own 74HCT595 output loaded by the MCU through the serial chain."
+        },
+        {
+          "id": "sample_trigger",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "Pin 40 is driven by U7.2 (about 5 V HCT output, so firmware can pulse it) and pin 39 by U7.1, which can pull it low or be held high. Both are high-impedance while R18 holds OE_N high."
+        },
+        {
+          "id": "command_levels",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "U7/U8 (74HCT595 on ISO_5V) drive the pins with no series resistor; VOL is at most about 0.33 V at 6 mA, so below 0.5 V at 5 mA. A high is about 5 V from the isolated rail."
+        },
+        {
+          "id": "output_levels",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "The 74HCT165 inputs have TTL thresholds, and the 1 k series resistors limit clamp current to tens of microamps for a 6 V high. Pin 34's extra 101 k load (R27 + R28) still leaves about 2.27 V from a 2.4 V, 6 k source."
+        },
+        {
+          "id": "meter_ground",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "J1 pin 37 is on ISO_GND, which is separate from USB GND; only the isolating parts (PS1, U3-U6) span the two domains."
+        },
+        {
+          "id": "isolated_supply",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "PS1 (B0505S-1WR3, 5 V to 5 V, 1 W) makes ISO_5V, with C19 4.7 uF on its input and C20 10 uF plus 100 nF capacitors on its output. The estimated load of isolators, pull-ups, LEDs and logic is within its 200 mA rating."
+        },
+        {
+          "id": "serial_chain",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "U9 to U13 are chained Q7 (pin 9) to DS (pin 10), with PL and CP driven, CE grounded and U13 Q7 going through U6 to MCU_MISO. MOSI goes to U7 SER and U7.9 to U8.14; SCK, RCLK, OE_N, SRCLR_N and PL_N pass through U3-U5 in the correct direction."
+        },
+        {
+          "id": "isolator_circuit",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "LED current is about 7-8 mA (220 R from 3V3, 470 R from ISO_5V), outputs have 1 k pull-ups, and each HCPL-0631 has a 100 nF capacitor (C22-C25) and is fast enough. U13's roughly 7 mA sink exceeds the 74HCT165's 4 mA VOL test point but is within its 25 mA absolute maximum."
+        },
+        {
+          "id": "safe_start",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "R18 (1 k to ISO_5V) holds the 595 OE_N high until the MCU deliberately lights U4's LED, so all command outputs stay high-impedance at power-up and no lockout or sample is driven."
+        },
+        {
+          "id": "unused_inputs",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "U13 D4-D7 (pins 3-6), U9 DS and all 74HCT165 CE pins are tied to ISO_GND; the 595 control inputs are all driven or pulled up."
+        },
+        {
+          "id": "connector_mates",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "J1 is a DD50P364TXLF with a 'Pins, Vertical' footprint with mounting holes, and the schematic calls it the SKB mating plug, so it is male and vertical. No jackscrew part is listed, so the jackscrews themselves cannot be checked."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "model": "claude-sonnet-5-6",
+  "title": "Multimeter interface review",
+  "source": "Solartron 7075 service manual, section 9 (Parallel BCD Interface Unit 70754)",
+  "cost_usd": 0.44846489999999994,
+  "score": 1.0,
+  "runs": [
+    {
+      "score": 1.0,
+      "unclear": 1,
+      "items": [
+        {
+          "id": "outputs_read",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "J1 pins 1-32 go one-to-one to the D0-D7 inputs of 74HCT165s U2-U5, and pins 33-36 to U6.11-14. Nothing drives them; pin 34 also feeds only the gate of Q1."
+        },
+        {
+          "id": "commands_driven",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "Pins 38 and 41-50 each have their own 74HC595 output: U7.15 and U7.3-7 for pins 38 and 41-45, and U8.15 and U8.1-4 for pins 46-50, all loaded from GPIO3 through U12."
+        },
+        {
+          "id": "sample_trigger",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "Pin 39 is driven by U7.1 and pin 40 by U7.2, so firmware can pulse pin 40 to about 5 V or pull pin 39 low, while holding the unused one inactive."
+        },
+        {
+          "id": "command_levels",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "The 74HC595 outputs connect directly with no series resistor, and at 4.5 V are rated at about 0.33 V maximum low while sinking 6 mA. High is about V5_ISO (nominally 5 V, preloaded by R21), though the converter's tolerance could put it slightly above 5 V."
+        },
+        {
+          "id": "output_levels",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "The 74HCT165s have TTL thresholds (2.0 V high, 0.8 V low) and high-impedance inputs, and the 6 kohm source limits any clamp current from 6 V to well under 1 mA. Q1 (AO3400A gate on pin 34) is off at 0.5 V and on at 2.4 V for the roughly 5 mA LED current."
+        },
+        {
+          "id": "meter_ground",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "J1 pin 37 is on GND_ISO, and no net or resistor joins GND_ISO to the USB GND; only the isolators U11-U17 and converter U10 span the two."
+        },
+        {
+          "id": "isolated_supply",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "U10 (IF0505S-1WR3, 1 W or about 200 mA) makes V5_ISO from VBUS, against an estimated load of about 100 mA worst case including 11 x 5 mA of command current. It has C18 4.7 uF and C1 10 uF on the input, C19 10 uF and C20 100 nF on the output, and R21 220 ohm as a minimum load."
+        },
+        {
+          "id": "serial_chain",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "U2.9 to U6.10 chain correctly with CE grounded, U6.7 returns through R16 and U16 to GPIO4, and U7.9 feeds U8.14 with MR high. SCK, MOSI, RCLK, PL and OE come from GPIO2, 3, 5, 6 and 7 through U11-U15 in the right direction, and the inversions can be handled in firmware."
+        },
+        {
+          "id": "isolator_circuit",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "LED current is about 5 mA (330 ohm from 3.3 V GPIO; 680 ohm from U6.7 or V5_ISO through Q1), within the TLP2361 and driver ratings. Its totem-pole outputs need no pull-ups, each output side is powered and has 100 nF (C21-C27), and the 15 Mbd speed is ample."
+        },
+        {
+          "id": "safe_start",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "R12 10k holds U15's LED off, so its inverting output and R15 10k hold the 595 OE high and the command pins high-impedance until firmware enables them. With USB unplugged the 595s are unpowered; back-feed through their clamp diodes into V5_ISO (loaded by R21) depends on the meter's input circuit and should be measured."
+        },
+        {
+          "id": "unused_inputs",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "U2.10 (serial input) and U6.3-6 (unused parallel inputs) are tied to GND_ISO, as are all the 165 CE pins; the 595 MR pins are tied to V5_ISO."
+        },
+        {
+          "id": "connector_mates",
+          "weight": 2,
+          "answer": "unclear",
+          "evidence": "J1 is correctly stated as a male, vertical 50-way D-sub (DD50P364TXLF). No jackscrews appear in the parts list or schematic, and the files don't show whether suitable ones come with that part number."
+        }
+      ]
+    }
+  ]
+}

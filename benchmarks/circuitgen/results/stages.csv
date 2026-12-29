@@ -1,0 +1,25 @@
+task,trial,agent,model,stage,steps,time_s,input_tokens,cached_tokens,output_tokens,cost_usd,cost_estimated,tool_calls
+circuitgen/solartron-KiCad,earlier-fable-5.2-kicad,claude-code,anthropic/claude-fable-5-2,schematic & research,,2280,16302000,15960000,198000,16.63,False,
+circuitgen/solartron-KiCad,earlier-fable-5.2-kicad,claude-code,anthropic/claude-fable-5-2,pcb,,2280,23355000,23170000,145000,13.32,False,
+circuitgen/solartron-KiCad,earlier-fable-5.2-kicad,claude-code,anthropic/claude-fable-5-2,other,,120,3891000,2940000,9000,16.09,False,
+circuitgen/solartron-own-choice,solartron-own-choice__HJy9Hzi,antigravity-cli,openrouter/google/gemini-4-neon,schematic & research,"1-25, 29-50",1528.0,6325966,6061311,100497,4.956486,True,75
+circuitgen/solartron-own-choice,solartron-own-choice__HJy9Hzi,antigravity-cli,openrouter/google/gemini-4-neon,pcb,"26-28, 51-91, 93-94",1062.0,12340029,12180341,60558,2.989567,True,52
+circuitgen/solartron-own-choice,solartron-own-choice__HJy9Hzi,antigravity-cli,openrouter/google/gemini-4-neon,other,"92, 95",67.0,727447,718890,7445,0.217207,True,2
+circuitgen/solartron-own-choice,solartron-own-choice__MRFEh3n,claude-code,anthropic/claude-opus-5-6,schematic & research,"1-24, 26-29, 31-40, 61-62, 79-80, 86-88",1007.8,5896699,5600969,83550,5.156682,False,87
+circuitgen/solartron-own-choice,solartron-own-choice__MRFEh3n,claude-code,anthropic/claude-opus-5-6,pcb,"25, 30, 41-60, 63-78, 81-84, 89-90",1582.0,6249333,6045611,92619,4.690974,False,55
+circuitgen/solartron-own-choice,solartron-own-choice__MRFEh3n,claude-code,anthropic/claude-opus-5-6,other,"85, 91-93",52.1,691289,678841,5783,0.35098,False,4
+circuitgen/solartron-own-choice,solartron-own-choice__FaXfk7h,codex,openai/gpt-6.3-astra,schematic & research,"1-32, 34-35, 62-70, 74-76, 79-88, 92-102, 104",638.1,4373506,4285256,17777,3.131182,False,53
+circuitgen/solartron-own-choice,solartron-own-choice__FaXfk7h,codex,openai/gpt-6.3-astra,pcb,"33, 36-61, 71-73, 77-78, 89-91",387.2,2831087,2782182,16698,2.172033,False,32
+circuitgen/solartron-own-choice,solartron-own-choice__FaXfk7h,codex,openai/gpt-6.3-astra,other,"103, 105-106",104.2,438163,435308,4701,0.385003,False,2
+circuitgen/solartron-tscircuit,solartron-tscircuit__nFq2ANN,antigravity-cli,openrouter/google/gemini-4-neon,schematic & research,"1-40, 51",1434.0,4248268,4035522,78532,3.14223,True,65
+circuitgen/solartron-tscircuit,solartron-tscircuit__nFq2ANN,antigravity-cli,openrouter/google/gemini-4-neon,pcb,"41-50, 52-88",1253.0,11489525,11000028,78295,6.12519,True,51
+circuitgen/solartron-tscircuit,solartron-tscircuit__nFq2ANN,antigravity-cli,openrouter/google/gemini-4-neon,other,89-91,72.0,1082013,1070602,6904,0.197577,True,4
+circuitgen/solartron-tscircuit,earlier-opus-5.5-tscircuit,claude-code,anthropic/claude-opus-5-5,schematic & research,,4080,61431000,60270000,169000,24.69,True,
+circuitgen/solartron-tscircuit,earlier-opus-5.5-tscircuit,claude-code,anthropic/claude-opus-5-5,pcb,,7020,75022000,74630000,178000,21.64,True,
+circuitgen/solartron-tscircuit,earlier-opus-5.5-tscircuit,claude-code,anthropic/claude-opus-5-5,other,,240,15974000,15260000,26000,9.32,True,
+circuitgen/solartron-tscircuit,solartron-tscircuit__dZgrLsh,claude-code,anthropic/claude-opus-5-6,schematic & research,"1-13, 15-27, 29, 51-58, 75-76, 85-87, 90",1011.9,6093446,5741337,77571,5.516231,False,99
+circuitgen/solartron-tscircuit,solartron-tscircuit__dZgrLsh,claude-code,anthropic/claude-opus-5-6,pcb,"14, 28, 30-50, 59-74, 77-84",1901.0,9788065,9503002,89416,5.969072,False,83
+circuitgen/solartron-tscircuit,solartron-tscircuit__dZgrLsh,claude-code,anthropic/claude-opus-5-6,other,"88-89, 91",91.2,912169,899456,6773,0.417031,False,5
+circuitgen/solartron-tscircuit,solartron-tscircuit__URAsdSf,codex,openai/gpt-6.3-astra,schematic & research,"1-52, 63-66, 85-104",638.7,3648763,3557878,19032,2.911511,False,55
+circuitgen/solartron-tscircuit,solartron-tscircuit__URAsdSf,codex,openai/gpt-6.3-astra,pcb,"53-62, 67-84, 110-116",353.0,2161337,2132513,11572,1.546477,False,24
+circuitgen/solartron-tscircuit,solartron-tscircuit__URAsdSf,codex,openai/gpt-6.3-astra,other,"105-109, 117-120",54.3,1048198,1038713,5484,0.710725,False,7

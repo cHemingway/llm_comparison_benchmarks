@@ -1,0 +1,27 @@
+{
+  "mcu": "U1",
+  "dsub": "J1",
+  "usb": "J2",
+  "dsub_side": "bottom",
+  "usb_side": "top",
+  "isolators": [
+    "OK1",
+    "OK2",
+    "OK3",
+    "OK4",
+    "OK5",
+    "OK6",
+    "OK7",
+    "PS1"
+  ],
+  "tools": [
+    "tscircuit 0.0.3386",
+    "@tscircuit/core 0.0.2554",
+    "Node.js 22.24.0",
+    "Python 3.12.3",
+    "Shapely 2.2.0",
+    "ReportLab 5.2.0",
+    "Gerbonara 1.6.3",
+    "Custom grid router 1.0"
+  ]
+}

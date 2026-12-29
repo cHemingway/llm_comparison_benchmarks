@@ -1,0 +1,369 @@
+{
+  "width_mm": 86.0,
+  "height_mm": 74.0,
+  "area_cm2": 63.6,
+  "total_usd": 17.16,
+  "without_dsub_usd": 11.14,
+  "parts": 96,
+  "different_parts": 29,
+  "missing": [],
+  "lines": [
+    {
+      "mpn": "DD50P364TXLF",
+      "refs": [
+        "J1"
+      ],
+      "quantity": 1,
+      "unit_usd": 6.0251,
+      "total_usd": 6.0251,
+      "source": "LCSC C5402574"
+    },
+    {
+      "mpn": "HCPL-0631-500E",
+      "refs": [
+        "U3",
+        "U4",
+        "U5",
+        "U6"
+      ],
+      "quantity": 4,
+      "unit_usd": 1.1477,
+      "total_usd": 4.5908,
+      "source": "LCSC C43949"
+    },
+    {
+      "mpn": "5787834-1",
+      "refs": [
+        "J2"
+      ],
+      "quantity": 1,
+      "unit_usd": 1.7365,
+      "total_usd": 1.7365,
+      "source": "LCSC C592900"
+    },
+    {
+      "mpn": "74HCT165D,653",
+      "refs": [
+        "U9",
+        "U10",
+        "U11",
+        "U12",
+        "U13"
+      ],
+      "quantity": 5,
+      "unit_usd": 0.2611,
+      "total_usd": 1.3055,
+      "source": "LCSC C456131"
+    },
+    {
+      "mpn": "RP2354A",
+      "refs": [
+        "U1"
+      ],
+      "quantity": 1,
+      "unit_usd": 1.2536,
+      "total_usd": 1.2536,
+      "source": "LCSC C41378174"
+    },
+    {
+      "mpn": "B0505S-1WR3",
+      "refs": [
+        "PS1"
+      ],
+      "quantity": 1,
+      "unit_usd": 0.759,
+      "total_usd": 0.759,
+      "source": "JLCPCB stock list, through jlcsearch.tscircuit.com. C131038 has no price, so this is C7465178, the same type from another maker"
+    },
+    {
+      "mpn": "74HCT595D,118",
+      "refs": [
+        "U7",
+        "U8"
+      ],
+      "quantity": 2,
+      "unit_usd": 0.1945,
+      "total_usd": 0.389,
+      "source": "LCSC C282339"
+    },
+    {
+      "mpn": "AP2112K-3.3TRG1",
+      "refs": [
+        "U2"
+      ],
+      "quantity": 1,
+      "unit_usd": 0.1673,
+      "total_usd": 0.1673,
+      "source": "LCSC C51118"
+    },
+    {
+      "mpn": "USBLC6-2SC6",
+      "refs": [
+        "D1"
+      ],
+      "quantity": 1,
+      "unit_usd": 0.1628,
+      "total_usd": 0.1628,
+      "source": "LCSC C7519"
+    },
+    {
+      "mpn": "CC0603KRX7R9BB104",
+      "refs": [
+        "C2",
+        "C4",
+        "C8",
+        "C9",
+        "C10",
+        "C11",
+        "C12",
+        "C13",
+        "C14",
+        "C15",
+        "C18",
+        "C21",
+        "C22",
+        "C23",
+        "C24",
+        "C25",
+        "C26",
+        "C27",
+        "C28",
+        "C29",
+        "C30",
+        "C31",
+        "C32"
+      ],
+      "quantity": 23,
+      "unit_usd": 0.0045,
+      "total_usd": 0.1035,
+      "source": "LCSC C14663"
+    },
+    {
+      "mpn": "X322512MSB4SI",
+      "refs": [
+        "Y1"
+      ],
+      "quantity": 1,
+      "unit_usd": 0.0945,
+      "total_usd": 0.0945,
+      "source": "LCSC C9002"
+    },
+    {
+      "mpn": "4D03WGJ0102T5E",
+      "refs": [
+        "RN1",
+        "RN2",
+        "RN3",
+        "RN4",
+        "RN5",
+        "RN6",
+        "RN7",
+        "RN8",
+        "RN9"
+      ],
+      "quantity": 9,
+      "unit_usd": 0.0088,
+      "total_usd": 0.0792,
+      "source": "LCSC C20197"
+    },
+    {
+      "mpn": "AO3400A",
+      "refs": [
+        "Q1"
+      ],
+      "quantity": 1,
+      "unit_usd": 0.0788,
+      "total_usd": 0.0788,
+      "source": "LCSC C20917"
+    },
+    {
+      "mpn": "1206L050YR",
+      "refs": [
+        "F1"
+      ],
+      "quantity": 1,
+      "unit_usd": 0.0671,
+      "total_usd": 0.0671,
+      "source": "LCSC C163512"
+    },
+    {
+      "mpn": "CL21A106KAYNNNE",
+      "refs": [
+        "C1",
+        "C3",
+        "C20"
+      ],
+      "quantity": 3,
+      "unit_usd": 0.0222,
+      "total_usd": 0.0666,
+      "source": "LCSC C15850"
+    },
+    {
+      "mpn": "CL10A475KO8NNNC",
+      "refs": [
+        "C5",
+        "C6",
+        "C7",
+        "C19"
+      ],
+      "quantity": 4,
+      "unit_usd": 0.0137,
+      "total_usd": 0.0548,
+      "source": "LCSC C19666"
+    },
+    {
+      "mpn": "19-217/GHC-YR1S2/3T",
+      "refs": [
+        "D2",
+        "D4"
+      ],
+      "quantity": 2,
+      "unit_usd": 0.024,
+      "total_usd": 0.048,
+      "source": "LCSC C72043"
+    },
+    {
+      "mpn": "SWPA3015S3R3MT",
+      "refs": [
+        "L1"
+      ],
+      "quantity": 1,
+      "unit_usd": 0.0464,
+      "total_usd": 0.0464,
+      "source": "JLCPCB stock list, through jlcsearch.tscircuit.com"
+    },
+    {
+      "mpn": "TS-1187A-B-A-B",
+      "refs": [
+        "SW1",
+        "SW2"
+      ],
+      "quantity": 2,
+      "unit_usd": 0.0198,
+      "total_usd": 0.0396,
+      "source": "LCSC C318884"
+    },
+    {
+      "mpn": "0603WAF1001T5E",
+      "refs": [
+        "R3",
+        "R5",
+        "R7",
+        "R8",
+        "R9",
+        "R10",
+        "R13",
+        "R14",
+        "R17",
+        "R18",
+        "R21",
+        "R22",
+        "R23",
+        "R24",
+        "R27"
+      ],
+      "quantity": 15,
+      "unit_usd": 0.0015,
+      "total_usd": 0.0225,
+      "source": "LCSC C21190"
+    },
+    {
+      "mpn": "19-217/BHC-ZL1M2RY/3T",
+      "refs": [
+        "D3"
+      ],
+      "quantity": 1,
+      "unit_usd": 0.0206,
+      "total_usd": 0.0206,
+      "source": "LCSC C72041"
+    },
+    {
+      "mpn": "2.54-1*3P",
+      "refs": [
+        "J3"
+      ],
+      "quantity": 1,
+      "unit_usd": 0.0171,
+      "total_usd": 0.0171,
+      "source": "LCSC C492401. This code is really a 2-pin header (PZ254V-11-02P). A 3-pin one costs about the same"
+    },
+    {
+      "mpn": "CL10C300JB8NNNC",
+      "refs": [
+        "C16",
+        "C17"
+      ],
+      "quantity": 2,
+      "unit_usd": 0.0055,
+      "total_usd": 0.011,
+      "source": "LCSC C22397"
+    },
+    {
+      "mpn": "0603WAF2200T5E",
+      "refs": [
+        "R11",
+        "R12",
+        "R15",
+        "R16",
+        "R19",
+        "R20"
+      ],
+      "quantity": 6,
+      "unit_usd": 0.0016,
+      "total_usd": 0.0096,
+      "source": "LCSC C22962"
+    },
+    {
+      "mpn": "0603WAF4700T5E",
+      "refs": [
+        "R25",
+        "R26"
+      ],
+      "quantity": 2,
+      "unit_usd": 0.0018,
+      "total_usd": 0.0036,
+      "source": "LCSC C23179"
+    },
+    {
+      "mpn": "0603WAF270JT5E",
+      "refs": [
+        "R1",
+        "R2"
+      ],
+      "quantity": 2,
+      "unit_usd": 0.0017,
+      "total_usd": 0.0034,
+      "source": "LCSC C25190"
+    },
+    {
+      "mpn": "0603WAF1003T5E",
+      "refs": [
+        "R28"
+      ],
+      "quantity": 1,
+      "unit_usd": 0.002,
+      "total_usd": 0.002,
+      "source": "LCSC C25803"
+    },
+    {
+      "mpn": "0603WAF330JT5E",
+      "refs": [
+        "R4"
+      ],
+      "quantity": 1,
+      "unit_usd": 0.0019,
+      "total_usd": 0.0019,
+      "source": "LCSC C23140"
+    },
+    {
+      "mpn": "0603WAF1002T5E",
+      "refs": [
+        "R6"
+      ],
+      "quantity": 1,
+      "unit_usd": 0.0017,
+      "total_usd": 0.0017,
+      "source": "LCSC C25804"
+    }
+  ]
+}

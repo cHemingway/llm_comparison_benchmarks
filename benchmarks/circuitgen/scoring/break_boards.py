@@ -4,7 +4,7 @@
 # ///
 """Test the checks: break copies of two saved boards in known ways and see which faults are caught.
 
-    uv run benchmarks/circuitgen/scoring/break_boards.py <circuitgen_benchmarks folder> <work folder> [words in fault names...]
+    uv run benchmarks/circuitgen/scoring/break_boards.py benchmarks/circuitgen/results <work folder> [words in fault names...]
 
 Two kinds of fault are made, besides harmless changes and marginal designs that must not be fatal:
 - design: the netlist and the copper agree with each other, but the circuit is wrong.
@@ -29,7 +29,7 @@ from pcb_checks.copper import Board  # noqa: E402
 from boards.broken import BoardCopy  # noqa: E402
 from shapely.ops import nearest_points, unary_union  # noqa: E402
 
-JOBS = SAVED / "results/jobs/circuitgen-merged"
+JOBS = SAVED / "jobs/circuitgen-merged"
 # The parts to break on each board. m: Claude Opus 5.6 in KiCad. a: GPT-6.3 Astra in KiCad.
 BOARDS = {
     "opus": {"folder": "solartron-own-choice__MRFEh3n", "filter": "R4", "usb_r": "R2", "decap": "C10", "far": "C25",

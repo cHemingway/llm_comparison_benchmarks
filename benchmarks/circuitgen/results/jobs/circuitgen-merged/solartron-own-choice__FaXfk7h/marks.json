@@ -1,0 +1,144 @@
+{
+ "guide": {
+  "decoupling_placement": {
+   "nets": [],
+   "at": [
+    {
+     "text": "supply pin 6: 3.6 mm to its nearest capacitor",
+     "layer": 0,
+     "points": [
+      [
+       105.562,
+       -27.2
+      ]
+     ]
+    },
+    {
+     "text": "supply pin 1 isn't joined to a capacitor on this layer",
+     "layer": 0,
+     "points": [
+      [
+       105.562,
+       -25.2
+      ]
+     ]
+    },
+    {
+     "text": "supply pin 11 isn't joined to a capacitor on this layer",
+     "layer": 0,
+     "points": [
+      [
+       105.562,
+       -29.2
+      ]
+     ]
+    },
+    {
+     "text": "supply pin 20 isn't joined to a capacitor on this layer",
+     "layer": 0,
+     "points": [
+      [
+       107.8,
+       -31.438
+      ]
+     ]
+    },
+    {
+     "text": "supply pin 30 isn't joined to a capacitor on this layer",
+     "layer": 0,
+     "points": [
+      [
+       111.8,
+       -31.438
+      ]
+     ]
+    },
+    {
+     "text": "supply pin 44 isn't joined to a capacitor on this layer",
+     "layer": 0,
+     "points": [
+      [
+       112.438,
+       -25.6
+      ]
+     ]
+    },
+    {
+     "text": "supply pin 45 isn't joined to a capacitor on this layer",
+     "layer": 0,
+     "points": [
+      [
+       112.438,
+       -25.2
+      ]
+     ]
+    },
+    {
+     "text": "supply pin 53 and 54 isn't joined to a capacitor on this layer",
+     "layer": 0,
+     "points": [
+      [
+       109.0,
+       -24.562
+      ]
+     ]
+    }
+   ]
+  },
+  "crystal_layout": {
+   "nets": [
+    "XIN",
+    "XOUT",
+    "XTAL"
+   ],
+   "at": [
+    {
+     "text": "6.92 mm from XIN, over 5 mm",
+     "layer": 0,
+     "points": [
+      [
+       108.2,
+       -31.438
+      ],
+      [
+       106.5,
+       -38.15
+      ]
+     ]
+    },
+    {
+     "text": "5.01 mm from XOUT, over 5 mm",
+     "layer": 0,
+     "points": [
+      [
+       108.6,
+       -31.438
+      ],
+      [
+       108.7,
+       -36.45
+      ]
+     ]
+    }
+   ]
+  },
+  "usb_resistors": {
+   "nets": [
+    "DP",
+    "USB_P",
+    "DM",
+    "USB_M"
+   ],
+   "at": []
+  },
+  "usb_routing": {
+   "nets": [
+    "DP",
+    "USB_P",
+    "DM",
+    "USB_M"
+   ],
+   "at": []
+  }
+ }
+}

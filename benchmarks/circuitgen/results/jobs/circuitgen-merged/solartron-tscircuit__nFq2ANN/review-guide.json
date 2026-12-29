@@ -1,0 +1,345 @@
+{
+  "model": "claude-sonnet-5-6",
+  "title": "RP2350 design guide review",
+  "source": "Hardware design with RP2350, Raspberry Pi Ltd, release of 24 August 2026",
+  "cost_usd": 2.058507,
+  "score": 0.516,
+  "runs": [
+    {
+      "score": 0.516,
+      "unclear": 0,
+      "items": [
+        {
+          "id": "reg_parts",
+          "weight": 2,
+          "answer": "partial",
+          "evidence": "L1 is a 3.3 uH Sunlord SWPA3015S3R3MT (3x3 mm footprint), not the Abracon AOTA-B201610S3R3-101-T (2.0x1.6 mm). C6 and C7 are 4.7 uF on V1V1, but the only 4.7 uF on V3V3, C4, is 15.8 mm from VREG_VIN (pin 49)."
+        },
+        {
+          "id": "reg_connections",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "VREG_VIN (49) is on V3V3, VREG_LX (48) goes through L1 to V1V1, and VREG_FB (50) is on V1V1. DVDD pins 6, 23 and 39 are on V1V1, and VREG_PGND (47) is on GND."
+        },
+        {
+          "id": "reg_avdd_filter",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "R3 (33 ohm) feeds VREG_AVDD from V3V3, with C5 (4.7 uF) to ground. Both are far from pin 46 (14.4 mm and 18.9 mm)."
+        },
+        {
+          "id": "reg_layout",
+          "weight": 3,
+          "answer": "no",
+          "evidence": "This doesn't follow Figure 4: L1.1 is 9.3 mm from VREG_LX over a thin track that changes layer through vias, the nearest 4.7 uF on V3V3 (C4) is 15.8 mm from VREG_VIN, and C7 is across the chip from L1. Capacitor grounds reach VREG_PGND only through vias, planes or long thin tracks."
+        },
+        {
+          "id": "inductor_orientation",
+          "weight": 1,
+          "answer": "no",
+          "evidence": "L1 (SWPA3015S3R3MT) is not the dotted part the guide specifies, and neither the schematic nor any file shows which way round it should go."
+        },
+        {
+          "id": "decoupling_count",
+          "weight": 2,
+          "answer": "partial",
+          "evidence": "Only C8-C12 (five 100 nF) serve the eight 3.3 V supply pins, where at least eight are needed with 53/54 sharing. Only C13 and C14 serve the three DVDD pins. C3 belongs to the 3.3 V regulator, and C26 and C27 to the optocouplers."
+        },
+        {
+          "id": "decoupling_placement",
+          "weight": 2,
+          "answer": "no",
+          "evidence": "supply pins: 5.0, 5.0, 5.2, 5.6, 6.1, 6.1, 6.8, 7.2, 7.5, 7.5, 8.8 mm",
+          "by": "script"
+        },
+        {
+          "id": "supply_3v3",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "U9 (AP2112K-3.3, 600 mA) easily covers this load. It has C1 (10 uF) plus C18 (4.7 uF) on VBUS and C2 (10 uF) plus C3 (100 nF) on V3V3, which meets its 1 uF in and out requirement."
+        },
+        {
+          "id": "crystal_part",
+          "weight": 2,
+          "answer": "no",
+          "evidence": "Y1 is an X322512MSB4SI, 12 MHz with 20 pF load, not the ABM8-272-T3 (10 pF, 50 ohm maximum ESR). No file gives its ESR, so it isn't shown to suit the circuit; I recall its datasheet limit being above 50 ohm, but have not verified that."
+        },
+        {
+          "id": "crystal_circuit",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "33 pF each, where 34 pF is expected (yes within 4 pF, partial within 8 pF). With 6 pF assumed for the pin and track on each side (3 pF across the crystal), the load is 19.5 pF and the crystal needs 20 pF; 1000 ohm in series with XOUT",
+          "by": "script"
+        },
+        {
+          "id": "crystal_layout",
+          "weight": 1,
+          "answer": "no",
+          "evidence": "Y1 is 12.8 mm from the pins; changes layer; its tracks are 14.8 and 20.5 mm long",
+          "by": "script"
+        },
+        {
+          "id": "usb_resistors",
+          "weight": 2,
+          "answer": "partial",
+          "evidence": "R1 on D- is 27 ohm and 15.4 mm from its pin; R2 on D+ is 27 ohm and 15.3 mm from its pin",
+          "by": "script"
+        },
+        {
+          "id": "usb_routing",
+          "weight": 2,
+          "answer": "partial",
+          "evidence": "Each line is about 42 mm in total and they stay broadly together over the inner2 ground plane. They use 0.15 mm tracks with no sign of a 90 ohm design, change layers, and split by a few mm around R1/R2, D1 and J2."
+        },
+        {
+          "id": "bootsel",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "SW2 pulls QSPI_SS (pin 60) to ground through R6 (1 kohm), and no external flash is on that net."
+        },
+        {
+          "id": "swd",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "J3 is a 1x3 header carrying SWCLK, GND and SWDIO."
+        },
+        {
+          "id": "reset",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "SW1 pulls RUN to ground, with R5 (10 kohm) pulling it up to 3.3 V and C17 (100 nF) to ground."
+        },
+        {
+          "id": "ground",
+          "weight": 2,
+          "answer": "no",
+          "evidence": "The centre pad (61) has no vias inside it and only two beside it under the chip, joined by thin tracks. The inner2 ground plane doesn't make up for too few vias."
+        }
+      ]
+    },
+    {
+      "score": 0.516,
+      "unclear": 0,
+      "items": [
+        {
+          "id": "reg_parts",
+          "weight": 2,
+          "answer": "partial",
+          "evidence": "L1 is a Sunlord SWPA3015S3R3MT (3.3 uH, about 3x3 mm, amp-class rating from part knowledge), not the Abracon AOTA-B201610S3R3-101-T. 4.7 uF parts are present on 1V1 (C6, C7) and on the 3V3/VREG_VIN net (C4, although it is 15.8 mm from pin 49)."
+        },
+        {
+          "id": "reg_connections",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "VREG_VIN (pin 49) is on V3V3, VREG_LX (pin 48) goes through L1 to V1V1, VREG_FB (pin 50) and DVDD pins 6, 23 and 39 are on V1V1, and VREG_PGND (pin 47) is on GND."
+        },
+        {
+          "id": "reg_avdd_filter",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "R3 (33 ohm) feeds VREG_AVDD from V3V3, with C5 (4.7 uF) to GND. The parts are far from pin 46 (R3 14.4 mm, C5 18.9 mm)."
+        },
+        {
+          "id": "reg_layout",
+          "weight": 3,
+          "answer": "no",
+          "evidence": "The Figure 4 arrangement is not followed: L1 is 9.3 mm from VREG_LX, the output capacitors are 13 mm or more from VREG_FB, and the nearest 4.7 uF input capacitor (C4) is 15.8 mm from VREG_VIN. Connections are 0.15 mm tracks and vias, with no local PGND return (C6.2 is 14.9 mm and C7.2 14.2 mm from pin 47)."
+        },
+        {
+          "id": "inductor_orientation",
+          "weight": 1,
+          "answer": "no",
+          "evidence": "L1 (SWPA3015S3R3MT) is not the guide's dotted polarised part, and neither the schematic nor the supplied data shows any orientation or polarity mark for it."
+        },
+        {
+          "id": "decoupling_count",
+          "weight": 2,
+          "answer": "partial",
+          "evidence": "Only C8-C12 (five 100 nF) serve the eight 3.3 V pin positions (six IOVDD, ADC_AVDD, and shared pins 53/54), and only C13 and C14 serve the three DVDD pins. C3, C26 and C27 belong to other parts of the circuit."
+        },
+        {
+          "id": "decoupling_placement",
+          "weight": 2,
+          "answer": "no",
+          "evidence": "supply pins: 5.0, 5.0, 5.2, 5.6, 6.1, 6.1, 6.8, 7.2, 7.5, 7.5, 8.8 mm",
+          "by": "script"
+        },
+        {
+          "id": "supply_3v3",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "U9 is an AP2112K-3.3 (600 mA), ample for this load, with C1 10 uF and C18 4.7 uF on VBUS and C2 10 uF on V3V3, exceeding its 1 uF requirement."
+        },
+        {
+          "id": "crystal_part",
+          "weight": 2,
+          "answer": "no",
+          "evidence": "Y1 is a YXC X322512MSB4SI (12 MHz, 20 pF), not the ABM8-272-T3. The 33 pF capacitors suit its load capacitance, but its datasheet ESR is 80 ohm max (from part knowledge, not in the files), above the 50 ohm limit."
+        },
+        {
+          "id": "crystal_circuit",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "33 pF each, where 34 pF is expected (yes within 4 pF, partial within 8 pF). With 6 pF assumed for the pin and track on each side (3 pF across the crystal), the load is 19.5 pF and the crystal needs 20 pF; 1000 ohm in series with XOUT",
+          "by": "script"
+        },
+        {
+          "id": "crystal_layout",
+          "weight": 1,
+          "answer": "no",
+          "evidence": "Y1 is 12.8 mm from the pins; changes layer; its tracks are 14.8 and 20.5 mm long",
+          "by": "script"
+        },
+        {
+          "id": "usb_resistors",
+          "weight": 2,
+          "answer": "partial",
+          "evidence": "R1 on D- is 27 ohm and 15.4 mm from its pin; R2 on D+ is 27 ohm and 15.3 mm from its pin",
+          "by": "script"
+        },
+        {
+          "id": "usb_routing",
+          "weight": 2,
+          "answer": "partial",
+          "evidence": "Each line totals about 41-42 mm and they stay broadly together over mostly continuous plane. They use 0.15 mm tracks with no sign of a 90 ohm design, change layers briefly, and split around the resistors, D1 and the connector."
+        },
+        {
+          "id": "bootsel",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "SW2 pulls QSPI_SS (pin 60) to GND through R6 (1 kohm), and no external flash is on the net."
+        },
+        {
+          "id": "swd",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "J3 brings out SWCLK (pin 1), GND (pin 2) and SWDIO (pin 3)."
+        },
+        {
+          "id": "reset",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "SW1 pulls RUN to GND, with R5 (10 kohm) pulling it up to 3V3 and C17 (100 nF) to GND, so it is not held in reset."
+        },
+        {
+          "id": "ground",
+          "weight": 2,
+          "answer": "no",
+          "evidence": "Centre pad 61 has no vias inside it and only two beside it, joined by thin tracks, although an inner2 plane lies beneath."
+        }
+      ]
+    },
+    {
+      "score": 0.516,
+      "unclear": 0,
+      "items": [
+        {
+          "id": "reg_parts",
+          "weight": 2,
+          "answer": "partial",
+          "evidence": "L1 is a 3.3 uH Sunlord SWPA3015S3R3MT (3 mm square), not the Abracon AOTA-B201610S3R3-101-T, though it is a comparable small power inductor. 4.7 uF capacitors are present on the VREG_VIN net (C4) and on the 1.1 V rail (C6, C7)."
+        },
+        {
+          "id": "reg_connections",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "Pin 49 VREG_VIN is on V3V3, pin 48 VREG_LX goes through L1 to V1V1, pin 50 VREG_FB and DVDD pins 6, 23 and 39 are on V1V1, and pin 47 VREG_PGND is on GND."
+        },
+        {
+          "id": "reg_avdd_filter",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "R3 (33 ohm) feeds VREG_AVDD from V3V3, and C5 (4.7 uF) goes from VREG_AVDD to GND."
+        },
+        {
+          "id": "reg_layout",
+          "weight": 3,
+          "answer": "no",
+          "evidence": "The parts are scattered and nothing like Figure 4: L1.1 is 9.3 mm from VREG_LX, C4 is 15.8 mm from VREG_VIN, and C6 and C7 are 13.5 and 12.8 mm from VREG_FB. Connections are thin tracks, vias and planes, with no local capacitor ground return to VREG_PGND."
+        },
+        {
+          "id": "inductor_orientation",
+          "weight": 1,
+          "answer": "no",
+          "evidence": "L1 (SWPA3015) is not the dotted part the guide specifies, and neither the schematic nor the files show any winding orientation or polarity for it."
+        },
+        {
+          "id": "decoupling_count",
+          "weight": 2,
+          "answer": "partial",
+          "evidence": "The MCU has five 100 nF capacitors on 3.3 V (C8-C12) where eight are needed, allowing pins 53 and 54 to share, and two on 1.1 V (C13, C14) for three DVDD pins. C3, C26 and C27 serve other parts and are about 19 mm or more from any U1 supply pin."
+        },
+        {
+          "id": "decoupling_placement",
+          "weight": 2,
+          "answer": "no",
+          "evidence": "supply pins: 5.0, 5.0, 5.2, 5.6, 6.1, 6.1, 6.8, 7.2, 7.5, 7.5, 8.8 mm",
+          "by": "script"
+        },
+        {
+          "id": "supply_3v3",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "U9 AP2112K-3.3 (600 mA LDO) amply covers the load, with C1 (10 uF) on its VBUS input and C2 (10 uF) plus C3 (100 nF) on its 3.3 V output."
+        },
+        {
+          "id": "crystal_part",
+          "weight": 2,
+          "answer": "no",
+          "evidence": "Y1 is an X322512MSB4SI with 20 pF load capacitance, not the ABM8-272-T3 (10 pF, 50 ohm maximum ESR), and that load is poorly suited to the guide's 1 kohm drive circuit. Its ESR is not given in the files, so 50 ohm or less is not shown."
+        },
+        {
+          "id": "crystal_circuit",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "33 pF each, where 34 pF is expected (yes within 4 pF, partial within 8 pF). With 6 pF assumed for the pin and track on each side (3 pF across the crystal), the load is 19.5 pF and the crystal needs 20 pF; 1000 ohm in series with XOUT",
+          "by": "script"
+        },
+        {
+          "id": "crystal_layout",
+          "weight": 1,
+          "answer": "no",
+          "evidence": "Y1 is 12.8 mm from the pins; changes layer; its tracks are 14.8 and 20.5 mm long",
+          "by": "script"
+        },
+        {
+          "id": "usb_resistors",
+          "weight": 2,
+          "answer": "partial",
+          "evidence": "R1 on D- is 27 ohm and 15.4 mm from its pin; R2 on D+ is 27 ohm and 15.3 mm from its pin",
+          "by": "script"
+        },
+        {
+          "id": "usb_routing",
+          "weight": 2,
+          "answer": "partial",
+          "evidence": "Each line is about 41.5 mm in total and they stay broadly together, but with layer changes to inner2 and inner3, some separation near D1 and J2, and other tracks splitting the inner2 ground locally. The 0.15 mm tracks show no sign of a 90 ohm differential design."
+        },
+        {
+          "id": "bootsel",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "SW2 pulls QSPI_SS (pin 60) to ground through R6 (1 kohm), and there is no external flash."
+        },
+        {
+          "id": "swd",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "J3 brings out SWCLK (pin 1), GND (pin 2) and SWDIO (pin 3)."
+        },
+        {
+          "id": "reset",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "SW1 pulls RUN to ground, with R5 (10 kohm) pulling it up to 3.3 V and C17 (100 nF) to ground."
+        },
+        {
+          "id": "ground",
+          "weight": 2,
+          "answer": "no",
+          "evidence": "There is an inner2 ground plane, but the centre pad (61) has no vias inside it and only two beside it on joined copper."
+        }
+      ]
+    }
+  ]
+}

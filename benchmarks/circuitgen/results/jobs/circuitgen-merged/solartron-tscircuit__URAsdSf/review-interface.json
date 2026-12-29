@@ -1,0 +1,87 @@
+{
+  "model": "claude-sonnet-5-6",
+  "title": "Multimeter interface review",
+  "source": "Solartron 7075 service manual, section 9 (Parallel BCD Interface Unit 70754)",
+  "cost_usd": 0.505833,
+  "score": 0.962,
+  "runs": [
+    {
+      "score": 0.962,
+      "unclear": 0,
+      "items": [
+        {
+          "id": "outputs_read",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "J1 pins 1\u201336 each go to their own parallel input on U5\u2013U9 (74HCT165): pins 1\u201332 fill U5\u2013U8 and pins 33\u201336 go to U9.11\u201314. The only other connection is R18 from PRINT_P to an inverter input, so nothing on the board drives these lines."
+        },
+        {
+          "id": "commands_driven",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "Pins 38, 41\u201345 go to their own drain outputs on U10, and pins 46\u201350 to their own drains on U11 (both TPIC6C595). These are loaded serially from the MCU through OK4\u2013OK6."
+        },
+        {
+          "id": "sample_trigger",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "Pin 40 is driven by U12 (74AHCT04 at 5 V); R17 (10 k\u03a9) holds TRIG_N high, so it idles low and pulses when U10 pin 5 pulls low. Pin 39 goes to an open-drain output (U10 pin 4), which is released unless commanded."
+        },
+        {
+          "id": "command_levels",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "The TPIC6C595 drains have no series resistors and an on-resistance of the order of 10 \u03a9, so about 0.05 V at 5 mA. When released, the high comes from the meter side's own pull-up, consistent with page 1's note that unconnected command inputs read as 1."
+        },
+        {
+          "id": "output_levels",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "U5\u2013U9 are 74HCT parts with TTL thresholds and negligible loading on the 6 k\u03a9 source. A 6 V high, or a signal present with the board unpowered, is limited to about 1 mA or less by that source, and U12's PRINT input also has R18 (10 k\u03a9) in series."
+        },
+        {
+          "id": "meter_ground",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "Pin 37 is GND_ISO, serving PS1 pin 6, the meter-side logic and the meter side of OK1\u2013OK7. No part ties it to GND_USB; only PS1 and the optocouplers bridge the two sides."
+        },
+        {
+          "id": "isolated_supply",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "PS1 (TMR 1-0511, isolated 5 V, about 200 mA) is fed from VBUS through U4, with C21 (4.7 \u00b5F) on its input and C22 (4.7 \u00b5F) plus 100 nF bypasses on its output. The meter-side load is only a few tens of mA, and command sink current comes from the meter's pull-ups."
+        },
+        {
+          "id": "serial_chain",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "PL_N, CP (through R14), RCK and OE_N reach every relevant register, CE is grounded and CLR is high. The input chain runs U5\u2192U6\u2192U7\u2192U8\u2192U9\u2192U12\u2192OK1\u2192GPIO1 and the output chain GPIO5\u2192OK5\u2192U10\u2192U11, with every isolator channel pointing the right way."
+        },
+        {
+          "id": "isolator_circuit",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "LED current is about 3.4 mA from the MCU (470 \u03a9) and about 3.7 mA from U12 (910 \u03a9), above the TLP2361 threshold and within ratings. Its totem-pole output needs no pull-up, each receiver has 100 nF (C23\u2013C29), and it is a megabaud-class part, far faster than needed."
+        },
+        {
+          "id": "safe_start",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "R16 holds DRIVE low so OK7's LED is off, and OE_N is high (OK7 output and R15), which disables U10 and U11; R17 keeps SAMPLE low. R6 also keeps the isolated supply off until firmware enables it, and unpowered drains are open."
+        },
+        {
+          "id": "unused_inputs",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "U5 DS (pin 10), U9 D4\u2013D7 (pins 3\u20136) and the unused U12 inputs (pins 9, 11, 13) are all tied to GND_ISO."
+        },
+        {
+          "id": "connector_mates",
+          "weight": 2,
+          "answer": "partial",
+          "evidence": "J1 is stated to be a male DD50 plug, vertical (L717DD50PU). No jackscrews or screwlocks appear in the list of every part or on the schematic, so suitable retaining hardware is not shown."
+        }
+      ]
+    }
+  ]
+}
