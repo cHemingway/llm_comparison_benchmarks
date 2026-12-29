@@ -155,6 +155,8 @@ for a branch other than main. That needs GitHub Pages turned on for this reposit
 - Every check has a short ID, such as G4 (design guide), M8 (meter interface), N3 (nRF5340), S14 (AoA system) or A2 (automatic checks), which the report shows too. The
   reviews' IDs are each item's `ref` in the checklist: give a new item the next number, and don't reuse or renumber old ones. The automatic
   checks are numbered in the order of `checks.json`. `&check=G4` in the link opens that check.
+- **3D** shows a design's STEP files, with the size of the box around each. Drag to turn, scroll or pinch to zoom, right-drag or use two fingers to move.
+  [occt-import-js](https://github.com/kovacsv/occt-import-js) reads them in the browser (7.6 MB, loaded only when that tab is opened).
 - A file in Git LFS is read from `media.githubusercontent.com`, as GitHub gives only a pointer to it at its usual address.
 - The Compare boards tab shows every board's answer to each check, and opens to each one's reason.
 - An AoA board starts with its total, angle error and cost, which `summarise.py` takes from `total.json`, `angles.json` and `cost.json`. A mains supply

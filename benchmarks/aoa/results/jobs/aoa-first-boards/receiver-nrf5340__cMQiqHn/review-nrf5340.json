@@ -1,0 +1,329 @@
+{
+  "model": "claude-sonnet-5-6 and gpt-6.3-astra",
+  "title": "nRF5340 design review",
+  "source": "Nordic's nRF5340 product specification and PCB guidelines for the nRF53 series",
+  "runs": [
+    {
+      "model": "claude-sonnet-5-6",
+      "score": 0.767,
+      "items": [
+        {
+          "id": "supply_mode",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "normal voltage mode, VDD and VDDH on +3V3_MCU, 3.3 V",
+          "by": "script"
+        },
+        {
+          "id": "vregh_load",
+          "weight": 3,
+          "answer": "n/a",
+          "evidence": "not in high voltage mode",
+          "by": "script"
+        },
+        {
+          "id": "dec_pins",
+          "weight": 3,
+          "answer": "no",
+          "evidence": "DECR and DECRF aren't joined",
+          "by": "script"
+        },
+        {
+          "id": "dcdc",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "DCC (A21) goes through L2 (10 uH) to DECR (A27), DCCD (B10) goes through L3 (10 uH) to DECD (A15), and DCCH is open. L2 and L3 (MLZ1608M100WT000, ±20%) are rated 90 mA saturation (50% inductance drop) and 250 mA temperature rise, above the 50 mA needed (LCSC C76798 product page; TDK's own datasheet could not be opened)."
+        },
+        {
+          "id": "vdd_capacitors",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "8 x 100 nF and 2 of 1 uF or more near the chip",
+          "by": "script"
+        },
+        {
+          "id": "capacitor_placement",
+          "weight": 2,
+          "answer": "no",
+          "evidence": "furthest from its capacitor: DECUSB, 4.8 mm; supply pins: 3.1, 3.2, 3.3, 3.4, 3.6, 4.1, 4.1, 4.5, 4.6, 4.7, 4.9, 5.8, 5.8, 6.3, 6.8, 7.5, 8.5 mm",
+          "by": "script"
+        },
+        {
+          "id": "usb_supply",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "series resistor 4.7 ohm, 4.7 uF at the pin",
+          "by": "script"
+        },
+        {
+          "id": "usb_data",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "contacts joined: 2 for D+, 2 for D-",
+          "by": "script"
+        },
+        {
+          "id": "hfxo_crystal",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "Y1 (32 MHz) is directly between XC1 (C31) and XC2 (B30), pins 2 and 4 are grounded, and there are no external capacitors. CL is 8 pF (LCSC C2965582 page), tolerance is ±10 ppm initial + ±20 ppm over temperature (LCSC) + ±3 ppm/year ageing = 33 ppm, C0 is 3 pF max and ESR 80 ohm max (YXC YSX211SL datasheet p.1), within the 100 ohm limit."
+        },
+        {
+          "id": "hfxo_load",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "no external capacitors",
+          "by": "script"
+        },
+        {
+          "id": "hfxo_layout",
+          "weight": 2,
+          "answer": "partial",
+          "evidence": "Y1 is 4.9 mm from the pins; its tracks are 2.9 and 8.3 mm long",
+          "by": "script"
+        },
+        {
+          "id": "lfxo",
+          "weight": 1,
+          "answer": "partial",
+          "evidence": "Y2 (FC-135, Q13FC13500004) is correctly on XL1 (N1) and XL2 (R1), but its datasheet (p.1) gives CL = 12.5 pF, above the 9 pF limit. C0 (1 pF typical) and R1 (70 kohm max) are within limits, and C19 = C20 = 18 pF is within 3 pF of 2 x 12.5 - 5 = 20 pF."
+        },
+        {
+          "id": "rf_match",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "from ANT: C1, L1, C21, with 0.7 pF, 2.2 nH, 0 pF",
+          "by": "script"
+        },
+        {
+          "id": "rf_match_ground",
+          "weight": 2,
+          "answer": "no",
+          "evidence": "C1's ground doesn't join J31 on the chip's layer",
+          "by": "script"
+        },
+        {
+          "id": "rf_match_layout",
+          "weight": 2,
+          "answer": "partial",
+          "evidence": "steps of 3.2, 1.0, 1.1 mm, 0 vias",
+          "by": "script"
+        },
+        {
+          "id": "rf_clear_below",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "unbroken ground on inner2, and nothing crosses above it",
+          "by": "script"
+        },
+        {
+          "id": "rf_line",
+          "weight": 2,
+          "answer": "partial",
+          "evidence": "73 mm, middle value 50 ohm, 100% within the limits, 0.0 mm without ground below, 0% with ground and vias on both sides",
+          "by": "script"
+        },
+        {
+          "id": "die_pad_vias",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "9 vias in the die pad",
+          "by": "script"
+        },
+        {
+          "id": "nc_pins",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "not on ground: none",
+          "by": "script"
+        },
+        {
+          "id": "ground_plane",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "inner2 covers 100% of the area; vias are close enough in 100% of the ground areas",
+          "by": "script"
+        },
+        {
+          "id": "debug_port",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "J4 has SWDCLK, SWDIO and ground and VDD",
+          "by": "script"
+        },
+        {
+          "id": "antenna_control",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "3 GPIOs drive 3 control lines",
+          "by": "script"
+        }
+      ]
+    },
+    {
+      "model": "gpt-6.3-astra",
+      "score": 0.767,
+      "items": [
+        {
+          "id": "supply_mode",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "normal voltage mode, VDD and VDDH on +3V3_MCU, 3.3 V",
+          "by": "script"
+        },
+        {
+          "id": "vregh_load",
+          "weight": 3,
+          "answer": "n/a",
+          "evidence": "not in high voltage mode",
+          "by": "script"
+        },
+        {
+          "id": "dec_pins",
+          "weight": 3,
+          "answer": "no",
+          "evidence": "DECR and DECRF aren't joined",
+          "by": "script"
+        },
+        {
+          "id": "dcdc",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "L2 connects DCC (A21) to DECR (A27), L3 connects DCCD (B10) to DECD (A15), and DCCH (J1) is open. Both MLZ1608M100WT000 inductors are 10 µH ±20%, rated at 90 mA, exceeding the required 50 mA ([TDK datasheet, page 1, Characteristics Specification Table](https://product.tdk.com/en/system/files/dam/doc/product/inductor/inductor/smd/catalog/inductor_commercial_decoupling_mlz1608_en.pdf#page=1))."
+        },
+        {
+          "id": "vdd_capacitors",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "8 x 100 nF and 2 of 1 uF or more near the chip",
+          "by": "script"
+        },
+        {
+          "id": "capacitor_placement",
+          "weight": 2,
+          "answer": "no",
+          "evidence": "furthest from its capacitor: DECUSB, 4.8 mm; supply pins: 3.1, 3.2, 3.3, 3.4, 3.6, 4.1, 4.1, 4.5, 4.6, 4.7, 4.9, 5.8, 5.8, 6.3, 6.8, 7.5, 8.5 mm",
+          "by": "script"
+        },
+        {
+          "id": "usb_supply",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "series resistor 4.7 ohm, 4.7 uF at the pin",
+          "by": "script"
+        },
+        {
+          "id": "usb_data",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "contacts joined: 2 for D+, 2 for D-",
+          "by": "script"
+        },
+        {
+          "id": "hfxo_crystal",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "Y1 is a 32 MHz crystal connected directly between XC1 (C31) and XC2 (B30), with no external load capacitors. The [YXC part-specific datasheet, page 3, section 2](https://xonstorage.z8.web.core.windows.net/pdf/yangxing_xl7el89cki111ylc32m_apr22_xonlink.pdf#page=3) specifies 8 pF load, 3 pF maximum shunt capacitance and 35 Ω maximum ESR, while the supplied family datasheet gives a conservative 80 Ω maximum ESR for 31–54 MHz. Initial tolerance ±10 ppm, temperature stability ±20 ppm over −40 to +85 °C and ageing ±3 ppm/year total ±33 ppm for the first year, within 40 ppm."
+        },
+        {
+          "id": "hfxo_load",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "no external capacitors",
+          "by": "script"
+        },
+        {
+          "id": "hfxo_layout",
+          "weight": 2,
+          "answer": "partial",
+          "evidence": "Y1 is 4.9 mm from the pins; its tracks are 2.9 and 8.3 mm long",
+          "by": "script"
+        },
+        {
+          "id": "lfxo",
+          "weight": 1,
+          "answer": "partial",
+          "evidence": "Y2 is correctly connected between XL1 (N1) and XL2 (R1). The supplied Epson FC-135 Q13FC13500004 datasheet, page 1, section 2, specifies 12.5 pF load capacitance, exceeding the 9 pF limit, with 1 pF typical shunt capacitance and 70 kΩ maximum ESR. C19 and C20 are each 18 pF, within 2 pF of the calculated 20 pF target."
+        },
+        {
+          "id": "rf_match",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "from ANT: C1, L1, C21, with 0.7 pF, 2.2 nH, 0 pF",
+          "by": "script"
+        },
+        {
+          "id": "rf_match_ground",
+          "weight": 2,
+          "answer": "no",
+          "evidence": "C1's ground doesn't join J31 on the chip's layer",
+          "by": "script"
+        },
+        {
+          "id": "rf_match_layout",
+          "weight": 2,
+          "answer": "partial",
+          "evidence": "steps of 3.2, 1.0, 1.1 mm, 0 vias",
+          "by": "script"
+        },
+        {
+          "id": "rf_clear_below",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "unbroken ground on inner2, and nothing crosses above it",
+          "by": "script"
+        },
+        {
+          "id": "rf_line",
+          "weight": 2,
+          "answer": "partial",
+          "evidence": "73 mm, middle value 50 ohm, 100% within the limits, 0.0 mm without ground below, 0% with ground and vias on both sides",
+          "by": "script"
+        },
+        {
+          "id": "die_pad_vias",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "9 vias in the die pad",
+          "by": "script"
+        },
+        {
+          "id": "nc_pins",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "not on ground: none",
+          "by": "script"
+        },
+        {
+          "id": "ground_plane",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "inner2 covers 100% of the area; vias are close enough in 100% of the ground areas",
+          "by": "script"
+        },
+        {
+          "id": "debug_port",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "J4 has SWDCLK, SWDIO and ground and VDD",
+          "by": "script"
+        },
+        {
+          "id": "antenna_control",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "3 GPIOs drive 3 control lines",
+          "by": "script"
+        }
+      ]
+    }
+  ],
+  "score": 0.767,
+  "fatal": [
+    "dec_pins"
+  ],
+  "settle": {},
+  "final": true,
+  "agreement": 1,
+  "settled": {}
+}

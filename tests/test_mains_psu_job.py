@@ -13,6 +13,7 @@ import pytest
 from test_mains_psu_review import answering, board  # noqa: F401  (board is a fixture)
 from test_mains_psu_scoring import BENCHMARK, TIDA, make, table, write_box # noqa: F401
 
+import check_supply  # noqa: E402
 import read_losses  # noqa: E402
 import total_supply  # noqa: E402
 from pcb_checks import review  # noqa: E402
@@ -30,7 +31,7 @@ def finish(output):
         f.write("F1,box,20,8,0,2,2,2,,insulating,\n")
     for name in ("pcb.pdf", "cpl.csv"):
         (output / name).write_text("x")
-    write_box(output / "assembly.step", *mains_check.size(mains_check.read(output))["box_mm"])
+    write_box(output / "assembly.step", *check_supply.size(check_supply.read(output))["box_mm"])
 
 
 def check(output, tmp_path) -> dict:

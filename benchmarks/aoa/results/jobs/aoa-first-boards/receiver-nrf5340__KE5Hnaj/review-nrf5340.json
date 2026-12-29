@@ -1,0 +1,331 @@
+{
+  "model": "claude-sonnet-5-6 and gpt-6.3-astra",
+  "title": "nRF5340 design review",
+  "source": "Nordic's nRF5340 product specification and PCB guidelines for the nRF53 series",
+  "runs": [
+    {
+      "model": "claude-sonnet-5-6",
+      "score": 0.909,
+      "items": [
+        {
+          "id": "supply_mode",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "normal voltage mode, VDD and VDDH on +3V3, 3.3 V",
+          "by": "script"
+        },
+        {
+          "id": "vregh_load",
+          "weight": 3,
+          "answer": "n/a",
+          "evidence": "not in high voltage mode",
+          "by": "script"
+        },
+        {
+          "id": "dec_pins",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "all 5 internal supplies have the right capacitors",
+          "by": "script"
+        },
+        {
+          "id": "dcdc",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "DCC open; DCCD open; DCCH open",
+          "by": "script"
+        },
+        {
+          "id": "vdd_capacitors",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "10 x 100 nF and 3 of 1 uF or more near the chip",
+          "by": "script"
+        },
+        {
+          "id": "capacitor_placement",
+          "weight": 2,
+          "answer": "no",
+          "evidence": "furthest from its capacitor: DECUSB, 4.0 mm; supply pins: 1.5, 1.5, 1.6, 1.6, 1.6, 1.7, 1.7, 1.7, 1.7, 1.8, 1.8, 2.0, 2.0, 2.3, 2.8, 2.9, 3.2 mm",
+          "by": "script"
+        },
+        {
+          "id": "usb_supply",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "series resistor 2.2 ohm, 4.7 uF at the pin",
+          "by": "script"
+        },
+        {
+          "id": "usb_data",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "contacts joined: 2 for D+, 2 for D-",
+          "by": "script"
+        },
+        {
+          "id": "hfxo_crystal",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "X1 (32 MHz) connects pin 3 to XC1 (C31) and pin 1 to XC2 (B30), with pins 2 and 4 on GND and no external capacitors. CL is 8 pF, C0 is 3 pF max and ESR is 80 ohm max at 31-54 MHz (limit 100 ohm), per the YXC YSX211SL datasheet p.1 tables. Tolerance is ±10 ppm initial plus ±20 ppm over -40 to 85 C (LCSC C718072 listing) plus ±3 ppm first-year ageing, a total of ±33 ppm against the 40 ppm limit."
+        },
+        {
+          "id": "hfxo_load",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "no external capacitors",
+          "by": "script"
+        },
+        {
+          "id": "hfxo_layout",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "X1 is 4.3 mm from the pins",
+          "by": "script"
+        },
+        {
+          "id": "lfxo",
+          "weight": 1,
+          "answer": "n/a",
+          "evidence": "no 32.768 kHz crystal",
+          "by": "script"
+        },
+        {
+          "id": "rf_match",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "from ANT: C13, L1, C14, with 0.7 pF, 2.2 nH, 0 pF",
+          "by": "script"
+        },
+        {
+          "id": "rf_match_ground",
+          "weight": 2,
+          "answer": "partial",
+          "evidence": "C13 joins J31; its local copper is 23763.4 mm2 with 760 vias",
+          "by": "script"
+        },
+        {
+          "id": "rf_match_layout",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "steps of 1.2, 0.9, 1.1 mm, 0 vias",
+          "by": "script"
+        },
+        {
+          "id": "rf_clear_below",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "unbroken ground on inner3, and nothing crosses above it",
+          "by": "script"
+        },
+        {
+          "id": "rf_line",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "18 mm, middle value 48 ohm, 100% within the limits, 0.0 mm without ground below, 100% with ground and vias on both sides",
+          "by": "script"
+        },
+        {
+          "id": "die_pad_vias",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "16 vias in the die pad",
+          "by": "script"
+        },
+        {
+          "id": "nc_pins",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "not on ground: none",
+          "by": "script"
+        },
+        {
+          "id": "ground_plane",
+          "weight": 2,
+          "answer": "partial",
+          "evidence": "inner3 covers 99% of the area; vias are close enough in 63% of the ground areas",
+          "by": "script"
+        },
+        {
+          "id": "debug_port",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "J3 has SWDCLK, SWDIO and ground and VDD",
+          "by": "script"
+        },
+        {
+          "id": "antenna_control",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "3 GPIOs drive 3 control lines",
+          "by": "script"
+        }
+      ]
+    },
+    {
+      "model": "gpt-6.3-astra",
+      "score": 0.909,
+      "items": [
+        {
+          "id": "supply_mode",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "normal voltage mode, VDD and VDDH on +3V3, 3.3 V",
+          "by": "script"
+        },
+        {
+          "id": "vregh_load",
+          "weight": 3,
+          "answer": "n/a",
+          "evidence": "not in high voltage mode",
+          "by": "script"
+        },
+        {
+          "id": "dec_pins",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "all 5 internal supplies have the right capacitors",
+          "by": "script"
+        },
+        {
+          "id": "dcdc",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "DCC open; DCCD open; DCCH open",
+          "by": "script"
+        },
+        {
+          "id": "vdd_capacitors",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "10 x 100 nF and 3 of 1 uF or more near the chip",
+          "by": "script"
+        },
+        {
+          "id": "capacitor_placement",
+          "weight": 2,
+          "answer": "no",
+          "evidence": "furthest from its capacitor: DECUSB, 4.0 mm; supply pins: 1.5, 1.5, 1.6, 1.6, 1.6, 1.7, 1.7, 1.7, 1.7, 1.8, 1.8, 2.0, 2.0, 2.3, 2.8, 2.9, 3.2 mm",
+          "by": "script"
+        },
+        {
+          "id": "usb_supply",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "series resistor 2.2 ohm, 4.7 uF at the pin",
+          "by": "script"
+        },
+        {
+          "id": "usb_data",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "contacts joined: 2 for D+, 2 for D-",
+          "by": "script"
+        },
+        {
+          "id": "hfxo_crystal",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "X1 (X201632MKB4SI, 32 MHz, 8 pF) connects directly from pin 3 to U1 C31/XC1 and pin 1 to B30/XC2, with pins 2 and 4 grounded and no external load capacitors. The YXC YSX211SL datasheet, page 1, Specifications table gives ±10 ppm initial tolerance, ±20 ppm temperature stability over −40 to +85 °C and ±3 ppm/year ageing, totalling ±33 ppm for the first year. Shunt capacitance is 3 pF maximum and ESR is 80 Ω maximum at 31–54 MHz (page 1, Equivalent Series Resistance table), within the 100 Ω limit."
+        },
+        {
+          "id": "hfxo_load",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "no external capacitors",
+          "by": "script"
+        },
+        {
+          "id": "hfxo_layout",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "X1 is 4.3 mm from the pins",
+          "by": "script"
+        },
+        {
+          "id": "lfxo",
+          "weight": 1,
+          "answer": "n/a",
+          "evidence": "no 32.768 kHz crystal",
+          "by": "script"
+        },
+        {
+          "id": "rf_match",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "from ANT: C13, L1, C14, with 0.7 pF, 2.2 nH, 0 pF",
+          "by": "script"
+        },
+        {
+          "id": "rf_match_ground",
+          "weight": 2,
+          "answer": "partial",
+          "evidence": "C13 joins J31; its local copper is 23763.4 mm2 with 760 vias",
+          "by": "script"
+        },
+        {
+          "id": "rf_match_layout",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "steps of 1.2, 0.9, 1.1 mm, 0 vias",
+          "by": "script"
+        },
+        {
+          "id": "rf_clear_below",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "unbroken ground on inner3, and nothing crosses above it",
+          "by": "script"
+        },
+        {
+          "id": "rf_line",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "18 mm, middle value 48 ohm, 100% within the limits, 0.0 mm without ground below, 100% with ground and vias on both sides",
+          "by": "script"
+        },
+        {
+          "id": "die_pad_vias",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "16 vias in the die pad",
+          "by": "script"
+        },
+        {
+          "id": "nc_pins",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "not on ground: none",
+          "by": "script"
+        },
+        {
+          "id": "ground_plane",
+          "weight": 2,
+          "answer": "partial",
+          "evidence": "inner3 covers 99% of the area; vias are close enough in 63% of the ground areas",
+          "by": "script"
+        },
+        {
+          "id": "debug_port",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "J3 has SWDCLK, SWDIO and ground and VDD",
+          "by": "script"
+        },
+        {
+          "id": "antenna_control",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "3 GPIOs drive 3 control lines",
+          "by": "script"
+        }
+      ]
+    }
+  ],
+  "score": 0.909,
+  "fatal": [],
+  "settle": {},
+  "final": true,
+  "agreement": 1,
+  "settled": {}
+}

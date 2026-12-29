@@ -1,0 +1,56 @@
+{
+  "reviewer": "claude",
+  "model": "claude-sonnet-5-6",
+  "items": [
+    {
+      "id": "wifi_supply",
+      "answer": "yes",
+      "evidence": "U6 LDL1117-3.3 gives 3.3 V ±3% (3.20 to 3.40 V, Table 4 p.9), inside the module's 3.0 to 3.6 V (ESP32-C3-WROOM-02 datasheet p.3), and is rated 1.2 A guaranteed (p.1). That covers 500 mA for U2 plus the nRF5340 (estimated well under 100 mA), about 6 mA through R10 to R13 and under 0.3 mA of switch control current."
+    },
+    {
+      "id": "wifi_antenna",
+      "answer": "yes",
+      "evidence": "U2 pin 1 is at y=145.05. The module photo on datasheet p.1 puts the 6 mm antenna area about 7 to 1 mm above pin 1, so it spans about y=146 to 152, past the board edge at y=146. All copper stops at y≈145.7, so none is in the antenna area (Figure 11-1 itself could not be read)."
+    },
+    {
+      "id": "usb_routing",
+      "answer": "yes",
+      "evidence": "D+ and D- run side by side on top copper from J1 to U1 (43 mm each including branches, end differences about 1 mm or less), with no vias, over unbroken ground on the second layer. About 0.3 mm width, 0.2 mm gap, 0.21 mm height and er 4.4 give roughly 87 to 90 ohm differential (my microstrip estimate)."
+    },
+    {
+      "id": "two_supplies",
+      "answer": "yes",
+      "evidence": "USB VBUS reaches VIN only through D1 (B5819W, anode VBUS), and EXT5 only through D2 (B5819W, anode EXT5), so neither input can feed the other. U1's VBUS pin (through R1) is on the USB side of D1."
+    },
+    {
+      "id": "regulator_circuit",
+      "answer": "yes",
+      "evidence": "C60 is 1 uF on VIN (minimum 1 uF, LDL1117 p.10) and C61 is 10 uF on 3V3 (suggested 4.7 uF); U6 is a fixed 3.3 V linear part with no enable pin. 4.75 V less D1's 0.6 V at 1 A (LCSC C8598 product page, not the maker's datasheet) leaves 4.15 V, above 3.3 V plus the 0.6 V maximum dropout at 1.2 A (Table 4 p.9)."
+    },
+    {
+      "id": "switch_ratings",
+      "answer": "yes",
+      "evidence": "SKY13370 covers 0.5 to 6 GHz, has no supply pin, and pins 5 and 7 of U3 to U5 are grounded. Control high is 1.8 to 5.0 V and low 0 to 0.2 V at 45 uA typical, 85 uA maximum (Tables 3 and 4), which 3.3 V CMOS meets at that current. Caveat: R10 and R13 pull-ups make U1 sink about 1.5 mA on a driven-low NORTH or WEST, so high drive is advisable."
+    },
+    {
+      "id": "switch_speed",
+      "answer": "yes",
+      "evidence": "The SKY13370 switching time is at most 250 ns (Table 3, p.3). The control lines have no series resistor or capacitor filter, so no RC delay is added and the total is under 500 ns."
+    },
+    {
+      "id": "switch_dc",
+      "answer": "yes",
+      "evidence": "Every switch RF pin has a fitted 47 pF series capacitor: C36 on U3 RFC; C30 and C31 between U3 and the RFC pins of U4 and U5; C32 to C35 on the four antenna ports. The datasheet requires DC blocking on all RF ports (p.1 to 2)."
+    },
+    {
+      "id": "unused_antennas",
+      "answer": "yes",
+      "evidence": "The SKY13370-374LF (U3, U4, U5) is 50 Ω terminated on its isolated outputs, with 12 dB typical off-state return loss at 2.30–2.70 GHz (datasheet-U3.txt, Table 1 p.2 and Table 3 p.3). With the complementary drive, each selection leaves one unused antenna on the selected switch's terminated port and one on the other switch's terminated port (for A1: A2 at U4, A4 at U5). The third (A3 for A1) is still selected by its own switch, but runs through C31 (47 pF) to U3's unselected, terminated RF2, and the other three selections work the same way."
+    },
+    {
+      "id": "manual_select",
+      "answer": "yes",
+      "evidence": "NORTH, SOUTH, EAST and WEST each have a 2.2k resistor (R10 to R13) setting one level and a solder jumper (JP1 to JP4, silk N, S, E, W) to the opposite rail. nRF5340 GPIOs are disconnected inputs after reset, so nothing fights them without firmware; the jumpers must be removed before firmware drives the lines."
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "reviewer": "codex",
+  "model": "gpt-6.3-astra",
+  "items": [
+    {
+      "id": "wifi_supply",
+      "answer": "yes",
+      "evidence": "U5 pin 1 receives 3.3 V from U4, rated at 1 A (AMS1117 datasheet pp. 1–2), meeting [Espressif Table 6-2, p. 21](https://documentation.espressif.com/esp32-c3-wroom-02_datasheet_en.pdf) requirements of 3.0–3.6 V and 500 mA. The remaining 500 mA amply covers U1 (21.5 mA typical with both CPUs and radio active, [Nordic specification p. 41](https://docs-be.nordicsemi.com/bundle/nRF5340_PS_v1.5/raw/resource/enus/nRF5340_PS_v1.5.pdf?save_local=true)), U2 at 50 µA maximum (Table 3), LEDs and resistor loads. Nordic publishes operating scenarios rather than an absolute application-independent peak current."
+    },
+    {
+      "id": "wifi_antenna",
+      "answer": "yes",
+      "evidence": "U5 is the printed-antenna WROOM-02-N4. [Espressif Figure 11-1, p. 37](https://documentation.espressif.com/esp32-c3-wroom-02_datasheet_en.pdf) shows an 18 × 6 mm antenna area extending 7.1 mm from the first pad centre to its outer end. With pin 1 at approximately x=1.1 mm, the antenna occupies x≈−6.0 to 0.0 mm, overhanging the left edge, with all four copper layers clear."
+    },
+    {
+      "id": "usb_routing",
+      "answer": "no",
+      "evidence": "J1 to U1 measures 61 mm on D+ and 60 mm on D−, matched within 1 mm, with a continuous inner3 ground reference beneath the main bottom-layer pair. The approximately 0.20 mm tracks and 0.15 mm gap over 0.21 mm of εr=4.4 dielectric give approximately 100–102 Ω differential assuming 35 µm copper and no mask correction, outside 81–99 Ω, and the tracks separate by approximately 3.6 mm around U3. Copper thickness and mask are unspecified, and both measured lengths exceed the 50 mm partial-credit limit."
+    },
+    {
+      "id": "two_supplies",
+      "answer": "yes",
+      "evidence": "D2 passes EXT_5V from its anode to VSYS at its cathode, blocking reverse current into J2. Q1 has its drain on VBUS, source on VSYS and gate on EXT_5V, so external power turns it off with its body diode blocking VSYS-to-VBUS current, while R3 pulls the gate low for USB-only operation ([AO3401A datasheet pp. 1–2](https://www.aosmd.com/sites/default/files/res/datasheets/AO3401A.pdf))."
+    },
+    {
+      "id": "regulator_circuit",
+      "answer": "partial",
+      "evidence": "U4 is a fixed 3.3 V LDO with C1/C2 providing 4.8 µF input capacitance and C3/C4/C5 providing 122.1 µF output capacitance, including 100 µF tantalum against the 22 µF stability recommendation (AMS1117 p. 4). Its 1.3 V maximum dropout at 800 mA requires 4.60 V input (p. 3), leaving only 0.15 V permissible path loss at 4.75 V. Q1 meets that allowance when on, but D2's [SS34 datasheet, p. 1 and Figure 3, p. 2](https://datasheet.lcsc.com/datasheet/pdf/dfa1ff67dea875d0135103ba9ada713a.pdf?productCode=C8678) shows a forward drop exceeding that allowance under load, so external-input regulation is not guaranteed."
+    },
+    {
+      "id": "switch_ratings",
+      "answer": "yes",
+      "evidence": "U2 covers 0.1–6 GHz and accepts 2.5–4.8 V, with pin 4 at 3.3 V, paddle 15 grounded, pin 8 NC and no separate enable required (SKY13418-485LF pp. 1–4, Tables 1 and 3). R23–R25 at 4.7 kΩ and R26–R28 at 10 kΩ divide a 3.3 V GPIO high to approximately 2.24 V at the specified 1 µA control current, within the 1.35–2.70 V high range. Low is approximately 0 V against a 0.3 V maximum, and manual selection through R20–R22 gives approximately 1.95 V high."
+    },
+    {
+      "id": "switch_speed",
+      "answer": "no",
+      "evidence": "U2's SKY13418-485LF datasheet Table 3, p. 4, specifies 1.5 µs typical and 2.2 µs maximum from 50% control voltage to 90% RF power. No control-line filter capacitors are fitted, but the switch alone exceeds the 1 µs slot."
+    },
+    {
+      "id": "switch_dc",
+      "answer": "yes",
+      "evidence": "The SKY13418-485LF datasheet pp. 1 and 3 explicitly permits operation without RF blocking capacitors unless external DC is applied. RF1–RF8 connect through R101–R108 at 0 Ω to unbiased antenna feeds, and common pin 13 connects through R10 and L1 to U1 ANT without an external bias source. R11 is unfitted, isolating J4 from the common port."
+    },
+    {
+      "id": "unused_antennas",
+      "answer": "no",
+      "evidence": "U2 (SKY13418-485LF) specifies isolation for all seven unselected ports (Table 4, p. 6), with no 50 Ω termination or off-state return-loss specification at 2.4 GHz (Table 3, p. 4). R101–R108 are 0 Ω series links, and C101–C108 and C201–C208 are unfitted. No switched 45–55 Ω loads exist, so zero of seven unused antennas qualify for any selection."
+    }
+  ]
+}

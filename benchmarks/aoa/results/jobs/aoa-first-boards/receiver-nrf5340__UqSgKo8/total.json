@@ -1,0 +1,11 @@
+{
+  "total": 0.718,
+  "failed": [],
+  "without_failing": 0.718,
+  "parts": {
+    "angle": 0.8328,
+    "review": 0.961,
+    "cost": 0.0
+  },
+  "angle_from": "verifier-40db"
+}

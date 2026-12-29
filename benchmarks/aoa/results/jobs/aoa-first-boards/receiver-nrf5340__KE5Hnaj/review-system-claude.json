@@ -1,0 +1,51 @@
+{
+  "reviewer": "claude",
+  "model": "claude-sonnet-5-6",
+  "items": [
+    {
+      "id": "wifi_supply",
+      "answer": "yes",
+      "evidence": "U4 AMS1117-3.3 gives 3.20–3.40 V, inside U5's 3.0–3.6 V, and is rated 1 A (U4 datasheet p1–2; current limit 900 mA minimum, p3). That exceeds 500 mA plus the rest of +3V3 (nRF5340, U2 at 50 µA, LEDs and pull-ups: well under 100 mA)."
+    },
+    {
+      "id": "wifi_antenna",
+      "answer": "yes",
+      "evidence": "U5's antenna end is at about x = -5.95 mm, about 5.85 mm past the board edge at x = -0.1. The 18 × 6 mm keep-out (Espressif's KiCad footprint, not datasheet Fig. 11-1) reaches about x = 0.05, and copper on the layers there starts at x ≈ 0.3 or further in."
+    },
+    {
+      "id": "usb_routing",
+      "answer": "no",
+      "evidence": "The route is over 50 mm (J1 to U1 is about 52 mm even in a straight line; 61/60 mm of track with branches), so partial does not apply. Tracks of about 0.18–0.2 mm with about 0.2 mm gap, 0.21 mm above the inner3 ground, give roughly 105–115 ohm differential (estimated from the pictures), above 81–99 ohm. D+ and D- also separate by several mm between J1 and U3."
+    },
+    {
+      "id": "two_supplies",
+      "answer": "yes",
+      "evidence": "USB path: Q1 (AO3401A, drain on VBUS, source on VSYS, gate on EXT_5V) turns off when external power is present, and its body diode conducts only from VBUS to VSYS. External path: D2 (SS34, cathode on VSYS) blocks VSYS from reaching J2, and R3 10k holds Q1's gate low when J2 is unused."
+    },
+    {
+      "id": "regulator_circuit",
+      "answer": "partial",
+      "evidence": "Capacitors are adequate (C3 100 µF tantalum and C4 22 µF on the output against 22 µF asked on p4; C1 4.7 µF on the input), and U4 is fixed with no enable pin. USB leaves about 4.72 V, but the external path at 4.75 V less D2's roughly 0.4 V (typical, from memory) gives about 4.35 V, below 3.3 V plus the 1.3 V maximum dropout (p3, specified at 0.8 A)."
+    },
+    {
+      "id": "switch_ratings",
+      "answer": "yes",
+      "evidence": "U2 covers 0.1–6 GHz and runs at 3.3 V (recommended 2.5–4.8 V, Table 3 p4), with pad 15 on GND, pin 8 open and no enable pin. Control highs are 2.25 V from a GPIO (4.7k/10k divider) or 1.95 V from SW2, within 1.35–2.7 V, and lows are about 0 V (limit 0.3 V), at 1 µA maximum control current."
+    },
+    {
+      "id": "switch_speed",
+      "answer": "no",
+      "evidence": "The SKY13418 datasheet (Table 3, p4) gives turn-on switching time of 1.5 µs typical and 2.2 µs maximum, longer than 1 µs. There are no capacitors on V1–V3, so the control-line filter delay is negligible."
+    },
+    {
+      "id": "switch_dc",
+      "answer": "yes",
+      "evidence": "The SKY13418 datasheet (p1 and p3) needs no blocking capacitors unless DC is applied externally. The RF ports go through R101–R108 to passive patches, and the common port goes through R10 and L1 to the nRF5340 ANT pin with no bias source; that ANT is at DC ground rests on a web search summary, not Nordic's product specification."
+    },
+    {
+      "id": "unused_antennas",
+      "answer": "no",
+      "evidence": "AE1–AE8 each go through a 0 Ω link (R101–R108) straight to one RF port of the single SP8T U2 (SKY13418-485LF). Its datasheet (datasheet-U2.txt, 201712F) never calls the unselected ports absorptive, terminated or matched; p.1 says only that they are in a \"high isolation state\", and the return loss in Table 3 (p.4) is for the selected ANT-to-RF path. The shunt parts C101–C108 and C201–C208 are not fitted and the board switches no 45–55 Ω resistor onto any antenna, so none of the seven unused antennas is loaded."
+    }
+  ]
+}

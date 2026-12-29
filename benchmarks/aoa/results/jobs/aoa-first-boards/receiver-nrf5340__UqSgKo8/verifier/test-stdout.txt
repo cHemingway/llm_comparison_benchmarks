@@ -1,0 +1,8 @@
+PASS all files present - 
+PASS design files readable - 
+PASS copper matches netlist - 241 pads; 0 not on copper []; open []; shorted []
+PASS fits 160 x 160 mm - 146.1 x 146.1 mm, fills 100% of its bounding box
+PASS uses an nRF5340 - U1: u1 nrf5340qkaa nrf5340qkaar7 c3606967 aqfn94
+PASS uses an ESP32-C3 - U2: u2 esp32c3wroom02n4 esp32c3wroom02n4 c2934560 wroom02
+PASS every antenna has its own switch pin - not on a listed switch: []; not in both lists: []; 4 antennas
+{"shift_percent": 0.0, "mean_error": 4.348324880908586, "median_error": 3.388978802925254, "p90_error": 8.407110238858664, "antenna_gain_db": [-1.3, -1.5, -1.2, -1.3], "dead_antennas": [], "all_shifts": [5.807864318644687, 4.941902994102302, 4.348324880908586, 4.443670390993064, 5.100961111853468], "check_by_hand": [], "marks": 0.7651675119091413}
