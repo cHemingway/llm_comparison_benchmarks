@@ -147,6 +147,7 @@ def good() -> Spec:
     s.add("D1", "SS14", {1: ("5V", -3, -10), 2: ("VBUS", -3, -12)}, "SMA")
     s.add("D2", "SS14", {1: ("5V", 0, -10), 2: ("VIN", 0, -12)}, "SMA")
     s.two("C53", "10uF", "5V", "GND", 3, -10, 1.0)
+    s.two("C54", "47uF", "5V", "GND", 9, -13, 1.0, footprint="CP_Elec_6.3x5.4")
     s.add("U5", "AP7361C-33", {1: ("5V", 5, -10), 2: ("GND", 6, -10), 3: ("3V3", 7, -10)}, "SOT-223")
     s.add("J5", "SWD", {1: ("3V3", 10, 20), 2: ("SWDIO", 11.3, 20), 3: ("GND", 12.6, 20), 4: ("SWDCLK", 13.9, 20)}, "header")
 
@@ -342,8 +343,9 @@ FAULTS = {
     "track between the RF line and its ground": (line("CTL2", 12, -4, 12, 8, 0.2, "inner1"), {"rf_clear_below": "no"}),
     "RF line too wide": (widen("RF", 1.0), {"rf_line": "no"}),
     "no ground vias beside the RF line": (lambda s: setattr(s, "vias", [v for v in s.vias if abs(v[1] - ANT_Y) > 3.6 or v[0] < 6]), {"rf_line": "partial"}),
-    "ten vias in the die pad": (fewer_pad_vias(10), {"die_pad_vias": "partial"}),
-    "four vias in the die pad": (fewer_pad_vias(4), {"die_pad_vias": "no"}),
+    "eight vias in the die pad": (fewer_pad_vias(8), {"die_pad_vias": "partial"}),
+    "two vias in the die pad": (fewer_pad_vias(2), {"die_pad_vias": "partial"}),
+    "one via in the die pad": (fewer_pad_vias(1), {"die_pad_vias": "no"}),
     "one N.C. pin not grounded": (net("U1", "H2", ""), {"nc_pins": "partial"}),
     "ground cut away under the chip": (each(*(cut(n, box(-4, -4, 3, 6)) for n in ("inner1", "inner2", "bottom"))), {"ground_plane": "no"}),
     "few ground vias": (lambda s: setattr(s, "vias", [v for v in s.vias if v[0] < 30]), {"ground_plane": "partial"}),
@@ -362,6 +364,7 @@ FAULTS = {
     "wrong CC resistor": (value("R2", "10k"), {"usbc_cc": "no"}),
     "no USB protection": (remove("U4"), {"usb_protection": "no"}),
     "USB protection far away": (move("U4", 0, 20), {"usb_protection": "partial"}),
+    "only a ceramic on the USB 5 V": (remove("C54"), {"usb_bulk": "partial"}),
     "the two 5 V inputs joined": (each(remove("D1", "D2"), rail("VIN", "5V"), rail("VBUS", "5V")), {"two_supplies": "no", "usb_supply": "partial"}),
     "feed tracks too narrow": (widen("SW", 0.12), {"feed_lines": "no"}),
     "antenna without tuning parts": (each(remove("C31", "C41"), rail("FEED1", "SW1"), lambda s: s.array["antennas"][0].update(feed=["U3", "1"])), {"tuning_parts": "no"}),

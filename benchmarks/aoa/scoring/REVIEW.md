@@ -5,7 +5,7 @@ The review is 40% of a board's total. Two checklists each make half of it, so 20
 | Checklist | Covers | Items | Weight | Script settles | Script, then reviewers | Reviewers only |
 | --- | --- | --- | --- | --- | --- | --- |
 | [checklist-nrf5340.json](checklist-nrf5340.json) | supply, clocks, matching network, USB, ground, debug and antenna control of the nRF5340 | 22 | 48 | 17 | 5 | 0 |
-| [checklist-system.json](checklist-system.json) | ESP32-C3, power, USB-C, antenna switches, VNA connection | 20 | 45 | 10 | 5 | 5 |
+| [checklist-system.json](checklist-system.json) | ESP32-C3, power, USB-C, antenna switches, VNA connection | 21 | 46 | 10 | 6 | 5 |
 
 The antennas' performance and the board's cost are scored elsewhere, so no item covers them.
 
@@ -83,8 +83,8 @@ looser ones. Pass different `limits` for those: none are set here yet.
 **Chips.** The chip checks work for the nRF5340 (aQFN94) and nRF52833 (QFN40). Their pins, capacitors, matching
 parts and any different limits are in the `CHIPS` table in `pcb_checks/nordic.py`. Another nRF52 or nRF53 needs an entry there and no new checks. 20 of the 22 items carry over to the
 nRF52833: the other two are about nRF5340 pins. The wording in `checklist-nrf5340.json`, which reviewers read, still names the nRF5340's pins
-and values. For the nRF52833, the net of each capacitor and the order of the matching parts are our reading of Nordic's parts list,
-the 0.3 V that VDDH needs above VDD is taken from the nRF5340, and the die pad's 9 vias are our number.
+and values. For the nRF52833, the net of each capacitor and the order of the matching parts are our reading of Nordic's parts list, and
+the 0.3 V that VDDH needs above VDD is taken from the nRF5340.
 
 It also assumes an ESP32-C3-WROOM-02 or MINI-1 module, and RF lines drawn as tracks. Anything else goes to the reviewers.
 If `feed` in `array.json` is beside the switch, the feed line counts as part of the antenna and `feed_lines` also goes to them.

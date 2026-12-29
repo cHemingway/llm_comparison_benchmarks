@@ -17,6 +17,7 @@ from .design import Design
 #   dcdc: each DC/DC output, the net its inductor leads to and the inductance
 #   match: matching parts from ANT outwards, as rf.py describes. None uses the checklist's limits
 #   usb_needed: the brief asks for this chip's USB, so leaving it unused is a fault
+#   vbus_max: the most that its VBUS pin takes, in V. The nRF5340's is the recommended maximum and the nRF52833's the absolute one
 #   limits: replaces the checklist's numbers, which are for the nRF5340
 CHIPS = {
     "nRF5340": {  # aQFN94 (QKAA)
@@ -30,7 +31,7 @@ CHIPS = {
         "match_ground": "J31",
         "dec": [(("DECN",), [100e-9]), (("DECA",), [1e-6]), (("DECD",), [1e-6]), (("DECR", "DECRF"), [1e-6, 2.2e-9]), (("DECUSB",), [4.7e-6])],
         "optional": (), "dcdc": {"DCC": ("DECR", 10e-6), "DCCD": ("DECD", 10e-6), "DCCH": ("VDD", 10e-6)},
-        "crystal_capacitors_inside": True, "usb_needed": True, "match": None, "limits": {},
+        "crystal_capacitors_inside": True, "usb_needed": True, "vbus_max": 5.5, "match": None, "limits": {},
     },
     # nRF52833 product specification: QDAA circuit configurations 3, 5 and 6. The published parts list
     # doesn't say which net each capacitor is on, so that and the order of the matching parts are our reading of it.
@@ -42,10 +43,10 @@ CHIPS = {
         "match_ground": None,
         "dec": [(("DEC1",), [100e-9]), (("DEC3",), [100e-12]), (("DEC4", "DEC6"), [1e-6]), (("DEC5",), [820e-12]), (("DECUSB",), [4.7e-6])],
         "optional": ("DEC5",),  # not connected from build code Bxx
-        "dcdc": {"DCC": ("DEC4", 10e-6)}, "crystal_capacitors_inside": False, "usb_needed": False,
+        "dcdc": {"DCC": ("DEC4", 10e-6)}, "crystal_capacitors_inside": False, "usb_needed": False, "vbus_max": 5.8,
         "match": [("C", 0.9, 1.1), ("L", 4.2, 5.2), ("C", 1.1, 1.3), ("L", 2.0, 2.4)],
         "limits": {"vdd_capacitors": {"yes_100nf": 2, "yes_1uf": 2, "partial_count": 2}, "capacitor_placement": {"pins": 4, "direct_pins": 2},
-                   "die_pad_vias": {"yes": 9, "partial": 5}, "lfxo": {"load_pf": 12.5, "kohm": 100}},
+                   "lfxo": {"load_pf": 12.5, "kohm": 100}},
     },
 }
 

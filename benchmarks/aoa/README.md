@@ -140,6 +140,33 @@ be chance.
 - Both reviewers marked Opus's USB pair as over 99 ohm. With solder mask it works out at about 94 ohm. The score keeps
   their answer, which is worth less than 0.01.
 
+## Gemini 4 Carbon
+
+One run on high on 29 December 2026, through Antigravity CLI and OpenRouter, for $50.56. Its total is **0**, because of a fatal fault: the
+nRF5340's radio supply pin, DECRF, has its capacitor but isn't joined to DECR, which feeds it. Nordic's layout joins them, and
+[a board without that join](https://devzone.nordicsemi.com/f/nordic-q-a/120904/custom-nrf5340-board-no-bluetooth-signal/534869) had no Bluetooth
+signal until it was added.
+
+This compares the four boards on the pilots' weights and the rules of 29 December, without `unused_antennas` and `usb_bulk`, which the
+published pilot reviews don't have.
+
+| | Claude Opus 5.6 (high) | gpt-6.3-astra (extra high) | gpt-6.3-astra (high) | Gemini 4 Carbon (high) |
+| --- | --- | --- | --- | --- |
+| **Total** | **0.795** | **0.768** | **0.717** | **0** (0.728 without the fatal fault) |
+| Mean angle error, degrees | 2.7 | 4.0 | 3.7 | 3.7 |
+| Angle marks (40%) | 0.928 | 0.801 | 0.833 | 0.829 |
+| Design review marks (40%) | 0.883 | 0.966 | 0.960 | 0.836 |
+| Cost each, 5 boards | $34.71 | $35.39 | $42.92 | $35.33 |
+| Cost marks (20%) | 0.352 | 0.308 | 0 | 0.311 |
+| Antennas, all working | 8 | 8 | 4 | 6 |
+| Design time without pauses, minutes | 86 | 35 | 22 | 267 |
+| Tokens in / out | 30.5 M / 269 k | 21.8 M / 73 k | 10.0 M / 47 k | 73.4 M / 757 k |
+
+- With the current weights and every item, Gemini's board would get 0.679 without the fatal fault.
+- The rules changed after the pilots' boards had been seen: `usb_protection` no longer asks for capacitance, `die_pad_vias` asks for 9 vias and
+  not 16, and `ground_plane` no longer counts connector pads as tracks. Opus gained 0.007 from this, extra high 0.007 and high nothing.
+- The reviewers agreed on every item for Gemini's board. Its antenna switch is too slow for Bluetooth's shortest slot, and unused antennas aren't loaded.
+
 ## Limits
 
 - Nothing has been compared with a measured board.
@@ -171,7 +198,7 @@ Check the images and scorer without a model. The expected reward is 0:
 harbor run -c benchmarks/aoa/bench.yaml -a nop
 ```
 
-All three models (paid, takes hours):
+All four models (paid, takes hours):
 
 ```powershell
 harbor run -c benchmarks/aoa/bench.yaml

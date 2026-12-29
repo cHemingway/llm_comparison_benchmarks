@@ -3,6 +3,7 @@
 import math
 
 from shapely.geometry import MultiPoint, Point, box
+from shapely.ops import unary_union
 
 from .checklist import LEFT
 from .design import Design
@@ -45,12 +46,13 @@ def debug_port(d, _):
 def ground_plane(d: Design, lim: dict, refs: set[str]) -> tuple[str, str]:
     """Whether one layer is ground under all of these parts, and vias join the ground areas often enough."""
     area = MultiPoint([(p["x"], p["y"]) for p in d.pads if p["ref"] in refs]).envelope
+    lone = unary_union([Point(x, y).buffer(width / 2 + 0.8) for x, y, width in d.board.holes])  # a pin's pad with no track on it isn't one
     best, plane, cut = 0.0, None, {}
     for layer in d.layers():
         ground = d.copper(d.ground, layer).buffer(0.6).buffer(-0.6)
         cover = ground.intersection(area).area / area.area
         own = d.copper(d.ground, layer)
-        tracks = [p for p in d.board.copper[layer] if p.intersects(area) and not p.intersects(own) and max(p.bounds[2] - p.bounds[0], p.bounds[3] - p.bounds[1]) > 1.2]
+        tracks = [p for p in d.board.copper[layer] if p.intersects(area) and not p.intersects(own) and max(p.bounds[2] - p.bounds[0], p.bounds[3] - p.bounds[1]) > 1.2 and not p.within(lone)]
         cut[layer] = tracks
         if not tracks and cover > best:
             best, plane = cover, layer
