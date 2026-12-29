@@ -165,7 +165,7 @@ function loadBoard() {
   return board;
 }
 
-// Go to the board and mark something on it: {pads} or {net}.
+// Go to the board and mark something on it: {pads}, {net}, or {pads, nets, places}.
 async function point(what) {
   await show("board");
   try {
@@ -283,6 +283,7 @@ function agreed(runs, together) {
 async function reviewGroup(of, kind, electrical) {
   const review = await json(fileUrl(`review-${kind}.json`, of));
   const rules = await json(fileUrl(`rules-${kind}.json`, of)).catch(() => null);
+  const marks = of.has.includes("marks.json") ? (await json(fileUrl("marks.json", of)).catch(() => ({})))[kind] || {} : {};
   const byId = new Map((rules?.items || []).map((i) => [i.id, i])), runs = review.runs;
   const name = (id) => [byId.get(id)?.ref, words(id)].filter(Boolean).join(" ");
   const capped = electrical?.fatal.some((f) => [kind, "both"].includes(f.review)) && review.score > electrical.cap;
@@ -299,7 +300,7 @@ async function reviewGroup(of, kind, electrical) {
       const rule = byId.get(item.id);
       return {
         key: `${kind}.${item.id}`, ref: rule?.ref, name: words(item.id), answer: item.answer, label: words(item.answer), evidence: item.chosen.evidence,
-        lost: item.lost, bad: item.lost > 0, weight: item.weight, rule: rule?.rule, page: rule?.page, show: rule?.show,
+        lost: item.lost, bad: item.lost > 0, weight: item.weight, rule: rule?.rule, page: rule?.page, show: rule?.show, marks: marks[item.id],
         basis: [{ script: "measured by script", person: "decided by a person" }[item.chosen.by] || (item.votes < runs.length && item.chosen.model), item.votes < runs.length ? `${item.votes} of ${runs.length} reviews` : null].filter(Boolean).join(", "),
         others: item.given.filter((i) => i.answer !== item.answer),
       };
@@ -351,10 +352,15 @@ function linked(text, on, chip) {
     : el("button", { type: "button", class: "link", title: "Show on the board", onclick: () => point(piece.net ? { net: piece.net } : { pads: piece.pads }) }, piece.text)));
 }
 
-// A button that marks everything a text names, and the pins that its rule is about.
-function pointer(text, on, chip, show = []) {
-  const pads = on ? [...new Set([...on.pins(show), ...on.find(text, chip).flatMap((piece) => piece.pads || [])])] : [];
-  return pads.length ? el("button", { type: "button", class: "small point", onclick: () => point({ pads }) }, "Show on board") : null;
+// A button that marks everything a text names, the pins that its rule is about, and the nets and places that its check recorded.
+function pointer(text, on, chip, { show = [], marks } = {}) {
+  if (!on) return null;
+  const pieces = on.find(text, chip), pads = [...new Set([...on.pins(show), ...pieces.flatMap((piece) => piece.pads || [])])];
+  const small = (net) => (on.nets.get(net)?.length || 99) <= 25;  // the tracks of a supply or ground would cover the board
+  const nets = [...new Set(marks?.nets.length ? marks.nets : pieces.map((piece) => piece.net).filter((net) => net && small(net)))], places = marks?.at || [];
+  if (!pads.length && !nets.length && !places.length) return null;
+  return el("button", { type: "button", class: "small point", onclick: () => point(nets.length || places.length ? { pads, nets, places } : { pads }) },
+    places.length ? `Show on board (${places.length} marked)` : "Show on board");
 }
 
 const answerClass = (answer) => (answer in POINTS ? answer : "none");
@@ -387,7 +393,7 @@ function checkRow(check, on, chip) {
       el("span", { class: "lost-points", title: "Points lost" }, check.lost ? `-${(check.lost * 100).toFixed(1)}` : "")),
     el("div", { class: "body" },
       el("p", {}, ...(check.evidence ? linked(check.evidence, on, chip) : ["No details were recorded."]), check.basis ? el("span", { class: "note" }, ` (${check.basis})`) : null),
-      el("div", { class: "actions" }, pointer(check.evidence || "", on, chip, check.show),
+      el("div", { class: "actions" }, pointer(check.evidence || "", on, chip, check),
         index.trials.length > 1 ? el("button", { type: "button", class: "small", onclick: () => compare(check) }, "Compare boards") : null),
       ruleText(check),
       check.others?.length ? el("details", { class: "more" }, el("summary", {}, "The other answers"),

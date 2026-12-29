@@ -156,6 +156,10 @@ for a branch other than main. That needs GitHub Pages turned on for this reposit
   checks are numbered in the order of `checks.json`. `&check=G4` in the link opens that check.
 - The Compare boards tab shows every board's answer to each check, and opens to each one's reason.
 - An AoA board starts with its total, angle error and cost, which `summarise.py` takes from `total.json`, `angles.json` and `cost.json`.
+- `marks.json` says which nets each scripted check is about, and the places that fail: "Show on board" highlights those tracks and puts a numbered
+  mark at each place. The review scripts write it from what a check passes to `d.about(net)` and `d.mark(text, layer, (x, y))` in `pcb_checks`,
+  so call these in a new check. To add it to a finished review, with no model and no change to the answers, use `check_design.py <output> --marks <trial>`
+  for AoA, or `review_design.py jobs/<name> --marks` for circuitgen, then `summarise.py`.
 - Two optional checklist fields help it: an item's `show` lists pins to mark besides those in the evidence, such as `mcu.21`, and `pins_of`
   says whose pins "VREG_AVDD (pin 46)" means. `mcu`, `dsub` and `usb` are the parts named in `design.json`.
 - `vendor/` has [marked](https://github.com/markedjs/marked) 18.4.5 and [DOMPurify](https://github.com/cure53/DOMPurify) 3.5.2, unchanged apart from
@@ -288,7 +292,7 @@ Only `instruction.md` is substituted.
 1. **One folder per benchmark.** Its config, task template, image, scoring scripts, reference documents and README
    go in `benchmarks/<benchmark>/`, with the scoring scripts in its `scoring/`. The root is only for tools that any benchmark can use.
 2. **Root scripts don't depend on a benchmark.** They pick up files a benchmark leaves in a trial, if there are any:
-   `verifier/checks.json`, `review-<kind>.json` (`title`, `source`, `model`, `score` and `runs`), `rules-<kind>.json`, `board-facts.json`,
+   `verifier/checks.json`, `review-<kind>.json` (`title`, `source`, `model`, `score` and `runs`), `rules-<kind>.json`, `marks.json`, `board-facts.json`,
    `electrical.json` (`fatal`, `cap` and `not_checked`: a fatal fault caps its `review`, or every review if that is `both`),
    `source.json` for a run made elsewhere, and `notes.md` in the job for caveats. A job without them looks as it did before.
 3. **Don't change a task after running it.** Harbor hashes the task folder, `tests/` included, so an edit there stops a

@@ -498,7 +498,7 @@ def viewer_index(job: Path, rows: list[dict]) -> dict:
             "source": r["source"] or None, "agent_s": r["agent_s"], "cost_usd": r["cost_usd"], "subscription": r["trial"] in subscription,
             "error": r["error"] or None, "result": overall_result(folder),
             "reviews": [k for k in reviews_in(rows) if (folder / f"review-{k}.json").is_file()],
-            "has": [n for n in ("brief.md", "trajectory.md", "verifier/checks.json", "electrical.json") if (folder / n).is_file()],
+            "has": [n for n in ("brief.md", "trajectory.md", "verifier/checks.json", "electrical.json", "marks.json") if (folder / n).is_file()],
             "outputs": [p for p in inside if "/output/" in p],
         }
 

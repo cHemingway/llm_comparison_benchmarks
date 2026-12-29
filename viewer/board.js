@@ -93,6 +93,7 @@ function capsule(width, [x1, y1, x2, y2]) {
 class Board {
   static COPPER = ["#d0564c", "#c79a2e", "#3f9e6b", "#4b86d6", "#9a6bd0", "#4aa5ad"];
   static MARK = "#ffe14d";
+  static FAULT = "#ff3b5c";
 
   constructor(gerbers, netlist) {
     this.netlist = netlist;
@@ -100,7 +101,7 @@ class Board {
     this.copper = gerbers.layers.filter((l) => l.type === "copper").sort((a, b) => a.order - b.order);
     if (!this.copper.length) throw new Error(`No copper could be read from the Gerbers. ${gerbers.problems.join(". ")}`);
     this.copper.forEach((l, i) => Object.assign(l, {
-      label: i === 0 ? "Top copper" : i === this.copper.length - 1 ? "Bottom copper" : `Inner ${i}`,
+      label: i === 0 ? "Top copper" : i === this.copper.length - 1 ? "Bottom copper" : `Inner ${i + 1}`,  // counted from the top, as in Gerber files
       colour: Board.COPPER[i === this.copper.length - 1 ? 3 : i === 3 ? 4 : i % 6], shown: i === 0 }));
     this.others = gerbers.layers.filter((l) => l.type !== "copper");
     for (const l of this.others) {
@@ -225,10 +226,11 @@ class Board {
 
   // Bring a box in mm into view, but no closer than least mm across. Waits if the canvas isn't on the page yet.
   fit(box, least = 0) {
-    this.goal = box;
+    const wider = (from, to) => { const more = Math.max(0, least - (to - from)) / 2; return [from - more, to + more]; };
+    const [[x0, x1], [y0, y1]] = [wider(box[0], box[2]), wider(box[1], box[3])];
+    this.goal = [x0, y0, x1, y1];
     if (!this.width) return;
-    const [x0, y0, x1, y1] = box;
-    const zoom = Math.min(this.width / Math.max(x1 - x0, least), this.height / Math.max(y1 - y0, least)) * 0.9;
+    const zoom = Math.min(this.width / (x1 - x0), this.height / (y1 - y0)) * 0.9;
     this.view = { x: (x0 + x1) / 2, y: (y0 + y1) / 2, zoom };
     this.draw();
   }
@@ -397,13 +399,21 @@ class Board {
     });
   }
 
-  // ---- Marking. what: {pads}, {net} or {copper}, or null. keep: leave the view where it is.
+  // ---- Marking. what: null, {pads}, {net} or {copper}, or for a check any of {pads, nets, places}. keep: leave the view where it is.
+  // places: where a rule isn't met, from marks.json: [{text, layer: its number from the top, from 0, points: [[x, y], ...]}].
 
   mark(what) {
     this.marked = null;
     this.info.replaceChildren();
     if (!what) return this.draw();
-    let { pads, net, copper } = what;
+    let { pads, net, copper, nets, places = [] } = what;
+    if (nets || what.places) {
+      nets = (nets || []).filter((n) => this.netlist.nets.has(n));
+      places = places.filter((p) => this.copper[p.layer] && p.points?.length);
+      const on = nets.flatMap((n) => this.netlist.nets.get(n));
+      copper = on.length ? this.follow(on.flatMap((p) => this.sides(p).map((l) => [l, p.x, p.y]))) : null;
+      return this.markCheck(pads || [], nets, copper, places);
+    }
     if (net) {
       pads = this.netlist.nets.get(net);
       copper = this.follow(pads.flatMap((p) => this.sides(p).map((l) => [l, p.x, p.y])));
@@ -423,12 +433,42 @@ class Board {
     this.draw();
   }
 
+  // What a check is about: its parts, its nets' tracks, and each place that fails.
+  markCheck(pads, nets, copper, places) {
+    this.marked = { pads, copper: copper && this.pictures(copper), names: true, places };
+    const link = Board.link;
+    places.forEach((p, i) => this.info.append(i ? "; " : "Marked: ", link(`${i + 1}`, () => this.visit(p)), ` ${p.text} (${this.copper[p.layer].label.toLowerCase()})`));
+    nets.slice(0, 12).forEach((n, i) => this.info.append(i ? ", " : places.length ? ". Nets: " : "Nets: ", link(n, () => this.mark({ net: n }))));
+    if (nets.length > 12) this.info.append(` and ${nets.length - 12} more`);
+    if (!nets.length && !places.length) this.explain(pads);
+    const box = (points) => Board.around([{ steps: [{ fills: points, strokes: new Map() }] }]);
+    const bottom = this.copper.length - 1, outer = places.map((p) => p.layer).filter((l) => l === 0 || l === bottom);
+    const sides = new Set(outer.length ? outer : [...pads, ...nets.flatMap((n) => this.netlist.nets.get(n))].flatMap((p) => (p.side === "through" ? [] : this.sides(p))));
+    if (sides.has(bottom) !== sides.has(0) && sides.has(bottom) !== this.fromBelow) this.turnOver(sides.has(bottom));
+    this.reveal(places);
+    if (places.length) this.fit(box(places.map((p) => p.points.flat())), 12);
+    else if (pads.length || nets.length) this.fit(box([...pads, ...nets.flatMap((n) => this.netlist.nets.get(n))].flatMap((p) => this.shape(p))), 20);
+    this.draw();
+  }
+
+  // Show the layers that some places are on.
+  reveal(places) {
+    for (const { layer } of places) this.copper[layer].shown = this.copper[layer].box.checked = true;
+  }
+
+  visit(place) {
+    this.reveal([place]);
+    this.fit(Board.around([{ steps: [{ fills: [place.points.flat()], strokes: new Map() }] }]), 6);
+  }
+
+  static link(text, action) {
+    const button = Object.assign(document.createElement("button"), { type: "button", className: "link", textContent: text });
+    button.addEventListener("click", action);
+    return button;
+  }
+
   explain(pads, net, copper) {
-    const link = (text, action) => {
-      const button = Object.assign(document.createElement("button"), { type: "button", className: "link", textContent: text });
-      button.addEventListener("click", action);
-      return button;
-    };
+    const link = Board.link;
     const refs = [...new Set(pads.map((p) => p.ref))];
     if (copper) {
       const wrong = net ? pads.filter((p) => p.net && p.net !== net) : [];
@@ -511,6 +551,34 @@ class Board {
       if (h.x === h.x1 && h.y === h.y1) { context.arc(h.x, h.y, h.d / 2, 0, 2 * Math.PI); context.fill(); }
       else { context.lineWidth = h.d; context.moveTo(h.x, h.y); context.lineTo(h.x1, h.y1); context.stroke(); }
     }
+    if (this.marked?.places) this.flag(context, this.marked.places);
+  }
+
+  // A numbered ring at each place, or a line along a stretch of track, at the same size whatever the zoom.
+  flag(context, places) {
+    context.setTransform(this.ratio, 0, 0, this.ratio, 0, 0);
+    context.font = "600 12px system-ui, sans-serif";
+    context.lineCap = context.lineJoin = "round";
+    context.textAlign = "center";
+    const taken = [];
+    places.forEach((place, i) => {
+      const points = place.points.map(([x, y]) => this.toScreen(x, y)), [x, y] = points[Math.floor(points.length / 2)];
+      context.strokeStyle = context.fillStyle = Board.FAULT;
+      context.lineWidth = points.length > 1 ? 5 : 3;
+      context.beginPath();
+      if (points.length > 1) points.forEach((p) => context.lineTo(...p));
+      else context.arc(x, y, 11, 0, 2 * Math.PI);
+      context.stroke();
+      let up = y - 24;  // clear of the ring, and of the numbers of places close by
+      while (taken.some(([a, b]) => Math.abs(a - x) < 20 && Math.abs(b - up) < 18)) up -= 18;
+      taken.push([x, up]);
+      context.beginPath();
+      context.arc(x, up, 9, 0, 2 * Math.PI);
+      context.fill();
+      context.fillStyle = "#fff";
+      context.fillText(`${i + 1}`, x, up + 4);
+    });
+    context.textAlign = "start";
   }
 
   // A frame and a name around each marked part, at the same size whatever the zoom.
