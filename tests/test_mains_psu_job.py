@@ -121,3 +121,9 @@ def test_a_reply_that_the_model_cannot_use_is_an_error():
     with pytest.raises(KeyError):
         read_losses.read_reply(json.dumps({"losses": {k: v for k, v in TIDA.items() if k != "inductor"}, "sources": {}}))
     assert read_losses.read_reply('{"unsupported": "flyback"}') == {"unsupported": "flyback"}
+
+
+def test_a_peak_current_the_datasheet_leaves_out_is_the_same_for_all():
+    given = TIDA | {"limit_a": 0.24}
+    marks = [total_supply.efficiency(given | extra)["mark"] for extra in ({"least_a": "not stated"}, {"least_a": 0.08}, {})]
+    assert marks[0] == marks[1] != marks[2]

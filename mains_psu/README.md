@@ -99,7 +99,10 @@ to fit. Two figures, 60 pF at the switch node and 50 ns to turn off, are assumed
 - **Droppers** use a model of the capacitor, resistor and clamp, which hasn't been compared with a measurement.
 
 Claude and Codex each look up a design's datasheet values, and the score uses the mean of the two results. If their efficiency marks are more than
-0.1 apart, or the circuit is of a kind the model doesn't cover, a person has to settle it. This step has only been tested with made-up replies.
+0.1 apart, or the circuit is of a kind the model doesn't cover, a person has to settle it.
+
+In the first trial they differed by 0.15, nearly all from one value: the peak current that the chip falls to at light load, which its datasheet doesn't give. Now
+nobody estimates it. If a datasheet says that the peak falls but gives no figure, every design gets a third of the current limit. That share is a guess, and it lowers the mark.
 
 ## Trying it on TI's board
 

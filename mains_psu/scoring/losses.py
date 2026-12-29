@@ -7,15 +7,16 @@ losses.json holds typical datasheet values at 25 C for the parts in the design's
 - "rectifier": {"wave": "half" or "full", "drop": V in total}, "series_ohm": fuse and other resistors before the reservoir
 - "output_v", and "preload_a": what the board itself draws from the output, such as feedback resistors
 - "regulator", if a linear one follows: {"input_v", "ground_a": [no load, 50 mA]}
-- converter: "reservoir_f", "bias_a": the chip's own supply current, "bias_v" if that comes from a low rail instead of the reservoir,
-  "limit_a": typical current limit, "least_a": the peak current it falls to before pulses are skipped, if it isn't fixed, "delay_s": from the limit to turning off, "max_hz", "rds_ohm",
+- converter: "reservoir_f": at its working voltage, so after a ceramic capacitor's loss with DC bias, "bias_a": the chip's own supply current, "bias_v" if that comes from a low rail instead of the reservoir,
+  "limit_a": typical current limit, "least_a": the peak current it falls to at light load before pulses are skipped. Leave it out if the datasheet
+  describes a fixed limit, and give "not stated" if the datasheet says that the peak falls but gives no figure. Don't estimate it. "delay_s": from the limit to turning off, "max_hz", "rds_ohm",
   "inductor": {"h", "ohm"}, "diode": {"drop", "ohm", "recovery_s"}
 - dropper: "series_f", "bleed_ohm" across it, "clamp_v": what the shunt holds the reservoir at
 - "across_mains_ohm" and "across_reservoir_ohm": resistors there, if any
 
 The converter makes pulses that each end at its current limit, and as many as the load needs, as the UCC2888x and LinkSwitch-TN do. One with
 least_a runs at max_hz and lowers its peak current instead, until that is reached, as the VIPer parts do. Core loss isn't included. The capacitance at the switch node
-and the turn-off time aren't in datasheets in a form that can be compared, so ASSUMED has one figure for every design.
+and the turn-off time aren't in datasheets in a form that can be compared, so ASSUMED has one figure for every design. It also has the share of limit_a used when least_a is "not stated".
 """
 
 import argparse
@@ -24,7 +25,7 @@ import math
 from pathlib import Path
 
 STEPS = 4000  # in one mains cycle
-ASSUMED = {"node_f": 60e-12, "overlap_s": 50e-9}
+ASSUMED = {"node_f": 60e-12, "overlap_s": 50e-9, "least_share": 1 / 3}
 
 
 def reservoir(d: dict, watts: float, volts: float, hz: float) -> tuple[float, float]:
@@ -54,6 +55,8 @@ def converter(d: dict, amps: float, volts: float, hz: float) -> dict:
     out, inductor, diode = d["regulator"]["input_v"] if "regulator" in d else d["output_v"], d["inductor"], d["diode"]
     bulk, lost_in = volts * math.sqrt(2), 0.0
     least = d.get("least_a", d["limit_a"])
+    if least == "not stated":
+        least = d["limit_a"] * ASSUMED["least_share"]
 
     def pulse(limit: float) -> tuple[float, ...]:
         """Peak and lowest current, on and off time, and pulses a second."""
