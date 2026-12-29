@@ -1,0 +1,61 @@
+{
+  "losses": {
+    "kind": "converter",
+    "rectifier": {
+      "wave": "half",
+      "drop": 1.3
+    },
+    "series_ohm": 671.2,
+    "output_v": 5.0,
+    "preload_a": 0.0025,
+    "reservoir_f": 1.76e-07,
+    "bias_a": 0.00015,
+    "bias_v": 5.2,
+    "limit_a": 0.21978,
+    "least_a": "not stated",
+    "delay_s": 1e-07,
+    "max_hz": 35000,
+    "rds_ohm": 35,
+    "inductor": {
+      "h": 0.001,
+      "ohm": 5.7
+    },
+    "diode": {
+      "drop": 0.78,
+      "ohm": 1.1,
+      "recovery_s": 7.5e-08
+    }
+  },
+  "sources": {
+    "kind": "schematic-1.png, U1 BP2525AHL with L1 and freewheeling diode D3 forms a non-isolated buck converter.",
+    "rectifier.wave": "schematic-1.png, D1 and D2 conduct in series on positive mains half-cycles only.",
+    "rectifier.drop": "Estimate of 0.65 V per US1MW at approximately 10 mA charging current. R+O datasheet-D1.txt p.2 Fig.3 identifies the 25 C characteristic. The exact curve coordinates were unavailable. [Manufacturer datasheet](https://atta.szlcsc.com/upload/public/pdf/source/20250116/E94E9C0579BA7902369D0A7A3D55023E.pdf#page=2).",
+    "series_ohm": "Schematic and BOM R1 620 ohm plus R2 47 ohm plus F1 4.2 ohm nominal cold resistance from JDTfuse datasheet-F1.txt p.3, JFC2410-0100FS. R2 is included in the lumped input path although it separates the two reservoir capacitors.",
+    "output_v": "U1 SEL is connected to GND in the schematic, selecting the nominal 5 V output according to datasheet-U1.txt pp.1-2.",
+    "preload_a": "Schematic R4 connects 2 kohm across the output. 5 V / 2000 ohm = 2.5 mA. Controller consumption is accounted for separately.",
+    "reservoir_f": "Estimate. C1 and C2 are each 220 nF, 630 V X7R in the BOM and datasheet-C1.txt. No part-specific DC bias curve was found. Assume 40% capacitance retention at the rectified mains working voltage, giving 2 x 220 nF x 0.40. A comparable [TDK 220 nF 630 V X7R characterization sheet](https://product.tdk.com/system/files/dam/doc/product/capacitor/ceramic/mlcc/charasheet/c5750x7r2j224m230ke.pdf) indicates approximately 41% retention at 300 V in a larger package.",
+    "bias_a": "BP2525AHL datasheet-U1.txt p.4, typical operating current IOP = 150 uA at VCC = 3.54 V. Used as the closest available typical value for 5 V operation.",
+    "bias_v": "BP2525AHL datasheet-U1.txt pp.4 and 6, typical steady VCC = 5.2 V with SEL grounded. D4 supplies VCC from the output during normal operation, confirmed by the [BPS datasheet](https://www.bpsemi.com/upload/cn/file/2023-01/col361/1673426125031.pdf#page=6).",
+    "limit_a": "BP2525AHL datasheet-U1.txt p.4 typical VCS_TH = 200 mV divided by schematic R3 = 0.91 ohm. The [BPS datasheet p.7](https://www.bpsemi.com/upload/cn/file/2023-01/col361/1673426125031.pdf#page=7) explains that its 220 mV sizing formula includes comparator delay, which the loss model handles separately.",
+    "least_a": "BP2525AHL datasheet-U1.txt p.8 describes PWM/PFM multimode control. The [BPS product specification](https://www.bpsemi.com/col356/467) identifies amplitude reduction for audible-noise suppression. No minimum light-load peak current is specified.",
+    "delay_s": "BP2525AHL datasheet-U1.txt p.4, typical current-limit delay TILD = 100 ns.",
+    "max_hz": "BP2525AHL datasheet-U1.txt p.4, typical FOSC_MAX = 35 kHz.",
+    "rds_ohm": "BP2525AHL datasheet-U1.txt p.4, typical RDS_ON = 35 ohm at 3.3 V output. Used as the closest available estimate for 5 V operation.",
+    "inductor.h": "SOREDE datasheet-L1.txt p.5, SNR.6028.TYD102MT00 electrical characteristics, nominal 1000 uH.",
+    "inductor.ohm": "SOREDE datasheet-L1.txt p.5, SNR.6028.TYD102MT00 nominal DCR 5.70 ohm with 30% tolerance.",
+    "diode.drop": "Estimate for D3 US1MW, using a linear approximation of forward voltage over the operating current range. R+O datasheet-D1.txt p.2 Fig.3 and a [comparable US1MW characteristic](https://uploadcdn.oneyac.com/attachments/files/jd_pdf/US1MW.pdf#page=2) support approximately 0.9 V at 100 mA.",
+    "diode.ohm": "Estimated slope resistance of 1.1 ohm for the D3 forward-voltage approximation over approximately 50-220 mA. R+O datasheet-D1.txt p.2 does not tabulate slope resistance.",
+    "diode.recovery_s": "R+O datasheet-D1.txt p.2, US1MW reverse recovery time 75 ns at IF = 0.5 A, IR = 1 A and Irr = 0.25 A. Used the specified maximum as a conservative proxy because no typical value was published."
+  },
+  "efficiency": {
+    "no_load_mw": 27.421,
+    "efficiency_20ma": 0.433,
+    "efficiency_50ma": 0.553,
+    "marks": {
+      "no_load_mw": 1.0,
+      "efficiency_20ma": 0.583,
+      "efficiency_50ma": 0.579
+    },
+    "mark": 0.721
+  }
+}

@@ -111,15 +111,29 @@ def silkscreen(archive: Path) -> dict[str, list]:
     return found
 
 
+def save_pdf(document, name: str, folder: Path) -> str:
+    """Save a PDF as text with page numbers, or its first eight pages as pictures if it has no text, as not every reviewer can open one.
+    Returns where it is."""
+    import pymupdf
+
+    pages = [page.get_text() for page in document]
+    if sum(map(len, pages)) > 100 * len(pages):
+        text = "\n".join(f"--- page {n} ---\n{page}" for n, page in enumerate(pages, start=1))
+        (folder / f"{name}.txt").write_text(text, encoding="utf-8")
+        return f"{name}.txt"
+    for n, page in zip(range(1, 9), document):  # scanned, or drawn without text
+        scale = 1600 / max(page.rect.width, page.rect.height)
+        page.get_pixmap(matrix=pymupdf.Matrix(scale, scale)).save(folder / f"{name}-{n}.png")
+    return f"{name}-1.png onwards, as pictures"
+
+
 def datasheets(design: Design, folder: Path) -> str:
-    """Save the text of LCSC's datasheet for each chip and crystal, as not every reviewer can open a PDF. The main chip is
-    left out, because the checklist has its figures."""
+    """Save LCSC's datasheet for each part that the design wants one for."""
     import pymupdf
 
     lines = ["", "# Datasheets", ""]
-    chips = {ref for ref in design.of if design.fitted(ref) and design.kind(ref) in ("U", "IC", "Y", "X", "XTAL")} | (design.switches & set(design.bom))
     by_code = {}
-    for ref in sorted(chips - {design.mcu}):
+    for ref in design.with_datasheet():
         by_code.setdefault(design.bom[ref].get("lcsc") or "", []).append(ref)
     for code, refs in by_code.items():
         name = ", ".join(refs)
@@ -134,16 +148,7 @@ def datasheets(design: Design, folder: Path) -> str:
             with urllib.request.urlopen(request, timeout=60) as reply:
                 data = reply.read(40_000_000)
             with pymupdf.open(stream=data, filetype="pdf") as document:
-                pages = [page.get_text() for page in document]
-                if sum(map(len, pages)) > 100 * len(pages):
-                    text = "\n".join(f"--- page {n} ---\n{page}" for n, page in enumerate(pages, start=1))
-                    (folder / f"datasheet-{refs[0]}.txt").write_text(text, encoding="utf-8")
-                    where = f"datasheet-{refs[0]}.txt"
-                else:  # scanned, or drawn without text
-                    for n, page in zip(range(1, 9), document):
-                        scale = 1600 / max(page.rect.width, page.rect.height)
-                        page.get_pixmap(matrix=pymupdf.Matrix(scale, scale)).save(folder / f"datasheet-{refs[0]}-{n}.png")
-                    where = f"datasheet-{refs[0]}-1.png onwards, as pictures"
+                where = save_pdf(document, f"datasheet-{refs[0]}", folder)
             lines.append(f"- {name}: LCSC sells {code} as {sold_as}. Its datasheet is in {where}")
         except Exception as exc:  # a reviewer can still look for it
             print(f"no datasheet for {name} ({code}): {type(exc).__name__}: {exc}")
@@ -164,7 +169,7 @@ def draw(design: Design, silk: dict[str, list], folder: Path) -> None:
         return [Outline.make_compound_path(*(Outline(list(r.coords)) for r in (s.exterior, *s.interiors))) for s in shapes if s.intersects(window)]
 
     views = {"board": (design.board.outline.bounds, False)}
-    for ref in [design.mcu, design.wifi, design.usb, *sorted(design.switches)]:
+    for ref in design.close_ups():
         if pads := [p for p in design.pads if p["ref"] == ref]:
             xs, ys = [p["x"] for p in pads], [p["y"] for p in pads]
             views[f"near-{ref}"] = (min(xs) - 7, min(ys) - 7, max(xs) + 7, max(ys) + 7), True
@@ -192,7 +197,7 @@ def prepare(output: Path, design: Design, notes: dict[str, str], folder: Path) -
 
     shutil.rmtree(folder, ignore_errors=True)
     folder.mkdir(parents=True)
-    (folder / "facts.md").write_text(facts(design, notes) + datasheets(design, folder), encoding="utf-8")
+    (folder / "facts.md").write_text(facts(design, notes) + design.extra_facts(folder) + datasheets(design, folder), encoding="utf-8")
     draw(design, silkscreen(output / "gerbers.zip"), folder)
     with pymupdf.open(output / "schematic.pdf") as document:
         for number, page in zip(range(1, 13), document):
@@ -313,3 +318,51 @@ def review(output: Path, results: Path, checklists: dict, system: str, read: Cal
         told = list(pool.map(one, jobs))
     scores, lines = finish(results, checklists, reviewers)
     return scores, told + lines
+
+
+# ---- a job of several trials ----
+
+def settle(trials: list[Path], answers: list[str], kinds: tuple[str, ...]) -> None:
+    """Save answers given as <trial>/<item>=<answer>, after checking all of them."""
+    names, checked = {t.name: t for t in trials}, []
+    for text in answers:
+        where, _, answer = text.partition("=")
+        name, _, item = where.rpartition("/")
+        if not name and len(trials) == 1:
+            name = trials[0].name
+        if name not in names:
+            raise ValueError(f"{text}: no trial called {name!r}")
+        if answer not in (*POINTS, "n/a"):
+            raise ValueError(f"{text}: the answer must be yes, partial, no or n/a")
+        open_items = set()
+        for kind in kinds:
+            path = names[name] / f"review-{kind}.json"
+            if path.is_file():
+                found = json.loads(path.read_text(encoding="utf-8"))
+                open_items |= {*found["settle"], *found.get("settled", {})}
+        if item not in open_items:
+            raise ValueError(f"{text}: that item doesn't need settling")
+        checked.append((names[name] / SETTLED, item, answer))
+    for path, item, answer in checked:
+        saved = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+        path.write_text(json.dumps(saved | {item: answer}, indent=2), encoding="utf-8")
+
+
+def model(trial: Path) -> str:
+    """Which model made a trial's board, and its effort level."""
+    agent = json.loads((trial / "result.json").read_text(encoding="utf-8")).get("config", {}).get("agent", {})
+    name = (agent.get("model_name") or "?").rpartition("/")[2]
+    return " ".join(filter(None, (name, (agent.get("kwargs") or {}).get("reasoning_effort"))))
+
+
+def to_settle(trial: Path, scores: dict, checklists: dict) -> list[str]:
+    """What a person has to settle on a trial, with the rule and what each reviewer said."""
+    lines = []
+    for kind, found in scores.items():
+        rules = {i["id"]: i["rule"] for i in checklists[kind]["items"]}
+        for item in found["settle"]:
+            lines += [f"settle {trial.name}/{item}:", f"    the rule: {rules[item]}"]
+            for reviewer in REVIEWERS:
+                given = json.loads((trial / f"review-{kind}-{reviewer}.json").read_text(encoding="utf-8"))
+                lines += [f"    {reviewer} says {a['answer']}: {a['evidence']}" for a in given["items"] if a["id"] == item]
+    return lines

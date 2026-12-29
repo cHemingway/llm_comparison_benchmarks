@@ -1,0 +1,1 @@
+task,trial,agent,model,stage,steps,time_s,input_tokens,cached_tokens,output_tokens,cost_usd,cost_estimated,tool_calls

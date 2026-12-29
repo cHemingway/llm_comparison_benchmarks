@@ -1,0 +1,58 @@
+{
+  "losses": {
+    "kind": "converter",
+    "rectifier": {
+      "wave": "half",
+      "drop": 1.8
+    },
+    "series_ohm": 33.27,
+    "output_v": 5.0,
+    "preload_a": 9e-05,
+    "reservoir_f": 9.41e-06,
+    "bias_a": 6.8e-05,
+    "limit_a": 0.21,
+    "delay_s": 1e-07,
+    "max_hz": 62000,
+    "rds_ohm": 32,
+    "inductor": {
+      "h": 0.0015,
+      "ohm": 4.68
+    },
+    "diode": {
+      "drop": 0.9,
+      "ohm": 0.25,
+      "recovery_s": 4.5e-08
+    }
+  },
+  "sources": {
+    "kind": "Schematic: U1 UCC28880 is a high-side buck from the half-wave rectified mains. No linear regulator follows it.",
+    "rectifier.wave": "Schematic: D1 and D2 in series form one half-wave rectifier.",
+    "rectifier.drop": "Estimate. The US1M datasheet (MDD) gives only a 1.7 V maximum at 1 A. About 0.9 V per diode is assumed at the tens of mA of charging current, for two diodes in series.",
+    "series_ohm": "R1 33 ohm (parts list) plus 0.274 ohm cold resistance for F1 SST0630 (Reomax datasheet). L1 sits between C1 and C2, carries only about the mean bus current and is left out. RV1 is a varistor, so no resistance is entered across the mains.",
+    "output_v": "Schematic: ATL431 2.5 V reference with R4 = R5 = 100k gives 5.0 V. Reference input current adds only about 3 mV.",
+    "preload_a": "Partly estimated. R4+R5 draw 25 uA. R3 draws about 57 uA: about 37 uA in R6 across an LED at about 1.0 V, plus about 20 uA of LED current. The LED current is estimated because the EL357N(C) gives CTR only at 5 mA. D4 leakage is taken as about 5 uA typical at 5 V; its datasheet gives only an 800 uA maximum at 6 V.",
+    "reservoir_f": "C1 + C2 = 2 x 4.7 uF nominal (electrolytic, no DC bias loss), plus C7 10 nF. C7's bias loss is negligible in the total.",
+    "bias_a": "UCC28880 datasheet: 58 uA typical no-load supply current (72 uA at full load). To this is added about 10 uA for R2: VFB_TH 1.02 V / 100k, fed from VDD through U2 and therefore from HVIN. It is drawn from the reservoir, so there is no bias_v.",
+    "limit_a": "UCC28880 datasheet: ILIMIT 210 mA typical, static, 25 C.",
+    "least_a": "Omitted: the UCC28880 datasheet describes a fixed peak-current threshold.",
+    "delay_s": "Estimate. The datasheet gives no separate turn-off delay. It gives only a 220 ns typical minimum on time, which includes both leading-edge blanking and propagation delay (https://www.ti.com/lit/gpn/UCC28880).",
+    "max_hz": "UCC28880 datasheet: fSW(max) 62 kHz typical.",
+    "rds_ohm": "UCC28880 datasheet: RDS(on) 32 ohm typical at 30 mA, 25 C.",
+    "inductor.h": "L2 MNR8065S152MT: 1.5 mH (MetalLions datasheet).",
+    "inductor.ohm": "MetalLions datasheet: 4.68 ohm. This is a maximum; no typical value is given.",
+    "diode.drop": "Estimate of typical VF at 25 C around 0.1 to 0.2 A for D3. The ST datasheet in the folder (STTH1L06-Y) gives a 1.4 V maximum at 1 A, 25 C.",
+    "diode.ohm": "Estimate of the slope resistance, guided by ST's conduction-loss formula (0.95 V + 0.20 ohm, a hot maximum).",
+    "diode.recovery_s": "ST STTH1L06-Y datasheet in the folder: trr 45 ns typical at 25 C."
+  },
+  "efficiency": {
+    "no_load_mw": 22.795,
+    "efficiency_20ma": 0.573,
+    "efficiency_50ma": 0.621,
+    "marks": {
+      "no_load_mw": 1.0,
+      "efficiency_20ma": 0.932,
+      "efficiency_50ma": 0.773
+    },
+    "mark": 0.902
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "losses": {
+    "kind": "converter",
+    "rectifier": {
+      "wave": "half",
+      "drop": 1.8
+    },
+    "series_ohm": 33.274,
+    "output_v": 4.997,
+    "preload_a": 9.6e-05,
+    "reservoir_f": 9.405e-06,
+    "bias_a": 7.2e-05,
+    "limit_a": 0.21,
+    "delay_s": 9.6e-08,
+    "max_hz": 62000,
+    "rds_ohm": 32,
+    "inductor": {
+      "h": 0.0015,
+      "ohm": 4.2
+    },
+    "diode": {
+      "drop": 0.89,
+      "ohm": 0.165,
+      "recovery_s": 5.5e-08
+    }
+  },
+  "sources": {
+    "kind": "schematic-1.png. U1 UCC28880DR, D3 and L2 form a high-side buck converter directly supplied from the rectified mains.",
+    "rectifier.wave": "schematic-1.png. D1 and D2 conduct in series on the positive half-cycle, with neutral connected directly to the reservoir return.",
+    "rectifier.drop": "Estimate of 0.9 V per US1M at charging currents of tens of milliamperes, using datasheet-D1.txt, p. 2, Fig. 3, 25 °C US1J–US1M characteristic. Two diodes in series. https://www.microdiode.com/uploadfiles/PDF/US1A-THRU-US1M-SMA.pdf",
+    "series_ohm": "Schematic R1 33 ohms plus F1 SST0630 nominal cold resistance 0.274 ohms from datasheet-F1.txt, pp. 4–5, measured at 25 °C. L1 is between the two reservoir capacitors.",
+    "output_v": "Schematic R4 = R5 = 100 kilohms. TI ATL431A datasheet-U3.txt, p. 4 and p. 17 equation 2, typical Vref = 2.500 V and Iref = 30 nA. Output = 2 × 2.500 − 100000 × 30e-9 = 4.997 V.",
+    "preload_a": "Estimate from schematic and datasheet-U1.txt p. 8, datasheet-U2.txt pp. 3–4 and datasheet-U3.txt p. 4. R4/R5 draw approximately 25 µA. R6 draws approximately 37 µA assuming 1.0 V across the optocoupler LED. R2 requires 10.2 µA at the 1.02 V FB threshold, giving approximately 34 µA LED current assuming 30% effective CTR at very low current. The EL357N(C) datasheet specifies its CTR rank at 5 mA, so low-current CTR is estimated. The ATL431 cathode current flows through the LED and R6 branches and is counted once.",
+    "reservoir_f": "Schematic C1 and C2, JIERR datasheet-C1.txt p. 4, each 4.7 µF aluminium electrolytic. Both contribute at mains ripple frequency through L1. C7 contributes an estimated 5 nF after DC bias near 325 V, based on the Yageo CC1206KKX7RCBB103 DC-bias characteristic, p. 3, https://store.comet.bg/download-file.php?id=26480.",
+    "bias_a": "TI UCC28880 datasheet-U1.txt p. 8, section 6.5, typical full-load internal supply current 72 µA. The no-load typical is 58 µA. The single model value uses the operating current. HVIN connects to HV_BUS, so no separate bias_v applies.",
+    "limit_a": "TI UCC28880 datasheet-U1.txt p. 8, section 6.5, typical static ILIMIT at 25 °C is 210 mA. Sections 7.4.3–7.4.4 describe fixed current limiting with variable switching frequency, so least_a is omitted.",
+    "delay_s": "Estimate from TI UCC28880 Fig. 2, normalized current limit versus drain-current slope at 25 °C. Approximately 1.00 at 30 mA/µs and 1.26 at 600 mA/µs imply 0.210 × 0.26 / 570000 = 96 ns. Section 7.4.4 distinguishes propagation delay from the 220 ns minimum on-time, which includes blanking. https://www.ti.com/lit/ds/symlink/ucc28880.pdf",
+    "max_hz": "TI UCC28880 datasheet-U1.txt p. 8, section 6.6, typical maximum switching frequency 62 kHz.",
+    "rds_ohm": "TI UCC28880 datasheet-U1.txt p. 8, section 6.5, typical RDS(on) at 25 °C and 30 mA is 32 ohms, including the internal sense resistor.",
+    "inductor.h": "Schematic L2 and MetalLions datasheet-L1.txt p. 4, MNR8065S152MT row, nominal 1500 µH.",
+    "inductor.ohm": "Estimate of typical winding resistance at 25 °C using approximately 90% of the 4.68-ohm maximum specified for MNR8065S152MT in MetalLions datasheet-L1.txt p. 4. No typical DCR is specified.",
+    "diode.drop": "ST STTH1L06U datasheet, Doc ID 8321 Rev 4, p. 2, manufacturer's conduction-loss equation gives a 0.89 V intercept. The local datasheet-D3.txt covers the different STTH1L06-Y variant. https://www.st.com/resource/en/datasheet/stth1l06.pdf",
+    "diode.ohm": "ST STTH1L06U datasheet p. 2, manufacturer's conduction-loss equation gives a 0.165-ohm coefficient for squared RMS current. Used as the available linear conduction model. https://www.st.com/resource/en/datasheet/stth1l06.pdf",
+    "diode.recovery_s": "ST STTH1L06U datasheet p. 3, Table 5, typical reverse recovery time 55 ns at 25 °C, IF = 1 A, dIF/dt = −50 A/µs and VR = 30 V. https://www.st.com/resource/en/datasheet/stth1l06.pdf"
+  },
+  "efficiency": {
+    "no_load_mw": 24.131,
+    "efficiency_20ma": 0.575,
+    "efficiency_50ma": 0.627,
+    "marks": {
+      "no_load_mw": 1.0,
+      "efficiency_20ma": 0.938,
+      "efficiency_50ma": 0.791
+    },
+    "mark": 0.91
+  }
+}

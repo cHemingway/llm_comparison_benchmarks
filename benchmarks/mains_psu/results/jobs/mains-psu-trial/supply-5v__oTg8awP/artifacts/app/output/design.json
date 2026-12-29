@@ -1,0 +1,16 @@
+{
+  "topology": "Non-isolated high-side buck (half-wave series-rectified, HV CLC Pi-filtered)",
+  "line": "L",
+  "neutral": "N",
+  "output": "+5V",
+  "fuse": "F1",
+  "thickness_mm": 1.6,
+  "tools": [
+    "KiCad CLI 10.0.9",
+    "KiCad pcbnew Python API 10.0.9",
+    "******",
+    "Python 3.12.3",
+    "build123d 0.15.0 (OpenCASCADE nanocct)",
+    "NumPy / SciPy / Matplotlib / ReportLab"
+  ]
+}

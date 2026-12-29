@@ -1,0 +1,12 @@
+net,min_v,max_v,kind
+L,-358,358,mains
+L_F,-358,358,mains
+L_C,-358,358,mains
+D_MID,-358,358,mains
+HV1,160,358,steady
+HV2,160,358,steady
+SW,-1.2,358,switching
+CS,-1.2,358.3,switching
+VCC,3.8,363.5,switching
++5V,4.6,5.45,steady
+N,0,0,steady

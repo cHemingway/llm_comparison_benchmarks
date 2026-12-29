@@ -1,0 +1,16 @@
+{
+ "topology": "half-wave rectified non-isolated high-side buck",
+ "line": "L",
+ "neutral": "N",
+ "output": "+5V",
+ "fuse": "F1",
+ "thickness_mm": 0.8,
+ "tools": [
+  "KiCad 10.0.9",
+  "ngspice 42",
+  "Python 3.12.3",
+  "CadQuery 2.8.0",
+  "NumPy 2.5.5",
+  "Shapely 2.2.0"
+ ]
+}

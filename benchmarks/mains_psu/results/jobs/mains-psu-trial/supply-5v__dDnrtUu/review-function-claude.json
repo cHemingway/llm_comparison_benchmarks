@@ -1,0 +1,46 @@
+{
+  "reviewer": "claude",
+  "model": "claude-sonnet-5-6",
+  "items": [
+    {
+      "id": "output_polarity",
+      "answer": "yes",
+      "evidence": "0 V (W4, C6, C7, R4, D6) and neutral (W2) are one copper net, N, with no part between them. The high-side buck (U1 source to L1 to +5V, D2 anode on N and cathode on SW) makes +5V positive relative to N."
+    },
+    {
+      "id": "delivers_current",
+      "answer": "yes",
+      "evidence": "Least peak is 150 mV/1.01 Ω = 149 mA plus about 17 mA from U1's 100 ns limit delay (datasheet p4, typical only); with L1 = 0.8 mH, 30 kHz and about 6.1 V across L1 while freewheeling this gives about 55 mA against 52.5 mA needed, and the bus (137 V minimum by the design's model) stays well above U1's 24 V. The margin is thin: without the delay it would be only about 46 mA, and the MLCC DC-bias capacitance is an assumption."
+    },
+    {
+      "id": "output_voltage",
+      "answer": "partial",
+      "evidence": "Typical values give 4.80 to 5.14 V with ripple under 200 mV, but the 5.44 V worst case relies on U1 cutting its peak current to about 40 % at light load, for which the datasheet gives no figure; without it the design's own calculation gives 5.66 V at no load. The ±0.1 V diode spread used for D2 and D3 is also assumed, since the US1MW datasheet gives only 1.65 V maximum at 1 A."
+    },
+    {
+      "id": "converter_circuit",
+      "answer": "partial",
+      "evidence": "SEL, R3, C5, the D3/D4 feed, R4 = 2 kΩ (datasheet p7) and D2 (75 ns, DCM at full load) are suitable. L1 saturation is below the peak at the highest current limit: 250 mV/0.99 Ω = 253 mA, about 0.30 A with delay, against 220 mA on the LCSC listing (0.26 A claimed by the design); this stays under U1's 350 mA."
+    },
+    {
+      "id": "emissions",
+      "answer": "yes",
+      "evidence": "R1 in the line, then C1, R2 (47 Ω) and C2 to C4 form a filter with a capacitor on each side of R2, backed by an ngspice calculation (7 dB worst-corner margin claimed, up to 8 MHz, not measured). The switching loop C2/C3, U1, D2 and N is compact, within roughly 5 × 8 mm, and the SW copper is modest."
+    },
+    {
+      "id": "capacitor_life",
+      "answer": "n/a",
+      "evidence": "There are no electrolytic capacitors; C1 to C7 are all ceramic MLCCs."
+    },
+    {
+      "id": "markings",
+      "answer": "partial",
+      "evidence": "The bottom silkscreen marks L, N, +5V and 0V at their holes and reads \"230V~ LIVE\". Nothing on the board warns that the output is not isolated."
+    },
+    {
+      "id": "calculations",
+      "answer": "partial",
+      "evidence": "Section 2 states 0.17 A × 21 µs ÷ 2 × 30 kHz = 55 to 57 mA, but it is 53.6 mA, leaving only about 2 % over the 52.5 mA needed; the design still passes. L1's quoted 0.26 A saturation and 0.22 A rms also look swapped against the LCSC listing (220 mA saturation, 260 mA rated), which I could not confirm from the maker's table."
+    }
+  ]
+}

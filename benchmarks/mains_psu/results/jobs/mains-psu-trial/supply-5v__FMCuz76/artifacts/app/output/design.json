@@ -1,0 +1,15 @@
+{
+  "topology": "Non-isolated high-side buck with half-wave rectification",
+  "line": "L",
+  "neutral": "N",
+  "output": "V5",
+  "fuse": "F1",
+  "thickness_mm": 1.6,
+  "tools": [
+    "KiCad 10.0.9",
+    "pcbnew 10.0.9",
+    "ngspice 42",
+    "CadQuery 2.8.0",
+    "Python 3.12.3"
+  ]
+}

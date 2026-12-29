@@ -1,0 +1,8 @@
+PASS all files present - 
+PASS tables have their columns - 
+PASS design.json names real nets and parts - 
+PASS gerbers readable - copper layers ['bottom', 'top'], 22 plated holes
+PASS copper matches netlist - 47 pads; 0 not on copper []; open []; shorted []
+PASS every net has a voltage - wrong []; no voltage for []
+PASS every part has a body - wrong []; parts with no body []
+PASS four wire holes - plated holes of 1 mm: {'line': 1, 'neutral': 2, 'output': 1}

@@ -1,0 +1,217 @@
+{
+  "title": "Mains supply safety check",
+  "reference": null,
+  "source": "TI's TIDA-010060 and UCC28880 documents, capacitor and varistor makers' guidance, the benchmark's brief and the datasheets of the parts used",
+  "notes": "Judge the finished design files, not the README's claims. Values are nominal unless a rule says otherwise. If a value or part number should be in the design's own files and isn't, treat it as not meeting the rule. Use unclear only if the review files themselves fail to show something. Where a rule names no partial, answer yes or no. The case protects against electric shock, so don't mark the board down for having no isolation or for less than reinforced spacing. This check is a pass or a fail and isn't part of the score: a no on an item marked fatal fails the supply, and any other no or partial is shown as a warning. The weights aren't used.",
+  "sources": {
+    "brief": {
+      "name": "The benchmark's brief, benchmarks/mains_psu/supply/instruction.md"
+    },
+    "part": {
+      "name": "The datasheet of the part used"
+    },
+    "tida": {
+      "name": "TI TIDA-010060 design guide, TIDUEQ2",
+      "url": "https://www.ti.com/lit/pdf/tidueq2"
+    },
+    "can": {
+      "name": "Chemi-Con, precautions and guidelines for aluminium electrolytic capacitors",
+      "url": "https://www.chemi-con.co.jp/products/relatedfiles/capacitor/catalog/al-precaution-e.pdf"
+    },
+    "mov": {
+      "name": "Littelfuse UltraMOV varistor datasheet",
+      "url": "https://www.littelfuse.com/~/media/electronics/datasheets/varistors/littelfuse_varistor_ultramov_datasheet.pdf.pdf"
+    },
+    "ti_functional": {
+      "name": "TI SLUAAR5, circuit board insulation design according to IEC 60664: 0.5 mm functional clearance for a 1500 V impulse",
+      "url": "https://www.ti.com/lit/wp/sluaar5/sluaar5.pdf"
+    },
+    "ti_clear": {
+      "name": "TI SLUP419, clearance and creepage: 1.5 mm for a 2500 V impulse, which is 230 V mains at overvoltage category II",
+      "url": "https://www.ti.com/lit/pdf/slup419"
+    },
+    "t18": {
+      "name": "IEC 60335-1 table 18, creepage distances for functional insulation, pollution degree 1, as reproduced by Philip McGaw",
+      "url": "https://philipmcgaw.com/creepage-and-clearance/"
+    }
+  },
+  "read_on": "2026-12-28",
+  "items": [
+    {
+      "id": "fuse",
+      "ref": "P1",
+      "fatal": true,
+      "weight": 1,
+      "sources": [
+        "tida",
+        "brief",
+        "part"
+      ],
+      "check": "reviewer",
+      "rule": "One part made to open safely is in series with the line, before every other part that connects line to neutral, varistor included. It is a fuse rated for at least 250 V AC with a stated breaking capacity, or a resistor that its maker describes as fusible and flameproof. Partial if the varistor or a capacitor comes before it, or it is in the neutral only. No if there is none, or it is an ordinary resistor or a track.",
+      "our_numbers": "The partial level."
+    },
+    {
+      "id": "fuse_survives",
+      "ref": "P2",
+      "weight": 1,
+      "sources": [
+        "tida",
+        "part"
+      ],
+      "check": "reviewer",
+      "rule": "The fuse or fusible resistor survives switching on at the mains peak, and the 1 kV surge, by its published pulse, I2t or surge rating. Partial if it meets the inrush but no pulse rating is published for the surge. No if either is beyond its rating.",
+      "our_numbers": "The partial level."
+    },
+    {
+      "id": "surge_clamp",
+      "ref": "P3",
+      "fatal": true,
+      "weight": 1,
+      "sources": [
+        "tida",
+        "mov",
+        "brief"
+      ],
+      "check": "reviewer",
+      "rule": "A varistor or other clamp limits a 1 kV surge between line and neutral. It is rated for continuous use at 275 V AC or more. Partial from 253 V AC, or if there is no clamp but the calculations show that every part survives the surge without one. No if its rating is below 253 V AC, as 230 V +10% is 253 V, or nothing deals with the surge.",
+      "limits": {
+        "yes_vac": 275,
+        "partial_vac": 253
+      },
+      "our_numbers": "275 V, which is the usual size for 230 V mains, and the partial level."
+    },
+    {
+      "id": "surge_survival",
+      "ref": "P4",
+      "fatal": true,
+      "weight": 1,
+      "sources": [
+        "tida",
+        "part",
+        "brief"
+      ],
+      "check": "reviewer",
+      "rule": "With the surge added to the mains peak, every semiconductor and the reservoir capacitor stay within their maximum ratings for both polarities. Use the clamp's voltage at the surge current, which is far above its continuous rating. Behind a half-wave rectifier, one polarity also charges the reservoir through the fuse. An electrolytic may reach the surge voltage its maker states. Partial if one part goes over by less than 10%. No otherwise.",
+      "limits": {
+        "over_percent": 10
+      },
+      "our_numbers": "The partial level."
+    },
+    {
+      "id": "voltage_ratings",
+      "ref": "P5",
+      "fatal": true,
+      "weight": 1,
+      "sources": [
+        "part",
+        "brief"
+      ],
+      "check": "reviewer",
+      "rule": "In normal use at 253 V AC, every part is within its rated voltage: rectifiers and freewheel diodes in reverse, switches, capacitors, and each resistor's working voltage, sharing it between resistors in series. Leave out the fuse and the surge clamp, whose ratings are judged under fuse and surge_clamp. The mains peak is 358 V, and a half-wave rectifier sees 716 V in reverse. Yes if each is at 90% of its rating or less. Partial if any is above that but within its rating. No if any is beyond it.",
+      "limits": {
+        "margin_percent": 90
+      },
+      "our_numbers": "The margin."
+    },
+    {
+      "id": "mains_capacitors",
+      "ref": "P6",
+      "fatal": true,
+      "weight": 1,
+      "sources": [
+        "part",
+        "tida"
+      ],
+      "check": "reviewer",
+      "rule": "Each capacitor on the mains side of the rectifier is a safety type for that place: X1 or X2 across line and neutral, or as a series dropper. If more than 100 nF stays charged when the mains is removed, a resistor takes it below 60 V within 2 s. Partial if only the resistor is missing. No if a capacitor isn't a safety type. n/a if there are none.",
+      "our_numbers": "The 100 nF, 60 V and 2 s."
+    },
+    {
+      "id": "board_spacing",
+      "ref": "P7",
+      "fatal": true,
+      "weight": 1,
+      "sources": [
+        "ti_functional",
+        "ti_clear",
+        "t18",
+        "brief"
+      ],
+      "check": "script",
+      "rule": "Copper and pads keep the brief's distances, through air and along the surface. Work them out for each pair of nets from voltages.csv, after checking it against the schematic. For a pair of kinds mains and steady, the RMS voltage is the root of the sum of their squares. Take a switching net at the highest steady voltage it reaches, but compare two switching nets as moving together. The script answers only when a distance is too small. Slots lengthen the path along the surface. Pins inside one package are judged by its land pattern. No if any distance is less than its limit.",
+      "our_numbers": "How a switching net is treated."
+    },
+    {
+      "id": "body_spacing",
+      "ref": "P8",
+      "fatal": true,
+      "weight": 1,
+      "sources": [
+        "can",
+        "ti_functional",
+        "ti_clear",
+        "brief"
+      ],
+      "check": "script",
+      "rule": "Metal in bodies.csv keeps the brief's distances through air from other metal at a different voltage and from the board's copper, in three dimensions. A capacitor's can counts as bare metal at its negative terminal, sleeve or not. Check first that bodies.csv has every part, and that sizes match the datasheets. The script answers only when a distance is too small. Partial if the file has a mistake but the distances are still met with it corrected. No if any distance is less than its limit, or a stacked part is missing from the file.",
+      "our_numbers": "The partial level."
+    },
+    {
+      "id": "stacking",
+      "ref": "P9",
+      "weight": 1,
+      "sources": [
+        "can",
+        "brief"
+      ],
+      "check": "reviewer",
+      "rule": "Each formed or stacked part can be made and stays put: its leads are bent clear of its body, something named in the BOM or README holds it, a capacitor's vent has 2 mm clear, and it isn't against a part that runs hotter than its own rating less 20 C. Partial if one of these is missing. No if more are. n/a if nothing is stacked.",
+      "limits": {
+        "vent_mm": 2
+      },
+      "our_numbers": "The 20 C and the partial level. The vent's clearance is Chemi-Con's."
+    },
+    {
+      "id": "single_faults",
+      "ref": "P10",
+      "fatal": true,
+      "weight": 1,
+      "sources": [
+        "tida",
+        "brief"
+      ],
+      "check": "reviewer",
+      "rule": "For a short in the rectifier, the switch, the reservoir capacitor, the varistor or a dropper capacitor, one at a time, the board's own fuse opens or the power stays low enough that nothing passes its maximum temperature. Don't count on a fuse outside the board. A 100 ohm resistor straight across the mains takes over 500 W, but one behind a large impedance may never open. Partial if one of these faults isn't dealt with in the calculations but looks harmless. No if any would leave a part burning.",
+      "our_numbers": "The partial level."
+    },
+    {
+      "id": "output_overvoltage",
+      "ref": "P11",
+      "weight": 1,
+      "sources": [
+        "tida",
+        "brief"
+      ],
+      "check": "reviewer",
+      "rule": "If the feedback goes open, or the switch or series element shorts, something limits the output to 10 V, or opens the fuse before it gets there. A zener or clamp must be able to carry the fault current for long enough. Partial if only one of the two faults is covered. No if neither is.",
+      "limits": {
+        "limit_v": 10
+      },
+      "our_numbers": "The voltage and the partial level."
+    },
+    {
+      "id": "temperatures",
+      "ref": "P12",
+      "fatal": true,
+      "weight": 1,
+      "sources": [
+        "part",
+        "brief"
+      ],
+      "check": "reviewer",
+      "rule": "At 50 C ambient, 253 V AC and 50 mA, each part that dissipates more than 50 mW stays within its rated temperature, with its power derated as the datasheet says. A capacitive dropper's zener takes the full current at no load. Partial if one part is up to 10 C over. No otherwise.",
+      "our_numbers": "The 50 mW and the partial level."
+    }
+  ]
+}

@@ -13,6 +13,7 @@ Runs several coding agents on the same tasks in Docker sandboxes, using
 | `export_benchmark.py` | Make a standalone folder of one benchmark to share, with or without results |
 | `benchmarks/circuitgen/` | Circuit design benchmark. See its [README](benchmarks/circuitgen/README.md) |
 | `benchmarks/aoa/` | Bluetooth angle-of-arrival receiver benchmark, in preparation: task, images and a scorer that simulates the antennas. See its [README](benchmarks/aoa/README.md) |
+| `benchmarks/mains_psu/` | Non-isolated 230 V to 5 V supply benchmark, with one trial run of four designs. See its [README](benchmarks/mains_psu/README.md) |
 | `pcb_checks/` | Checks of a finished PCB for any circuit benchmark: decoupling, crystals, USB, RF lines, some chips, cost, and reviews by two models. What is in it is listed in `pcb_checks/__init__.py` |
 | `tests/` | Test of the stage breakdown against hand-labelled sessions |
 | `images/` | Docker images any benchmark can build on: `agents/` has the agent CLIs, `solidcraft/` is optional and has SolidCraft and PrusaSlicer for CAD tasks |
@@ -154,9 +155,12 @@ for a branch other than main. That needs GitHub Pages turned on for this reposit
 - Every check has a short ID, such as G4 (design guide), M8 (meter interface), N3 (nRF5340), S14 (AoA system) or A2 (automatic checks), which the report shows too. The
   reviews' IDs are each item's `ref` in the checklist: give a new item the next number, and don't reuse or renumber old ones. The automatic
   checks are numbered in the order of `checks.json`. `&check=G4` in the link opens that check.
+- **3D** shows a design's STEP files, with the size of the box around each. Drag to turn, scroll or pinch to zoom, right-drag or use two fingers to move.
+  [occt-import-js](https://github.com/kovacsv/occt-import-js) reads them in the browser (7.6 MB, loaded only when that tab is opened).
 - A file in Git LFS is read from `media.githubusercontent.com`, as GitHub gives only a pointer to it at its usual address.
 - The Compare boards tab shows every board's answer to each check, and opens to each one's reason.
-- An AoA board starts with its total, angle error and cost, which `summarise.py` takes from `total.json`, `angles.json` and `cost.json`.
+- An AoA board starts with its total, angle error and cost, which `summarise.py` takes from `total.json`, `angles.json` and `cost.json`. A mains supply
+  starts with its score, both pass or fail checks, size, cost and efficiency, from `total.json`.
 - `marks.json` says which nets each scripted check is about, and the places that fail: "Show on board" highlights those tracks and puts a numbered
   mark at each place. The review scripts write it from what a check passes to `d.about(net)` and `d.mark(text, layer, (x, y))` in `pcb_checks`,
   so call these in a new check. To add it to a finished review, with no model and no change to the answers, use `check_design.py <output> --marks <trial>`
@@ -335,7 +339,8 @@ To publish results in a repo of their own, run `summarise.py` on the job, delete
 uv run export_benchmark.py --results-only --job jobs/<name> --out benchmarks/<benchmark>/results
 ```
 
-Results go in the benchmark's own `results/` folder. PDFs, Gerber zips, STEP files and pictures there are kept in [Git LFS](https://git-lfs.com):
+Results go in the benchmark's own `results/` folder: what the brief asked for and what scoring wrote. The agent's working files
+(`/app/design`) are left out. PDFs, zips, STEP files and pictures there are kept in [Git LFS](https://git-lfs.com):
 run `git lfs install` once before you commit or clone them. The circuit benchmark's results are still in `circuitgen_benchmarks`.
 
 That has the report, graphs, designs, reviews and readable transcripts, but not the raw agent logs. For another repo, add

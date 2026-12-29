@@ -1,0 +1,46 @@
+{
+  "reviewer": "codex",
+  "model": "gpt-6.3-astra",
+  "items": [
+    {
+      "id": "output_polarity",
+      "answer": "yes",
+      "evidence": "W2 and W4 share uninterrupted N copper, with their centres 1.9 mm apart. D1 charges the positive reservoir, U1 switches it through L1 to W3, and D2 has its anode on N and cathode on SW, giving a positive output relative to neutral."
+    },
+    {
+      "id": "delivers_current",
+      "answer": "partial",
+      "evidence": "At 207 V, my 50 Hz half-wave calculation with 0.38 W bus demand and the designer's assumed 172 nF effective reservoir gives approximately 117 V minimum, falling to 40 V with another 19% capacitance reduction. BP2525AHL p. 4 gives 150 mV minimum current threshold and 30 kHz minimum maximum-frequency setting, so R3 at 1.01 Ω gives 148.5 mA peak without relying on the unguaranteed 100 ns typical delay. With L1 at 0.8 mH and 7.54 Ω, assuming 1.05 V across D2, integration of the current pulses gives approximately 41–48 mA at those troughs against 52.5 mA required including R4, whereas typical 1 mH and 200 mA operation readily supplies the load."
+    },
+    {
+      "id": "output_voltage",
+      "answer": "partial",
+      "evidence": "With SEL grounded, U1 specifies 5.1–5.3 V at VCC (p. 4), and the nominal feedback calculation gives 5.2 − 1.2 + 0.65 + 0.17 = 4.82 V, with R4 providing the recommended 2 kΩ preload. The [Samsung characteristic sheet, p. 1](https://www1.futureelectronics.com/doc/SAMSUNG/CL31A107MQHNNNE.pdf) indicates about 72 µF combined at 5 V, giving roughly 24 mV typical capacitive ripple for a 200 mA discontinuous pulse at full load. D2/D3 and D4 have only typical forward curves at the relevant currents (both datasheets p. 2), U1 provides no guaranteed light-load foldback ratio, and the designer's own alternative calculation reaches 5.66 V unloaded, above 5.5 V."
+    },
+    {
+      "id": "converter_circuit",
+      "answer": "no",
+      "evidence": "C5 is connected correctly between VCC and SW, R4 matches the 2 kΩ recommendation, and D2 has 75 ns maximum recovery (US1MW p. 1), suitable for discontinuous operation. However, U1's 250 mV maximum threshold with R3 at 0.99 Ω gives 253 mA before turn-off delay and approximately 295 mA including typical delay at high line, exceeding L1's 180 mA saturation figure and even its 220 mA typical figure ([Cjiang FNR table, p. 15](https://uploadcdn.oneyac.com/attachments/files/brand_pdf/cjiang/8F/B2/C843275_EA43213B1EB37691E25AA9E440A43523.pdf#page=15)). The [BP2525AHL application guidance, p. 7](https://www.bpsemi.com/upload/cn/file/2023-01/col361/1673426125031.pdf#page=7) also recommends an electrolytic input capacitor for noise reduction, whereas C1–C4 are ceramic."
+    },
+    {
+      "id": "emissions",
+      "answer": "yes",
+      "evidence": "C1 at 100 nF, R2 at 47 Ω and C2–C4 at 300 nF form a genuine CRC input filter, supplemented by R1 at 470 Ω. D2 is approximately 3.4 mm from U1 centre-to-centre, the SW connection to L1 is approximately 5.3 mm between vias, and the neutral return lies beneath the switching circuit. Calculations p. 4 models differential and common-mode emissions with a stated 7 dB worst-case quasi-peak margin, although its 8 MHz upper limit leaves the higher-frequency range unverified."
+    },
+    {
+      "id": "capacitor_life",
+      "answer": "n/a",
+      "evidence": "All seven capacitors are multilayer ceramics. C1–C4 and C5 are X7R, and C6/C7 are X5R, as identified in the CCTC specification p. 5 and Samsung catalogue pp. 4, 22 and 26."
+    },
+    {
+      "id": "markings",
+      "answer": "partial",
+      "evidence": "The bottom silkscreen identifies W1–W4 as L, N, +5V and 0V respectively and includes '230V~ LIVE'. Neither copper-layer picture shows a warning that the output is non-isolated, although the schematic contains that warning."
+    },
+    {
+      "id": "calculations",
+      "answer": "no",
+      "evidence": "Calculations p. 3 misidentifies L1's 260 mA typical thermal rating as its saturation rating, and p. 2 relies on current-limit overshoot to claim guaranteed full-load capability. At the stated 300 mA peak and 52.5 mA total load, triangular current gives approximately 102 mA RMS and 79 mW winding loss at 7.54 Ω, replacing the claimed 48 mW and raising the paper's pessimistic board estimate from 82°C to approximately 87°C, above C6/C7's 85°C limit. The fault calculation also assumes D6 will clamp and then fail short, although a shorted U1 can feed approximately 0.19 A average at 230 V into an unloaded 6.6 V clamp, roughly 1.25 W against D6's 200 mW rating at 25°C (BZT52C6V2S pp. 1–2), with no guaranteed short-circuit failure mode."
+    }
+  ]
+}

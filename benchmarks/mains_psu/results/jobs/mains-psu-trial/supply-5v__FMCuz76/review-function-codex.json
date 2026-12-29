@@ -1,0 +1,46 @@
+{
+  "reviewer": "codex",
+  "model": "gpt-6.3-astra",
+  "items": [
+    {
+      "id": "output_polarity",
+      "answer": "yes",
+      "evidence": "J2 and J4 are directly connected by N copper. D1 and D2 charge RAW positively, U1 switches BUS through L2 and L3 to J3, and D3 freewheels from N to SW, giving positive output as in the UCC28880 datasheet p.25, Figure 19."
+    },
+    {
+      "id": "delivers_current",
+      "answer": "yes",
+      "evidence": "At 207 VAC, integrating the half-wave charging current with 162 Ω, 6.768 µF, 3.8 V total rectifier drop and 0.85 W consumption gives a 274.9 V reservoir trough. Using 250 V at BUS, U1's minimum 140 mA limit (p.8), 1.68 mH after tolerance and 30% inductance loss, 12 Ω winding resistance and 1.7 V diode drop gives approximately 67.7 mA at the discontinuous-conduction boundary, exceeding 50 mA plus internal consumption. Delivering 61 mA requires approximately 29.7 kHz, below U1's guaranteed 52 kHz frequency ceiling."
+    },
+    {
+      "id": "output_voltage",
+      "answer": "partial",
+      "evidence": "U3 p.14, Table 6.13, and R5/R6 tolerances give approximately 4.80–5.20 V including the stated additional allowances, while the 4.4 kΩ divider provides 1.13 mA minimum nominal loading. My nominal switching calculation using the assumed feedback delays gives 4.984–5.035 V and up to 42 mV peak-to-peak ripple. U2 pp.5–6 guarantees 200–400% CTR at 5 mA and 25°C, whereas available LED drive can fall to 0.40 mA, and its 18 µs response specification uses 100 Ω rather than this circuit's 22 kΩ resistors, leaving worst-case regulation and ripple unproven."
+    },
+    {
+      "id": "converter_circuit",
+      "answer": "yes",
+      "evidence": "U1 has the recommended local 100 nF C6 and directly joined ground pins, with optically shifted feedback of the type shown in TI Figure 28, pp.31–32. L2 and L3 total 3 mH nominal and retain 1.68 mH with both allowances, exceeding the 1.35 mH required at 378 V, 140 mA and 500 ns, and each has 540 mA saturation and 320 mA heating ratings against U1's 300 mA maximum static limit ([Cjiang FNR datasheet pp.18–19](https://uploadcdn.oneyac.com/attachments/files/brand_pdf/cjiang/8F/B2/C843275_EA43213B1EB37691E25AA9E440A43523.pdf#page=18)). D3 is TI's explicitly recommended STTH1R06A, with 25 ns recovery under the ST Table 6 test, satisfying TI's p.13 recommendation for either conduction mode."
+    },
+    {
+      "id": "emissions",
+      "answer": "yes",
+      "evidence": "C1–C3 precede F3 and L1, with R10 damping L1 and C4–C5 bypassing BUS locally. Recalculating the p.8 differential model gives 37.1 dBµV at 150 kHz, or 55.0 dBµV with 20 nF effective ceramic capacitances and 10 Ω reservoir ESR, below the stated 59 dBµV target. C4, U1 and D3 form a compact top-layer commutation loop approximately 7 × 3 mm, with no large SW pour."
+    },
+    {
+      "id": "capacitor_life",
+      "answer": "unclear",
+      "evidence": "C1/C2 have 3,000 h endurance at 105°C and 72 mA ripple ratings at 120 Hz (JVL pp.1, 2 and 4), with calculated line-frequency ripple approximately 5.7 mA each. C8 has 2,000 h endurance at 105°C and 2.6 A at 100 kHz (HV pp.1–2 and 9), with approximately 81 mA calculated nominal ripple and L3 only 1.10 mm away, dissipating approximately 40 mW in its winding. Neither supplied datasheet nor the manufacturer's material I could locate gives the required lifetime extrapolation formula, and actual capacitor temperatures including neighbouring heat are unavailable, so neither lifetime threshold can be established."
+    },
+    {
+      "id": "markings",
+      "answer": "partial",
+      "evidence": "The top silkscreen correctly labels J1 L, J2 N, J3 +5V and J4 0V. The only mains warning reads LIVE 230V, with no explicit non-isolation warning on either layer."
+    },
+    {
+      "id": "calculations",
+      "answer": "no",
+      "evidence": "The supplied nine-page calculation record matches the principal component values, and I reproduced the p.1 reservoir trough of 276.8 V under its stated assumptions and the p.8 filter attenuation. It omits the electrolytic lifetime calculation and leaves the worst-case feedback analysis dependent on unguaranteed 55/85 µs delays and low-current optical gain. The p.3 surge analysis also produces 473.5–506.7 V reservoir terminal peaks in its higher-ESR cases without establishing an applicable ESR limit for the fitted 450 V capacitors."
+    }
+  ]
+}

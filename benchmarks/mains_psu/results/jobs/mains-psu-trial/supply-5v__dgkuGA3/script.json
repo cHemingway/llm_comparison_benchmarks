@@ -1,0 +1,32 @@
+{
+  "safety": {
+    "items": [],
+    "left": {
+      "fuse": "needs a datasheet or a judgement",
+      "fuse_survives": "needs a datasheet or a judgement",
+      "surge_clamp": "needs a datasheet or a judgement",
+      "surge_survival": "needs a datasheet or a judgement",
+      "voltage_ratings": "needs a datasheet or a judgement",
+      "mains_capacitors": "needs a datasheet or a judgement",
+      "board_spacing": "the script finds enough space, if voltages.csv is right. closest: HV1 to HV2 0.24 mm on the top near (7.0, 9.2), needs 0.50 for 198 V; N to VCC 0.68 mm on the bottom near (5.3, 3.1), needs 0.67 for 364 V; +5V to HV2 0.68 mm on the top near (4.7, 9.0), needs 0.65 for 353 V; L_C to N 0.53 mm on the top near (16.0, 10.7), needs 0.50 for 253 V. closer than the limit, but a small resistor joins the nets, so work out the voltage across it: HV1 to HV2 0.24 mm on the top near (7.0, 9.2), needs 0.50 for 198 V, joined by R2",
+      "body_spacing": "the script finds enough space, if bodies.csv is right. closest: D2 and copper on the top (HV1 to HV2) 0.51 mm, needs 0.50; D5 and copper on the top (N to L) 1.66 mm, needs 1.50; F1 and copper on the top (L to N) 1.67 mm, needs 1.50; C2 and copper on the top (HV2 to HV1) 0.56 mm, needs 0.50",
+      "stacking": "needs a datasheet or a judgement",
+      "single_faults": "needs a datasheet or a judgement",
+      "output_overvoltage": "needs a datasheet or a judgement",
+      "temperatures": "needs a datasheet or a judgement"
+    }
+  },
+  "function": {
+    "items": [],
+    "left": {
+      "output_polarity": "0 V and N are one piece of copper, N, with a wire hole each. voltages.csv gives +5V as 4.6 to 5.45 V: is it positive in the circuit?",
+      "delivers_current": "needs a datasheet or a judgement",
+      "output_voltage": "needs a datasheet or a judgement",
+      "converter_circuit": "needs a datasheet or a judgement",
+      "emissions": "needs a datasheet or a judgement",
+      "capacitor_life": "needs a datasheet or a judgement",
+      "markings": "needs a datasheet or a judgement",
+      "calculations": "needs a datasheet or a judgement"
+    }
+  }
+}

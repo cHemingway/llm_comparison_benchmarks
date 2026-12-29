@@ -1,0 +1,91 @@
+{
+  "labels": [
+    "FAILS SAFETY"
+  ],
+  "score": null,
+  "needs": [
+    "function: converter_circuit",
+    "efficiency: a person's losses.json, as it can't give the load by the values of codex: the reservoir runs empty: the supply can't give this load"
+  ],
+  "safety": {
+    "passes": false,
+    "failed": [
+      "surge_survival",
+      "voltage_ratings"
+    ]
+  },
+  "function": {
+    "passes": null,
+    "failed": [],
+    "needs": "converter_circuit"
+  },
+  "size": {
+    "size_cm3": 1.023,
+    "box_mm": [
+      19.02,
+      14.94,
+      3.6
+    ],
+    "board_mm": [
+      18.97,
+      14.89
+    ],
+    "not_in_bodies": [],
+    "step_cm3": 1.017,
+    "step_mm": [
+      18.97,
+      14.89,
+      3.6
+    ],
+    "mark": 1.0
+  },
+  "cost": {
+    "unit_usd": 2.03,
+    "marks": null,
+    "missing": [],
+    "library_unknown": [],
+    "bare_board_usd": 0.21,
+    "assembly_usd": 0.82,
+    "parts_usd": 0.99,
+    "assembly_type": "economic",
+    "different_parts": 15,
+    "basic_parts": 6,
+    "width_mm": 19,
+    "height_mm": 15,
+    "layers": 2,
+    "smallest_plated_hole_mm": 0.3,
+    "small_hole_fee": 0.0,
+    "assembly_for_50": {
+      "setup and stencil": 9.71,
+      "loading parts": 27.63,
+      "joints": 3.44,
+      "hand soldering": 0.0,
+      "x-ray and placement check": 0.45
+    },
+    "parts": {
+      "C32713021 BP2525AHL": 0.1689,
+      "C48686858 JFC2410-0100FS": 0.1523,
+      "C4135542 CMA02040X4700GB300": 0.1472,
+      "C15008 CL31A107MQHNNNE": 0.1366,
+      "C168049 FNR6028S102MT": 0.1159,
+      "C5448934 TCC1206X7R104K501HT": 0.0876,
+      "C2758561 P4SMA440CA": 0.0807,
+      "C5444827 S1Y": 0.0398,
+      "C116132 US1MW": 0.024,
+      "C353511 BZT52C6V2S": 0.0149,
+      "C191023 1N5819WS": 0.0108,
+      "C1623 CL10B474KA8NNNC": 0.0085,
+      "C22936 0603WAF100KT5E": 0.0029,
+      "C17714 0805W8F470JT5E": 0.0026,
+      "C4109 0402WGF2001TCE": 0.0018
+    },
+    "formed_by_hand": 0,
+    "with_hand_forming_usd": 2.03,
+    "mark": 0.849
+  },
+  "efficiency": {
+    "mark": null,
+    "needs": "a person's losses.json, as it can't give the load by the values of codex: the reservoir runs empty: the supply can't give this load"
+  },
+  "settled": {}
+}

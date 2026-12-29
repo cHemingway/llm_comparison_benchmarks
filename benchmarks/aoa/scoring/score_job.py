@@ -28,43 +28,9 @@ import cost  # noqa: E402
 import review_design  # noqa: E402  (puts pcb_checks on the path)
 import total  # noqa: E402
 from pcb_checks import checklist  # noqa: E402
-from pcb_checks.review import REVIEWERS, SETTLED  # noqa: E402
-from pcb_checks.scoring import POINTS  # noqa: E402
+from pcb_checks.review import model, settle, to_settle  # noqa: E402
 
 NEEDED = ("bom.csv", "netlist.csv", "design.json", "gerbers.zip", "schematic.pdf")  # for a review
-
-
-def settle(trials: list[Path], answers: list[str]) -> None:
-    """Save answers given as <trial>/<item>=<answer>, after checking all of them."""
-    names, checked = {t.name: t for t in trials}, []
-    for text in answers:
-        where, _, answer = text.partition("=")
-        name, _, item = where.rpartition("/")
-        if not name and len(trials) == 1:
-            name = trials[0].name
-        if name not in names:
-            raise ValueError(f"{text}: no trial called {name!r}")
-        if answer not in (*POINTS, "n/a"):
-            raise ValueError(f"{text}: the answer must be yes, partial, no or n/a")
-        open_items = set()
-        for kind in review_design.check_design.KINDS:
-            path = names[name] / f"review-{kind}.json"
-            if path.is_file():
-                score = json.loads(path.read_text(encoding="utf-8"))
-                open_items |= {*score["settle"], *score.get("settled", {})}
-        if item not in open_items:
-            raise ValueError(f"{text}: that item doesn't need settling")
-        checked.append((names[name] / SETTLED, item, answer))
-    for path, item, answer in checked:
-        saved = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
-        path.write_text(json.dumps(saved | {item: answer}, indent=2), encoding="utf-8")
-
-
-def model(trial: Path) -> str:
-    """Which model made a trial's board, and its effort level."""
-    agent = json.loads((trial / "result.json").read_text(encoding="utf-8")).get("config", {}).get("agent", {})
-    name = (agent.get("model_name") or "?").rpartition("/")[2]
-    return " ".join(filter(None, (name, (agent.get("kwargs") or {}).get("reasoning_effort"))))
 
 
 def score_trial(trial: Path, angles: str, prices: dict, weights: dict = total.WEIGHTS) -> tuple[dict | None, list[str]]:
@@ -85,13 +51,7 @@ def score_trial(trial: Path, angles: str, prices: dict, weights: dict = total.WE
     needs += [line for line in lines if "NOT REVIEWED" in line]
     if None in scores.values():
         return None, needs
-    for kind, score in scores.items():
-        rules = {i["id"]: i["rule"] for i in checklist.load(review_design.HERE / f"checklist-{kind}.json")["items"]}
-        for item in score["settle"]:
-            needs += [f"settle {trial.name}/{item}:", f"    the rule: {rules[item]}"]
-            for reviewer in REVIEWERS:
-                review = json.loads((trial / f"review-{kind}-{reviewer}.json").read_text(encoding="utf-8"))
-                needs += [f"    {reviewer} says {a['answer']}: {a['evidence']}" for a in review["items"] if a["id"] == item]
+    needs += to_settle(trial, scores, {k: checklist.load(review_design.HERE / f"checklist-{k}.json") for k in scores})
     settled = {k: v for score in scores.values() for k, v in score["settled"].items()}
     return total.total_trial(trial, angles, weights) | {"settled": settled}, needs
 
@@ -111,7 +71,7 @@ def main() -> None:
     if not trials:
         parser.error(f"no trials in {args.job}")
     try:
-        settle(trials, args.settle)
+        settle(trials, args.settle, review_design.check_design.KINDS)
     except ValueError as exc:
         parser.error(str(exc))
 

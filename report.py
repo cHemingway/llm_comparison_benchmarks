@@ -474,8 +474,10 @@ def file_section(rows: list[dict]) -> list[str]:
 
 
 def overall_result(folder: Path) -> dict | None:
-    """A trial's total and what it was measured at, for viewer/, from the total.json that the AoA benchmark writes."""
+    """A trial's total and what it was measured at, for viewer/, from the total.json that the AoA and mains benchmarks write."""
     found = load(folder / "total.json")
+    if "labels" in found:
+        return supply_result(found)
     if "without_failing" not in found:
         return None
     parts, error = found["parts"], load(folder / found.get("angle_from", "verifier") / "angles.json").get("mean_error")
@@ -483,6 +485,21 @@ def overall_result(folder: Path) -> dict | None:
     figures = [("Mean angle error", None if error is None else f"{error:.1f}\u00b0"), ("Angle marks", parts.get("angle")),
                ("Design review marks", parts.get("review")), ("Cost of each board", None if each is None else money(each)), ("Cost marks", parts.get("cost"))]
     return {"total": found["total"], "failed": found["failed"], "without_failing": found["without_failing"],
+            "figures": [{"name": n, "value": percent(v) if isinstance(v, float | int) else v} for n, v in figures if v is not None]}
+
+
+def supply_result(found: dict) -> dict:
+    """The same for the mains benchmark. A supply that fails keeps its score, and ranks below those that pass."""
+    size, cost, power = found["size"], found["cost"], found["efficiency"]
+    failed = [name.split(":")[0] for kind in ("safety", "function") for name in found[kind]["failed"]]
+    state = {True: "Passes", False: "Fails", None: "Not settled"}
+    figures = [("Safety", state[found["safety"]["passes"]]), ("Function", state[found["function"]["passes"]]),
+               ("Size", f"{size['size_cm3']:.1f} cm\u00b3" if "size_cm3" in size else None), ("Size of the STEP file", f"{size['step_cm3']:.1f} cm\u00b3" if "step_cm3" in size else None), ("Size marks", size["mark"]),
+               ("Cost of each, for 50", money(cost["with_hand_forming_usd"]) if "with_hand_forming_usd" in cost else None), ("Cost marks", cost["mark"]),
+               ("Input power with no load", f"{power['no_load_mw']:.0f} mW" if "no_load_mw" in power else None),
+               ("Efficiency at 20 mA", power.get("efficiency_20ma")), ("Efficiency at 50 mA", power.get("efficiency_50ma")),
+               ("Efficiency marks", power["mark"])]
+    return {"total": found["score"], "failed": failed, "without_failing": None,
             "figures": [{"name": n, "value": percent(v) if isinstance(v, float | int) else v} for n, v in figures if v is not None]}
 
 

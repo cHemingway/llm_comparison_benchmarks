@@ -1,7 +1,7 @@
 """What a board costs from its BOM, netlist and Gerbers: parts at LCSC's prices, and JLCPCB's fees with assembly.
 
 Each benchmark keeps its own prices.json, so that every board pays the same for the same part. fabrication.json has the fees. A bare board's
-price doesn't go up evenly with the number made, so it needs a quote for each quantity: only 5 boards so far.
+price doesn't go up evenly with the number made, so it needs a quote for each quantity: 5 and 50 boards so far.
 """
 
 import collections
@@ -116,8 +116,14 @@ def bare_board(archive: Path, boards: int) -> tuple[float, dict]:
                           "smallest_plated_hole_mm": round(hole, 3), "small_hole_fee": extra}
 
 
-def price(output: Path, prices: dict, boards: int, marks: tuple[float, float] | None = None) -> dict:
-    """What one board costs when this many are made. marks: the price that earns full marks, and the one that earns none."""
+def xray_fee(boards: int) -> float:
+    """At the price for this many boards."""
+    return boards * next(fee for least, fee in reversed(FEES["both"]["xray_per_board"]) if least <= boards)
+
+
+def price(output: Path, prices: dict, boards: int, marks: tuple[float, float] | None = None, xray: bool = True) -> dict:
+    """What one board costs when this many are made. marks: the price that earns full marks, and the one that earns none.
+    xray: whether it is charged, which JLCPCB does for parts whose joints can't be seen, such as QFN and BGA."""
     bare, facts = bare_board(output / "gerbers.zip", boards)
     names, placed = parts_list(read_csv(output / "bom.csv"))
     count = {key: len(refs) for key, refs in placed.items()}
@@ -139,7 +145,7 @@ def price(output: Path, prices: dict, boards: int, marks: tuple[float, float] | 
         "loading parts": basic * fees["basic_part"] + (len(count) - basic) * fees["extended_part"],
         "joints": boards * (len(pads) - len(by_hand)) * both["smt_joint"],
         "hand soldering": both["hand_labour"] + boards * len(by_hand) * both["hand_joint"] if by_hand else 0.0,
-        "x-ray and placement check": boards * both["xray_per_board"] + both["placement_check"],
+        "x-ray and placement check": (xray_fee(boards) if xray else 0.0) + both["placement_check"],
     }
     parts = {k: unit_price(prices[k], n * boards) * n for k, n in count.items() if k in prices}
     total = (bare + sum(assembly.values())) / boards + sum(parts.values())

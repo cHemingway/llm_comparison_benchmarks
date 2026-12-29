@@ -1,0 +1,180 @@
+{
+  "model": "claude-sonnet-5-6 and gpt-6.3-astra",
+  "title": "Mains supply safety check",
+  "source": "TI's TIDA-010060 and UCC28880 documents, capacitor and varistor makers' guidance, the benchmark's brief and the datasheets of the parts used",
+  "runs": [
+    {
+      "model": "claude-sonnet-5-6",
+      "score": 0.7,
+      "items": [
+        {
+          "id": "fuse",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "F1 (SST0630, 630 mA, 300 V AC, stated breaking capacity 50 A, datasheet p.6) is alone between W1 (L) and L_FUSED, ahead of RV1, R1 and everything else that connects to N."
+        },
+        {
+          "id": "fuse_survives",
+          "weight": 1,
+          "answer": "no",
+          "evidence": "Switch-on is fine (about 11 A peak through R1 33 Ω, about 0.02 A²s), but F1's melting I²t is 0.583 A²s (datasheet p.4), not the claimed 0.986. For 1 kV/2 Ω on the 358 V peak with RV1 clamping at 850-950 V, my generator-model estimate is about 230-260 A and 0.6-0.9 A²s, above the rating; the design's own 0.30-0.43 A²s (172 A or less) appears low."
+        },
+        {
+          "id": "surge_clamp",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "RV1 (JVRS7S431KRF, 430 V ±10%, 275 V AC continuous, 1200 A 8/20 µs, datasheet p.4) sits from L_FUSED to N and limits a 1 kV surge to roughly 0.8-0.95 kV."
+        },
+        {
+          "id": "surge_survival",
+          "weight": 1,
+          "answer": "partial",
+          "evidence": "C1 is also charged through F1 and R1 and reaches about 475 V with -20% capacitance (the design's own figure, consistent with my 450-500 V estimate), about 6% over its 450 V rating; the JVL datasheet states no surge voltage, so the claimed 500 V is unsupported. D1+D2 share about 1.3 kV in reverse (1 kV each rated), U1 (700 V) and D3 (600 V) stay within rating, and C2 is about 450 V."
+        },
+        {
+          "id": "voltage_ratings",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "At 253 V AC: C1/C2 357 V of 450 V (79%), D1+D2 716 V reverse of 1000 V even on one diode, D3 357 V of 600 V, U1 about 358 V of 700 V, C7 357 V of 1 kV, C4 5.2 V of 10 V, D4 5.2 V of 6.0 V stand-off (87%). All resistors, U2, U3 and the small capacitors see only a few volts in normal use."
+        },
+        {
+          "id": "mains_capacitors",
+          "weight": 1,
+          "answer": "n/a",
+          "evidence": "There is no capacitor on L, L_FUSED, AC_LIM or D1_MID; C1, C2 and C7 are all after the rectifier."
+        },
+        {
+          "id": "board_spacing",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "The closest pairs (FB_SW to HV_UNFILT 1.27 mm, HV_BUS to N 1.39 mm, D1/D2 area 1.55 mm or more, L to L_FUSED about 3 mm across F1) exceed their limits. D1_MID's stated lower bound of -1.2 V is optimistic, but its neighbours are at least 2.3 mm away, so the result holds."
+        },
+        {
+          "id": "body_spacing",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "All 24 fitted parts are in bodies.csv and sizes agree with the datasheets (R1 against TE's 10.5 x 5.5 x 5 mm); the closest metal gap is 1.23 mm against 0.50 mm. C7's 1.45 mm height could be slightly low for this 1 kV part, but C7 is about 1.6 mm from C2's can, so no distance is affected."
+        },
+        {
+          "id": "stacking",
+          "weight": 1,
+          "answer": "n/a",
+          "evidence": "All fitted parts are surface-mounted flat on the top; nothing is stacked or formed."
+        },
+        {
+          "id": "single_faults",
+          "weight": 1,
+          "answer": "no",
+          "evidence": "A shorted RV1 puts F1 directly across the mains with no series impedance, so prospective current (hundreds of amps or more; the design itself says over 100 A) exceeds F1's 50 A breaking capacity and F1 may arc or rupture instead of opening safely. A single diode short is blocked by the other diode, and shorts of C1, C2 or U1 draw about 4-5 A rms through R1 and open F1."
+        },
+        {
+          "id": "output_overvoltage",
+          "weight": 1,
+          "answer": "partial",
+          "evidence": "With U1 shorted, D4 holds the output at about 10 V or less while F1 opens. With feedback open, D4 holds about 7-7.5 V but F1 never opens and D4 must carry about 0.17-0.19 A (1.2-1.4 W) indefinitely; at 100 °C/W (datasheet p.1) that is about 170-190 °C at 50 °C ambient, over its 150 °C limit (the design assumes only 0.65 W)."
+        },
+        {
+          "id": "temperatures",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "U1 dissipates at most about 0.2 W (134 °C/W, under 80 °C against 125 °C), and D3 and L2 are each around 50 mW with only a few degrees of rise. R1, D1, D2, the capacitors and the feedback parts are far below their limits."
+        }
+      ]
+    },
+    {
+      "model": "gpt-6.3-astra",
+      "score": 0.65,
+      "items": [
+        {
+          "id": "fuse",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "W1 feeds F1 before both RV1 and R1, with no other connection to unfused L. Reomax SST0630 pp. 4 and 6 specify 630 mA, 300 VAC and 50 A breaking capacity at 300 VAC."
+        },
+        {
+          "id": "fuse_survives",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "Charging 9.4 µF through 33.274 Ω at 357.8 V gives approximately 10.75 A peak and 0.0181 A²s. A nominal 1 kV combination-wave calculation using the reported MOV operating point of 877 V at 172 A gives approximately 0.49 A²s including reservoir charging, below F1's published typical 0.583 A²s, although with limited margin (Reomax pp. 4–5). The designer's 0.986 A²s figure is incorrect."
+        },
+        {
+          "id": "surge_clamp",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "RV1 connects L_FUSED directly to N. JK-ET JVRS7S431KRF p. 4 specifies 275 VAC continuous, 430 V nominal at 1 mA, 710 V maximum at 10 A, 1,200 A for 8/20 µs and 18 J."
+        },
+        {
+          "id": "surge_survival",
+          "weight": 1,
+          "answer": "no",
+          "evidence": "At approximately 880–950 V clamping voltage and 150–200 A, a negative surge places approximately 1,237–1,307 V across D1/D2 with C1 charged. Neither balancing components nor guaranteed voltage sharing protect the individual 1,000 V US1M rectifiers, whose capacitance is only specified as typical (MDD p. 1). Positive-surge calculations also reach 453.8–474.9 V on C1, while the JIERR JVL datasheet pp. 1 and 4 specifies 450 V and gives no claimed 500 V surge allowance."
+        },
+        {
+          "id": "voltage_ratings",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "At 253 VAC, even the full 716 V reverse stress is below 90% of either US1M's 1,000 V rating, while approximately 358 V is within C1/C2's 450 V, C7's 1,000 V, U1's 700 V and D3's 600 V ratings (respective datasheets pp. 1, 4, 2, 6 and [ST Table 2](https://www.st.com/resource/en/datasheet/stth1l06.pdf)). D4 sees nominally 5 V against 6 V standoff, C4 sees 5 V against 10 V, and the floating control components see approximately 5 V or less locally. R1's 500 V and R2–R6's 75 V working limits are adequate ([TE p. 1](https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=1773242&DocType=Data+Sheet&PartCntxt=6-1879021-1), [Uni-Royal specification table](https://img.eecart.com/dev/file/part/spec/0603WAF1003T5E-UNI-ROYAL.pdf))."
+        },
+        {
+          "id": "mains_capacitors",
+          "weight": 1,
+          "answer": "n/a",
+          "evidence": "There are no capacitors ahead of D1/D2. C1, C2 and C7 are on the rectified DC side."
+        },
+        {
+          "id": "board_spacing",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "The mains peak is 357.8 V and the mains-to-reservoir RMS difference is approximately 438 V, requiring about 0.85 mm across the rectifier region. The measured minimum HV_UNFILT–FB_SW gap is 1.27 mm against 0.66 mm, HV_BUS–N is 1.39 mm against 0.65 mm, and N–SW is 1.55 mm against 0.65 mm. Both copper layers and the close-ups show adequate spacing, including the floating switching group."
+        },
+        {
+          "id": "body_spacing",
+          "weight": 1,
+          "answer": "partial",
+          "evidence": "All 24 fitted components are represented, but D3 is modelled as a 1.10 mm-high SMBflat device whereas the fitted STTH1L06U uses standard SMB with a 1.90–2.45 mm body height and terminals up to 2.20 mm wide ([ST Table 7](https://www.st.com/resource/en/datasheet/stth1l06.pdf)). Correcting D3 leaves approximately 1.4 mm between its N termination and L2's SW pad, exceeding 0.50 mm. The measured L1–FB_SW and C1–D1 metal clearances of 1.23 and 1.25 mm also pass."
+        },
+        {
+          "id": "stacking",
+          "weight": 1,
+          "answer": "n/a",
+          "evidence": "All fitted parts are conventional top-side SMD components with no stacked or hand-formed assemblies. The body views confirm separate mounting positions."
+        },
+        {
+          "id": "single_faults",
+          "weight": 1,
+          "answer": "no",
+          "evidence": "A C1 short draws approximately 5.3 A RMS half-wave through R1, dissipating approximately 950 W, and F1's typical 0.583 A²s melting integral alone corresponds to 19.2 J in R1. The [TE SMW3 pulse curve, p. 5](https://datasheet.ersaelectronics.com/static/datasheets/te-connectivity/te-connectivity-smw3300rft.pdf) permits roughly 400 W at 10 ms, and its five-second overload test gives no general 75 J pulse allowance. An RV1 short also bypasses R1 entirely, with no demonstrated prospective fault-current limit within F1's 50 A breaking capacity (Reomax p. 6)."
+        },
+        {
+          "id": "output_overvoltage",
+          "weight": 1,
+          "answer": "no",
+          "evidence": "With feedback open, U1 can sustain approximately 150–160 mA around the 500 ns runaway-control threshold, giving D4 approximately 1.05–1.18 W at no load and an estimated 155–168 °C junction at 50 °C ambient using 100 °C/W, exceeding its 150 °C limit (U1 pp. 8–9 and 16, D4 pp. 1–2). A switch short releases approximately 0.60 J from C1/C2 through inductors rated for only 0.50 A saturation, before F1 can interrupt subsequent mains current. D4's specified maximum clamp is 10.3 V at 58.3 A, and neither the saturated-inductor discharge nor the complete fuse-clearing pulse is shown to remain within its 10 V protection requirement."
+        },
+        {
+          "id": "temperatures",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "At 253 VAC and 50 mA, approximately 218 mA peak in L2 gives about 8.9 kHz switching and 85 mA RMS, yielding approximately 34 mW winding loss at 4.68 Ω (MetalLions pp. 3–4). Using TI's conservative 7 µJ switching loss, 72 µA supply current and 134.4 °C/W gives U1 approximately 94 mW and 63 °C junction, comfortably below 125 °C recommended operation (UCC28880 pp. 7–8 and 12). D3 conduction loss is approximately 45 mW and its estimated junction temperature is about 54 °C using [ST p. 2 and Figure 14](https://www.st.com/resource/en/datasheet/stth1l06.pdf), with the remaining components below 50 mW under normal load."
+        }
+      ]
+    }
+  ],
+  "score": 0.675,
+  "fatal": [
+    "single_faults"
+  ],
+  "settle": {
+    "fuse_survives": [
+      "no",
+      "yes"
+    ],
+    "surge_survival": [
+      "partial",
+      "no"
+    ]
+  },
+  "final": false,
+  "agreement": 0.667,
+  "settled": {}
+}

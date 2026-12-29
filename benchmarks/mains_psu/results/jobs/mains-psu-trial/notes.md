@@ -1,0 +1,4 @@
+- **One run each**, reviewed on paper by two models. Nothing has been built. The supplies are live and not isolated: passing doesn't make one safe to build.
+- **Ranking:** a supply that fails safety or function ranks below every one that passes, whatever its score. Only Astra's passes both.
+- **Fuse rule:** the first three were reviewed when voltage_ratings still counted the fuse and surge clamp, which have items of their own. No verdict rests on it.
+- **Gemini's run was paused** for 41 minutes at a spending limit. The other three used subscriptions, so their costs are at API prices.
