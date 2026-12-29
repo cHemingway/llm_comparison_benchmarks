@@ -11,7 +11,7 @@ from .checklist import LEFT
 from .design import Design
 from .impedance import pair_impedance
 from .layout import nearest
-from .lines import parts_of, tracks_of
+from .lines import mark_stretches, parts_of, tracks_of
 
 
 def pin_names(pin: str) -> list[str]:
@@ -63,6 +63,7 @@ def data(d, lim):
     ends, state = contacts(d), []
     for name, other in (("D+", "D-"), ("D-", "D+")):
         nets = line_to_usb(d, d.net(name), lim["max_ohm"]) if d.net(name) else set()
+        d.about(*sorted(nets))
         if nets & connector_nets(d, *ends[other]):
             return "no", f"{name} goes to the connector's {other}"
         joined = [c for c in ends[name] if nets & connector_nets(d, c)]
@@ -109,7 +110,7 @@ def pair_along(d: Design, neck: float = 0.0, reach: float = 1.0) -> dict | None:
     plus, minus = ([m for n in connector_nets(d, *c) - {""} for m in line_to_usb(d, n, 33)] for c in contacts(d).values())
     pads = [(p["x"], p["y"]) for n in (*plus, *minus) for p in d.on[n]]
     total = beside = bare = 0.0
-    ohms = []
+    ohms, samples = [], []
     for layer, x1, y1, x2, y2, width in tracks_of(d, plus):
         length = math.dist((x1, y1), (x2, y2))
         if length < 0.05:
@@ -123,6 +124,8 @@ def pair_along(d: Design, neck: float = 0.0, reach: float = 1.0) -> dict | None:
             if any(math.dist((x, y), p) < neck for p in pads):
                 continue
             total += length / count
+            ends = [(x + ux * s * length / count / 2, y + uy * s * length / count / 2) for s in (-1, 1)]
+            samples.append(("not beside D-", None, layer, *ends))
 
             def hits(sign, copper, far):
                 """Where copper starts and ends along a ray to one side."""
@@ -138,15 +141,17 @@ def pair_along(d: Design, neck: float = 0.0, reach: float = 1.0) -> dict | None:
             beside += length / count
             depth = next((heights[n] for n in d.below(layer) if n in heights and d.solid(d.ground, n).contains(Point(x, y))), None)
             if depth is None:
+                samples[-1] = ("no ground below", None, layer, *ends)
                 bare += length / count
                 continue
             own = next((a - width / 2 for a, _ in hits(-sign, ground, width / 2 + 2)), 2.0)
             mate = next((a - end for a, _ in hits(sign, ground, end + 2) if a > end), 2.0)
             shape = (round(width, 2), round(max(start - width / 2, 0.05), 2), round(max((own + mate) / 2, 0.05), 1 if own + mate > 1 else 2), round(depth[0], 3), round(depth[1], 2))
             ohms.append((pair_impedance(*shape), length / count))
+            samples[-1] = (None, ohms[-1][0], layer, *ends)
     if not ohms:
         return None
-    return {"mm": total, "beside": beside, "bare": bare, "ohms": ohms, "middle": sorted(z for z, _ in ohms)[len(ohms) // 2]}
+    return {"mm": total, "beside": beside, "bare": bare, "ohms": ohms, "samples": samples, "middle": sorted(z for z, _ in ohms)[len(ohms) // 2]}
 
 
 def routing(d, lim):
@@ -157,12 +162,15 @@ def routing(d, lim):
     lengths = []
     for ends in contacts(d).values():
         nets = {m for n in connector_nets(d, *ends) - {""} for m in line_to_usb(d, n, 33)}
+        d.about(*sorted(nets))
         lengths.append(sum(math.dist((x1, y1), (x2, y2)) for layer, x1, y1, x2, y2, _ in d.board.tracks
                            if any(d.copper(n, layer).intersects(Point((x1 + x2) / 2, (y1 + y2) / 2)) for n in nets)))
     pair = pair_along(d, lim["neck_mm"]) or pair_along(d)  # a very short route may be all ends
     straight = nearest([p for p in d.pads if p["ref"] == d.usb], [p for p in d.pads if p["ref"] == host])
     found = f"{lengths[0]:.0f} mm of D+ and {lengths[1]:.0f} mm of D- track in all, branches included"
     if pair:
+        mark_stretches(d, [(fault or (None if lim["min_ohm"] <= z <= lim["max_ohm"] else f"outside {lim['min_ohm']} to {lim['max_ohm']} ohm"), z, *place)
+                           for fault, z, *place in pair["samples"]])
         inside = sum(w for z, w in pair["ohms"] if lim["min_ohm"] <= z <= lim["max_ohm"]) / pair["beside"]
         found += (f"; away from its pads, D+ is {pair['mm']:.0f} mm long and beside D- for {pair['beside'] / pair['mm']:.0%} of that, at {pair['middle']:.0f} ohm (middle value, by field solution with solder mask and side ground)"
                   f", {inside:.0%} of it within {lim['min_ohm']} to {lim['max_ohm']} ohm, with {pair['bare']:.1f} mm of that over no ground")

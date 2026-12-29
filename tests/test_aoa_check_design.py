@@ -57,6 +57,33 @@ def test_sound_variants_are_not_marked_down(name, good):
     assert answers(review_board.variant(name).design()) == good | review_board.VARIANTS[name][1]
 
 
+# A missing part has no place, and a check of whole lengths only has nets.
+NO_PLACE = {"a stub on one crystal track", "no 32 MHz crystal", "series capacitor in place of the matching inductor", "no place for the last matching part"}
+PLACED = {"capacitor_placement", "hfxo_layout", "rf_match_layout", "rf_clear_below", "rf_line", "ground_plane", "feed_lines"}
+
+
+def marks(design) -> dict[str, dict]:
+    return {name: m for result in check_design.answer(design, LISTS).values() for name, m in result["marks"].items()}
+
+
+def test_marks_on_the_good_board_are_only_its_nets():
+    design = review_board.good().design()
+    found = marks(design)
+    assert {name: m["at"] for name, m in found.items() if name in PLACED and m["at"]} == {}
+    assert found["rf_line"]["nets"] and design.ground not in {n for m in found.values() for n in m["nets"]}
+
+
+@pytest.mark.parametrize("name", [n for n, (_, expected) in review_board.FAULTS.items() if n not in NO_PLACE and any(expected.get(i) in ("no", "partial") for i in PLACED)])
+def test_a_layout_fault_is_marked_where_it_is(name):
+    design = review_board.faulty(name).design()
+    found, (x0, y0, x1, y1) = marks(design), design.board.outline.bounds
+    wrong = [i for i in PLACED if review_board.FAULTS[name][1].get(i) in ("no", "partial")]
+    assert any(found.get(i, {"at": []})["at"] for i in wrong)
+    for place in (p for m in found.values() for p in m["at"]):
+        assert 0 <= place["layer"] < len(design.layers())
+        assert all(x0 <= x <= x1 and y0 <= y <= y1 for x, y in place["points"])
+
+
 def test_every_scripted_check_has_a_fault_that_fails_it():
     caught = {k for _, expected in review_board.FAULTS.values() for k, v in expected.items() if v in ("no", "partial")}
     assert set(check_design.CHECKS) - caught == {"vregh_load", "usb_routing", "unused_antennas"}

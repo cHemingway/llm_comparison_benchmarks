@@ -175,7 +175,8 @@ def extras(trial: Path) -> dict:
     cap those reviews, and board-facts.json.
 
     source.json marks a run that was imported rather than made by Harbor here. It says where the run came from."""
-    found = {f"{path.stem.removeprefix('review-')}_review": load(path).get("score") for path in sorted(trial.glob("review-*.json"))}
+    reviews = {path.stem.removeprefix("review-"): load(path) for path in sorted(trial.glob("review-*.json"))}
+    found = {f"{kind}_review": review["score"] for kind, review in reviews.items() if "score" in review}  # one reviewer's answers have none
     if electrical := load(trial / "electrical.json"):
         found = cap_reviews(found, electrical)
     if board := load(trial / "board-facts.json"):
@@ -244,7 +245,7 @@ def row(trial: Path, result: dict, max_lines: int = MAX_LINES) -> dict:
 
 def write_csv(path: Path, columns: list[str], rows: list[dict]) -> None:
     with path.open("w", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=columns)
+        writer = csv.DictWriter(f, fieldnames=columns, extrasaction="ignore")  # rows always have the board columns
         writer.writeheader()
         writer.writerows(rows)
 

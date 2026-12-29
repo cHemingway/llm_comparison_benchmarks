@@ -49,10 +49,33 @@ def route(d: Design, net: str, start: dict, ends: list[dict]) -> list[tuple]:
     return []
 
 
+def stretches(samples: list[tuple]) -> list[tuple]:
+    """Joins samples along tracks, (fault or None, value, layer, start, end), into (fault, values, layer, points) where neighbours share a fault."""
+    found = []
+    for fault, value, layer, start, end in samples:
+        last = found[-1] if found else None
+        if last and fault and last[0] == fault and last[2] == layer and math.dist(last[3][-1], start) < 0.05:
+            last[1].append(value)
+            last[3].append(end)
+        else:
+            found.append((fault, [value], layer, [start, end]))
+    return [f for f in found if f[0]]
+
+
+def mark_stretches(d: Design, samples: list[tuple], most: int = 20) -> None:
+    """Mark the longest stretches with a fault. A value is an impedance, or None."""
+    def length(points):
+        return sum(math.dist(a, b) for a, b in zip(points, points[1:]))
+    for fault, values, layer, points in sorted(stretches(samples), key=lambda f: -length(f[3]))[:most]:
+        ohms = sorted(v for v in values if v is not None)
+        size = f"{ohms[0]:.0f}" + (f" to {ohms[-1]:.0f}" if round(ohms[-1]) > round(ohms[0]) else "") + " ohm, " if ohms else ""
+        d.mark(f"{size}{fault}, for {length(points):.1f} mm", layer, *points)
+
+
 def follow(d: Design, lines: list[tuple], lim: dict, necks: list[dict]) -> dict:
     """Impedance along these tracks, sampled each 0.5 mm and leaving out what is close to the necks' pads."""
     lengths = collections.Counter()
-    ohms, bare, vias = [], 0, []
+    ohms, bare, vias, samples = [], 0, [], []
     holes = d.ground_holes()
     drawn = {n: unary_union([LineString([t[1:3], t[3:5]]).buffer(t[5] / 2) for t in lines if t[0] == n]) for n in ("top", "bottom")}
     for layer, x1, y1, x2, y2, width in lines:
@@ -85,15 +108,18 @@ def follow(d: Design, lines: list[tuple], lim: dict, necks: list[dict]) -> dict:
             depth = next((heights[n] for n in d.below(layer) if n in heights and d.solid(d.ground, n).contains(Point(x, y))), None)
             weight = length / count
             lengths["all"] += weight
+            ends = [(x + ux * s * weight / 2, y + uy * s * weight / 2) for s in (-1, 1)]
             if depth is None:
                 bare += weight
+                samples.append((None, False, layer, *ends))
                 continue
             ohms.append((sum(impedance(width, gap, *depth) for gap in gaps) / len(gaps), weight))
             side = max(gaps) < 3.0
             near = [min((math.dist(h, (x, y)) for h in holes if ((h[0] - x) * -uy + (h[1] - y) * ux) * sign > 0), default=99) for sign in (1, -1)]
             vias.append((side and max(near) <= lim.get("via_mm", 5) / math.sqrt(2), weight))
+            samples.append((ohms[-1][0], vias[-1][0], layer, *ends))
     total = lengths["all"]
-    return {"mm": total, "bare": bare, "ohms": ohms, "guarded": sum(w for ok, w in vias if ok) / total if total else 0,
+    return {"mm": total, "bare": bare, "ohms": ohms, "samples": samples, "guarded": sum(w for ok, w in vias if ok) / total if total else 0,
             "share": lambda low, high: sum(w for z, w in ohms if low <= z <= high) / total if total else 0}
 
 
@@ -109,6 +135,14 @@ def judge_line(d: Design, lines: list[tuple], lim: dict, guarded: bool, necks: l
         covered = found["mm"] - found["bare"]
         found["share"], full = (lambda low, high, share=found["share"]: share(low, high) * full), found["mm"] / covered
         found["guarded"] *= full
+
+    def fault(z, beside):
+        if z is None:
+            return "no ground below"
+        if not lim["yes_min_ohm"] <= z <= lim["yes_max_ohm"]:
+            return f"outside {lim['yes_min_ohm']} to {lim['yes_max_ohm']} ohm"
+        return "without ground and vias close by on both sides" if guarded and not beside else None
+    mark_stretches(d, [(fault(z, beside), z, *place) for z, beside, *place in found["samples"]])
     share = lim["share_percent"] / 100
     good, fair = found["share"](lim["yes_min_ohm"], lim["yes_max_ohm"]), found["share"](lim["partial_min_ohm"], lim["partial_max_ohm"])
     middle = sorted(z for z, _ in found["ohms"])[len(found["ohms"]) // 2]
