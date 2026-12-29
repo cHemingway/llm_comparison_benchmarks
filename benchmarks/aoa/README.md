@@ -171,7 +171,7 @@ Check the images and scorer without a model. The expected reward is 0:
 harbor run -c benchmarks/aoa/bench.yaml -a nop
 ```
 
-All three models (paid, takes hours):
+All four models (paid, takes hours):
 
 ```powershell
 harbor run -c benchmarks/aoa/bench.yaml
