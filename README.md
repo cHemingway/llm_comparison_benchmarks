@@ -273,6 +273,9 @@ Only `instruction.md` is substituted.
 ## Safety notes
 
 - Sandboxes have internet access and hold the credential of the agent running in them. Only run tasks you trust.
+- That model login is the only credential a sandbox should get. Never give one a GitHub token, SSH key, git credentials or a folder of this computer.
+  The ChatGPT and Claude logins can also bring the account's connectors, GitHub included, so every `bench.yaml` turns those off.
+  Copy those lines into a new one. `tests/test_bench_access.py` checks them all.
 - Look through `jobs/` for secrets before sharing it or using `harbor upload`.
 
 ## Verified
