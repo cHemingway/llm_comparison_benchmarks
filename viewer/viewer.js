@@ -8,7 +8,7 @@
 // markdown is cleaned by DOMPurify.
 "use strict";
 
-const PUBLISHED = { repo: "cHemingway/circuitgen_benchmarks", job: "results/jobs/circuitgen-merged" };
+const PUBLISHED = { repo: "cHemingway/llm_comparison_benchmarks", ref: "dev", job: "benchmarks/circuitgen/results/jobs/circuitgen-merged" };
 const POINTS = { yes: 1, partial: 0.5, no: 0 };  // as in pcb_checks/scoring.py
 const ORDER = ["no", "partial", "yes", "n/a", "unclear"];
 const DOCUMENTS = { "schematic.pdf": "Schematic", "pcb.pdf": "PCB", "readme.md": "README", "bom.csv": "BOM", "netlist.csv": "Netlist" };

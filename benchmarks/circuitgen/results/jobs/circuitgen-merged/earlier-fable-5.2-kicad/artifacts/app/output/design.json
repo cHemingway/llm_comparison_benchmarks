@@ -1,0 +1,16 @@
+{
+  "mcu": "U1",
+  "dsub": "J1",
+  "usb": "J2",
+  "dsub_side": "bottom",
+  "usb_side": "top",
+  "isolators": [
+    "U5",
+    "U6",
+    "U7",
+    "PS1"
+  ],
+  "tools": [
+    "KiCad 10.0.8"
+  ]
+}

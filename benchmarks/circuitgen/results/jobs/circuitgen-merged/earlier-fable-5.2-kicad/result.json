@@ -1,0 +1,24 @@
+{
+  "task_name": "circuitgen/solartron-KiCad",
+  "trial_name": "earlier-fable-5.2-kicad",
+  "config": {
+    "agent": {
+      "name": "claude-code",
+      "model_name": "anthropic/claude-fable-5-2",
+      "kwargs": {
+        "reasoning_effort": null
+      }
+    }
+  },
+  "agent_result": {
+    "n_input_tokens": 43550000,
+    "n_cache_tokens": 42080000,
+    "n_output_tokens": 352000,
+    "cost_usd": 46.05
+  },
+  "verifier_result": {
+    "rewards": {
+      "reward": 1.0
+    }
+  }
+}

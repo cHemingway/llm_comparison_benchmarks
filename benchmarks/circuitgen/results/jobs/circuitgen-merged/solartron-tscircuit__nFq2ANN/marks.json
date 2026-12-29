@@ -1,0 +1,218 @@
+{
+ "guide": {
+  "decoupling_placement": {
+   "nets": [],
+   "at": [
+    {
+     "text": "supply pin 1: 5.0 mm to its nearest capacitor",
+     "layer": 0,
+     "points": [
+      [
+       2.8,
+       -18.425
+      ]
+     ]
+    },
+    {
+     "text": "supply pin 6: 8.8 mm to its nearest capacitor",
+     "layer": 0,
+     "points": [
+      [
+       0.8,
+       -18.425
+      ]
+     ]
+    },
+    {
+     "text": "supply pin 11: 7.2 mm to its nearest capacitor",
+     "layer": 0,
+     "points": [
+      [
+       -1.2,
+       -18.425
+      ]
+     ]
+    },
+    {
+     "text": "supply pin 20: 7.5 mm to its nearest capacitor",
+     "layer": 0,
+     "points": [
+      [
+       -3.575,
+       -20.8
+      ]
+     ]
+    },
+    {
+     "text": "supply pin 23: 6.1 mm to its nearest capacitor",
+     "layer": 0,
+     "points": [
+      [
+       -3.575,
+       -22.0
+      ]
+     ]
+    },
+    {
+     "text": "supply pin 30: 6.1 mm to its nearest capacitor",
+     "layer": 0,
+     "points": [
+      [
+       -3.575,
+       -24.8
+      ]
+     ]
+    },
+    {
+     "text": "supply pin 38: 6.8 mm to its nearest capacitor",
+     "layer": 0,
+     "points": [
+      [
+       0.0,
+       -25.575
+      ]
+     ]
+    },
+    {
+     "text": "supply pin 39: 5.6 mm to its nearest capacitor",
+     "layer": 0,
+     "points": [
+      [
+       0.4,
+       -25.575
+      ]
+     ]
+    },
+    {
+     "text": "supply pin 44: 5.2 mm to its nearest capacitor",
+     "layer": 0,
+     "points": [
+      [
+       2.4,
+       -25.575
+      ]
+     ]
+    },
+    {
+     "text": "supply pin 45: 5.0 mm to its nearest capacitor",
+     "layer": 0,
+     "points": [
+      [
+       2.8,
+       -25.575
+      ]
+     ]
+    },
+    {
+     "text": "supply pin 53 and 54: 7.5 mm to its nearest capacitor",
+     "layer": 0,
+     "points": [
+      [
+       3.575,
+       -22.0
+      ]
+     ]
+    }
+   ]
+  },
+  "crystal_layout": {
+   "nets": [
+    "XTAL_IN",
+    "XTAL_OUT",
+    "XTAL_XOUT"
+   ],
+   "at": [
+    {
+     "text": "12.80 mm from XIN, over 5 mm",
+     "layer": 0,
+     "points": [
+      [
+       -3.575,
+       -21.2
+      ],
+      [
+       -16.1,
+       -23.85
+      ]
+     ]
+    },
+    {
+     "text": "10.34 mm from XOUT, over 5 mm",
+     "layer": 0,
+     "points": [
+      [
+       -3.575,
+       -21.6
+      ],
+      [
+       -13.9,
+       -22.15
+      ]
+     ]
+    },
+    {
+     "text": "a via on the crystal's track",
+     "layer": 0,
+     "points": [
+      [
+       -17.316,
+       -22.167
+      ]
+     ]
+    },
+    {
+     "text": "a via on the crystal's track",
+     "layer": 0,
+     "points": [
+      [
+       -10.115,
+       -19.201
+      ]
+     ]
+    },
+    {
+     "text": "a via on the crystal's track",
+     "layer": 0,
+     "points": [
+      [
+       -4.957,
+       -19.903
+      ]
+     ]
+    },
+    {
+     "text": "a via on the crystal's track",
+     "layer": 0,
+     "points": [
+      [
+       -17.132,
+       -22.949
+      ]
+     ]
+    }
+   ]
+  },
+  "usb_resistors": {
+   "nets": [
+    "USB_DP_CONN",
+    "USB_DP_ESD",
+    "USB_DP_MCU",
+    "USB_DM_CONN",
+    "USB_DM_ESD",
+    "USB_DM_MCU"
+   ],
+   "at": []
+  },
+  "usb_routing": {
+   "nets": [
+    "USB_DP_CONN",
+    "USB_DP_ESD",
+    "USB_DP_MCU",
+    "USB_DM_CONN",
+    "USB_DM_ESD",
+    "USB_DM_MCU"
+   ],
+   "at": []
+  }
+ }
+}

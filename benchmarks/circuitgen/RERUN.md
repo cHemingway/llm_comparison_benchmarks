@@ -11,7 +11,7 @@ three times each with their own choice of tools, and once each with tscircuit. T
 
 ## Expected cost and time
 
-From the saved run of each combination in [circuitgen_benchmarks](https://github.com/cHemingway/circuitgen_benchmarks). Opus and Gemini
+From the saved run of each combination in [results/](results/README.md). Opus and Gemini
 had the earlier brief, and each figure rests on a single run. Naming the router may change Astra's tscircuit time and cost most.
 
 | Model | Own choice, each | tscircuit | All four runs | Billed to |
@@ -100,21 +100,21 @@ Don't edit `benchmarks/circuitgen/solartron/` or remake the tasks from a changed
 1. Search the trajectories for `llm_circuitgen_tests` and `circuitgen_benchmarks`, in case an agent found an earlier design. For
    the tscircuit trials, also check that the final routing came from tscircuit's autorouter: look for `routingDisabled`,
    `algorithmFn` and router scripts in `app/design`. Nothing enforces that part of the brief.
-2. Bring in the two earlier boards with their saved reviews, so they aren't paid for again. This expects an up-to-date
-   `circuitgen_benchmarks` beside this repo:
+2. Bring in the two earlier boards with their saved reviews, so they aren't paid for again. Their PDFs and zips are
+   in Git LFS, so run `git lfs pull` first:
 
 ```powershell
-Copy-Item ../circuitgen_benchmarks/results/jobs/circuitgen-merged/earlier-* jobs/circuitgen-rerun -Recurse
+Copy-Item benchmarks/circuitgen/results/jobs/circuitgen-merged/earlier-* jobs/circuitgen-rerun -Recurse
 uv run benchmarks/circuitgen/scoring/electrical_checks.py jobs/circuitgen-rerun
 ```
 
 3. Write `jobs/circuitgen-rerun/notes.md` with the caveats, starting from the earlier one. "Astra had a clearer brief" no longer
    applies. tscircuit still has one run per model. Say which trials were run again and why. Then run `summarise.py` again.
-4. Delete `results/` in `circuitgen_benchmarks` except for `board-renders.png`, export to a new folder, and copy it in:
+4. Move `board-renders.png` out of `benchmarks/circuitgen/results/`, delete that folder, export to it, and put the picture back:
 
 ```powershell
-uv run export_benchmark.py --results-only --job jobs/circuitgen-rerun --out ../circuitgen-new-results
+uv run export_benchmark.py --results-only --job jobs/circuitgen-rerun --out benchmarks/circuitgen/results
 ```
 
 The report then has a "Mean and spread" table: the mean of each combination with its lowest and highest run, and how many runs could be
-scored. The summary table in that repo's own README is written by hand and needs the new figures.
+scored. The results table in this repo's main README is written by hand and needs the new figures.

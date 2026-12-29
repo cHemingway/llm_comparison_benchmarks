@@ -1,0 +1,87 @@
+{
+  "model": "claude-sonnet-5-6",
+  "title": "Multimeter interface review",
+  "source": "Solartron 7075 service manual, section 9 (Parallel BCD Interface Unit 70754)",
+  "cost_usd": 0.5180625000000001,
+  "score": 0.962,
+  "runs": [
+    {
+      "score": 0.962,
+      "unclear": 0,
+      "items": [
+        {
+          "id": "outputs_read",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "J1 pins 1\u201336 each go to their own parallel input on the 74HCT165s U5\u2013U9 (8+8+8+7+5), and nothing drives them. PRINT_P also feeds R4 (22k) for the interrupt path."
+        },
+        {
+          "id": "commands_driven",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "Pins 38 and 41\u201345 go to separate drains of U10 (pins 3, 6, 11\u201314), and pins 46\u201350 to separate drains of U11 (pins 3\u20136, 11). All are MCU-controlled through the serial chain."
+        },
+        {
+          "id": "sample_trigger",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "Pin 39 is on open-drain U10.4, pulling to ISO_GND (pin 37). Pin 40 is driven at about 5 V by 74AHCT14 U12.2, and R1 (10k) holds FIRE_N high so pin 40 idles low and pin 39 stays released."
+        },
+        {
+          "id": "command_levels",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "TPIC6C595 open drains with no series resistors drop only tens of mV at 5 mA. The high level comes from the meter-side pull-ups, which page 1 implies because unconnected inputs read as 1 (10 s, DC)."
+        },
+        {
+          "id": "output_levels",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "The 74HCT165 inputs have TTL thresholds and negligible load, and a 6 V high is current-limited by the 6k source. PRINT_P through R4/R12 (22k/220k) still gives about 2.1\u20132.2 V at U12 for a 2.4 V high."
+        },
+        {
+          "id": "meter_ground",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "J1 pin 37 is ISO_GND, a separate net from USB GND. Only the optocouplers U13\u2013U19 and converter PS1 connect the two domains."
+        },
+        {
+          "id": "isolated_supply",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "PS1 (TMR 1-0511, isolated 5 V, 200 mA) is fed through U4 with C21 (1u) at its input and C20 (4u7) plus 100n capacitors at its output. The meter-side load is only a few tens of mA at most."
+        },
+        {
+          "id": "serial_chain",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "The read chain runs U9\u2192U8\u2192U7\u2192U6\u2192U5\u2192U13\u2192GPIO0, with LOAD_N and SCLK connected and CE_N grounded. The write chain runs U16\u2192U10\u2192U11, with LATCH, SCLK and OE_N connected and CLR_N high; isolator directions and inversions are consistent, with the clock re-inverted by U12."
+        },
+        {
+          "id": "isolator_circuit",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "LED current is about 4.5 mA from the GPIOs through 390 ohm and about 4 mA from U5/U12 through 820 ohm, above the TLP2361 threshold and within driver ratings. The outputs are push-pull, each powered side has 100n (C13\u2013C19), and the parts run at MBd speeds."
+        },
+        {
+          "id": "safe_start",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "R9 (10k) keeps the U18 LED off and R2 (10k) pulls OE_N high, so all command drains stay off. R1 keeps pin 40 low, and R8 keeps the meter-side supply off until firmware enables it."
+        },
+        {
+          "id": "unused_inputs",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "U8.14, U9 pins 4, 5, 6 and 10, and U12 pins 5, 9 and 11 are tied to ISO_GND. All U10 and U11 logic inputs are connected."
+        },
+        {
+          "id": "connector_mates",
+          "weight": 2,
+          "answer": "partial",
+          "evidence": "J1 is stated to be a male DD50 plug (DD50P, schematic \"50-way male plug\") with a vertical footprint. No jackscrews or mating hardware are specified in the parts list or schematic."
+        }
+      ]
+    }
+  ]
+}

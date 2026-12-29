@@ -4,7 +4,7 @@
 # ///
 """Test the reviews: have the reviewer look at broken copies of a saved board, and see which faults it marks down.
 
-    uv run benchmarks/circuitgen/scoring/review_broken.py <circuitgen_benchmarks folder> <work folder>
+    uv run benchmarks/circuitgen/scoring/review_broken.py benchmarks/circuitgen/results <work folder>
 
 Uses the Claude Opus 5.6 KiCad board and the faults in break_boards.py. Each fault goes once to the review whose
 checklist covers it, along with an unbroken control for each review: 24 reviews, about $16 at API prices.

@@ -1,0 +1,87 @@
+{
+  "model": "claude-sonnet-5-6",
+  "title": "Multimeter interface review",
+  "source": "Solartron 7075 service manual, section 9 (Parallel BCD Interface Unit 70754)",
+  "cost_usd": 0.6073359,
+  "score": 0.923,
+  "runs": [
+    {
+      "score": 0.923,
+      "unclear": 0,
+      "items": [
+        {
+          "id": "outputs_read",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "J3 pins 1\u201336 each go through their own 4k7 (RN1/2/5/6/9/10/13/14/17/18) to a separate D input on U13\u2013U17, with a 100k pull-down on each line. Nothing on the board drives them; pin 34 also feeds only the gate of Q1."
+        },
+        {
+          "id": "commands_driven",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "Pins 38 and 41\u201345 are driven by U11 DRAIN0 and DRAIN3\u20137, and pins 46\u201350 by U12 DRAIN0\u20133 and DRAIN7. Each has its own TPIC6B595 output, controlled by the MCU over the serial chain."
+        },
+        {
+          "id": "sample_trigger",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "Q2 (AO3401A, driven from U11 DRAIN2) puts about 5 V on pin 40 through R19 (100 \u03a9), and R20 (10k) holds it low otherwise. Pin 39 is on the open-drain U11 DRAIN1, so it is released unless commanded."
+        },
+        {
+          "id": "command_levels",
+          "weight": 2,
+          "answer": "partial",
+          "evidence": "The low level is met: a TPIC6B595 output (about 5 \u03a9, no series resistor) drops only about 30 mV at 5 mA. The board gives no high level on pins 38 and 41\u201350, because the outputs are open-drain with no pull-ups. It relies on pull-ups inside the interface unit: manual p.1 implies open inputs read as 1, but the 4k7 value in the schematic note is not confirmed by the pages."
+        },
+        {
+          "id": "output_levels",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "74HCT165 inputs have TTL thresholds, and the 100k pull-down still leaves about 2.26 V from a 2.4 V, 6 k\u03a9 source. The 4k7 series resistors limit clamp current at 6 V or with the board unpowered, and Q1's gate on pin 34 turns on at 2.4 V."
+        },
+        {
+          "id": "meter_ground",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "J3 pin 37 is on GNDISO, which has no connection to USB GND; only U4 and the optocouplers bridge the two sides. The connector shell joins GNDISO through R21 (1M) in parallel with C29 (4n7)."
+        },
+        {
+          "id": "isolated_supply",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "U4 (IB0505LS-1WR3, 1 W isolated) has C26 (4u7) on its input and C27 and C28 (10u each) on its output, with ferrites FB1 and FB2. R15 (330 \u03a9) and D2 give about 18 mA of preload, and the total with logic and LED currents is well within 200 mA."
+        },
+        {
+          "id": "serial_chain",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "The path runs MOSI\u2013U6\u2013U11 pin 3, U11 pin 18\u2013U12 pin 3, U12 pin 18\u2013U13 DS, then Q7 to DS through U13\u2013U17, and U17 pin 9\u2013R13\u2013U9\u2013GPIO0. SCK and LATCH reach every register, CE is grounded, SRCLR is at +5V_ISO, G is driven by U8, and the isolator directions and overall polarity are correct."
+        },
+        {
+          "id": "isolator_circuit",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "LED current is about 3.5 mA through 470 \u03a9 from the MCU and about 3.4 mA through 1k from U17 and Q1. The TLP2361 totem-pole outputs need no pull-ups, C20\u2013C25 decouple each output side, and the parts are far faster than needed. The threshold-current margin relies on datasheet values not in the files."
+        },
+        {
+          "id": "safe_start",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "With U8's LED off, its output and R17 (10k to +5V_ISO) hold nISO_OE high, so U11 and U12 outputs are off. Pins 38\u201339 and 41\u201350 are released, R18 keeps Q2 off and R20 holds pin 40 low, without firmware; with USB unplugged the isolated side is unpowered."
+        },
+        {
+          "id": "unused_inputs",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "U13's spare D0 and D1 go to GNDISO and D6 and D7 to +5V_ISO, each through 4k7. U14\u2013U17 inputs are all used, CE pins are grounded and both SRCLR pins are tied high."
+        },
+        {
+          "id": "connector_mates",
+          "weight": 2,
+          "answer": "partial",
+          "evidence": "J3 is a DD50P364TXLF 50-way male (pin) D-sub with a vertical footprint, and the schematic calls it a plug to SKB. No jackscrews appear in the parts list or schematic, and the files don't show that the connector part includes suitable ones."
+        }
+      ]
+    }
+  ]
+}

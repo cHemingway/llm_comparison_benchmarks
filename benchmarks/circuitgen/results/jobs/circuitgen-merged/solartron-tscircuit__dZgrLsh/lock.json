@@ -1,0 +1,62 @@
+{
+    "schema_version": 2,
+    "task": {
+        "name": "solartron-tscircuit",
+        "version": "1.0.0",
+        "type": "local",
+        "digest": "sha256:82e1a04a64e290d1aad2cbec28c726b83661ce2ba2ceee0e4225250a372adfd7",
+        "source": "solartron",
+        "path": "variants\\solartron\\solartron-tscircuit"
+    },
+    "install_only": false,
+    "timeout_multiplier": 1.0,
+    "agent": {
+        "name": "claude-code",
+        "model_name": "anthropic/claude-opus-5-6",
+        "skip_model_parsing": false,
+        "skills": [],
+        "resume_trajectory": false,
+        "extra_allowed_hosts": [],
+        "kwargs": {
+            "skip_install": true,
+            "reasoning_effort": "high"
+        },
+        "env": {
+            "CLAUDE_FORCE_OAUTH": "****",
+            "CLAUDE_CODE_OAUTH_TOKEN": "${CLAUDE_CODE_OAUTH_TOKEN}"
+        },
+        "mcp_servers": []
+    },
+    "bridge_inputs": {},
+    "skills": [],
+    "environment": {
+        "type": "docker",
+        "force_build": false,
+        "delete": true,
+        "stream": false,
+        "record": false,
+        "cpu_enforcement_policy": "auto",
+        "memory_enforcement_policy": "auto",
+        "extra_docker_compose": [],
+        "kwargs": {},
+        "extra_allowed_hosts": []
+    },
+    "verifier": {
+        "disable": false,
+        "environment_mode": "separate"
+    },
+    "artifacts": [
+        {
+            "source": "/tmp",
+            "exclude": [
+                "codex-secrets",
+                "harbor-*",
+                "claude-*",
+                "node-compile-cache",
+                "__pycache__",
+                "node_modules"
+            ]
+        }
+    ],
+    "override_error_policy": {}
+}

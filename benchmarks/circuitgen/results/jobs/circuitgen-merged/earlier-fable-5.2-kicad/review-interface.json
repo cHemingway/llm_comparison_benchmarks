@@ -1,0 +1,87 @@
+{
+  "model": "claude-sonnet-5-6",
+  "title": "Multimeter interface review",
+  "source": "Solartron 7075 service manual, section 9 (Parallel BCD Interface Unit 70754)",
+  "cost_usd": 0.61695,
+  "score": 1.0,
+  "runs": [
+    {
+      "score": 1.0,
+      "unclear": 0,
+      "items": [
+        {
+          "id": "outputs_read",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "J1 pins 1\u201336 each go through their own 100k series element (RN2/4/6/8/10/12/14/16/20) to a separate parallel input of U10\u2013U14 (74HCT165). Each has only a 100k pull-down besides, so nothing on the board drives it."
+        },
+        {
+          "id": "commands_driven",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "Pins 38, 41\u201345 go to U15 drains (pins 3, 6, 11\u201314) and pins 46\u201350 to U16 drains (pins 3\u20136, 11). Each of the 11 commands has its own TPIC6C595 output, loaded from the MCU."
+        },
+        {
+          "id": "sample_trigger",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "Pin 39 is on U15 DRAIN1 (open drain to GND_ISO). Pin 40 is pulsed to about 4.9 V by Q1 through R26 (100R), with Q1's gate driven by U15 DRAIN2. By default pin 39 is released, R25 (10k) holds Q1 off and R27 (4.7k) holds pin 40 low."
+        },
+        {
+          "id": "command_levels",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "TPIC6C595 open drains, with no series resistors, drop well under 0.1 V at 5 mA. The high level comes from the meter's own pull-up, consistent with the page 9.1 note that unconnected commands read as 1. The board adds only a 100k pull-down on pin 38; the pin 40 pulse is about 4.9 V."
+        },
+        {
+          "id": "output_levels",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "74HCT165 inputs (and U8 74AHCT125 for print level) have TTL thresholds. A 2.4 V, 6k source loaded by 100k still gives about 2.26 V, above 2.0 V. The 100k series resistors limit clamp current to microamps at 6 V, or about 60 \u00b5A with the board unpowered."
+        },
+        {
+          "id": "meter_ground",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "J1 pin 37 is GND_ISO, separate from USB GND. Only PS1 and the optocouplers U5\u2013U7 span the two domains, and the J1 shell goes to GND_ISO through R24."
+        },
+        {
+          "id": "isolated_supply",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "VBUS feeds FB1 and PS1 (B0509S-1WR3, 9 V, 1 W, about 110 mA), then U9 (L78M05), with C26, C27/C28 and C29/C30. The estimated typical load of optos, pull-ups, U7 LEDs and logic is within that rating, and command sink current is sourced by the meter."
+        },
+        {
+          "id": "serial_chain",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "MCU SCK, MOSI, LATCH and OEn pass through U4 and U5/U6 to the matching pins of U10\u2013U16. The 165s chain U14\u2192U13\u2192U12\u2192U11\u2192U10 with CE low, U15 pin 9 feeds U16 pin 2, and CLR is tied to 5 V. MISO and print level return through U8 and U7 to GPIO4 and GPIO7, with correct directions and polarity."
+        },
+        {
+          "id": "isolator_circuit",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "HCPL-2631 LED current is about 9 mA via R11\u2013R14 (180R) and about 8.5 mA via R21/R22 (390R), the latter marginally above U8's 8 mA recommended sink current. Outputs have pull-ups (R15\u2013R20), both sides are powered and decoupled (C22\u2013C25), and the 10 MBd parts are ample for the speed needed."
+        },
+        {
+          "id": "safe_start",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "RN1 (10k) holds the MCU lines high in reset so the opto LEDs stay off, and R18 (1k) then holds U15/U16 output enable off. With USB unplugged the isolated side is unpowered and the drains are off; R25 keeps Q1 off and R27 holds pin 40 low."
+        },
+        {
+          "id": "unused_inputs",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "U14 spare inputs (pins 10\u201313) are tied to GND_ISO or 5 V, and pin 14 reads back lockout. U8's unused buffer inputs and enables (pins 9, 10, 12, 13) are tied to GND_ISO."
+        },
+        {
+          "id": "connector_mates",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "J1 is a DD-50P (DD50P364TXLF) male-pin, vertical D-sub with flange mounting holes. The schematic specifies two 4-40 UNC screws into SKB's jackposts, although the screws are not listed as parts."
+        }
+      ]
+    }
+  ]
+}

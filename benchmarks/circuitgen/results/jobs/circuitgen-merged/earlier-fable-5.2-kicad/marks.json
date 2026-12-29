@@ -1,0 +1,114 @@
+{
+ "guide": {
+  "decoupling_placement": {
+   "nets": [],
+   "at": [
+    {
+     "text": "supply pin 6: 5.0 mm to its nearest capacitor",
+     "layer": 0,
+     "points": [
+      [
+       142.75,
+       -68.2
+      ]
+     ]
+    },
+    {
+     "text": "C11 has no ground via of its own within 3 mm",
+     "layer": 0,
+     "points": [
+      [
+       144.2,
+       -63.22
+      ]
+     ]
+    },
+    {
+     "text": "C7 has no ground via of its own within 3 mm",
+     "layer": 0,
+     "points": [
+      [
+       149.4,
+       -74.78
+      ]
+     ]
+    }
+   ]
+  },
+  "crystal_layout": {
+   "nets": [
+    "/MCU_USB/XIN",
+    "/MCU_USB/XOUT",
+    "/MCU_USB/XTAL_X"
+   ],
+   "at": [
+    {
+     "text": "7.08 mm from XIN, over 5 mm",
+     "layer": 0,
+     "points": [
+      [
+       145.4,
+       -72.45
+      ],
+      [
+       144.75,
+       -79.5
+      ]
+     ]
+    },
+    {
+     "text": "5.58 mm from XOUT, over 5 mm",
+     "layer": 0,
+     "points": [
+      [
+       145.8,
+       -72.45
+      ],
+      [
+       143.05,
+       -77.3
+      ]
+     ]
+    },
+    {
+     "text": "a via on the crystal's track",
+     "layer": 0,
+     "points": [
+      [
+       145.4,
+       -78.6
+      ]
+     ]
+    },
+    {
+     "text": "a via on the crystal's track",
+     "layer": 0,
+     "points": [
+      [
+       145.2,
+       -74.0
+      ]
+     ]
+    }
+   ]
+  },
+  "usb_resistors": {
+   "nets": [
+    "/MCU_USB/USB_DP",
+    "/MCU_USB/USB_D_P",
+    "/MCU_USB/USB_DM",
+    "/MCU_USB/USB_D_N"
+   ],
+   "at": []
+  },
+  "usb_routing": {
+   "nets": [
+    "/MCU_USB/USB_DP",
+    "/MCU_USB/USB_D_P",
+    "/MCU_USB/USB_DM",
+    "/MCU_USB/USB_D_N"
+   ],
+   "at": []
+  }
+ }
+}

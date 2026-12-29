@@ -1,0 +1,104 @@
+{
+ "guide": {
+  "decoupling_placement": {
+   "nets": [],
+   "at": [
+    {
+     "text": "C8 has no ground via of its own within 3 mm",
+     "layer": 0,
+     "points": [
+      [
+       106.81,
+       24.3
+      ]
+     ]
+    },
+    {
+     "text": "C9 has no ground via of its own within 3 mm",
+     "layer": 0,
+     "points": [
+      [
+       106.81,
+       25.8
+      ]
+     ]
+    },
+    {
+     "text": "C13 has no power via of its own within 3 mm",
+     "layer": 0,
+     "points": [
+      [
+       103.0,
+       28.075
+      ]
+     ]
+    },
+    {
+     "text": "C9 has no power via of its own within 3 mm",
+     "layer": 0,
+     "points": [
+      [
+       105.79,
+       25.8
+      ]
+     ]
+    }
+   ]
+  },
+  "crystal_layout": {
+   "nets": [
+    "XIN",
+    "XOUT",
+    "XTAL"
+   ],
+   "at": [
+    {
+     "text": "7.24 mm from XIN, over 5 mm",
+     "layer": 0,
+     "points": [
+      [
+       100.2,
+       19.562
+      ],
+      [
+       98.4,
+       12.55
+      ]
+     ]
+    },
+    {
+     "text": "5.31 mm from XOUT, over 5 mm",
+     "layer": 0,
+     "points": [
+      [
+       100.6,
+       19.562
+      ],
+      [
+       100.6,
+       14.25
+      ]
+     ]
+    }
+   ]
+  },
+  "usb_resistors": {
+   "nets": [
+    "DP",
+    "USB_DP",
+    "DM",
+    "USB_DM"
+   ],
+   "at": []
+  },
+  "usb_routing": {
+   "nets": [
+    "DP",
+    "USB_DP",
+    "DM",
+    "USB_DM"
+   ],
+   "at": []
+  }
+ }
+}

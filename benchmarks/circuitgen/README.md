@@ -25,8 +25,10 @@ unit (SKB). The first version didn't, and Astra designed for the multimeter's ow
 
 ## Results
 
-**[Read the report](https://github.com/cHemingway/circuitgen_benchmarks/blob/main/results/README.md)**, with graphs, checks, reviews and links to every
-board's schematic, layout and transcript. The results are in their own repo, [circuitgen_benchmarks](https://github.com/cHemingway/circuitgen_benchmarks).
+**[Read the report](results/README.md)**, with graphs, checks, reviews and links to every board's schematic, layout and transcript, or
+[open the boards in the viewer](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&ref=dev&job=benchmarks/circuitgen/results/jobs/circuitgen-merged).
+The agents' working files (`/app/design`) aren't scored, so they are only in the earlier home of these results,
+[circuitgen_benchmarks](https://github.com/cHemingway/circuitgen_benchmarks).
 
 ## Scoring
 
@@ -81,14 +83,14 @@ uv run benchmarks/circuitgen/scoring/electrical_checks.py jobs/<name>
 `break_boards.py` tests it: 43 faults, 8 harmless changes and 3 marginal designs on copies of two saved boards. Run it after changing either set of checks:
 
 ```powershell
-uv run benchmarks/circuitgen/scoring/break_boards.py <circuitgen_benchmarks folder> <work folder>
+uv run benchmarks/circuitgen/scoring/break_boards.py benchmarks/circuitgen/results <work folder>
 ```
 
 `review_broken.py` shows the reviewer 22 of those faults, all of which pass the ten checks, and two unbroken controls. It costs about
 $16 at API prices:
 
 ```powershell
-uv run benchmarks/circuitgen/scoring/review_broken.py <circuitgen_benchmarks folder> <work folder>
+uv run benchmarks/circuitgen/scoring/review_broken.py benchmarks/circuitgen/results <work folder>
 ```
 
 ## Earlier boards

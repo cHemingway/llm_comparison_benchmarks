@@ -1,0 +1,87 @@
+{
+  "model": "claude-sonnet-5-6",
+  "title": "Multimeter interface review",
+  "source": "Solartron 7075 service manual, section 9 (Parallel BCD Interface Unit 70754)",
+  "cost_usd": 0.44565540000000003,
+  "score": 0.958,
+  "runs": [
+    {
+      "score": 0.958,
+      "unclear": 1,
+      "items": [
+        {
+          "id": "outputs_read",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "J2 pins 1\u201336 each go to their own parallel input on 74LV165A registers: U6\u2013U9 take pins 1\u201332, and U10 E\u2013H take pins 33\u201336. No other driver is on those nets."
+        },
+        {
+          "id": "commands_driven",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "Pins 38 and 41\u201350 each have their own SN74LVC07A output (U13, U14), fed by a separate 74LV595A bit (U11, U12) that the MCU controls through the isolators."
+        },
+        {
+          "id": "sample_trigger",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "Pin 40 is driven by U12 QE (3.3 V logic) through R21 100 \u03a9, and pin 39 by open-drain U13 2Y, which is released when CMD_B1 is high or the 595 outputs are disabled (RN3 pull-up). Pin 40 is never held high by default."
+        },
+        {
+          "id": "command_levels",
+          "weight": 2,
+          "answer": "partial",
+          "evidence": "U13 and U14 (LVC07A) easily sink 5 mA below 0.5 V, but they are open-drain with no pull-ups on the J2 side, so the 2.4\u20135 V high relies on the meter's own pull-ups, which the manual doesn't promise. Pin 40 also has R21 100 \u03a9, which alone drops 0.5 V at 5 mA, although pin 40 is a pulse input with its own stated level."
+        },
+        {
+          "id": "output_levels",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "U6\u2013U10 are SN74LV165A on 3.3 V: VIH is 0.7 \u00d7 VCC, about 2.31 V, which is below 2.4 V, and the CMOS inputs barely load 6 k\u03a9. The inputs tolerate the 6 V maximum within the 7 V absolute rating, though it is slightly above the 5.5 V recommended limit."
+        },
+        {
+          "id": "meter_ground",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "J2 pin 37 and both shell pins are on GND_ISO. This is separate from USB GND, and only the isolators (OC1\u2013OC5) and the DC-DC converter U4 bridge the two."
+        },
+        {
+          "id": "isolated_supply",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "U4 B0505S-1WR3 (1 W isolated), with C3 4.7 \u00b5F in and C35/C36 20 \u00b5F out, feeds U5 HT7533-1 with C37 10 \u00b5F. The load is only tens of mA, and R15 470 \u03a9 adds about 11 mA of preload."
+        },
+        {
+          "id": "serial_chain",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "SCK, MOSI, LATCH and OE go from the MCU through OC1\u2013OC4 to U6\u2013U12, and MISO returns from U6 QH through OC5 to GPIO4. U10\u2192U9\u2192U8\u2192U7\u2192U6 and U11 QH'\u2192U12 SER are correctly chained, SRCLR is high, CLK INH is low, and each path is non-inverting overall."
+        },
+        {
+          "id": "isolator_circuit",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "TLP2361 LEDs run at about 4 mA through 390 \u03a9 (R10\u2013R14) from GPIOs or U6. The totem-pole outputs need no pull-ups, both sides are powered with 100 nF capacitors provided, and the 15 MBd speed is far more than needed."
+        },
+        {
+          "id": "safe_start",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "RN1 pull-ups keep the LEDs off and R20/OC4 hold ISO_OE_N high, so the 595 outputs are disabled; RN2\u2013RN4 then release all LVC07A outputs, giving no lockout and no contact sample. CMD_B12 (pin 40 via R21) has no pull-down and floats, but is not driven high."
+        },
+        {
+          "id": "unused_inputs",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "U10 A\u2013D, U10 SER and every CLK INH are tied to GND_ISO, and all six channels of both U13 and U14 are used. The other unconnected pins are outputs."
+        },
+        {
+          "id": "connector_mates",
+          "weight": 2,
+          "answer": "unclear",
+          "evidence": "J2 is DD50P364TXLF, whose 'P' indicates a 50-way pin (male) D-sub. The files don't show that it is mounted vertically, and no jackscrews appear in the parts list or schematic."
+        }
+      ]
+    }
+  ]
+}

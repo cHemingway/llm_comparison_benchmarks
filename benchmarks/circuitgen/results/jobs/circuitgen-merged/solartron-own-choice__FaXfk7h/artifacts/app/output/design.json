@@ -1,0 +1,24 @@
+{
+  "mcu": "U1",
+  "dsub": "J1",
+  "usb": "J2",
+  "dsub_side": "bottom",
+  "usb_side": "top",
+  "isolators": [
+    "U13",
+    "U14",
+    "U15",
+    "U16",
+    "U17",
+    "U18",
+    "U19",
+    "PS1"
+  ],
+  "tools": [
+    "KiCad 7.0.11+dfsg-1build4",
+    "Python 3.12.3",
+    "SKB grid router 1.0",
+    "ReportLab 4.1.0",
+    "PyMuPDF 1.23.7"
+  ]
+}

@@ -1,0 +1,96 @@
+{
+ "guide": {
+  "decoupling_placement": {
+   "nets": [],
+   "at": [
+    {
+     "text": "supply pin 39: 3.7 mm to its nearest capacitor",
+     "layer": 0,
+     "points": [
+      [
+       3.575,
+       25.4
+      ]
+     ]
+    },
+    {
+     "text": "C12 has no ground via of its own within 3 mm",
+     "layer": 0,
+     "points": [
+      [
+       -5.6,
+       22.91
+      ]
+     ]
+    },
+    {
+     "text": "C21 has no ground via of its own within 3 mm",
+     "layer": 0,
+     "points": [
+      [
+       -2.6,
+       31.11
+      ]
+     ]
+    }
+   ]
+  },
+  "crystal_layout": {
+   "nets": [
+    "XIN",
+    "XOUT",
+    "XOUT_R"
+   ],
+   "at": [
+    {
+     "text": "a via on the crystal's track",
+     "layer": 0,
+     "points": [
+      [
+       -3.77,
+       19.786
+      ]
+     ]
+    },
+    {
+     "text": "a via on the crystal's track",
+     "layer": 0,
+     "points": [
+      [
+       -0.651,
+       22.175
+      ]
+     ]
+    },
+    {
+     "text": "another signal crosses the crystal",
+     "layer": 1,
+     "points": [
+      [
+       -2.025,
+       17.443
+      ]
+     ]
+    }
+   ]
+  },
+  "usb_resistors": {
+   "nets": [
+    "USB_DP",
+    "USB_DP_CONN",
+    "USB_DM",
+    "USB_DM_CONN"
+   ],
+   "at": []
+  },
+  "usb_routing": {
+   "nets": [
+    "USB_DP",
+    "USB_DP_CONN",
+    "USB_DM",
+    "USB_DM_CONN"
+   ],
+   "at": []
+  }
+ }
+}

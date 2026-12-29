@@ -1,0 +1,522 @@
+{
+  "width_mm": 116.0,
+  "height_mm": 50.0,
+  "area_cm2": 58.0,
+  "total_usd": 21.14,
+  "without_dsub_usd": 15.12,
+  "parts": 114,
+  "different_parts": 44,
+  "missing": [],
+  "lines": [
+    {
+      "mpn": "DD50P364TXLF",
+      "refs": [
+        "J1"
+      ],
+      "quantity": 1,
+      "unit_usd": 6.0251,
+      "total_usd": 6.0251,
+      "source": "LCSC C5402574"
+    },
+    {
+      "mpn": "HCPL-2631-500E",
+      "refs": [
+        "U7",
+        "U6",
+        "U5"
+      ],
+      "quantity": 3,
+      "unit_usd": 1.5035,
+      "total_usd": 4.5105,
+      "source": "LCSC C188742"
+    },
+    {
+      "mpn": "TPIC6C595DR",
+      "refs": [
+        "U15",
+        "U16"
+      ],
+      "quantity": 2,
+      "unit_usd": 0.9972,
+      "total_usd": 1.9944,
+      "source": "LCSC C350572"
+    },
+    {
+      "mpn": "5787834-1",
+      "refs": [
+        "J2"
+      ],
+      "quantity": 1,
+      "unit_usd": 1.7365,
+      "total_usd": 1.7365,
+      "source": "LCSC C592900"
+    },
+    {
+      "mpn": "74HCT165D,653",
+      "refs": [
+        "U11",
+        "U14",
+        "U13",
+        "U10",
+        "U12"
+      ],
+      "quantity": 5,
+      "unit_usd": 0.2611,
+      "total_usd": 1.3055,
+      "source": "LCSC C456131"
+    },
+    {
+      "mpn": "B0509S-1WR3",
+      "refs": [
+        "PS1"
+      ],
+      "quantity": 1,
+      "unit_usd": 1.2932,
+      "total_usd": 1.2932,
+      "source": "LCSC C5369463"
+    },
+    {
+      "mpn": "RP2354A",
+      "refs": [
+        "U1"
+      ],
+      "quantity": 1,
+      "unit_usd": 1.2536,
+      "total_usd": 1.2536,
+      "source": "LCSC C41378174"
+    },
+    {
+      "mpn": "SN74AHCT125DR",
+      "refs": [
+        "U8"
+      ],
+      "quantity": 1,
+      "unit_usd": 0.4582,
+      "total_usd": 0.4582,
+      "source": "LCSC C155176"
+    },
+    {
+      "mpn": "ABM8-272-T3",
+      "refs": [
+        "Y1"
+      ],
+      "quantity": 1,
+      "unit_usd": 0.3976,
+      "total_usd": 0.3976,
+      "source": "LCSC C20625731"
+    },
+    {
+      "mpn": "AOTA-B201610S3R3-101-T",
+      "refs": [
+        "L1"
+      ],
+      "quantity": 1,
+      "unit_usd": 0.3545,
+      "total_usd": 0.3545,
+      "source": "LCSC C42411119"
+    },
+    {
+      "mpn": "SN74LVC125APWR",
+      "refs": [
+        "U4"
+      ],
+      "quantity": 1,
+      "unit_usd": 0.3514,
+      "total_usd": 0.3514,
+      "source": "LCSC C7813"
+    },
+    {
+      "mpn": "YC164-JR-07100KL",
+      "refs": [
+        "RN6",
+        "RN13",
+        "RN19",
+        "RN8",
+        "RN18",
+        "RN3",
+        "RN20",
+        "RN9",
+        "RN12",
+        "RN11",
+        "RN17",
+        "RN5",
+        "RN21",
+        "RN2",
+        "RN15",
+        "RN10",
+        "RN14",
+        "RN7",
+        "RN16",
+        "RN4"
+      ],
+      "quantity": 20,
+      "unit_usd": 0.0143,
+      "total_usd": 0.286,
+      "source": "LCSC C192933"
+    },
+    {
+      "mpn": "L78M05ABDT-TR",
+      "refs": [
+        "U9"
+      ],
+      "quantity": 1,
+      "unit_usd": 0.1904,
+      "total_usd": 0.1904,
+      "source": "LCSC C58069"
+    },
+    {
+      "mpn": "SM03B-SRSS-TB(LF)(SN)",
+      "refs": [
+        "J3"
+      ],
+      "quantity": 1,
+      "unit_usd": 0.1876,
+      "total_usd": 0.1876,
+      "source": "LCSC C160403"
+    },
+    {
+      "mpn": "AP2112K-3.3TRG1",
+      "refs": [
+        "U2"
+      ],
+      "quantity": 1,
+      "unit_usd": 0.1673,
+      "total_usd": 0.1673,
+      "source": "LCSC C51118"
+    },
+    {
+      "mpn": "USBLC6-2SC6",
+      "refs": [
+        "U3"
+      ],
+      "quantity": 1,
+      "unit_usd": 0.1628,
+      "total_usd": 0.1628,
+      "source": "LCSC C7519"
+    },
+    {
+      "mpn": "AO3401A",
+      "refs": [
+        "Q1"
+      ],
+      "quantity": 1,
+      "unit_usd": 0.0795,
+      "total_usd": 0.0795,
+      "source": "LCSC C15127"
+    },
+    {
+      "mpn": "CC0603KRX7R9BB104",
+      "refs": [
+        "C34",
+        "C23",
+        "C30",
+        "C31",
+        "C33",
+        "C22",
+        "C37",
+        "C24",
+        "C28",
+        "C35",
+        "C32",
+        "C36",
+        "C25"
+      ],
+      "quantity": 13,
+      "unit_usd": 0.0045,
+      "total_usd": 0.0585,
+      "source": "LCSC C14663"
+    },
+    {
+      "mpn": "CL21A106KAYNNNE",
+      "refs": [
+        "C27",
+        "C29"
+      ],
+      "quantity": 2,
+      "unit_usd": 0.0222,
+      "total_usd": 0.0444,
+      "source": "LCSC C15850"
+    },
+    {
+      "mpn": "nSMD050-16V",
+      "refs": [
+        "F1"
+      ],
+      "quantity": 1,
+      "unit_usd": 0.0439,
+      "total_usd": 0.0439,
+      "source": "LCSC C70075"
+    },
+    {
+      "mpn": "TS-1187A-B-A-B",
+      "refs": [
+        "SW2",
+        "SW1"
+      ],
+      "quantity": 2,
+      "unit_usd": 0.0198,
+      "total_usd": 0.0396,
+      "source": "LCSC C318884"
+    },
+    {
+      "mpn": "CL05B104KO5NNNC",
+      "refs": [
+        "C21",
+        "C8",
+        "C5",
+        "C12",
+        "C14",
+        "C6",
+        "C13",
+        "C4",
+        "C9",
+        "C7",
+        "C10",
+        "C11"
+      ],
+      "quantity": 12,
+      "unit_usd": 0.0024,
+      "total_usd": 0.0288,
+      "source": "LCSC C1525"
+    },
+    {
+      "mpn": "CL10A475KO8NNNC",
+      "refs": [
+        "C26",
+        "C2"
+      ],
+      "quantity": 2,
+      "unit_usd": 0.0137,
+      "total_usd": 0.0274,
+      "source": "LCSC C19666"
+    },
+    {
+      "mpn": "CL10A106KP8NNNC",
+      "refs": [
+        "C3",
+        "C15"
+      ],
+      "quantity": 2,
+      "unit_usd": 0.0127,
+      "total_usd": 0.0254,
+      "source": "LCSC C19702"
+    },
+    {
+      "mpn": "KT-0603G",
+      "refs": [
+        "D1",
+        "D3"
+      ],
+      "quantity": 2,
+      "unit_usd": 0.012,
+      "total_usd": 0.024,
+      "source": "LCSC C12624"
+    },
+    {
+      "mpn": "CL05A475MP5NRNC",
+      "refs": [
+        "C17",
+        "C18",
+        "C16"
+      ],
+      "quantity": 3,
+      "unit_usd": 0.0064,
+      "total_usd": 0.0192,
+      "source": "LCSC C23733"
+    },
+    {
+      "mpn": "BLM18PG121SN1D",
+      "refs": [
+        "FB1"
+      ],
+      "quantity": 1,
+      "unit_usd": 0.0141,
+      "total_usd": 0.0141,
+      "source": "LCSC C14709"
+    },
+    {
+      "mpn": "0603WAF1001T5E",
+      "refs": [
+        "R19",
+        "R20",
+        "R9",
+        "R10",
+        "R18",
+        "R23"
+      ],
+      "quantity": 6,
+      "unit_usd": 0.0015,
+      "total_usd": 0.009,
+      "source": "LCSC C21190"
+    },
+    {
+      "mpn": "KT-0603R",
+      "refs": [
+        "D2"
+      ],
+      "quantity": 1,
+      "unit_usd": 0.0077,
+      "total_usd": 0.0077,
+      "source": "LCSC C2286"
+    },
+    {
+      "mpn": "4D03WGJ0103T5E",
+      "refs": [
+        "RN1"
+      ],
+      "quantity": 1,
+      "unit_usd": 0.0067,
+      "total_usd": 0.0067,
+      "source": "LCSC C29718"
+    },
+    {
+      "mpn": "0603WAF1800T5E",
+      "refs": [
+        "R13",
+        "R11",
+        "R14",
+        "R12"
+      ],
+      "quantity": 4,
+      "unit_usd": 0.0015,
+      "total_usd": 0.006,
+      "source": "LCSC C22828"
+    },
+    {
+      "mpn": "0603WAF4700T5E",
+      "refs": [
+        "R15",
+        "R16",
+        "R17"
+      ],
+      "quantity": 3,
+      "unit_usd": 0.0018,
+      "total_usd": 0.0054,
+      "source": "LCSC C23179"
+    },
+    {
+      "mpn": "CC0603KRX7R9BB472",
+      "refs": [
+        "C1"
+      ],
+      "quantity": 1,
+      "unit_usd": 0.0041,
+      "total_usd": 0.0041,
+      "source": "LCSC C106218"
+    },
+    {
+      "mpn": "0402CG150J500NT",
+      "refs": [
+        "C19",
+        "C20"
+      ],
+      "quantity": 2,
+      "unit_usd": 0.0018,
+      "total_usd": 0.0036,
+      "source": "LCSC C1548"
+    },
+    {
+      "mpn": "0603WAF3900T5E",
+      "refs": [
+        "R21",
+        "R22"
+      ],
+      "quantity": 2,
+      "unit_usd": 0.0016,
+      "total_usd": 0.0032,
+      "source": "LCSC C23151"
+    },
+    {
+      "mpn": "0402WGF270JTCE",
+      "refs": [
+        "R2",
+        "R3"
+      ],
+      "quantity": 2,
+      "unit_usd": 0.0013,
+      "total_usd": 0.0026,
+      "source": "LCSC C25100"
+    },
+    {
+      "mpn": "0402WGF1001TCE",
+      "refs": [
+        "R8",
+        "R6"
+      ],
+      "quantity": 2,
+      "unit_usd": 0.001,
+      "total_usd": 0.002,
+      "source": "LCSC C11702"
+    },
+    {
+      "mpn": "0603WAF0000T5E",
+      "refs": [
+        "R24"
+      ],
+      "quantity": 1,
+      "unit_usd": 0.002,
+      "total_usd": 0.002,
+      "source": "LCSC C21189"
+    },
+    {
+      "mpn": "0603WAF1002T5E",
+      "refs": [
+        "R25"
+      ],
+      "quantity": 1,
+      "unit_usd": 0.0017,
+      "total_usd": 0.0017,
+      "source": "LCSC C25804"
+    },
+    {
+      "mpn": "0603WAF1004T5E",
+      "refs": [
+        "R1"
+      ],
+      "quantity": 1,
+      "unit_usd": 0.0016,
+      "total_usd": 0.0016,
+      "source": "LCSC C22935"
+    },
+    {
+      "mpn": "0603WAF4701T5E",
+      "refs": [
+        "R27"
+      ],
+      "quantity": 1,
+      "unit_usd": 0.0016,
+      "total_usd": 0.0016,
+      "source": "LCSC C23162"
+    },
+    {
+      "mpn": "0603WAF1000T5E",
+      "refs": [
+        "R26"
+      ],
+      "quantity": 1,
+      "unit_usd": 0.0016,
+      "total_usd": 0.0016,
+      "source": "LCSC C22775"
+    },
+    {
+      "mpn": "0402WGF1002TCE",
+      "refs": [
+        "R7"
+      ],
+      "quantity": 1,
+      "unit_usd": 0.001,
+      "total_usd": 0.001,
+      "source": "LCSC C25744"
+    },
+    {
+      "mpn": "0402WGF330JTCE",
+      "refs": [
+        "R5"
+      ],
+      "quantity": 1,
+      "unit_usd": 0.0009,
+      "total_usd": 0.0009,
+      "source": "LCSC C25105"
+    }
+  ]
+}
