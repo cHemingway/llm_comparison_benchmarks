@@ -83,8 +83,8 @@ looser ones. Pass different `limits` for those: none are set here yet.
 **Chips.** The chip checks work for the nRF5340 (aQFN94) and nRF52833 (QFN40). Their pins, capacitors, matching
 parts and any different limits are in the `CHIPS` table in `pcb_checks/nordic.py`. Another nRF52 or nRF53 needs an entry there and no new checks. 20 of the 22 items carry over to the
 nRF52833: the other two are about nRF5340 pins. The wording in `checklist-nrf5340.json`, which reviewers read, still names the nRF5340's pins
-and values. For the nRF52833, the net of each capacitor and the order of the matching parts are our reading of Nordic's parts list,
-the 0.3 V that VDDH needs above VDD is taken from the nRF5340, and the die pad's 9 vias are our number.
+and values. For the nRF52833, the net of each capacitor and the order of the matching parts are our reading of Nordic's parts list, and
+the 0.3 V that VDDH needs above VDD is taken from the nRF5340.
 
 It also assumes an ESP32-C3-WROOM-02 or MINI-1 module, and RF lines drawn as tracks. Anything else goes to the reviewers.
 If `feed` in `array.json` is beside the switch, the feed line counts as part of the antenna and `feed_lines` also goes to them.

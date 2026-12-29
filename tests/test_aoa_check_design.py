@@ -290,3 +290,18 @@ def test_ends_of_the_usb_pair_are_left_out():
     whole, middle = (usb.pair_along(spec.design(), neck) for neck in (0, 2))
     assert whole["beside"] / whole["mm"] < 0.9
     assert middle["beside"] == pytest.approx(middle["mm"]) and middle["mm"] == pytest.approx(8, abs=0.5)
+
+
+@pytest.mark.parametrize("count, answer", [(9, "yes"), (8, "partial"), (2, "partial"), (1, "no")])
+def test_vias_under_the_chip(count, answer):
+    spec = review_board.good()
+    review_board.fewer_pad_vias(count)(spec)
+    assert one_answer(spec.design(), "die_pad_vias") == answer
+
+
+def test_usb_protection_ignores_capacitance():
+    spec = review_board.good()
+    for ref in [r for r in spec.parts if r.startswith("C")]:
+        del spec.parts[ref]
+    system = {"system": {"items": [i for i in LISTS["system"]["items"] if i["id"] == "usb_protection"]}}
+    assert check_design.answer(spec.design(), system)["system"]["items"][0]["answer"] == "yes"

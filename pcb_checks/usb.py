@@ -97,10 +97,8 @@ def protection(d, lim):
     usb_pads = [p for p in d.pads if p["ref"] == d.usb]
     far = max(nearest([p for p in d.pads if p["ref"] == r], usb_pads) for r in guards)
     covered = any(on[r] & power for r in guards) or any(d.kind(r) in ("D", "TVS") and len(d.of[r]) == 2 and on[r] & power for r in chips)
-    rails = power | {o for n in power for r in d.ends(n) if len(d.of[r]) in (2, 3) and d.kind(r) in ("D", "Q", "F", "FB", "L") for o in d.of[r].values() if o != d.ground}
-    bulk = max((sum(d.farads(n).values()) for n in rails), default=0)
-    faults = [t for bad, t in ((not covered, "the 5 V isn't covered"), (far > lim["reach_mm"], "too far away"), (bulk < lim["bulk_uf"] * 0.95e-6, "too little capacitance")) if bad]
-    return "partial" if faults else "yes", f"{', '.join(sorted(guards))}, {far:.1f} mm away, {bulk * 1e6:g} uF on 5 V" + "".join(f"; {f}" for f in faults)
+    faults = [t for bad, t in ((not covered, "the 5 V isn't covered"), (far > lim["reach_mm"], "too far away")) if bad]
+    return "partial" if faults else "yes", f"{', '.join(sorted(guards))}, {far:.1f} mm away" + "".join(f"; {f}" for f in faults)
 
 
 def pair_along(d: Design, neck: float = 0.0, reach: float = 1.0) -> dict | None:

@@ -45,7 +45,7 @@ CHIPS = {
         "dcdc": {"DCC": ("DEC4", 10e-6)}, "crystal_capacitors_inside": False, "usb_needed": False,
         "match": [("C", 0.9, 1.1), ("L", 4.2, 5.2), ("C", 1.1, 1.3), ("L", 2.0, 2.4)],
         "limits": {"vdd_capacitors": {"yes_100nf": 2, "yes_1uf": 2, "partial_count": 2}, "capacitor_placement": {"pins": 4, "direct_pins": 2},
-                   "die_pad_vias": {"yes": 9, "partial": 5}, "lfxo": {"load_pf": 12.5, "kohm": 100}},
+                   "lfxo": {"load_pf": 12.5, "kohm": 100}},
     },
 }
 
