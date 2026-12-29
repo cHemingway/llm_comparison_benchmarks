@@ -1,0 +1,160 @@
+{
+    "schema_version": 1,
+    "id": "8850bf43-8608-4944-a45d-1ca32bc22459",
+    "task_name": "aoa/receiver-nrf5340",
+    "trial_name": "receiver-nrf5340__cMQiqHn",
+    "trial_uri": "jobs/aoa-gemini-carbon/receiver-nrf5340__cMQiqHn",
+    "task_id": {
+        "path": "variants\\receiver\\receiver-nrf5340"
+    },
+    "source": "receiver",
+    "task_checksum": "879b455932a01044fd697aa5caca3c78c223149080df5a4a384cfee400bd90b0",
+    "config": {
+        "schema_version": 1,
+        "task": {
+            "path": "variants\\receiver\\receiver-nrf5340",
+            "git_url": null,
+            "git_commit_id": null,
+            "name": null,
+            "ref": null,
+            "overwrite": false,
+            "download_dir": null,
+            "source": "receiver"
+        },
+        "trial_name": "receiver-nrf5340__cMQiqHn",
+        "trials_dir": "jobs\\aoa-gemini-carbon",
+        "install_only": false,
+        "atif_versions": null,
+        "atif_allow_major_conversion": false,
+        "timeout_multiplier": 1.0,
+        "agent_timeout_multiplier": 2.0,
+        "verifier_timeout_multiplier": null,
+        "agent_setup_timeout_multiplier": null,
+        "environment_build_timeout_multiplier": null,
+        "agent": {
+            "name": "antigravity-cli",
+            "import_path": null,
+            "model_name": "openrouter/google/gemini-4-carbon",
+            "base_url": null,
+            "model_api_key_name": null,
+            "model_api_format": null,
+            "skip_model_parsing": false,
+            "n_concurrent": null,
+            "concurrency_group": null,
+            "skills": [],
+            "override_timeout_sec": null,
+            "override_setup_timeout_sec": null,
+            "max_timeout_sec": null,
+            "resume_trajectory": false,
+            "load_trajectory": null,
+            "extra_allowed_hosts": [],
+            "kwargs": {
+                "skip_install": true,
+                "reasoning_effort": "high"
+            },
+            "env": {
+                "GEMINI_API_KEY": "${OPENROUTER_API_KEY}",
+                "GOOGLE_GEMINI_BASE_URL": "http://127.0.0.1:8377",
+                "HARBOR_ALLOW_INSECURE_MODEL_BASE_URL": "true",
+                "AGY_CLI_DISABLE_AUTO_UPDATE": "true"
+            },
+            "mcp_servers": []
+        },
+        "user_agent": null,
+        "environment": {
+            "type": "docker",
+            "import_path": null,
+            "force_build": false,
+            "delete": true,
+            "stream": false,
+            "record": false,
+            "cpu_enforcement_policy": "auto",
+            "memory_enforcement_policy": "auto",
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "override_gpus": null,
+            "override_tpu": null,
+            "mounts": null,
+            "extra_docker_compose": [],
+            "kwargs": {},
+            "extra_allowed_hosts": []
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "disable": false
+        },
+        "override_error_policy": {},
+        "artifacts": [
+            {
+                "source": "/app/output",
+                "destination": "logs/output-copy",
+                "exclude": [],
+                "service": null
+            },
+            {
+                "source": "/tmp",
+                "destination": null,
+                "exclude": [
+                    "codex-secrets",
+                    "harbor-*",
+                    "claude-*",
+                    "*.h5",
+                    "node-compile-cache",
+                    "__pycache__",
+                    "node_modules"
+                ],
+                "service": null
+            }
+        ],
+        "extra_instruction_paths": [],
+        "extra_instructions": [],
+        "job_id": "57d6f66d-f2d3-4547-ae8d-a63bbe585158",
+        "source_trial": null
+    },
+    "agent_info": {
+        "name": "antigravity-cli",
+        "version": "1.6.3",
+        "model_info": {
+            "name": "google/gemini-4-carbon",
+            "provider": "openrouter"
+        }
+    },
+    "agent_result": {
+        "n_input_tokens": 73362069,
+        "n_cache_tokens": 70223068,
+        "n_output_tokens": 687285,
+        "cost_usd": null,
+        "model_usage": null,
+        "rollout_details": null,
+        "metadata": null
+    },
+    "verifier_result": {
+        "rewards": {
+            "reward": 0.8285
+        }
+    },
+    "verifier_environment_mode": "separate",
+    "exception_info": null,
+    "started_at": "2026-12-29T10:01:09.792860Z",
+    "finished_at": "2026-12-29T14:29:40.010681Z",
+    "environment_setup": {
+        "started_at": "2026-12-29T10:01:10.126981Z",
+        "finished_at": "2026-12-29T10:01:14.678035Z"
+    },
+    "agent_setup": {
+        "started_at": "2026-12-29T10:01:14.678087Z",
+        "finished_at": "2026-12-29T10:01:15.449090Z"
+    },
+    "agent_execution": {
+        "started_at": "2026-12-29T10:01:15.449339Z",
+        "finished_at": "2026-12-29T14:28:07.793743Z"
+    },
+    "verifier": {
+        "started_at": "2026-12-29T14:28:17.405426Z",
+        "finished_at": "2026-12-29T14:29:40.010662Z"
+    },
+    "step_results": null,
+    "reward_valid": true
+}

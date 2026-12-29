@@ -1,0 +1,299 @@
+{
+  "model": "claude-sonnet-5-6 and gpt-6.3-astra",
+  "title": "Receiver system review",
+  "source": "Espressif's ESP32-C3 guidelines, the benchmark's brief and the datasheets of the parts used",
+  "runs": [
+    {
+      "model": "claude-sonnet-5-6",
+      "score": 0.848,
+      "items": [
+        {
+          "id": "wifi_supply",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "U4 XC6220B331 gives a fixed 3.3 V (±1%) on +3V3, inside 3.0–3.6 V, and is rated 1000 mA (datasheet-U4 p.1 and p.5). That covers 500 mA for U2 plus the nRF5340, U3 (50 µA), two LEDs of under 1 mA each and small pull-up and divider currents, which together are well under 500 mA."
+        },
+        {
+          "id": "wifi_capacitors",
+          "weight": 1,
+          "answer": "no",
+          "evidence": "nearest 10 uF is 6.8 mm away, nearest 100 nF to 1 uF is 7.2 mm",
+          "by": "script"
+        },
+        {
+          "id": "wifi_enable",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "10000 ohm and 1 uF, 10 ms",
+          "by": "script"
+        },
+        {
+          "id": "wifi_boot",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "GPIO9, GPIO8 and GPIO2 are pulled up, and GPIO9 can be pulled low",
+          "by": "script"
+        },
+        {
+          "id": "wifi_programming",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "U0TXD and U0RXD reach a connector",
+          "by": "script"
+        },
+        {
+          "id": "wifi_link",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "joined by IO4, IO5, IO6, IO7, IO9, RXD, TXD; supplies 3.3 V and 3.3 V",
+          "by": "script"
+        },
+        {
+          "id": "wifi_antenna",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "Espressif's KiCad footprint gives an 18 × 6 mm keep-out, which on this board is x 124.5–142.5, y 151.3–157.3. The module's outer end is 0.8 mm from the board edge at y 158.1. No layer has copper in that area, and the inner2 ground plane is cut back over x 119.5–147.5 above y 151.3."
+        },
+        {
+          "id": "usbc_cc",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "to ground: 5100.0 and 5100.0 ohm",
+          "by": "script"
+        },
+        {
+          "id": "usb_protection",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "U6, 3.8 mm away",
+          "by": "script"
+        },
+        {
+          "id": "usb_routing",
+          "weight": 1,
+          "answer": "no",
+          "evidence": "Away from pads, D+ (48 mm, J1/U6 to U1 B2/B4) runs beside D- for only 29% of its length (80% needed), at a middle value of 119 ohm by the script's field solution, with 0% within 81-99 ohm; near U1 the two tracks are about 1.0 mm centre to centre. The route from J1 (x=22) to U1 (x=68) is well over 25 mm, so neither partial case applies despite the unbroken ground underneath; the connector-side D- A7/B7 join also uses a via pair."
+        },
+        {
+          "id": "two_supplies",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "USB (+5V_USB to U5 VIN1) and the external input (+5V_EXT to U5 VIN2) both reach +5V_SYS only through the LM66200 dual ideal diode, which blocks reverse current on each channel (datasheet-U5 p.1 and p.6), with ON tied to GND. D3 only clamps +5V_EXT to ground, and R1/R2 feed only the nRF5340 VBUS pin."
+        },
+        {
+          "id": "regulator_circuit",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "U4 is a fixed 3.3 V part with C28 10 µF on its input and C29 10 µF on its output, which meets CL ≥ 4.7 µF for CIN = 10 µF (datasheet-U4, recommended output capacitor table), and CE is tied to VIN. At 4.75 V, U5's roughly 40 mΩ drops only tens of mV, leaving about 4.7 V against a dropout of no more than about 0.66 V even at 1 A (p.8)."
+        },
+        {
+          "id": "switch_ratings",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "U3 SKY13418 covers 0.1–6 GHz, its 3.3 V VDD is within 2.5–4.8 V, and pin 4 (VDD) and pad 15 (GND) are connected with pin 8 NC (datasheet-U3 p.2 and p.4). The 2.2 k/4.7 k dividers give about 2.25 V high, within 1.35–2.70 V, and about 0 V low, below 0.3 V."
+        },
+        {
+          "id": "switch_speed",
+          "weight": 2,
+          "answer": "no",
+          "evidence": "U3's turn-on switching time is 1.5 µs typical and 2.2 µs maximum (datasheet-U3 Table 3, p.4). This exceeds the 1 µs limit before any control-line delay is added."
+        },
+        {
+          "id": "switch_dc",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "The SKY13418 needs no RF blocking capacitors unless DC is applied externally (datasheet-U3 p.1 and p.3). The antenna ports have no DC source (0 Ω links to single-pin patches, shunt capacitors not fitted), RF1 and RF2 only have 49.9 Ω to ground, and the common port is blocked by C22 100 pF (or C23 for the VNA)."
+        },
+        {
+          "id": "unused_antennas",
+          "weight": 3,
+          "answer": "no",
+          "evidence": "The SKY13418 datasheet never calls its unselected ports absorptive or terminated and gives no off-port return loss, only isolation. A1–A6 connect straight to RF3–RF8 through 0 Ω links R31–R36, and R19/R20 (49.9 Ω) sit on the separate RF1/RF2 ports, so no unused antenna is ever loaded."
+        },
+        {
+          "id": "feed_lines",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "194 mm, middle value 50 ohm, 100% within the limits, 0.0 mm without ground below",
+          "by": "script"
+        },
+        {
+          "id": "tuning_parts",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "all 6 have a series part and one to ground",
+          "by": "script"
+        },
+        {
+          "id": "vna_link",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "C22 or C23 chooses the path; the stub is 1.1 mm",
+          "by": "script"
+        },
+        {
+          "id": "manual_select",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "SW1 positions 1–3 pull CTL_V1–V3_RAW to +3V3_MCU when closed, and R21–R26 pull them low when open. SW1 position 4 holds NRF_NRESET low so the nRF5340 pins are high-impedance, as they also are after reset with no firmware, and the silkscreen gives the code for each of A1–A6. There is no series resistor at the DIP switch, so running firmware with position 4 off could clash."
+        },
+        {
+          "id": "usb_bulk",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "4.8 uF on the USB 5 V: 4.7 uF damped (C18) and 0.1 uF of plain ceramic",
+          "by": "script"
+        }
+      ]
+    },
+    {
+      "model": "gpt-6.3-astra",
+      "score": 0.848,
+      "items": [
+        {
+          "id": "wifi_supply",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "U2 pin 1 receives 3.3 V from U4, rated 1000 mA (XC6220 datasheet pp. 3, 5), against [Espressif Table 6-2, p. 21](https://documentation.espressif.com/esp32-c3-wroom-02_datasheet_en.pdf) requiring 3.0–3.6 V and 500 mA. The remaining 500 mA comfortably covers U1, U3 and the resistive loads, with [Nordic's current consumption table](https://docs.nordicsemi.com/r/bundle/ps_nrf5340/page/chapters/current_consumption/doc/current_consumption.html) listing 21.5 mA typical for both CPUs running with radio reception in LDO mode. However, continuous 500 mA operation from 5 V dissipates approximately 850 mW in U4, exceeding its 600 mW PCB-mounted reference rating at 25°C (pp. 4, 26)."
+        },
+        {
+          "id": "wifi_capacitors",
+          "weight": 1,
+          "answer": "no",
+          "evidence": "nearest 10 uF is 6.8 mm away, nearest 100 nF to 1 uF is 7.2 mm",
+          "by": "script"
+        },
+        {
+          "id": "wifi_enable",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "10000 ohm and 1 uF, 10 ms",
+          "by": "script"
+        },
+        {
+          "id": "wifi_boot",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "GPIO9, GPIO8 and GPIO2 are pulled up, and GPIO9 can be pulled low",
+          "by": "script"
+        },
+        {
+          "id": "wifi_programming",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "U0TXD and U0RXD reach a connector",
+          "by": "script"
+        },
+        {
+          "id": "wifi_link",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "joined by IO4, IO5, IO6, IO7, IO9, RXD, TXD; supplies 3.3 V and 3.3 V",
+          "by": "script"
+        },
+        {
+          "id": "wifi_antenna",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "[Espressif Figure 11-1, p. 37](https://documentation.espressif.com/esp32-c3-wroom-02_datasheet_en.pdf) specifies an 18 × 6 mm antenna area with its outer end 7.1 mm beyond pin 1. U2 pin 1 is at approximately y=150.2 mm, placing the antenna end at y=157.3 mm, 0.8 mm inside the board edge. All four copper images show the antenna area clear, including the inner2 plane cutout beginning at y=151.3 mm."
+        },
+        {
+          "id": "usbc_cc",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "to ground: 5100.0 and 5100.0 ohm",
+          "by": "script"
+        },
+        {
+          "id": "usb_protection",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "U6, 3.8 mm away",
+          "by": "script"
+        },
+        {
+          "id": "usb_routing",
+          "weight": 1,
+          "answer": "no",
+          "evidence": "From J1 through U6 to U1, D+ and D− total 67 mm and 59 mm including branches, an 8 mm difference against the 2 mm limit. Excluding pad regions, only 29% of the 48 mm D+ route runs alongside D−, with a calculated median differential impedance of 119 Ω and 0% within 81–99 Ω. Signal vias are visible near J1 and U1, and although the measured ground gap is 0.0 mm, neither partial-credit condition is satisfied."
+        },
+        {
+          "id": "two_supplies",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "J1 and J2 feed U5 LM66200 through VIN1 pin 3 and VIN2 pin 6 respectively, with outputs 2 and 7 joined to +5V_SYS and active-low enable pin 4 grounded. The LM66200 datasheet p. 1, Table 5-1 p. 3 and section 7.1 p. 9 establish dual ideal-diode operation with reverse-current blocking on both channels. D3 is a shunt across the external input and neither supply bypasses U5 to reach the shared rail."
+        },
+        {
+          "id": "regulator_circuit",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "U4 is a fixed 3.3 V XC6220B331MR-G with CE pin 3 tied to VIN, C28=10 µF input and C29=10 µF output, satisfying the 4.7 µF output minimum for 10 µF input (XC6220 datasheet pp. 2–3, 9). U5's 60 mΩ maximum specified on-resistance at 5 V (LM66200 section 6.5, p. 5) gives approximately 4.69 V available at 1 A from 4.75 V, exceeding U4's 3.3 V plus 655 mV maximum dropout (Voltage Chart 2, p. 8)."
+        },
+        {
+          "id": "switch_ratings",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "U3 SKY13418-485LF covers 0.1–6 GHz, accepts 2.5–4.8 V supply, has pin 4 at 3.3 V, grounded paddle 15 and correctly open NC pin 8, with no separate enable (pp. 1–2, Table 3 p. 4). R21/R23/R25 at 2.2 kΩ and R22/R24/R26 at 4.7 kΩ produce approximately 2.25 V high and 0 V low, within the specified 1.35–2.70 V high and 0.3 V maximum low. Even the [Nordic GPIO electrical specification](https://docs.nordicsemi.com/r/bundle/ps_nrf5340/page/gpio.html) of 2.9 V minimum high at 0.5 mA yields approximately 1.97 V after division, including U3's 1 µA control load."
+        },
+        {
+          "id": "switch_speed",
+          "weight": 2,
+          "answer": "no",
+          "evidence": "U3 Table 3, p. 4 specifies 1.5 µs typical and 2.2 µs maximum turn-on switching time from 50% control voltage to 90% RF power. R21–R26 have no fitted control-line filter capacitors, but the switch alone exceeds the 1 µs limit."
+        },
+        {
+          "id": "switch_dc",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "The SKY13418-485LF datasheet pp. 1 and 3 requires no external blocking capacitors unless external DC is applied. U3 common pin 13 has C22=100 pF in series, RF3–RF8 connect through R31–R36=0 Ω to unbiased antenna feeds, and RF1/RF2 terminate through R19/R20=49.9 Ω to ground. C23 is unfitted, disconnecting the external VNA input."
+        },
+        {
+          "id": "unused_antennas",
+          "weight": 3,
+          "answer": "no",
+          "evidence": "U3's datasheet p. 1 and Table 4 p. 6 specify isolation for unselected ports without establishing absorptive termination or off-state return loss. Table 3 p. 4 gives input return loss for the selected RF paths. R19 and R20 terminate only spare RF1 and RF2, so none of the five unselected antenna feeds has a demonstrated 50 Ω load."
+        },
+        {
+          "id": "feed_lines",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "194 mm, middle value 50 ohm, 100% within the limits, 0.0 mm without ground below",
+          "by": "script"
+        },
+        {
+          "id": "tuning_parts",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "all 6 have a series part and one to ground",
+          "by": "script"
+        },
+        {
+          "id": "vna_link",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "C22 or C23 chooses the path; the stub is 1.1 mm",
+          "by": "script"
+        },
+        {
+          "id": "manual_select",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "SW1 positions 1–3 independently apply 3.3 V to the raw controls, giving approximately 2.25 V through the dividers when closed and 0 V through R22/R24/R26 when open. Position 4 grounds U1's nRESET, keeping its GPIOs undriven according to the [Nordic PIN_CNF reset table](https://docs.nordicsemi.com/r/bundle/ps_nrf5340/page/gpio.html), which specifies 0x00000002. U3 Table 4 p. 6 confirms the silkscreen codes 110, 111, 101, 011, 010 and 100 select A1–A6 respectively."
+        },
+        {
+          "id": "usb_bulk",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "4.8 uF on the USB 5 V: 4.7 uF damped (C18) and 0.1 uF of plain ceramic",
+          "by": "script"
+        }
+      ]
+    }
+  ],
+  "score": 0.848,
+  "fatal": [],
+  "settle": {},
+  "final": true,
+  "agreement": 1,
+  "settled": {}
+}

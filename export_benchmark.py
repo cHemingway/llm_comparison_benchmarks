@@ -6,7 +6,7 @@
 
     uv run export_benchmark.py --config benchmarks/circuitgen/bench.yaml --out ../my-benchmark
     uv run export_benchmark.py --config benchmarks/circuitgen/bench.yaml --job jobs/<name> --out ../my-benchmark
-    uv run export_benchmark.py --results-only --job jobs/<name> --out ../<results repo>/results
+    uv run export_benchmark.py --results-only --job jobs/<name> --out benchmarks/<benchmark>/results
 
 The folder has the config, tasks, Dockerfiles, summary scripts and README, so nothing else from this
 repo is needed. With --job it also has that job's files and its summary, except the agents' raw session
@@ -53,7 +53,7 @@ def skip_in_results(folder: str, names: list[str]) -> set[str]:
     return skip_in_job(folder, names) | {n for n in names if n in bulk or n.startswith(".") and "design" in parts}
 
 
-def export_results(job: Path, out: Path, repo: str) -> None:
+def export_results(job: Path, out: Path, repo: str | None) -> None:
     report = ROOT / "summary.md"
     text = report.read_text(encoding="utf-8") if report.is_file() else ""
     if not text.startswith(f"# Results: {job.name}\n"):
@@ -68,7 +68,10 @@ def export_results(job: Path, out: Path, repo: str) -> None:
     for path in [ROOT / "summary.csv", ROOT / "stages.csv", *ROOT.glob("summary-*.png")]:
         shutil.copy2(path, out)
 
-    text = text.replace(f"]({VIEWER_HERE}", f"]({VIEWER}?repo={repo}&job={out.name}/jobs/")
+    where = f"{repo or 'cHemingway/circuitgen_benchmarks'}&job={out.name}"
+    if out.is_relative_to(ROOT):  # results kept in this repository, whose viewer is the one of the dev branch
+        where = f"{repo or 'cHemingway/llm_comparison_benchmarks'}&ref=dev&job={out.relative_to(ROOT).as_posix()}"
+    text = text.replace(f"]({VIEWER_HERE}", f"]({VIEWER}?repo={where}/jobs/")
 
     def keep(match: re.Match) -> str:  # links to files that were left out become plain text
         label, target = match.groups()
@@ -154,7 +157,7 @@ def main() -> None:
     parser.add_argument("--report", type=Path, help="becomes README.md (default: the README beside the config)")
     parser.add_argument("--out", type=Path, required=True, help="new or empty folder")
     parser.add_argument("--results-only", action="store_true", help="just the report of --job and what it links to")
-    parser.add_argument("--repo", default="cHemingway/circuitgen_benchmarks", help="GitHub repository that --out is the results folder of, for links to the viewer")
+    parser.add_argument("--repo", help="GitHub repository that --out is the results folder of, for links to the viewer (default: this one if --out is in it, otherwise circuitgen_benchmarks)")
     args = parser.parse_args()
 
     out = args.out.resolve()

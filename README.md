@@ -154,6 +154,7 @@ for a branch other than main. That needs GitHub Pages turned on for this reposit
 - Every check has a short ID, such as G4 (design guide), M8 (meter interface), N3 (nRF5340), S14 (AoA system) or A2 (automatic checks), which the report shows too. The
   reviews' IDs are each item's `ref` in the checklist: give a new item the next number, and don't reuse or renumber old ones. The automatic
   checks are numbered in the order of `checks.json`. `&check=G4` in the link opens that check.
+- A file in Git LFS is read from `media.githubusercontent.com`, as GitHub gives only a pointer to it at its usual address.
 - The Compare boards tab shows every board's answer to each check, and opens to each one's reason.
 - An AoA board starts with its total, angle error and cost, which `summarise.py` takes from `total.json`, `angles.json` and `cost.json`.
 - `marks.json` says which nets each scripted check is about, and the places that fail: "Show on board" highlights those tracks and puts a numbered
@@ -301,7 +302,7 @@ Only `instruction.md` is substituted.
    `summary.csv` should differ only where you meant them to.
 5. **Pin what a result depends on:** CLI, Harbor and package versions, and the commit of anything downloaded.
 6. **Commit inputs, and only finished results.** `jobs/`, `variants/` and `summary*` in the root are ignored. Publish a finished
-   job in a repo of its own with `export_benchmark.py --results-only`, which also checks for credentials. Only commit
+   job in its benchmark's `results/` folder with `export_benchmark.py --results-only`, which also checks for credentials. Only commit
    documents you may redistribute.
 7. **Say what isn't comparable.** Reruns, changed briefs, rules set after seeing results and imported runs go in the
    job's `notes.md`, so they appear in the report, just after the scores. Put the
@@ -328,8 +329,11 @@ they are left as they were when it ran. A config without its own README needs `-
 To publish results in a repo of their own, run `summarise.py` on the job, delete the old results folder there, then:
 
 ```powershell
-uv run export_benchmark.py --results-only --job jobs/<name> --out ../circuitgen_benchmarks/results
+uv run export_benchmark.py --results-only --job jobs/<name> --out benchmarks/<benchmark>/results
 ```
+
+Results go in the benchmark's own `results/` folder. PDFs, Gerber zips, STEP files and pictures there are kept in [Git LFS](https://git-lfs.com):
+run `git lfs install` once before you commit or clone them. The circuit benchmark's results are still in `circuitgen_benchmarks`.
 
 That has the report, graphs, designs, reviews and readable transcripts, but not the raw agent logs. For another repo, add
 `--repo <owner>/<name>`, so that the report's viewer links point to it.

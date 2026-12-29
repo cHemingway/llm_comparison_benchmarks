@@ -1,0 +1,16 @@
+{
+  "reviewer": "claude",
+  "model": "claude-sonnet-5-6",
+  "items": [
+    {
+      "id": "dcdc",
+      "answer": "yes",
+      "evidence": "DCC (A21) goes through L2 (10 uH) to DECR, DCCD (B10) goes through L3 (10 uH) to DECD, and DCCH (J1) is left open with VDDH tied to 3V3. L2 and L3 are LBMF1608T100K: 10 uH ±10 %, rated 80 mA (above the 50 mA needed), 0.468 ohm max DCR, per Taiyo Yuden's product page for its successor number LSQBB160808T100K."
+    },
+    {
+      "id": "hfxo_crystal",
+      "answer": "yes",
+      "evidence": "X1 (32 MHz) is connected directly to XC1 and XC2 with pins 2 and 4 grounded and no external capacitors. It has 8 pF load, ±10 ppm initial and ±20 ppm over -40 to 85 C (LCSC C2965582 page), plus ±3 ppm/year ageing, 3 pF max shunt capacitance and 80 ohm max ESR (datasheet-X1-1, p.1). The 33 ppm total (with one year's ageing) is within 40 ppm, and 80 ohm is within the 100 ohm limit."
+    }
+  ]
+}

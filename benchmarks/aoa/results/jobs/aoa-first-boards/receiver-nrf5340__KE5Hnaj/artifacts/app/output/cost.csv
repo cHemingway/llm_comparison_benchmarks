@@ -1,0 +1,11 @@
+item,usd
+"bare board: 160 x 160 mm, 4 layers, JLC04161H-7628, lead-free HASL",9.28
+nRF5340,7.22
+SP8T antenna switch,1.02
+ESP32-C3 module,3.04
+other parts (incl. JLCPCB loss allowance),2.87
+"assembly setup, stencil, nitrogen",2.14
+feeder fee: 7 extended SMT parts,4.33
+SMT joints (310),0.53
+through-hole hand soldering (31 joints),1.23
+total,31.66

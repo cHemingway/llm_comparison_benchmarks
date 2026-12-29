@@ -1,0 +1,16 @@
+{
+  "reviewer": "codex",
+  "model": "gpt-6.3-astra",
+  "items": [
+    {
+      "id": "dcdc",
+      "answer": "yes",
+      "evidence": "U1 A21 connects through L2 to A27, B10 through L3 to A15, and DCCH J1 is open. Both LBMF1608T100K inductors are 10 µH ±10%, rated 80 mA, exceeding the required 50 mA ([Taiyo Yuden datasheet, p. 1](https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/610/LBMF1608T100K_SS.pdf))."
+    },
+    {
+      "id": "hfxo_crystal",
+      "answer": "yes",
+      "evidence": "X1 connects directly between U1 C31 and B30 without external load capacitors. The [YXC part-specific specification, p. 3](https://pdf.elecfans.com/p/9823174.html) confirms 32 MHz and 8 pF, while datasheet-X1-1.png, p. 1, specifies 3 pF maximum shunt capacitance and 80 Ω maximum ESR at 32 MHz. Initial ±10 ppm, temperature ±20 ppm and ageing ±3 ppm/year total ±33 ppm for the first year, within 40 ppm."
+    }
+  ]
+}

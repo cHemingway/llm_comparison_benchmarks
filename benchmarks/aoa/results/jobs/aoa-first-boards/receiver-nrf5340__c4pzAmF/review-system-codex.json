@@ -1,0 +1,56 @@
+{
+  "reviewer": "codex",
+  "model": "gpt-6.3-astra",
+  "items": [
+    {
+      "id": "wifi_supply",
+      "answer": "yes",
+      "evidence": "U12 supplies 3.3 V at a rated 600 mA (AP2112 datasheet, p. 8), leaving 100 mA after U2's 500 mA requirement [Espressif Table 6-2, p. 21](https://documentation.espressif.com/esp32-c3-wroom-02_datasheet_en.pdf#page=21). U1's highest listed combined CPU and radio LDO consumption is 21.5 mA [Nordic specification, p. 41](https://docs-be.nordicsemi.com/bundle/nRF5340_PS_v1.5/raw/resource/enus/nRF5340_PS_v1.5.pdf?save_local=true#page=41), and U3–U9 plus the ten 10 kΩ pulls add at most 4.7 mA statically. The published operating scenarios leave substantial margin, although Nordic gives no universal maximum for all firmware workloads."
+    },
+    {
+      "id": "wifi_antenna",
+      "answer": "yes",
+      "evidence": "U2 is the PCB-antenna WROOM-02-N4, with an 18 × 6 mm antenna area [Espressif Figure 11-1, p. 37](https://documentation.espressif.com/esp32-c3-wroom-02_datasheet_en.pdf#page=37). Pin 1 is at approximately y=1.0 mm, placing the antenna tip at y=−6.1 mm and its inner boundary at approximately y=−0.1 mm. All four near-U2 copper views show the antenna area clear beyond the board edge."
+    },
+    {
+      "id": "usb_routing",
+      "answer": "partial",
+      "evidence": "DP and DM each measure 14 mm including branches, run side by side for over 80% of the main J1–D1–U1 route, and remain on top over continuous inner2 ground without signal vias. The coupled section measures approximately 0.23 mm wide with a 0.22 mm edge gap, giving about 106 Ω differential over 0.2104 mm of εr 4.4 dielectric assuming 35 µm copper and no solder mask. The spacing also opens to approximately 1.5–2.0 mm centre-to-centre at J1 and D1, exceeding the 81–99 Ω target."
+    },
+    {
+      "id": "two_supplies",
+      "answer": "yes",
+      "evidence": "J1 USB5 feeds U10 pin 1 and J2 EXT5 feeds U11 pin 1, with both LM66100 outputs on SYS5. U10 CE senses EXT5 and its open-drain ST controls U11 CE through AUX_CE with R8's 10 kΩ USB5 pull-up, matching TI's reverse-blocking dual ideal-diode arrangement (LM66100 datasheet, pp. 3 and 11, Figure 17). D1 and R1 branch from USB5 without bypassing either ideal diode."
+    },
+    {
+      "id": "regulator_circuit",
+      "answer": "yes",
+      "evidence": "U12 is a fixed 3.3 V AP2112K LDO with EN tied to SYS5, C82 providing 1 µF input capacitance and C83 providing 4.7 µF output capacitance, satisfying the 1 µF application circuit (AP2112 datasheet, pp. 2 and 8). Allowing 140 mΩ for the conducting LM66100 at 600 mA leaves approximately 4.67 V from 4.75 V, comfortably above the 3.70 V required with U12's 400 mV maximum dropout (LM66100 p. 5, AP2112 p. 8)."
+    },
+    {
+      "id": "switch_ratings",
+      "answer": "yes",
+      "evidence": "U3–U9 are TPUPG2179TB switches rated through 3 GHz, with pin 2 grounded, complementary controls on pins 4 and 6, and no separate supply or enable pins (TECH PUBLIC datasheet, p. 1). The specified high range is 2.8–5 V and low range is −0.2–0.2 V, compatible with U1's 3.3 V GPIOs. Even four 100 µA maximum control loads plus an opposing 10 kΩ pull produce only 73 mV across the corresponding 100 Ω series resistor (p. 2 and [Nordic GPIO electrical specification](https://docs.nordicsemi.com/r/bundle/ps_nrf5340/page/gpio.html))."
+    },
+    {
+      "id": "switch_speed",
+      "answer": "no",
+      "evidence": "The TPUPG2179TB electrical specifications on p. 2 publish 50 ns typical switching time but leave the maximum blank. Each X/Y line has four 33 pF capacitors behind 100 Ω, giving the longest filter delay of 2.2 × 100 Ω × 132 pF = 29 ns. The resulting typical 79 ns is fast enough, but the required longest switching time is unpublished."
+    },
+    {
+      "id": "switch_dc",
+      "answer": "yes",
+      "evidence": "TECH PUBLIC requires DC blocking on all RF ports and illustrates 56 pF above 500 MHz (p. 1, Pin Connections and Internal Block). C46 isolates U3's common port, C40–C45 isolate all six inter-switch connections, and C50–C57 isolate all eight patch feeds. All 15 fitted series capacitors are 100 pF, covering every RF pin of U3–U9 and exceeding the 5 pF minimum."
+    },
+    {
+      "id": "unused_antennas",
+      "answer": "no",
+      "evidence": "The [TECH PUBLIC TPUPG2179TB datasheet](https://datasheet.lcsc.com/datasheet/pdf/9ca05159504760bc1cabc5e131a5940f.pdf?productCode=C558452) specifies 30 dB typical isolation and 1.2 VSWR only for the insertion-loss state (page 2), while the return-loss plot on page 3 gives no unselected-port specification. For any selection, four unused feeds encounter isolated ports at U6–U9, two at U4–U5 and one at U3. C40–C45 and C50–C57 are 100 pF series capacitors, and no switched 45–55 Ω termination is fitted, so zero of seven unused feeds qualify as loaded."
+    },
+    {
+      "id": "manual_select",
+      "answer": "yes",
+      "evidence": "JP1–JP6 provide three solder pads each at y=64.2 mm on 2.2 mm centres, with X, Y, N, S, W and E individually identified on the top silkscreen and each centre pad selectable to 3V3 or GND. R10–R15 provide 100 Ω series isolation and R20–R25 establish complementary 10 kΩ defaults. U1's [GPIO PIN_CNF reset table](https://docs.nordicsemi.com/r/bundle/ps_nrf5340/page/gpio.html) specifies 0x00000002, leaving the outputs undriven while reset is held, so all eight paths can be selected manually."
+    }
+  ]
+}

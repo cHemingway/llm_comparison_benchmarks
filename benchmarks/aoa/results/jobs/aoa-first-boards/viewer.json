@@ -1,0 +1,263 @@
+{
+  "job": "aoa-first-boards",
+  "trials": [
+    {
+      "trial": "receiver-nrf5340__KE5Hnaj",
+      "label": "Claude Opus 5.6, KiCad 10",
+      "model": "Claude Opus 5.6",
+      "tools": "KiCad 10.0.9 (receiver nrf5340)",
+      "effort": "high",
+      "source": null,
+      "agent_s": 11089.1,
+      "cost_usd": 19.541268,
+      "subscription": true,
+      "error": null,
+      "result": {
+        "total": 0.782,
+        "failed": [],
+        "without_failing": 0.782,
+        "figures": [
+          {
+            "name": "Mean angle error",
+            "value": "2.7°"
+          },
+          {
+            "name": "Angle marks",
+            "value": "93%"
+          },
+          {
+            "name": "Design review marks",
+            "value": "85%"
+          },
+          {
+            "name": "Cost of each board",
+            "value": "$34.71"
+          },
+          {
+            "name": "Cost marks",
+            "value": "35%"
+          }
+        ]
+      },
+      "reviews": [
+        "nrf5340",
+        "system"
+      ],
+      "has": [
+        "brief.md",
+        "trajectory.md",
+        "verifier/checks.json",
+        "marks.json"
+      ],
+      "outputs": [
+        "artifacts/app/output/schematic.pdf",
+        "artifacts/app/output/pcb.pdf",
+        "artifacts/app/output/README.md",
+        "artifacts/app/output/gerbers.zip",
+        "artifacts/app/output/case/back_shell.stl",
+        "artifacts/app/output/case/case.step",
+        "artifacts/app/output/case/front_bezel.stl",
+        "artifacts/app/output/bom.csv",
+        "artifacts/app/output/cost.csv",
+        "artifacts/app/output/cpl.csv",
+        "artifacts/app/output/netlist.csv",
+        "artifacts/app/output/array.json",
+        "artifacts/app/output/design.json"
+      ]
+    },
+    {
+      "trial": "receiver-nrf5340__UqSgKo8",
+      "label": "GPT-6.3 Astra, KiCad 10, high",
+      "model": "GPT-6.3 Astra",
+      "tools": "KiCad 10.0.9 (receiver nrf5340)",
+      "effort": "high",
+      "source": null,
+      "agent_s": 1299.1,
+      "cost_usd": 7.086242,
+      "subscription": true,
+      "error": null,
+      "result": {
+        "total": 0.718,
+        "failed": [],
+        "without_failing": 0.718,
+        "figures": [
+          {
+            "name": "Mean angle error",
+            "value": "3.7°"
+          },
+          {
+            "name": "Angle marks",
+            "value": "83%"
+          },
+          {
+            "name": "Design review marks",
+            "value": "96%"
+          },
+          {
+            "name": "Cost of each board",
+            "value": "$42.92"
+          },
+          {
+            "name": "Cost marks",
+            "value": "0%"
+          }
+        ]
+      },
+      "reviews": [
+        "nrf5340",
+        "system"
+      ],
+      "has": [
+        "brief.md",
+        "trajectory.md",
+        "verifier/checks.json",
+        "marks.json"
+      ],
+      "outputs": [
+        "artifacts/app/output/schematic.pdf",
+        "artifacts/app/output/pcb.pdf",
+        "artifacts/app/output/README.md",
+        "artifacts/app/output/gerbers.zip",
+        "artifacts/app/output/case/Meridian.step",
+        "artifacts/app/output/case/Radome.stl",
+        "artifacts/app/output/case/Rear.stl",
+        "artifacts/app/output/bom.csv",
+        "artifacts/app/output/cost.csv",
+        "artifacts/app/output/cpl.csv",
+        "artifacts/app/output/netlist.csv",
+        "artifacts/app/output/array.json",
+        "artifacts/app/output/design.json"
+      ]
+    },
+    {
+      "trial": "receiver-nrf5340__c4pzAmF",
+      "label": "GPT-6.3 Astra, KiCad 10, xhigh",
+      "model": "GPT-6.3 Astra",
+      "tools": "KiCad 10.0.9 (receiver nrf5340)",
+      "effort": "xhigh",
+      "source": null,
+      "agent_s": 17946.7,
+      "cost_usd": 15.581401,
+      "subscription": true,
+      "error": null,
+      "result": {
+        "total": 0.756,
+        "failed": [],
+        "without_failing": 0.756,
+        "figures": [
+          {
+            "name": "Mean angle error",
+            "value": "4.0°"
+          },
+          {
+            "name": "Angle marks",
+            "value": "80%"
+          },
+          {
+            "name": "Design review marks",
+            "value": "93%"
+          },
+          {
+            "name": "Cost of each board",
+            "value": "$35.39"
+          },
+          {
+            "name": "Cost marks",
+            "value": "31%"
+          }
+        ]
+      },
+      "reviews": [
+        "nrf5340",
+        "system"
+      ],
+      "has": [
+        "brief.md",
+        "trajectory.md",
+        "verifier/checks.json",
+        "marks.json"
+      ],
+      "outputs": [
+        "artifacts/app/output/schematic.pdf",
+        "artifacts/app/output/pcb.pdf",
+        "artifacts/app/output/README.md",
+        "artifacts/app/output/gerbers.zip",
+        "artifacts/app/output/case/Cover.stl",
+        "artifacts/app/output/case/Meridian.step",
+        "artifacts/app/output/case/Tray.stl",
+        "artifacts/app/output/bom.csv",
+        "artifacts/app/output/cost.csv",
+        "artifacts/app/output/cpl.csv",
+        "artifacts/app/output/netlist.csv",
+        "artifacts/app/output/array.json",
+        "artifacts/app/output/design.json"
+      ]
+    },
+    {
+      "trial": "receiver-nrf5340__cMQiqHn",
+      "label": "Gemini 4 Carbon, KiCad 10",
+      "model": "Gemini 4 Carbon",
+      "tools": "KiCad 10.0.9 (receiver nrf5340)",
+      "effort": "high",
+      "source": null,
+      "agent_s": 16012.3,
+      "cost_usd": 50.564046,
+      "subscription": false,
+      "error": null,
+      "result": {
+        "total": 0.0,
+        "failed": [
+          "fatal fault: dec_pins"
+        ],
+        "without_failing": 0.717,
+        "figures": [
+          {
+            "name": "Mean angle error",
+            "value": "3.7°"
+          },
+          {
+            "name": "Angle marks",
+            "value": "83%"
+          },
+          {
+            "name": "Design review marks",
+            "value": "81%"
+          },
+          {
+            "name": "Cost of each board",
+            "value": "$35.33"
+          },
+          {
+            "name": "Cost marks",
+            "value": "31%"
+          }
+        ]
+      },
+      "reviews": [
+        "nrf5340",
+        "system"
+      ],
+      "has": [
+        "brief.md",
+        "trajectory.md",
+        "verifier/checks.json",
+        "marks.json"
+      ],
+      "outputs": [
+        "artifacts/app/output/schematic.pdf",
+        "artifacts/app/output/pcb.pdf",
+        "artifacts/app/output/README.md",
+        "artifacts/app/output/gerbers.zip",
+        "artifacts/app/output/case/bottom_radome_base.stl",
+        "artifacts/app/output/case/case.step",
+        "artifacts/app/output/case/top_cover.stl",
+        "artifacts/app/output/bom.csv",
+        "artifacts/app/output/cost.csv",
+        "artifacts/app/output/cpl.csv",
+        "artifacts/app/output/netlist.csv",
+        "artifacts/app/output/array.json",
+        "artifacts/app/output/design.json"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "reviewer": "claude",
+  "model": "claude-sonnet-5-6",
+  "items": [
+    {
+      "id": "wifi_supply",
+      "answer": "yes",
+      "evidence": "U4 XC6220B331 gives a fixed 3.3 V (±1%) on +3V3, inside 3.0–3.6 V, and is rated 1000 mA (datasheet-U4 p.1 and p.5). That covers 500 mA for U2 plus the nRF5340, U3 (50 µA), two LEDs of under 1 mA each and small pull-up and divider currents, which together are well under 500 mA."
+    },
+    {
+      "id": "wifi_antenna",
+      "answer": "yes",
+      "evidence": "Espressif's KiCad footprint gives an 18 × 6 mm keep-out, which on this board is x 124.5–142.5, y 151.3–157.3. The module's outer end is 0.8 mm from the board edge at y 158.1. No layer has copper in that area, and the inner2 ground plane is cut back over x 119.5–147.5 above y 151.3."
+    },
+    {
+      "id": "usb_routing",
+      "answer": "no",
+      "evidence": "Away from pads, D+ (48 mm, J1/U6 to U1 B2/B4) runs beside D- for only 29% of its length (80% needed), at a middle value of 119 ohm by the script's field solution, with 0% within 81-99 ohm; near U1 the two tracks are about 1.0 mm centre to centre. The route from J1 (x=22) to U1 (x=68) is well over 25 mm, so neither partial case applies despite the unbroken ground underneath; the connector-side D- A7/B7 join also uses a via pair."
+    },
+    {
+      "id": "two_supplies",
+      "answer": "yes",
+      "evidence": "USB (+5V_USB to U5 VIN1) and the external input (+5V_EXT to U5 VIN2) both reach +5V_SYS only through the LM66200 dual ideal diode, which blocks reverse current on each channel (datasheet-U5 p.1 and p.6), with ON tied to GND. D3 only clamps +5V_EXT to ground, and R1/R2 feed only the nRF5340 VBUS pin."
+    },
+    {
+      "id": "regulator_circuit",
+      "answer": "yes",
+      "evidence": "U4 is a fixed 3.3 V part with C28 10 µF on its input and C29 10 µF on its output, which meets CL ≥ 4.7 µF for CIN = 10 µF (datasheet-U4, recommended output capacitor table), and CE is tied to VIN. At 4.75 V, U5's roughly 40 mΩ drops only tens of mV, leaving about 4.7 V against a dropout of no more than about 0.66 V even at 1 A (p.8)."
+    },
+    {
+      "id": "switch_ratings",
+      "answer": "yes",
+      "evidence": "U3 SKY13418 covers 0.1–6 GHz, its 3.3 V VDD is within 2.5–4.8 V, and pin 4 (VDD) and pad 15 (GND) are connected with pin 8 NC (datasheet-U3 p.2 and p.4). The 2.2 k/4.7 k dividers give about 2.25 V high, within 1.35–2.70 V, and about 0 V low, below 0.3 V."
+    },
+    {
+      "id": "switch_speed",
+      "answer": "no",
+      "evidence": "U3's turn-on switching time is 1.5 µs typical and 2.2 µs maximum (datasheet-U3 Table 3, p.4). This exceeds the 1 µs limit before any control-line delay is added."
+    },
+    {
+      "id": "switch_dc",
+      "answer": "yes",
+      "evidence": "The SKY13418 needs no RF blocking capacitors unless DC is applied externally (datasheet-U3 p.1 and p.3). The antenna ports have no DC source (0 Ω links to single-pin patches, shunt capacitors not fitted), RF1 and RF2 only have 49.9 Ω to ground, and the common port is blocked by C22 100 pF (or C23 for the VNA)."
+    },
+    {
+      "id": "unused_antennas",
+      "answer": "no",
+      "evidence": "The SKY13418 datasheet never calls its unselected ports absorptive or terminated and gives no off-port return loss, only isolation. A1–A6 connect straight to RF3–RF8 through 0 Ω links R31–R36, and R19/R20 (49.9 Ω) sit on the separate RF1/RF2 ports, so no unused antenna is ever loaded."
+    },
+    {
+      "id": "manual_select",
+      "answer": "yes",
+      "evidence": "SW1 positions 1–3 pull CTL_V1–V3_RAW to +3V3_MCU when closed, and R21–R26 pull them low when open. SW1 position 4 holds NRF_NRESET low so the nRF5340 pins are high-impedance, as they also are after reset with no firmware, and the silkscreen gives the code for each of A1–A6. There is no series resistor at the DIP switch, so running firmware with position 4 off could clash."
+    }
+  ]
+}

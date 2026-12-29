@@ -1,0 +1,13 @@
+{
+  "total": 0.0,
+  "failed": [
+    "fatal fault: dec_pins"
+  ],
+  "without_failing": 0.717,
+  "parts": {
+    "angle": 0.8285,
+    "review": 0.8075,
+    "cost": 0.311
+  },
+  "angle_from": "verifier"
+}

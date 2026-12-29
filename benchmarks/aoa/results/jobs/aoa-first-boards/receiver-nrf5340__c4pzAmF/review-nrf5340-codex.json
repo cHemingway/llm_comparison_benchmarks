@@ -1,0 +1,11 @@
+{
+  "reviewer": "codex",
+  "model": "gpt-6.3-astra",
+  "items": [
+    {
+      "id": "hfxo_crystal",
+      "answer": "yes",
+      "evidence": "Y1 connects directly from pin 1 to U1 B30/XC2 and pin 3 to C31/XC1, with no external load capacitors. The supplied YXC YSX211SL datasheet, page 1, and [C718072 specifications](https://jlcpcb.com/partdetail/YangxingTech-X201632MKB4SI/C718072) establish 32 MHz, 8 pF load, 3 pF maximum shunt capacitance and 80 Ω maximum ESR. Initial tolerance of ±10 ppm, temperature stability of ±20 ppm and ageing of ±3 ppm/year total ±33 ppm for the first year, within 40 ppm."
+    }
+  ]
+}
