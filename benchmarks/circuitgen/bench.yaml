@@ -40,6 +40,7 @@ agents:
     env:
       CLAUDE_FORCE_OAUTH: "1"
       CLAUDE_CODE_OAUTH_TOKEN: "${CLAUDE_CODE_OAUTH_TOKEN}"
+      ENABLE_CLAUDEAI_MCP_SERVERS: "false"  # no connectors from the Claude account
 
   # ChatGPT subscription (uploads ~/.codex/auth.json into the sandbox).
   - name: codex
@@ -47,6 +48,9 @@ agents:
     kwargs:
       skip_install: true
       reasoning_effort: high
+      # The login would otherwise bring the ChatGPT account's connectors, such as GitHub with private repositories.
+      config:
+        features: {apps: false, plugins: false, remote_plugin: false}
     env:
       CODEX_FORCE_AUTH_JSON: "1"
 
