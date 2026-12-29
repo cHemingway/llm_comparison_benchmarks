@@ -5,6 +5,8 @@ summary.csv and stages.csv have every column at full precision, so this only sho
 
 import os
 import re
+import statistics
+from collections import Counter
 from pathlib import Path
 from urllib.parse import quote
 
@@ -103,9 +105,19 @@ def describe(job: Path, rows: list[dict]) -> list[dict]:
                           "tooling": (main or name) if named else f"{main} ({name})",
                           "tool": re.sub(r"( \d+)[\d.]*$", r"\1", main) if main and not named else name})
     described.sort(key=lambda r: (bool(r["source"]), r["name"], r["task_name"], r["trial"] or ""))
-    for r in described:
-        r["label"] = f"{r['name']}, {r['tool']}"
+    for group in combinations(described):
+        for number, r in enumerate(group, start=1):
+            r["run"], r["of"] = number, len(group)
+            r["label"] = f"{r['name']}, {r['tool']}" + (f", run {number}" if len(group) > 1 else "")
     return described
+
+
+def combinations(rows: list[dict]) -> list[list[dict]]:
+    """The trials of each model on each task. Imported runs are kept apart from the ones made here."""
+    groups = {}
+    for r in rows:
+        groups.setdefault((r["name"], r["agent"], r["effort"], r["task_name"], bool(r["source"])), []).append(r)
+    return list(groups.values())
 
 
 # Sections
@@ -146,7 +158,7 @@ def results(job: Path, rows: list[dict]) -> list[str]:
         found += [link("transcript", r["trajectory"])] if r["trajectory"] else []
         return ", ".join(found + ([f"[source]({r['source']['url']})"] if r["source"] else [])) or "-"
 
-    lines = [[cell(r["name"]) + (" †" if r["source"] else ""), cell(r["tooling"]), *(review(r, k) for k in reviews), score(r),
+    lines = [[cell(r["name"]) + (f", run {r['run']}" if r["of"] > 1 else "") + (" †" if r["source"] else ""), cell(r["tooling"]), *(review(r, k) for k in reviews), score(r),
               *([f"{money(r['bom_usd'])} ({money(r['bom_without_dsub_usd'])})" if r["bom_usd"] is not None else "-", board_size(r)] if priced else []),
               minutes(r["agent_s"]), money(r["cost_usd"]) + ("\\*" if r["trial"] in subscription and r["cost_usd"] else ""),
               *([cell(r["error"])] if failed else []), links(r)] for r in rows]
@@ -167,6 +179,43 @@ def results(job: Path, rows: list[dict]) -> list[str]:
     return parts + [" ".join(notes)]
 
 
+def spread(values: list, show) -> str:
+    """The mean, and the lowest and highest in brackets."""
+    known = [v for v in values if isinstance(v, (int, float))]
+    if not known:
+        return "-"
+    low, high = show(min(known)), show(max(known))
+    return show(statistics.mean(known)) + (f" ({low} to {high})" if low != high else "")
+
+
+def combination_section(rows: list[dict]) -> list[str]:
+    """The mean and spread of each combination of model and task, if any was run more than once."""
+    groups = combinations(rows)
+    if all(len(group) == 1 for group in groups):
+        return []
+    titles = reviews_in(rows)
+    kinds = [k for k in titles if any(r[f"{k}_review"] is not None for r in rows)]
+    several = len(kinds) > 1
+    columns = ["Model", "Tools", "Runs", *(["Average score"] if several else []), *(titles[k] for k in kinds), "Reward", "Time", "Cost"]
+    lines, short = [], False
+    for group in groups:
+        # A run without a score says how often a model fails, so it is counted here even though no mean can include it.
+        scored = sum((overall(r, kinds) if kinds else r["reward"]) is not None for r in group)
+        short |= scored < len(group)
+        lines.append([cell(group[0]["name"]) + (" †" if group[0]["source"] else ""), cell(group[0]["task_name"]),
+                      str(len(group)) if scored == len(group) else f"{len(group)}, {scored} scored",
+                      *([spread([overall(r, kinds) for r in group], percent)] if several else []),
+                      *(spread([r[f"{k}_review"] for r in group], percent) for k in kinds),
+                      spread([r["reward"] for r in group], lambda v: f"{v:.2f}"),
+                      spread([r["agent_s"] for r in group], minutes), spread([r["cost_usd"] for r in group], money)])
+    notes = ["The mean of the runs, with the lowest and highest in brackets if they differ. Time and cost are as in the table of scores below."]
+    if several:
+        notes.append("The average score is the plain average of a run's reviews.")
+    if short:
+        notes.append("Runs without a score are left out of the score means, so read those together with the number scored.")
+    return ["## Mean and spread", table(columns, lines, tuple(columns[3:])), " ".join(notes)]
+
+
 def overall(r: dict, kinds: list[str]) -> float | None:
     """The plain average of a trial's reviews, or None if it is missing one that others have."""
     scores = [r[f"{k}_review"] for k in kinds]
@@ -180,6 +229,9 @@ def chart(rows: list[dict], key: str, scale: float, axis: str, title: str, path:
     rows = [r for r in rows if isinstance(r["score"], (int, float)) and r[key] is not None]
     if len(rows) < 2:
         return False
+    runs, rows = rows, [{**g[0], "score": statistics.mean(r["score"] for r in g), key: statistics.mean(r[key] for r in g),
+                         "tool": g[0]["tool"] if len(g) == 1 else g[0]["task_name"]} for g in combinations(rows)]
+    repeated = len(runs) > len(rows)
     measure = "Reward" if not kinds else f"{kinds[0].capitalize()} review" if len(kinds) == 1 else f"Average of {' and '.join(kinds)} reviews"
     import matplotlib
     matplotlib.use("Agg")
@@ -194,8 +246,13 @@ def chart(rows: list[dict], key: str, scale: float, axis: str, title: str, path:
     shape = {t: "osD^v"[i % 5] for i, t in enumerate(tasks)}
     fig, ax = plt.subplots(figsize=(8.4, 5.2))
     points = [(r[key] / scale, r["score"] * 100, r) for r in rows]
-    nearest, furthest = min(p[0] for p in points), max(p[0] for p in points)
+    single = [(r[key] / scale, r["score"] * 100, r) for r in runs]  # the same as points if nothing was repeated
+    nearest, furthest = min(p[0] for p in single), max(p[0] for p in single)
     wide = nearest > 0 and furthest / nearest > 8  # too spread out for an even scale
+    counts = Counter((r["name"], r["task_name"], bool(r["source"])) for r in runs)
+    for x, y, r in single:
+        if counts[r["name"], r["task_name"], bool(r["source"])] > 1:  # small and pale, under the mean but over its label
+            ax.plot(x, y, shape[r["task_name"]], markersize=5, zorder=2.5, clip_on=False, color=colour[r["name"]], alpha=0.45, markeredgewidth=0)
     for x, y, r in points:
         # Colour is always the model. Imported runs are hollow, so they don't read as part of the comparison.
         own = colour[r["name"]]
@@ -217,7 +274,7 @@ def chart(rows: list[dict], key: str, scale: float, axis: str, title: str, path:
         ax.xaxis.set_minor_locator(NullLocator())
     else:
         ax.set_xlim(0, furthest * 1.22)
-    ax.set_ylim(max(0, (min(p[1] for p in points) // 10) * 10 - 5), 103)
+    ax.set_ylim(max(0, (min(p[1] for p in single) // 10) * 10 - 5), 103)
     ax.yaxis.set_major_formatter("{x:.0f}%")
     ax.grid(color=GRID, linewidth=0.8)
     ax.tick_params(length=0, colors=MUTED)
@@ -229,6 +286,8 @@ def chart(rows: list[dict], key: str, scale: float, axis: str, title: str, path:
         others = [Line2D([], [], marker=shape[t], linestyle="", color=MUTED, markersize=8, label=t) for t in tasks]
     if any(r["source"] for r in rows):
         others.append(Line2D([], [], marker="o", linestyle="", color="white", markeredgecolor=MUTED, markeredgewidth=1.5, markersize=9, label="hollow: earlier run"))
+    if repeated:
+        others.append(Line2D([], [], marker="o", linestyle="", color=MUTED, alpha=0.45, markeredgewidth=0, markersize=5, label="small: single runs, large: their mean"))
     fig.suptitle(title, x=0.01, ha="left", color=INK, fontsize=13, fontweight="bold")
     lines = [line for line in (others, models) if line]  # from the bottom up
     for number, line in enumerate(lines):
@@ -247,7 +306,8 @@ def charts(root: Path, rows: list[dict]) -> list[str]:
         path = root / f"summary-score-vs-{word}.png"
         path.unlink(missing_ok=True)
         if chart(rows, key, scale, axis, f"Score against {word}: up and to the left is better", path):
-            parts.append(f"![Scatter graph of score against {word}, one point per trial]({path.name})")
+            points = "the mean and each run of every combination" if any(r["of"] > 1 for r in rows) else "one point per trial"
+            parts.append(f"![Scatter graph of score against {word}, {points}]({path.name})")
     return ["## Score against cost and time", *parts] if parts else []
 
 
@@ -412,6 +472,7 @@ def write(root: Path, job: Path, rows: list[dict], stage_rows: list[dict]) -> No
     parts = [f"# Results: {job.name}", f"Started {started} UTC with Harbor {version}. Full figures: "
              f"{link('summary.csv', 'summary.csv')}, {link('stages.csv', 'stages.csv')}."]
     parts += charts(root, rows)
+    parts += combination_section(rows)
     parts += ["## Scores", *results(job, rows)]
     parts += ["## Caveats", notes.read_text(encoding="utf-8").strip()] if notes.is_file() else []
     parts += check_section(job, rows) + electrical_section(job, rows)

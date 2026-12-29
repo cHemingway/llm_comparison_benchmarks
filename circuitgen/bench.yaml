@@ -1,12 +1,26 @@
 # harbor run -c circuitgen/bench.yaml
-# Three models on high effort, each in its own agent, on both tasks. Trials run two at a time.
+# Three models on high effort, each in its own agent: three runs each with tools of their own choice and one with tscircuit.
+# 12 trials, two at a time. RERUN.md has the expected cost and time.
 n_concurrent_trials: 2
 
 datasets:
+  # Harbor has one number of samples for the whole job, so the own-choice task is listed once for each run.
   - path: ./variants/solartron
+    task_names: [solartron-own-choice]
+  - path: ./variants/solartron
+    task_names: [solartron-tscircuit]
+  - path: ./variants/solartron
+    task_names: [solartron-own-choice]
+  - path: ./variants/solartron
+    task_names: [solartron-own-choice]
 
 # The excludes keep agent credentials and config out: do not remove them.
 artifacts:
+  # A second copy of the finished board. Harbor stops unpacking /app at the first link to an absolute path, such as the
+  # python3 in a virtual environment that isn't called venv, and the board would then be lost and score 0.
+  # In logs/, so that the report and the export leave it out.
+  - source: /app/output
+    destination: logs/output-copy
   - source: /tmp
     exclude:
       - "codex-secrets"
