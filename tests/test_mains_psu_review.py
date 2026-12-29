@@ -1,6 +1,6 @@
 """The reviewers' part, with made-up reviewers in place of Claude and Codex.
 
-    uv run --with pytest --with shapely==2.1.2 --with gerbonara==1.6.3 --with matplotlib --with pymupdf pytest tests/test_mains_psu_review.py
+    uv run --with pytest --with shapely==2.1.2 --with gerbonara==1.6.3 --with cadquery-ocp-novtk --with matplotlib --with pymupdf pytest tests/test_mains_psu_review.py
 """
 
 import json

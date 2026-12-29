@@ -1,4 +1,4 @@
-"""uv run --with pytest --with shapely==2.1.2 --with gerbonara==1.6.3 pytest tests/test_mains_psu_scoring.py"""
+"""uv run --with pytest --with shapely==2.1.2 --with gerbonara==1.6.3 --with cadquery-ocp-novtk pytest tests/test_mains_psu_scoring.py"""
 
 import csv
 import json
@@ -213,3 +213,27 @@ def test_cost_waits_for_quotes_and_prices(make, monkeypatch):
     assert priced["bare_board_usd"] == pytest.approx((9.10 + 2.50) / 50, abs=0.01)  # 30 x 20 mm, as quoted
     table(d.output / "bom.csv", "ref,value,mpn,lcsc,footprint,hand_formed", [("RV1", "", "RV1", "", "QFN-16", "no")])
     assert total.price(d.output, known)["unit_usd"] == pytest.approx(priced["unit_usd"] + 0.82, abs=0.02)  # an X-ray
+
+
+def write_box(path: Path, *size: float) -> None:
+    from OCP.BRepPrimAPI import BRepPrimAPI_MakeBox
+    from OCP.STEPControl import STEPControl_StepModelType, STEPControl_Writer
+
+    writer = STEPControl_Writer()
+    writer.Transfer(BRepPrimAPI_MakeBox(*size).Shape(), STEPControl_StepModelType.STEPControl_AsIs)
+    writer.Write(str(path))
+
+
+@pytest.mark.parametrize(("height", "agrees"), [(9.9, True), (6, False)])
+def test_the_step_file_has_the_size_of_the_bodies(make, height, agrees):
+    d = make(bodies=[("RV1", "box", 28, 5, 0, 4, 4, 8.4, "", "insulating", "")])
+    write_box(d.output / "assembly.step", 32, 20, height)
+    found = mains_check.size(d)
+    assert found["step_mm"] == pytest.approx([32, 20, height], abs=0.01) and found["step_cm3"] == pytest.approx(0.64 * height, abs=0.01)
+    assert ("check" not in found) == agrees
+
+
+def test_a_step_file_that_cant_be_measured_is_left_to_a_person(make):
+    d = make()
+    (d.output / "assembly.step").write_text("no solid")
+    assert "can't be read" in mains_check.size(d)["check"]

@@ -1,4 +1,4 @@
-"""uv run --with pytest --with shapely --with gerbonara pytest tests/test_mains_psu_checklist.py"""
+"""uv run --with pytest --with shapely --with gerbonara==1.6.3 --with cadquery-ocp-novtk pytest tests/test_mains_psu_checklist.py"""
 
 import sys
 from pathlib import Path

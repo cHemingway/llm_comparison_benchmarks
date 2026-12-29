@@ -33,6 +33,10 @@
             "value": "1.0 cm³"
           },
           {
+            "name": "Size of the STEP file",
+            "value": "1.0 cm³"
+          },
+          {
             "name": "Size marks",
             "value": "100%"
           },
@@ -60,6 +64,7 @@
         "artifacts/app/output/calculations.pdf",
         "artifacts/app/output/pcb.pdf",
         "artifacts/app/output/README.md",
+        "artifacts/app/output/assembly.step",
         "artifacts/app/output/gerbers.zip",
         "artifacts/app/output/bodies.csv",
         "artifacts/app/output/bom.csv",
@@ -97,6 +102,10 @@
           },
           {
             "name": "Size",
+            "value": "1.2 cm³"
+          },
+          {
+            "name": "Size of the STEP file",
             "value": "1.2 cm³"
           },
           {
@@ -143,6 +152,7 @@
         "artifacts/app/output/calculations.pdf",
         "artifacts/app/output/pcb.pdf",
         "artifacts/app/output/README.md",
+        "artifacts/app/output/assembly.step",
         "artifacts/app/output/gerbers.zip",
         "artifacts/app/output/bodies.csv",
         "artifacts/app/output/bom.csv",
@@ -179,6 +189,10 @@
           {
             "name": "Size",
             "value": "21.7 cm³"
+          },
+          {
+            "name": "Size of the STEP file",
+            "value": "21.6 cm³"
           },
           {
             "name": "Size marks",
@@ -224,6 +238,7 @@
         "artifacts/app/output/calculations.pdf",
         "artifacts/app/output/pcb.pdf",
         "artifacts/app/output/README.md",
+        "artifacts/app/output/assembly.step",
         "artifacts/app/output/gerbers.zip",
         "artifacts/app/output/bodies.csv",
         "artifacts/app/output/bom.csv",
@@ -262,6 +277,10 @@
           {
             "name": "Size",
             "value": "18.4 cm³"
+          },
+          {
+            "name": "Size of the STEP file",
+            "value": "18.3 cm³"
           },
           {
             "name": "Size marks",
@@ -307,6 +326,7 @@
         "artifacts/app/output/calculations.pdf",
         "artifacts/app/output/pcb.pdf",
         "artifacts/app/output/README.md",
+        "artifacts/app/output/assembly.step",
         "artifacts/app/output/gerbers.zip",
         "artifacts/app/output/bodies.csv",
         "artifacts/app/output/bom.csv",

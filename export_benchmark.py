@@ -24,7 +24,6 @@ import re
 import shutil
 import subprocess
 import sys
-from functools import partial
 from pathlib import Path
 from urllib.parse import unquote
 
@@ -37,7 +36,6 @@ ROOT = Path(__file__).resolve().parent
 SKIP = shutil.ignore_patterns("__pycache__", "codex-secrets", ".hb-transfer-*", "*.tar.gz", "auth.json", ".env")
 VIEWER = "https://chemingway.github.io/llm_comparison_benchmarks/viewer/"  # GitHub Pages of this repository
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@(?:gmail|googlemail|outlook|hotmail|yahoo|icloud|proton|protonmail)\.[a-z.]{2,}")
-MODELS = {".step", ".stp", ".stl", ".3mf", ".glb", ".wrl"}
 FROM = re.compile(r"^FROM\s+(\S+)", re.MULTILINE)
 SCRIPTS = ["summarise.py", "report.py", "stages.py", "transcripts.py", "set-bench-credentials.ps1", ".gitattributes"]
 BUILD = re.compile(r"docker build -t (\S+) (\S+)")
@@ -49,18 +47,18 @@ def skip_in_job(folder: str, names: list[str]) -> set[str]:
     return SKIP(folder, names) | {n for n in names if (Path(folder).name, n) in private}
 
 
-def skip_in_results(folder: str, names: list[str], models: bool = False) -> set[str]:
-    """Also leaves out raw logs, the inputs every trial was given, the agent's working files and, unless asked for, 3D models."""
+def skip_in_results(folder: str, names: list[str]) -> set[str]:
+    """Also leaves out raw logs, the inputs every trial was given, the agent's working files. What the brief asked for is in app/output."""
     bulk = {"agent", "inputs", "logs", "trial.log", "manifest.json", "review-raw"}
-    return skip_in_job(folder, names) | {n for n in names if n in bulk or not models and Path(n).suffix.lower() in MODELS or (Path(folder).name, n) == ("app", "design")}
+    return skip_in_job(folder, names) | {n for n in names if n in bulk or (Path(folder).name, n) == ("app", "design")}
 
 
-def export_results(job: Path, out: Path, repo: str | None, models: bool = False) -> None:
+def export_results(job: Path, out: Path, repo: str | None) -> None:
     report = ROOT / "summary.md"
     text = report.read_text(encoding="utf-8") if report.is_file() else ""
     if not text.startswith(f"# Results: {job.name}\n"):
         sys.exit(f"summary.md is not about this job: run summarise.py jobs/{job.name} first")
-    shutil.copytree(job, out / "jobs" / job.name, ignore=partial(skip_in_results, models=models))
+    shutil.copytree(job, out / "jobs" / job.name, ignore=skip_in_results)
     for path in (out / "jobs").rglob("*"):  # programs an agent compiled; their source stays
         if path.is_file():
             with path.open("rb") as file:
@@ -172,7 +170,6 @@ def main() -> None:
     parser.add_argument("--report", type=Path, help="becomes README.md (default: the README beside the config)")
     parser.add_argument("--out", type=Path, required=True, help="new or empty folder")
     parser.add_argument("--results-only", action="store_true", help="just the report of --job and what it links to")
-    parser.add_argument("--models", action="store_true", help="with --results-only, keep STEP, STL and other 3D models that the brief asked for")
     parser.add_argument("--repo", help="GitHub repository that --out is the results folder of, for links to the viewer (default: this one if --out is in it, otherwise circuitgen_benchmarks)")
     args = parser.parse_args()
 
@@ -183,7 +180,7 @@ def main() -> None:
         if not args.job or not (args.job / "config.json").is_file():
             parser.error("--results-only needs --job")
         out.mkdir(parents=True, exist_ok=True)
-        return export_results(args.job.resolve(), out, args.repo, args.models)
+        return export_results(args.job.resolve(), out, args.repo)
     if not args.config:
         parser.error("--config is needed")
     if out.is_relative_to(ROOT):

@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["gerbonara==1.6.3", "shapely==2.1.2"]
+# dependencies = ["gerbonara==1.6.3", "shapely==2.1.2", "cadquery-ocp-novtk==8.0.1.2.0"]
 # ///
 """A supply's score from its size, cost and efficiency, with safety and function beside it as a pass or a fail.
 
@@ -96,6 +96,8 @@ def total(output: Path, power: dict, results: Path, prices: dict) -> dict:
     needs = [f"{k}: {v['needs']}" for k, v in (*checks.items(), ("cost", money), ("efficiency", power)) if v.get("needs")]
     if size["not_in_bodies"]:
         needs.append(f"size: rows in bodies.csv for {', '.join(size['not_in_bodies'])}")
+    if size.get("check"):
+        needs.append(f"size: {size['check']}")
     return {"labels": [label for kind, label in FAILS.items() if checks[kind]["passes"] is False],
             "score": score(None if size["mark"] is None else size["size_cm3"], money["mark"], power["mark"]), "needs": needs,
             **checks, "size": size, "cost": money, "efficiency": power}

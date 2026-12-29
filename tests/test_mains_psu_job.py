@@ -1,6 +1,6 @@
 """The task's own checks, and scoring a whole job with made-up reviewers.
 
-    uv run --with pytest --with shapely==2.1.2 --with gerbonara==1.6.3 --with matplotlib --with pymupdf pytest tests/test_mains_psu_job.py
+    uv run --with pytest --with shapely==2.1.2 --with gerbonara==1.6.3 --with cadquery-ocp-novtk --with matplotlib --with pymupdf pytest tests/test_mains_psu_job.py
 """
 
 import importlib.util
@@ -11,7 +11,7 @@ import sys
 
 import pytest
 from test_mains_psu_review import answering, board  # noqa: F401  (board is a fixture)
-from test_mains_psu_scoring import BENCHMARK, TIDA, make, table  # noqa: F401
+from test_mains_psu_scoring import BENCHMARK, TIDA, make, table, write_box # noqa: F401
 
 import read_losses  # noqa: E402
 import total_supply  # noqa: E402
@@ -28,8 +28,9 @@ def finish(output):
     table(output / "bom.csv", "ref,value,mpn,lcsc,footprint,hand_formed", [("RV1", "", "RV1", "C1", "", "no"), ("F1", "", "F1", "C2", "", "no")])
     with (output / "bodies.csv").open("a") as f:
         f.write("F1,box,20,8,0,2,2,2,,insulating,\n")
-    for name in ("pcb.pdf", "cpl.csv", "assembly.step"):
+    for name in ("pcb.pdf", "cpl.csv"):
         (output / name).write_text("x")
+    write_box(output / "assembly.step", *mains_check.size(mains_check.read(output))["box_mm"])
 
 
 def check(output, tmp_path) -> dict:

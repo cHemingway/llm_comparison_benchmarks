@@ -71,17 +71,16 @@ def test_published_rows_link_to_the_viewer(job, tmp_path, tmp_path_factory):
         assert (out / "jobs/test/viewer.json").is_file()
 
 
-@pytest.mark.parametrize("models", [False, True])
-def test_working_files_are_left_out_and_3d_models_unless_asked_for(job, tmp_path_factory, models):
+def test_working_files_are_left_out(job, tmp_path_factory):
     trial = job / "board__a"
     for name in ("artifacts/app/design/try.py", "artifacts/app/design/part.step", "artifacts/app/output/assembly.step", "review-raw/answer.json"):
         (trial / name).parent.mkdir(parents=True, exist_ok=True)
         (trial / name).write_text("x")
     out = tmp_path_factory.mktemp("published") / "results"
     out.mkdir()
-    export_benchmark.export_results(job, out, None, models)
+    export_benchmark.export_results(job, out, None)
     there = out / "jobs/test/board__a"
-    assert {p.name for p in (there / "artifacts/app").rglob("*") if p.is_file()} == {"bom.csv"} | ({"assembly.step"} if models else set())
+    assert {p.name for p in (there / "artifacts/app").rglob("*") if p.is_file()} == {"bom.csv", "assembly.step"}
     assert not (there / "review-raw").exists()
 
 

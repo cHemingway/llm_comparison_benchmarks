@@ -494,7 +494,7 @@ def supply_result(found: dict) -> dict:
     failed = [name.split(":")[0] for kind in ("safety", "function") for name in found[kind]["failed"]]
     state = {True: "Passes", False: "Fails", None: "Not settled"}
     figures = [("Safety", state[found["safety"]["passes"]]), ("Function", state[found["function"]["passes"]]),
-               ("Size", f"{size['size_cm3']:.1f} cm\u00b3" if "size_cm3" in size else None), ("Size marks", size["mark"]),
+               ("Size", f"{size['size_cm3']:.1f} cm\u00b3" if "size_cm3" in size else None), ("Size of the STEP file", f"{size['step_cm3']:.1f} cm\u00b3" if "step_cm3" in size else None), ("Size marks", size["mark"]),
                ("Cost of each, for 50", money(cost["with_hand_forming_usd"]) if "with_hand_forming_usd" in cost else None), ("Cost marks", cost["mark"]),
                ("Input power with no load", f"{power['no_load_mw']:.0f} mW" if "no_load_mw" in power else None),
                ("Efficiency at 20 mA", power.get("efficiency_20ma")), ("Efficiency at 50 mA", power.get("efficiency_50ma")),

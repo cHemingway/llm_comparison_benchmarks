@@ -10,6 +10,7 @@
     "efficiency_50ma": [0.7, 0.35]
   },
   "efficiency_agreement": 0.1,
+  "step_agreement": 0.05,
   "boards": 50,
   "hand_formed_usd": 0.30,
   "below_board_mm": 2.0,

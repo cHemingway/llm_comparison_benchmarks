@@ -142,10 +142,32 @@ function table([head, ...rows]) {
 
 const output = (name) => trial.outputs.find((p) => p.toLowerCase().endsWith(`/${name}`));
 
+const models = () => trial.outputs.filter((p) => /\.(step|stp)$/i.test(p));
+
+// A STEP file in 3D, with a choice if there are more.
+async function solid(path = models()[0]) {
+  const holder = el("div", { class: "board" }), bytes = await (await get(fileUrl(path))).arrayBuffer();
+  const view = new Solid(await Solid.read(bytes));
+  view.bar.append(outside(pageUrl(path), "Open the file"));
+  if (models().length > 1) {
+    const pick = el("select", { "aria-label": "Which model", onchange: async () => {
+      const turn = shown;
+      let next;
+      try { next = await solid(pick.value); } catch (error) { next = el("p", { class: "error" }, error.message); }
+      if (turn === shown) holder.replaceChildren(next);
+    } }, ...models().map((p) => el("option", { value: p }, p.split("/output/").at(-1))));
+    pick.value = path;
+    view.bar.prepend(pick);
+  }
+  holder.append(view.host);
+  return holder;
+}
+
 function tabs() {
   const found = [{ id: "scoring", label: "Scoring" }];
   if (index.trials.length > 1) found.push({ id: "compare", label: "Compare boards" });
   if (output("gerbers.zip")) found.push({ id: "board", label: "Board" });
+  if (models().length) found.push({ id: "3d", label: "3D" });
   found.push({ id: "brief", label: "Brief", path: trial.has.includes("brief.md") ? "brief.md" : null });
   for (const [name, label] of Object.entries(DOCUMENTS)) {
     const path = output(name);
@@ -187,6 +209,7 @@ async function point(what) {
 
 async function contents(tab) {
   if (tab.id === "board") return { node: (await loadBoard()).host, full: true };
+  if (tab.id === "3d") return { node: await solid(), full: true };
   if (tab.id === "compare") {
     focus ??= params.get("check");  // the check that was being read
     return { node: await comparison() };

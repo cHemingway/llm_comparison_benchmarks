@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["gerbonara==1.6.3", "shapely==2.1.2"]
+# dependencies = ["gerbonara==1.6.3", "shapely==2.1.2", "cadquery-ocp-novtk==8.0.1.2.0"]
 # ///
 """Measure a finished supply: spacing on the board and in three dimensions, polarity, and size.
 
@@ -21,7 +21,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(next(p for p in HERE.parents if (p / "pcb_checks").is_dir())))
 
-from pcb_checks import checklist, design, spacing  # noqa: E402
+from pcb_checks import checklist, design, spacing, step  # noqa: E402
 from pcb_checks.checklist import LEFT  # noqa: E402
 from pcb_checks.files import read_csv  # noqa: E402
 from pcb_checks.layout import board_size  # noqa: E402
@@ -247,12 +247,25 @@ CHECKS = {"board_spacing": board_spacing, "body_spacing": body_spacing, "output_
 
 
 def size(d: Supply) -> dict:
-    """The volume of the box around the supply. Wires in the four holes aren't counted as leads."""
+    """The volume of the box around the supply, from bodies.csv, and of the box around assembly.step to check it against.
+    Wires in the four holes aren't counted as leads."""
     leads = any(p["side"] == "through" and d.fitted(p["ref"]) for p in d.pads)
     width, height, _ = board_size(d.output / "gerbers.zip", d.board)
     solids = spacing.bounding_box(d.bodies, d.board.outline, d.thickness, LIMITS["below_board_mm"] if leads else 0.0)
     return {"size_cm3": round(math.prod(solids) / 1000, 3), "box_mm": [round(v, 2) for v in solids], "board_mm": [round(width, 2), round(height, 2)],
-            "not_in_bodies": sorted(set(d.bom) - {s.ref for s in d.bodies})}
+            "not_in_bodies": sorted(set(d.bom) - {s.ref for s in d.bodies}), **step_size(d.output / "assembly.step", solids)}
+
+
+def step_size(path: Path, solids: tuple[float, float, float]) -> dict:
+    """The box around the STEP file. check: what a person has to look at, if it can't be measured or isn't the same size as the bodies.csv box."""
+    try:
+        box = step.bounding_box(path)
+    except ValueError as error:
+        return {"check": str(error)}
+    found = {"step_cm3": round(math.prod(box) / 1000, 3), "step_mm": [round(v, 2) for v in box]}
+    if max(abs(math.log(a / b)) if a and b else math.inf for a, b in zip(sorted(box), sorted(solids))) > math.log(1 + LIMITS["step_agreement"]):
+        found["check"] = f"assembly.step measures {' x '.join(f'{v:.1f}' for v in box)} mm, but bodies.csv {' x '.join(f'{v:.1f}' for v in solids)} mm"
+    return found
 
 
 def read(output: Path) -> Supply:

@@ -31,6 +31,10 @@ vendors. It can only fail a supply: when it finds enough space it passes its mea
 | | | efficiency at 20 mA | 60% | 20% |
 | | | efficiency at 50 mA | 70% | 35% |
 
+The size comes from the design's own `bodies.csv`, which has to use the largest dimensions in the datasheets. It is checked against the box around
+`assembly.step`: if any side differs by more than 5%, a person has to look before the size is final. The four designs of the first trial agree to
+within 0.15 mm on every side.
+
 Marks run in a straight line between the two ends. Weights, marks and spacing limits are all in [limits.json](scoring/limits.json).
 
 - **No load is scored in milliwatts**, because efficiency is zero for every supply when nothing is drawn.
