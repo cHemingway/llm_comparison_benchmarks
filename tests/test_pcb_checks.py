@@ -16,15 +16,15 @@ from boards import examples, made  # noqa: E402
 from boards.broken import BoardCopy  # noqa: E402
 from pcb_checks import copper, crystal, decoupling, design, files, layout, mcu, rf, rp2350, scoring, usb, values  # noqa: E402
 
-FROZEN = ROOT / "circuitgen/solartron/tests/copper.py"  # part of a task that has been run, so it stays as it was
+FROZEN = ROOT / "benchmarks/circuitgen/solartron/tests/copper.py"  # part of a task that has been run, so it stays as it was
 ADDED = ("import math\n", """    poly = primitive.to_arc_poly()
     # An arc whose centre is its own start has no radius, and can't be approximated.
     for i, (start, arc) in enumerate(zip(poly.outline, poly.arc_centers)):
         if arc and math.dist(start, arc[1]) < 1e-9:
             poly.arc_centers[i] = None
     points = list(poly.approx""")
-COPIES = sorted(ROOT.glob("*/*/tests/copper.py"))
-SCRIPTS = ["aoa/scoring/check_design.py", "aoa/scoring/cost.py", "aoa/scoring/review_design.py", "aoa/scoring/review_score.py", "aoa/scoring/score_job.py", "circuitgen/board_facts.py", "circuitgen/electrical_checks.py", "circuitgen/review_design.py"]
+COPIES = sorted(ROOT.glob("benchmarks/*/*/tests/copper.py"))
+SCRIPTS = ["benchmarks/aoa/scoring/check_design.py", "benchmarks/aoa/scoring/cost.py", "benchmarks/aoa/scoring/review_design.py", "benchmarks/aoa/scoring/review_score.py", "benchmarks/aoa/scoring/score_job.py", "benchmarks/circuitgen/scoring/board_facts.py", "benchmarks/circuitgen/scoring/electrical_checks.py", "benchmarks/circuitgen/scoring/review_design.py"]
 
 
 def test_the_copies_are_found():
@@ -66,7 +66,7 @@ def test_rp2350_pins():
 
 
 def test_board_size_is_to_the_middle_of_the_drawn_edge(tmp_path):
-    sys.path.insert(0, str(ROOT / "aoa/fixtures"))
+    sys.path.insert(0, str(ROOT / "benchmarks/aoa/fixtures"))
     import make_boards
     from pcb_checks.copper import Board
 
@@ -153,7 +153,7 @@ def test_usb_on_a_type_b_socket_through_a_protection_part():
 
 
 def test_rescoring_keeps_the_reviewers_other_answers(monkeypatch):
-    monkeypatch.syspath_prepend(str(ROOT / "circuitgen"))
+    monkeypatch.syspath_prepend(str(ROOT / "benchmarks/circuitgen/scoring"))
     monkeypatch.delitem(sys.modules, "review_design", raising=False)  # the AoA benchmark's has the same name
     import review_design
 
@@ -186,7 +186,7 @@ def test_the_general_example_boards_need_no_benchmark():
 
 
 def test_the_library_does_not_import_a_benchmark():
-    names = {p.stem for folder in ("aoa/scoring", "circuitgen") for p in (ROOT / folder).glob("*.py")} - {p.stem for p in (ROOT / "pcb_checks").glob("*.py")}
+    names = {p.stem for folder in ("benchmarks/aoa/scoring", "benchmarks/circuitgen/scoring") for p in (ROOT / folder).glob("*.py")} - {p.stem for p in (ROOT / "pcb_checks").glob("*.py")}
     for path in (ROOT / "pcb_checks").glob("*.py"):
         imported = {word for line in path.read_text(encoding="utf-8").splitlines() if line.startswith(("import ", "from ")) for word in line.replace(",", " ").split()[1:]}
         assert not imported & names, path.name
@@ -243,7 +243,7 @@ def test_a_resistor_array_is_four_resistors():
 
 
 def test_parts_that_need_a_person_have_no_pinout_or_voltage():
-    sys.path.insert(0, str(ROOT / "circuitgen"))
+    sys.path.insert(0, str(ROOT / "benchmarks/circuitgen/scoring"))
     import known_parts
     from pcb_checks import parts
 
@@ -287,7 +287,7 @@ def test_two_drills_on_one_copy_keep_their_sizes():
 
 
 def test_board_facts_carries_on_after_an_incomplete_board(tmp_path, monkeypatch):
-    sys.path.insert(0, str(ROOT / "circuitgen"))
+    sys.path.insert(0, str(ROOT / "benchmarks/circuitgen/scoring"))
     import board_facts
 
     for name in ("a", "b"):
@@ -306,17 +306,18 @@ def test_board_facts_carries_on_after_an_incomplete_board(tmp_path, monkeypatch)
 
 
 @pytest.mark.parametrize("config, scripts", [
-    ("circuitgen", ["circuitgen/review_design.py", "circuitgen/electrical_checks.py", "circuitgen/board_facts.py", "summarise.py"]),
-    ("aoa", ["aoa/scoring/score_job.py", "summarise.py"])])
+    ("circuitgen", ["benchmarks/circuitgen/scoring/review_design.py", "benchmarks/circuitgen/scoring/electrical_checks.py", "benchmarks/circuitgen/scoring/board_facts.py", "summarise.py"]),
+    ("aoa", ["benchmarks/aoa/scoring/score_job.py", "summarise.py"])])
 def test_exported_readme_lists_every_scoring_step_in_order(config, scripts, tmp_path):
-    subprocess.run([sys.executable, str(ROOT / "export_benchmark.py"), "--config", f"{config}/bench.yaml", "--out", str(tmp_path / "out")], cwd=ROOT, check=True)
+    subprocess.run([sys.executable, str(ROOT / "export_benchmark.py"), "--config", f"benchmarks/{config}/bench.yaml", "--out", str(tmp_path / "out")], cwd=ROOT, check=True)
     readme = (tmp_path / "out/README.md").read_text(encoding="utf-8").split("## Run it again")[1]
     places = [readme.index(f"uv run {s}") for s in scripts]
     assert places == sorted(places)
+    assert readme.count("uv run ") == len(scripts)
 
 
 def test_solartron_cap_applies_to_the_review_with_the_fault_and_never_raises():
-    sys.path.insert(0, str(ROOT / "circuitgen"))
+    sys.path.insert(0, str(ROOT / "benchmarks/circuitgen/scoring"))
     from electrical_checks import capped
 
     fatal = {"fatal": [{"review": "guide"}]}

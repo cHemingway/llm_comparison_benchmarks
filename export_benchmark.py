@@ -4,8 +4,8 @@
 # ///
 """Build a standalone folder for one benchmark, to share as a snapshot of exactly what was run.
 
-    uv run export_benchmark.py --config circuitgen/bench.yaml --out ../my-benchmark
-    uv run export_benchmark.py --config circuitgen/bench.yaml --job jobs/<name> --out ../my-benchmark
+    uv run export_benchmark.py --config benchmarks/circuitgen/bench.yaml --out ../my-benchmark
+    uv run export_benchmark.py --config benchmarks/circuitgen/bench.yaml --job jobs/<name> --out ../my-benchmark
     uv run export_benchmark.py --results-only --job jobs/<name> --out ../<results repo>/results
 
 The folder has the config, tasks, Dockerfiles, summary scripts and README, so nothing else from this
@@ -78,9 +78,9 @@ def export_results(job: Path, out: Path) -> None:
 
 
 def local_images() -> dict[str, str]:
-    """Image tag -> folder, from the "docker build -t TAG FOLDER" comment in each */Dockerfile and */image/Dockerfile."""
+    """Image tag -> folder, from the "docker build -t TAG FOLDER" comment in each images/*/Dockerfile and benchmarks/*/*image/Dockerfile."""
     found = {}
-    for dockerfile in [*ROOT.glob("*/Dockerfile"), *ROOT.glob("*/image/Dockerfile")]:
+    for dockerfile in [*ROOT.glob("images/*/Dockerfile"), *ROOT.glob("benchmarks/*/*image/Dockerfile")]:
         for tag, folder in BUILD.findall(dockerfile.read_text(encoding="utf-8")):
             if folder == dockerfile.parent.relative_to(ROOT).as_posix():
                 found[tag] = folder
@@ -208,10 +208,13 @@ def main() -> None:
     commands = [f"docker build -t {tag} {folder}" for tag, folder in images]
     commands.append(f"harbor run -c {args.config.name}")
     # The benchmark's own scripts that work on a finished job.
-    for name, options in (("review_design.py", " --runs 3"), ("electrical_checks.py", ""), ("board_facts.py", ""), ("scoring/score_job.py", "")):
+    steps = [("scoring/review_design.py", " --runs 3"), ("scoring/electrical_checks.py", ""), ("scoring/board_facts.py", "")]
+    if support and (support / "scoring/score_job.py").is_file():  # it runs the others
+        steps = [("scoring/score_job.py", "")]
+    for name, options in steps:
         if support and (support / name).is_file():
             commands.append(f"uv run {(support / name).relative_to(ROOT).as_posix()} jobs/<name>{options}")
-    names = f" --stage-names {(support / 'stages.json').relative_to(ROOT).as_posix()}" if support and (support / "stages.json").is_file() else ""
+    names = f" --stage-names {(support / 'scoring/stages.json').relative_to(ROOT).as_posix()}" if support and (support / "scoring/stages.json").is_file() else ""
     commands.append(f"uv run summarise.py --stages{names}")
     rerun = "\n\n".join(f"```powershell\n{c}\n```" for c in commands)
     readme = report.read_text(encoding="utf-8").rstrip()

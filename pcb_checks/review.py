@@ -1,7 +1,7 @@
 """Reviewers from two vendors answer the checklist items that a script leaves, and their answers make one score.
 
 They see the board's connections as text, pictures of its copper, its schematic, and the datasheets of its parts. This needs stages.py
-from the top folder, matplotlib, pymupdf, and the claude and codex commands. Files and formats: aoa/scoring/review_design.py.
+from the top folder, matplotlib, pymupdf, and the claude and codex commands. Files and formats: benchmarks/aoa/scoring/review_design.py.
 """
 
 import json

@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).parents[1]
-sys.path[:0] = [str(ROOT), str(ROOT / "aoa/fixtures")]
+sys.path[:0] = [str(ROOT), str(ROOT / "benchmarks/aoa/fixtures")]
 import make_boards  # noqa: E402
 
 from pcb_checks import cost as costing  # noqa: E402

@@ -5,17 +5,16 @@ Runs several coding agents on the same tasks in Docker sandboxes, using
 
 | File | Purpose |
 | --- | --- |
-| `bench.yaml` | The agents and models to compare, 2 trials at a time |
-| `agents-image/` | Base image with the agent CLIs |
-| `tasks/example/` | Example task: a bug in interval merging, with hidden tests |
+| `benchmarks/` | One folder per benchmark, each with its own `bench.yaml` (the agents and models to compare), Harbor task, image and scoring scripts |
+| `benchmarks/example/` | Example to test the setup with: a bug in interval merging, with hidden tests |
 | `make_variants.py` | Make copies of a task from a CSV of substitutions |
 | `summarise.py` | Tables, trajectories and stage breakdown for a job (uses `report.py`, `transcripts.py`, `stages.py`) |
 | `export_benchmark.py` | Make a standalone folder of one benchmark to share, with or without results |
-| `circuitgen/` | Circuit design benchmark, with its own task template, config, image, scoring scripts and [README](circuitgen/README.md) |
-| `aoa/` | Bluetooth angle-of-arrival receiver benchmark, in preparation: task, images and a scorer that simulates the antennas. See its [README](aoa/README.md) |
+| `benchmarks/circuitgen/` | Circuit design benchmark. See its [README](benchmarks/circuitgen/README.md) |
+| `benchmarks/aoa/` | Bluetooth angle-of-arrival receiver benchmark, in preparation: task, images and a scorer that simulates the antennas. See its [README](benchmarks/aoa/README.md) |
 | `pcb_checks/` | Checks of a finished PCB for any circuit benchmark: decoupling, crystals, USB, RF lines, some chips, cost, and reviews by two models. What is in it is listed in `pcb_checks/__init__.py` |
 | `tests/` | Test of the stage breakdown against hand-labelled sessions |
-| `solidcraft-image/` | Optional image with SolidCraft and PrusaSlicer, for CAD tasks |
+| `images/` | Docker images any benchmark can build on: `agents/` has the agent CLIs, `solidcraft/` is optional and has SolidCraft and PrusaSlicer for CAD tasks |
 
 ## 1. One-time setup
 
@@ -50,7 +49,7 @@ terminal afterwards.
 Build the image with the agent CLIs (once, a few minutes):
 
 ```powershell
-docker build -t bench-agents:local agents-image
+docker build -t bench-agents:local images/agents
 ```
 
 ## 2. Check without spending tokens
@@ -58,20 +57,20 @@ docker build -t bench-agents:local agents-image
 Config and credential presence (needs the credentials above; does not test that they work):
 
 ```powershell
-harbor run -c bench.yaml --dry-run
+harbor run -c benchmarks/example/bench.yaml --dry-run
 ```
 
 Docker build and verifier, with no agent. Expected reward: **0**. No credentials needed, because
 `-a` replaces the agent list:
 
 ```powershell
-harbor run -c bench.yaml -a nop
+harbor run -c benchmarks/example/bench.yaml -a nop
 ```
 
 Start all four sandboxes with their CLIs, without running them:
 
 ```powershell
-harbor run -c bench.yaml --install-only
+harbor run -c benchmarks/example/bench.yaml --install-only
 ```
 
 How agents authenticate:
@@ -85,13 +84,13 @@ harbor agent auth claude-code
 Cheapest first test, one agent on OpenRouter:
 
 ```powershell
-harbor run -c bench.yaml -a pi -m openrouter/z-ai/glm-5.4 --ak skip_install=true
+harbor run -c benchmarks/example/bench.yaml -a pi -m openrouter/z-ai/glm-5.4 --ak skip_install=true
 ```
 
-Everything (4 agents x every task in `tasks/`):
+Everything (4 agents x the example task):
 
 ```powershell
-harbor run -c bench.yaml
+harbor run -c benchmarks/example/bench.yaml
 ```
 
 Add `-k 3` to repeat each combination three times. `-a` drops the settings in `bench.yaml`
@@ -146,7 +145,7 @@ then added up from the trajectory. The result is added to `summary.md` and `stag
   `claude` login). `--stage-model` takes another `claude-code/<model>`, or an OpenRouter model ID. The
   cost shown is at API prices and is not included in trial costs.
 - **To compare trials, fix the stages:** `--stage-names "research,schematic,pcb"`, or a `.json` file of
-  `{"name": "what it covers"}` such as `circuitgen/stages.json`. Only those names are then used. Without
+  `{"name": "what it covers"}` such as `benchmarks/circuitgen/scoring/stages.json`. Only those names are then used. Without
   it, the model makes up names, and only tries to reuse earlier ones.
 - Results are saved in each trial's `stages.json` and reused; `--redo` analyses again.
 - Times are approximate. A `~` cost means the agent reported only a total, shared out by token count.
@@ -179,7 +178,7 @@ Anything written elsewhere (for example the home folder) is lost, unless you add
 
 ## What the container installs
 
-`bench-agents:local`, built from `agents-image/Dockerfile`:
+`bench-agents:local`, built from `images/agents/Dockerfile`:
 
 - **Base:** Ubuntu 24.04. Agents run as root.
 - **Agents:** Claude Code 2.1.355, Codex 0.179.0, pi 1.11.0, Antigravity CLI 1.6.3, with Node 22 and npm (through nvm).
@@ -192,7 +191,7 @@ Put task-specific tools (for example CAD or electronics software) in that task's
 
 ## Cached sandboxes
 
-`agents-image/Dockerfile` installs pinned CLIs (claude-code 2.1.355, codex 0.179.0, pi 1.11.0, antigravity 1.6.3) into the
+`images/agents/Dockerfile` installs pinned CLIs (claude-code 2.1.355, codex 0.179.0, pi 1.11.0, antigravity 1.6.3) into the
 image `bench-agents:local`. Every task starts `FROM` it, and `bench.yaml` sets `skip_install: true`.
 In testing, agent setup takes about 1 s (about 250 s for claude-code and codex without it), and a
 sandbox with a warm cache starts in about 5 s.
@@ -206,15 +205,15 @@ sandbox with a warm cache starts in about 5 s.
 ## Adding tasks and variants
 
 ```powershell
-harbor init me/mytask -t -o tasks --no-solution
+harbor init me/mytask -t -o benchmarks/mybench --no-solution
 ```
 
-Then start its Dockerfile with `FROM bench-agents:local` (install what the task needs after that), and add `instruction.md`, `tests/`, and `artifacts = ["/app"]` in `task.toml`
+Copy a `bench.yaml` into `benchmarks/mybench/` and point its dataset at `./benchmarks/mybench`. Then start the task's Dockerfile with `FROM bench-agents:local` (install what the task needs after that), and add `instruction.md`, `tests/`, and `artifacts = ["/app"]` in `task.toml`
 (the verifier runs in a separate container and only sees what is listed there). Keep `.sh` files with
 LF line endings.
 
-For variants, put `{{placeholders}}` in a template task's `instruction.md`. Keep templates **outside**
-`tasks/` (for example `templates/mytask`), or the unfilled template gets benchmarked too. CSV header =
+For variants, put `{{placeholders}}` in a template task's `instruction.md`, and point the dataset at
+`./variants/mytask` instead, or the unfilled template gets benchmarked too. CSV header =
 placeholder names, plus an optional `name` column:
 
 ```csv
@@ -223,14 +222,14 @@ nested,total_covered,60-180 90-120
 ```
 
 ```powershell
-uv run make_variants.py templates/mytask mytask.csv
+uv run make_variants.py benchmarks/mybench/mytask benchmarks/mybench/tools.csv
 ```
 
 ```powershell
-harbor run -c bench.yaml -p variants/mytask
+harbor run -c benchmarks/mybench/bench.yaml
 ```
 
-`-p` replaces the `./tasks` dataset and keeps the agents. Only `instruction.md` is substituted.
+Only `instruction.md` is substituted.
 
 ## Safety notes
 
@@ -249,7 +248,7 @@ harbor run -c bench.yaml -p variants/mytask
 
 - **Codex token refresh.** The sandbox gets a copy of `auth.json`; if Codex refreshes the token there,
   you may have to run `codex login` again.
-- **`bench.yaml` as a whole.** Its older models (`claude-opus-5-5`, `gpt-6-sol`) and DeepSeek V4 Pro through pi
+- **The example's `bench.yaml` as a whole.** Its older models (`claude-opus-5-5`, `gpt-6-sol`) and DeepSeek V4 Pro through pi
   have not been run. The circuit design benchmark has run Claude Code, Codex and Antigravity for up to 50 minutes a trial.
 - **Stage times for Codex and Antigravity.** The labelled test sessions are all from Claude Code. The last
   step of a trajectory always counts as 0 s.
@@ -257,7 +256,7 @@ harbor run -c bench.yaml -p variants/mytask
 ## Adding a benchmark: the rules
 
 1. **One folder per benchmark.** Its config, task template, image, scoring scripts, reference documents and README
-   go in `<benchmark>/`. The root is only for tools that any benchmark can use.
+   go in `benchmarks/<benchmark>/`, with the scoring scripts in its `scoring/`. The root is only for tools that any benchmark can use.
 2. **Root scripts don't depend on a benchmark.** They pick up files a benchmark leaves in a trial, if there are any:
    `verifier/checks.json`, `review-<kind>.json` (`title`, `source`, `model`, `score` and `runs`), `board-facts.json`,
    `electrical.json` (`fatal`, `cap` and `not_checked`: a fatal fault caps its `review`, or every review if that is `both`),
@@ -282,11 +281,11 @@ also has that job's files and summary. Home folder paths are replaced with `~`, 
 a credential or email address. Read the output before publishing it.
 
 ```powershell
-uv run export_benchmark.py --config circuitgen/bench.yaml --out ../circuitgen-benchmark
+uv run export_benchmark.py --config benchmarks/circuitgen/bench.yaml --out ../circuitgen-benchmark
 ```
 
 ```powershell
-uv run export_benchmark.py --config circuitgen/bench.yaml --job jobs/<name> --out ../circuitgen-results
+uv run export_benchmark.py --config benchmarks/circuitgen/bench.yaml --job jobs/<name> --out ../circuitgen-results
 ```
 
 If the config's folder holds a task template and a CSV, the tasks are made from them first. With `--job`
@@ -302,34 +301,34 @@ That has the report, graphs, designs, reviews and readable transcripts, but not 
 
 ## Circuit design benchmark
 
-`circuitgen/` compares Opus 5.6, GPT-6.3 Astra and Gemini 4 Neon at designing a PCB, with tscircuit and with
+`benchmarks/circuitgen/` compares Opus 5.6, GPT-6.3 Astra and Gemini 4 Neon at designing a PCB, with tscircuit and with
 tools of their own choice. See [the results](https://github.com/cHemingway/circuitgen_benchmarks),
-and [its README](circuitgen/README.md) for the scoring and limits. To run it here
+and [its README](benchmarks/circuitgen/README.md) for the scoring and limits. To run it here
 instead of from an exported folder (paid, 12 trials, about 4 hours; costs and how to resume are in
-[RERUN.md](circuitgen/RERUN.md)):
+[RERUN.md](benchmarks/circuitgen/RERUN.md)):
 
 ```powershell
-docker build -t bench-circuitgen:local circuitgen/image
+docker build -t bench-circuitgen:local benchmarks/circuitgen/image
 ```
 
 ```powershell
-uv run make_variants.py circuitgen/solartron circuitgen/tools.csv --force
+uv run make_variants.py benchmarks/circuitgen/solartron benchmarks/circuitgen/tools.csv --force
 ```
 
 ```powershell
-harbor run -c circuitgen/bench.yaml
+harbor run -c benchmarks/circuitgen/bench.yaml
 ```
 
 ```powershell
-uv run circuitgen/review_design.py jobs/<name> --runs 3
+uv run benchmarks/circuitgen/scoring/review_design.py jobs/<name> --runs 3
 ```
 
 ```powershell
-uv run circuitgen/board_facts.py jobs/<name>
+uv run benchmarks/circuitgen/scoring/board_facts.py jobs/<name>
 ```
 
 ```powershell
-uv run summarise.py --stages --stage-names circuitgen/stages.json
+uv run summarise.py --stages --stage-names benchmarks/circuitgen/scoring/stages.json
 ```
 
 ## Licence
@@ -340,3 +339,5 @@ uv run summarise.py --stages --stage-names circuitgen/stages.json
 - The Solartron 7075 service manual (`circuitgen/solartron/environment/inputs/`, and one section in `circuitgen/guide/`)
   belongs to its copyright holder.
 - The recorded sessions in `tests/fixtures/` may quote datasheets and web pages.
+
+`circuitgen/` here is `benchmarks/circuitgen/`.
