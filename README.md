@@ -107,7 +107,7 @@ uv run summarise.py
 
 Reads the most recently started job in `jobs/`. Pass a job folder to pick another. It writes:
 
-- `summary.md`: the report to read, with rounded figures, graphs of score (the average of the reviews) against cost and time
+- `summary.md`: the report to read, with rounded figures, the mean and spread of any combination that was run more than once, graphs of score (the average of the reviews) against cost and time
   (`summary-score-vs-*.png`), checks, reviews, stages and links to each trial's files. Text in a `notes.md`
   in the job folder is shown after the scores, for caveats.
 - `summary.csv`: one row per trial with every column, unrounded. The columns are described below.
@@ -331,7 +331,8 @@ That has the report, graphs, designs, reviews and readable transcripts, but not 
 `circuitgen/` compares Opus 5.6, GPT-6.3 Astra and Gemini 4 Neon at designing a PCB, with tscircuit and with
 tools of their own choice. See [the results](https://github.com/cHemingway/circuitgen_benchmarks),
 and [its README](circuitgen/README.md) for the scoring and limits. To run it here
-instead of from an exported folder (paid, takes hours):
+instead of from an exported folder (paid, 12 trials, about 4 hours; costs and how to resume are in
+[RERUN.md](circuitgen/RERUN.md)):
 
 ```powershell
 docker build -t bench-circuitgen:local circuitgen/image
