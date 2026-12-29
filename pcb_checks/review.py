@@ -18,7 +18,7 @@ from pathlib import Path
 import stages
 
 from . import cost, esp32c3
-from .checklist import agreement, score
+from .checklist import agreement, save_marks, score
 from .copper import MM, GerberFile, shape
 from .design import Design
 from .files import gerber_texts
@@ -288,6 +288,7 @@ def review(output: Path, results: Path, checklists: dict, system: str, read: Cal
     design = read(output)
     script = answer(design)
     (results / "script.json").write_text(json.dumps(script, indent=2), encoding="utf-8")
+    save_marks(results, script)
     folder = (results / "review-files").resolve()
     prepare(output, design, {k: v for s in script.values() for k, v in s["left"].items()}, folder)
     if only_prepare:

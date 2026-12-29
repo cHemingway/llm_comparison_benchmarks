@@ -20,15 +20,17 @@ def load(path: Path) -> dict:
 
 
 def answer(design, checklists: dict[str, dict], checks: dict, skip: set[str] = frozenset(), unready=lambda kind, item: None) -> dict[str, dict]:
-    """What checks can settle on a board: {kind: {"items": [...], "left": {...}}}, with measurements for what is left to reviewers.
+    """What checks can settle on a board: {kind: {"items": [...], "left": {...}, "marks": {...}}}, with measurements for what is left to
+    reviewers, and by item the nets and places on the board that its check was about.
 
     checks: a function of the design and the item's limits for each item id, which returns the answer, or LEFT, and the evidence.
     unready: why the checks can't be used for an item on this board, if they can't. skip: items and kinds the brief didn't ask for."""
     results = {}
     for kind, checklist in checklists.items():
-        items, left = [], {}
+        items, left, marks = [], {}, {}
         for item in checklist["items"]:
             name = item["id"]
+            design.start_marks()
             if name in skip or kind in skip:
                 given = "n/a", "not part of this board's brief"
             elif why := unready(kind, name):
@@ -40,12 +42,20 @@ def answer(design, checklists: dict[str, dict], checks: dict, skip: set[str] = f
                     given = checks[name](design, item.get("limits", {}) | design.chip.get("limits", {}).get(name, {}))
                 except Exception as exc:  # leave it to a person rather than mark a board down for our fault
                     given = LEFT, f"the check failed: {type(exc).__name__}: {exc}"
+            if any(design.marks.values()):
+                marks[name] = design.marks
             if given[0] == LEFT:
                 left[name] = given[1]
             else:
                 items.append({"id": name, "answer": given[0], "evidence": given[1]})
-        results[kind] = {"items": items, "left": left}
+        results[kind] = {"items": items, "left": left, "marks": marks}
     return results
+
+
+def save_marks(folder: Path, results: dict[str, dict]) -> None:
+    """What answer() marked, as marks.json, which viewer/ draws on the board."""
+    marks = {kind: result.get("marks", {}) for kind, result in results.items()}
+    (folder / "marks.json").write_text(json.dumps(marks, indent=1) + "\n", encoding="utf-8", newline="\n")
 
 
 def score(checklist: dict, reviews: list[dict], script: dict | None = None) -> dict:

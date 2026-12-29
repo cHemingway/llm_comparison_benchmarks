@@ -45,23 +45,34 @@ def debug_port(d, _):
 def ground_plane(d: Design, lim: dict, refs: set[str]) -> tuple[str, str]:
     """Whether one layer is ground under all of these parts, and vias join the ground areas often enough."""
     area = MultiPoint([(p["x"], p["y"]) for p in d.pads if p["ref"] in refs]).envelope
-    best, plane = 0.0, None
+    best, plane, cut = 0.0, None, {}
     for layer in d.layers():
         ground = d.copper(d.ground, layer).buffer(0.6).buffer(-0.6)
         cover = ground.intersection(area).area / area.area
         own = d.copper(d.ground, layer)
         tracks = [p for p in d.board.copper[layer] if p.intersects(area) and not p.intersects(own) and max(p.bounds[2] - p.bounds[0], p.bounds[3] - p.bounds[1]) > 1.2]
+        cut[layer] = tracks
         if not tracks and cover > best:
             best, plane = cover, layer
     if best < lim["cover_percent"] / 100:
+        nearly = min(cut, key=lambda n: sum(p.intersection(area).area for p in cut[n]) or math.inf)  # the layer with the least in the way
+        names = {(n, d.board.group_at(p["x"], p["y"], p["side"])): p["net"] for p in d.pads for n in d.layers() if p["net"]}
+        for track in sorted(cut[nearly], key=lambda p: -p.intersection(area).area)[:20]:
+            at = track.intersection(area).representative_point()
+            group = next(g for (n, p), g in zip(d.board.nodes, d.board.group) if n == nearly and p is track)
+            d.mark(f"{names.get((nearly, group)) or 'other copper'} cuts the ground area", nearly, (at.x, at.y))
         return "no", f"ground without tracks covers at most {best:.0%} of the area" if best else "tracks cross the area on every layer"
     holes = MultiPoint(d.ground_holes())
     x0, y0, x1, y1 = d.board.outline.bounds
-    copper, points = [d.copper(d.ground, n) for n in d.layers()], []
+    copper, points, bare = [d.copper(d.ground, n) for n in d.layers()], [], []
     for i in range(int((x1 - x0) / 2)):
         for j in range(int((y1 - y0) / 2)):
             point = Point(x0 + 1 + 2 * i, y0 + 1 + 2 * j)
             if sum(c.contains(point) for c in copper) >= 2:
                 points.append(holes.distance(point) <= lim["via_mm"] / math.sqrt(2))
+                if not points[-1] and all(point.distance(b) > 10 for b in bare):
+                    bare.append(point)
     share = sum(points) / len(points) if points else 0
+    for point in bare[:20] if share < lim["via_share_percent"] / 100 else ():
+        d.mark(f"the nearest ground via is {holes.distance(point):.1f} mm away", plane, (point.x, point.y))
     return "yes" if share >= lim["via_share_percent"] / 100 else "partial", f"{plane} covers {best:.0%} of the area; vias are close enough in {share:.0%} of the ground areas"
