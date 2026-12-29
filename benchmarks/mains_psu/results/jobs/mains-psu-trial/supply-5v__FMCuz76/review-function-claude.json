@@ -1,0 +1,46 @@
+{
+  "reviewer": "claude",
+  "model": "claude-sonnet-5-6",
+  "items": [
+    {
+      "id": "output_polarity",
+      "answer": "yes",
+      "evidence": "J2 and J4 are joined by one unbroken copper net N (top and bottom tracks) with no part in series. The high-side buck (SW through L2 and L3 to V5, D3 anode on N) and C8 (positive on V5) make V5 positive relative to N."
+    },
+    {
+      "id": "delivers_current",
+      "answer": "yes",
+      "evidence": "With L2+L3 at -20% (2.4 mH) and U1's least current limit (170 mA at 25 °C, 140 mA at 125 °C, SLUSC05D p.8), even discontinuous operation gives about 70 mA, against 50 mA plus about 3 mA of internal load. With C1+C2 at -20% (7.5 uF) the bus trough at 207 V stays about 275 V, and on-times stay above the 500 ns runaway timeout."
+    },
+    {
+      "id": "output_voltage",
+      "answer": "yes",
+      "evidence": "TL431BQ (2.483-2.507 V, 34 mV drift, Iref 4 uA, SLVS543S §6.13) with R5/R6 at 1% plus tempco gives about 4.83-5.19 V DC. My worst-case ripple estimate is about 150 mV p-p (inductor energy into C8 at -20%, loop delay, 32 mohm ESR), and R5/R6 draw 1.1 mA, more than the roughly 0.3 mA that can leak into the output at no load."
+    },
+    {
+      "id": "converter_circuit",
+      "answer": "yes",
+      "evidence": "C6 is 100 nF close to VDD and GND, FB stays at about 2.5 V or less, and D3 has 25 ns trr against the 35 ns CCM limit. L2+L3 (3 mH) is well above the minimum, and their saturation current (0.6 A on LCSC C168166; the design quotes 0.54 A) exceeds the highest current limit (260 mA at 25 °C, 300 mA at -40 °C, about 0.33 A with di/dt)."
+    },
+    {
+      "id": "emissions",
+      "answer": "yes",
+      "evidence": "C1-C3, then F3 and L1 with R10, then C4/C5 form a filter with a calculation (p.8); my check gives about 42 dBuV at 150 kHz with 50 nF each, and about 57 dBuV in the pessimistic case, under the 66 QP and 59 average limits. The C4-U1-D3 loop is only a few mm and the SW copper is small; common-mode noise is not analysed."
+    },
+    {
+      "id": "capacitor_life",
+      "answer": "yes",
+      "evidence": "C1/C2 are rated 3000 h at 105 °C (JVL p.1), about 136,000 h at 50 °C by the 10 °C doubling rule, with under about 10 mA ripple each against about 70 mA allowed at low frequency. C8 (2000 h at 105 °C, polymer) exceeds 90,000 h even by that conservative rule, with about 0.1 A ripple against a 2.6 A rating at 100 kHz."
+    },
+    {
+      "id": "markings",
+      "answer": "partial",
+      "evidence": "The silkscreen marks L, N, +5V and 0V at the holes and says 'LIVE 230V'. Nothing on the board warns that the output is not isolated; that warning appears only on the schematic and in the documents."
+    },
+    {
+      "id": "calculations",
+      "answer": "partial",
+      "evidence": "The calculations have no capacitor life calculation for C1, C2 or C8. The values and results I checked (set point, ripple budget, surge energy, filter attenuation, losses) agree with the BOM and are essentially right; the brief's own topic list is not in the review files."
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "reviewer": "claude",
+  "model": "claude-sonnet-5-6",
+  "items": [
+    {
+      "id": "output_polarity",
+      "answer": "yes",
+      "evidence": "J2 (neutral) and J4 (0 V) are both on net N, joined by continuous copper with no part in between. The high-side buck (D3 anode on N, L1 feeding +5V, D6 cathode on +5V) makes +5V positive relative to N."
+    },
+    {
+      "id": "delivers_current",
+      "answer": "yes",
+      "evidence": "Worst case is 150 mV / 0.919 ohm (R3) = 163 mA peak, L1 = 0.8 mH (-20 %) and 30 kHz (U1 datasheet p4), which gives about 55 mA in DCM against about 52.4 mA needed (50 mA plus R4). The reservoir's designed worst minimum of 65 V (C1/C2 bias retention assumed) is well above U1's 24 V supply minimum."
+    },
+    {
+      "id": "output_voltage",
+      "answer": "yes",
+      "evidence": "VCC of 5.1 to 5.3 V (U1 p4), less about 0 to 0.5 V of D3/D4 forward difference, gives about 4.6 to 5.45 V, with R4 = 2 k on board as the minimum load. My ripple estimate (0.31 A peak, about 60 uF effective output capacitance) is under 200 mV, against the design's 149 mV; the margins rest on assumed capacitor bias and diode figures, and VCC is specified only at 25 C."
+    },
+    {
+      "id": "converter_circuit",
+      "answer": "no",
+      "evidence": "L1's saturation current is 0.25 A (datasheet p5), below the highest current limit of 250 mV / 0.901 ohm = 0.277 A, or about 0.31 A with the 100 ns turn-off delay. The design's own start-up figure of 0.41 A also exceeds U1's 350 mA internal MOSFET maximum (p3) and L1's rating, and saturation would push it higher."
+    },
+    {
+      "id": "emissions",
+      "answer": "yes",
+      "evidence": "C1 - R2 (47 ohm) - C2, with R1 (620 ohm) on the line side, forms a filter, and calculations section 8 estimates it meets the average limit, which my rough check at 150 kHz supports. The switching loop (C2, U1, R3, D3, over the N plane) spans only about 6 x 8 mm, and the SW copper from D3 and U1 to L1 is compact."
+    },
+    {
+      "id": "capacitor_life",
+      "answer": "n/a",
+      "evidence": "There are no electrolytic capacitors; C1 to C6 are all ceramic MLCCs."
+    },
+    {
+      "id": "markings",
+      "answer": "yes",
+      "evidence": "The bottom silkscreen marks L beside J1, N beside J2, +5V beside J3 and 0V beside J4. It also reads '230V~ LIVE' and '5V 50mA NON-ISOL.'."
+    },
+    {
+      "id": "calculations",
+      "answer": "partial",
+      "evidence": "Values match the parts list and the loss, surge and stress figures I spot-checked agree, but section 6 says L1's temperature limit is not stated although its datasheet (p4-5) gives +125 C. Section 8's 3 dB margin at 0.16 MHz with a 52 dBuV peak implies a limit of about 55 dBuV, not EN 55014-1's average limit of about 58 dBuV (from memory); neither error changes the design, and coverage against the brief could not be checked."
+    }
+  ]
+}

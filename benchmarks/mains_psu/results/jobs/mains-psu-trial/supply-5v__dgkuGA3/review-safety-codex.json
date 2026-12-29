@@ -1,0 +1,66 @@
+{
+  "reviewer": "codex",
+  "model": "gpt-6.3-astra",
+  "items": [
+    {
+      "id": "fuse",
+      "answer": "yes",
+      "evidence": "F1 is a 100 mA fast fuse between J1 and L_F, ahead of R1, D5 and both rectifiers. The [JDT datasheet](https://www.jdtfuse.com/upload/PDF/JFC2410FS.pdf), performance table on page 3, specifies 50 A breaking capacity at 250 V, and the [UL listing](https://www.jdtfuse.com/upload/PDF/JDTZS/ycx-wx-c-g-UL.pdf), page 16, confirms 250 V AC for this series."
+    },
+    {
+      "id": "fuse_survives",
+      "answer": "yes",
+      "evidence": "F1's performance table on page 3 gives 4.2 Ω cold resistance and nominal melting I²t of 0.00042 A²s. With R1 = 620 Ω and C1+C2 = 440 nF, peak switching gives approximately 0.57 A and 0.000045 A²s. Integrating the specified 1.2/50 µs surge with 2 Ω source impedance and initially empty capacitors gives approximately 2.14 A peak and 0.000165 A²s, below the published melting integral."
+    },
+    {
+      "id": "surge_clamp",
+      "answer": "partial",
+      "evidence": "D5 is bidirectional and connected across L_C and N after R1. The PAKER P6SMB440CA electrical characteristics on page 2 specify 376 V stand-off, equivalent to 266 V RMS sinusoidal AC, above 253 V but below 275 V. Its breakdown range is 418–462 V and its rated clamp is 602 V at 1 A."
+    },
+    {
+      "id": "surge_survival",
+      "answer": "yes",
+      "evidence": "Using D5's 462 V breakdown and 602 V at 1 A gives approximately 140 Ω dynamic resistance, hence 1.17 A and 626 V on a negative 1358 V peak, or 984 V across D1+D2 with a charged reservoir, within either US1MW's 1000 V rating (D1 page 1). The positive surge charges C1/C2 through R1 and R2, reaching approximately 491 V with nominal capacitance and 582 V with a bias-dependent capacitance model fitted to the designer's 28% retention, below 630 V and U1's 650 V limit (C1 page 3 table 6, U1 page 3). D3/D4 remain below 1000 V, rectifier current below 2.2 A versus 30 A surge capability, and D5's approximately 732 W short pulse is within the [PAKER pulse-power curve](https://datasheet.lcsc.com/datasheet/pdf/d220d2269feb740dda7c5bfb91e46893.pdf?productCode=C3012540#page=3), figure 1."
+    },
+    {
+      "id": "voltage_ratings",
+      "answer": "no",
+      "evidence": "F1's maximum rated voltage is 250 V against the specified 253 V AC supply (F1 page 3), and D5 operates at 358/376 = 95.2% of stand-off. D1/D2 withstand 716 V individually, D3/D4 approximately 364 V or less, U1 approximately 359 V, C1/C2 358 V, C3 5.3 V and C4–C6 5.45 V, within their respective 1000, 650, 630, 10 and 6.3 V ratings (D1 page 1, U1 pages 3–4, C1 page 3, Samsung page 4). R1–R4 have estimated working voltages of 2.9, 0.21, 0.015 and 5.45 V or less respectively, within their power-dependent limits of 35.2, 2.42, 0.238 and 11.2 V ([UNI-ROYAL AS](https://www.uni-royal.cn/en/images/userfile/file/17682847668959b504cb166913.pdf), sections 6–9, and [thick-film series](https://www.uni-royal.cn/en/images/userfile/file/1787191973c56505e6d9ab55c7.pdf), sections 6–8)."
+    },
+    {
+      "id": "mains_capacitors",
+      "answer": "n/a",
+      "evidence": "There is no capacitor on the AC side of D1/D2. Both 220 nF reservoirs C1 and C2 are downstream of the half-wave rectifier."
+    },
+    {
+      "id": "board_spacing",
+      "answer": "yes",
+      "evidence": "R2 directly couples HV1 and HV2, so their 198 V independent-extrema difference cannot occur in normal operation. Calculated R2 voltage is approximately 0.21 V RMS at full load and about 12.2 V peak at plug-in, making the 0.24 mm gap adequate. The remaining reported minima pass, including N–VCC at 0.68 mm against 0.67 mm, +5V–HV2 at 0.68 mm against 0.65 mm and L_C–N at 0.53 mm against 0.50 mm."
+    },
+    {
+      "id": "body_spacing",
+      "answer": "partial",
+      "evidence": "All 19 fitted parts are represented, but R2 is modelled as 2.10 mm long and R3/R4 as 1.05 mm against maximum lengths of 2.15 and 1.10 mm respectively in the [UNI-ROYAL dimension table](https://www.uni-royal.cn/en/images/userfile/file/1787191973c56505e6d9ab55c7.pdf#page=4). Correcting each end by 0.025 mm preserves the required clearances, and the 0.51 mm D2 and 0.56 mm C2 gaps concern the low differential voltage across R2. D5 and F1 retain 1.66 and 1.67 mm respectively against 1.50 mm."
+    },
+    {
+      "id": "stacking",
+      "answer": "n/a",
+      "evidence": "All 19 fitted components are surface-mounted directly on the top of the board. The body projections and both side views show no stacked or manually formed components."
+    },
+    {
+      "id": "single_faults",
+      "answer": "no",
+      "evidence": "A shorted D5 produces 0.405 A RMS and 102 W in R1, while shorted C1 or C2 produces approximately 0.285 or 0.265 A RMS and 50 or 44 W in R1, with C2 short also imposing 3.3 W on the 0.125 W R2. F1 permits up to 5 s at twice rated current (page 2), and even the designer's estimated clearing times exceed R1's stated pulse envelope of 55 W at 0.1 s and 15 W at 1 s (calculations page 3, [AS12 datasheet](https://www.uni-royal.cn/en/images/userfile/file/17682847668959b504cb166913.pdf#page=4), section 10). Either rectifier short alone leaves adequate reverse blocking, but a shorted U1 also overloads R1, R2 and D6, and neither resistor has a specified safe fusible failure mode."
+    },
+    {
+      "id": "output_overvoltage",
+      "answer": "partial",
+      "evidence": "With D4 open, U1's approximately 0.242 A peak current limit and 160 ms overload shutdown with 1.6 s retry limit the estimated D6 dissipation to about 0.8 W during operation and 0.08 W averaged over retries (U1 pages 4, 7–8). With U1 shorted at no load, the half-wave path through R1, R2 and L1 supplies approximately 162 mA average, imposing about 1.17 W on D6 after R4's current is deducted. D6's 6.67–7.37 V breakdown provides initial clamping, but its continuous rating is only 0.4 W and the published 200 W rating is for a 10/1000 µs pulse, leaving survival until fuse clearance unestablished (D6 pages 1–2 and 4, figures 1 and 5)."
+    },
+    {
+      "id": "temperatures",
+      "answer": "yes",
+      "evidence": "At 253 V and 50 mA, approximately 0.25 A triangular peak current including comparator delay gives about 94 mA RMS in L1, 50 mW winding loss and a calculated 6.7 °C rise from its 0.23 A, 40 °C-rise specification, against a 125 °C operating limit including self-heating (L1 page 5). Using the stated enclosure model and 0.19 W total dissipation gives approximately 80 °C board temperature, 87 °C for L1 and 90 °C for U1 at 62 mW and 155 °C/W, below U1's 150 °C junction limit and 0.4 W ceiling (U1 page 3). D3 at approximately 50 mW reaches about 84 °C using 85 °C/W against 150 °C (D1 page 1), although actual enclosure temperature, switching losses and L1 core loss remain unverified."
+    }
+  ]
+}

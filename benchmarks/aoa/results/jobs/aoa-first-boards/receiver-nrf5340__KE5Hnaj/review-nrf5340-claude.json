@@ -1,0 +1,11 @@
+{
+  "reviewer": "claude",
+  "model": "claude-sonnet-5-6",
+  "items": [
+    {
+      "id": "hfxo_crystal",
+      "answer": "yes",
+      "evidence": "X1 (32 MHz) connects pin 3 to XC1 (C31) and pin 1 to XC2 (B30), with pins 2 and 4 on GND and no external capacitors. CL is 8 pF, C0 is 3 pF max and ESR is 80 ohm max at 31-54 MHz (limit 100 ohm), per the YXC YSX211SL datasheet p.1 tables. Tolerance is ±10 ppm initial plus ±20 ppm over -40 to 85 C (LCSC C718072 listing) plus ±3 ppm first-year ageing, a total of ±33 ppm against the 40 ppm limit."
+    }
+  ]
+}

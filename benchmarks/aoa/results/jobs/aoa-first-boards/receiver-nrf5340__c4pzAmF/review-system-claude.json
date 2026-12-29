@@ -1,0 +1,56 @@
+{
+  "reviewer": "claude",
+  "model": "claude-sonnet-5-6",
+  "items": [
+    {
+      "id": "wifi_supply",
+      "answer": "yes",
+      "evidence": "U12 AP2112K-3.3 gives 3.3 V ±1.5%, inside 3.0–3.6 V, and is rated 600 mA minimum (datasheet p.1 and p.8), leaving 100 mA over the module's 500 mA (Espressif hardware design guidelines, schematic checklist). The rest of 3V3 (nRF5340, pull resistors, switch control inputs) is well under that: the Nordic figures of about 7.8 mA CPU and 5.1 mA TX come from a search summary of the product brief and are DC/DC figures, and even with a generous allowance for this board's LDO mode my estimate is below 50 mA."
+    },
+    {
+      "id": "wifi_antenna",
+      "answer": "yes",
+      "evidence": "In Espressif's footprint the antenna keep-out is 18 × 6 mm at the module end, with pin 1 7.1 mm from that end. With U2 pin 1 at y = 1.0 mm, the module end is at about y = -6.1 mm and the keep-out spans about y = -6.1 to -0.1 mm, wholly beyond the board edge, so no layer has copper in it."
+    },
+    {
+      "id": "usb_routing",
+      "answer": "partial",
+      "evidence": "D+ and D- (14 mm each, so matched) run as a mirrored pair on top over the unbroken first inner ground plane with no vias. The coupled section is about 0.23–0.25 mm wide with a 0.20–0.22 mm gap (read from the pictures) over 0.21 mm er 4.4, which gives about 98–105 ohm without solder mask. Around D1 (pads 2 mm apart) the tracks splay to roughly 1.5–2 mm, about 120 ohm or more, so the 81–99 ohm target is not held over a short run that is well under 50 mm."
+    },
+    {
+      "id": "two_supplies",
+      "answer": "yes",
+      "evidence": "USB5 reaches SYS5 only through ideal diode U10 (LM66100, CE = EXT5) and EXT5 only through U11 (CE = AUX_CE, driven by U10's ST with R8 pulling to USB5). With one source absent, its device is off and blocks reverse current. With both present, the higher one is selected, as in TI's continuous-output ORing circuit (datasheet §9.2.2)."
+    },
+    {
+      "id": "regulator_circuit",
+      "answer": "yes",
+      "evidence": "Input C82 is 1 µF and output C83 is 4.7 µF (plus C84 22 µF), meeting the 1 µF minimum (AP2112 datasheet p.2 and p.8). The part is fixed 3.3 V with EN tied to SYS5. From 4.75 V less about 0.07 V across the LM66100, input is about 4.68 V, above the 3.7 V needed with 400 mV maximum dropout."
+    },
+    {
+      "id": "switch_ratings",
+      "answer": "yes",
+      "evidence": "TPUPG2179TB covers DC–3 GHz, has no supply or enable pin, and pin 2 is grounded on U3–U9. Its control levels are high 2.8–5 V and low -0.2 to 0.2 V (p.1), drawing 4 µA typical and 100 µA maximum (p.2); the nRF5340 on 3.3 V gives about 3.2 V or more and about 0.1 V or less, including the 100 Ω and 10 k parts. Separately, the datasheet shows 1000 pF control-line capacitors, while the board fits 33 pF."
+    },
+    {
+      "id": "switch_speed",
+      "answer": "yes",
+      "evidence": "The only published switching time is 50 ns, a typical value with no maximum (datasheet p.2). The worst control line, X or Y, has 4 × 33 pF behind 100 Ω, so 2.2RC is about 29 ns and the total about 80 ns, well under 500 ns."
+    },
+    {
+      "id": "switch_dc",
+      "answer": "yes",
+      "evidence": "The datasheet (p.1) requires DC blocking on all RF ports. Every RF pin of U3–U9 reaches its neighbour or antenna only through a 100 pF series capacitor (C40–C46, C50–C57), and the other parts on those nets (C60–C67) are not fitted."
+    },
+    {
+      "id": "unused_antennas",
+      "answer": "no",
+      "evidence": "The TECH PUBLIC TPUPG2179TB datasheet (U3–U9) never calls unselected ports absorptive or terminated: p.2 gives VSWR 1.2 only for the \"Insertion Loss state\" and 24 dB minimum isolation, and the p.3 return-loss plot (seen only as extracted text) is not labelled as applying to an unselected port. No 45–55 ohm resistor is switched onto any antenna (C50–C57 are 100 pF series blocks, C60–C77 are not fitted), so each of the seven unused antennas ends at an unloaded port, either on its own U6–U9 switch or further up at U4, U5 or U3."
+    },
+    {
+      "id": "manual_select",
+      "answer": "yes",
+      "evidence": "X, Y, N, S, W and E each have a three-pad solder link (JP1–JP6: 3V3, line, GND) with the line name in silkscreen, a 100 Ω series resistor to U1 and a 10 k default resistor. With no firmware the nRF5340 GPIOs are inputs after reset, so either setting causes no clash. The silkscreen does not mark which end is 3V3 or GND, and the order alternates between columns."
+    }
+  ]
+}

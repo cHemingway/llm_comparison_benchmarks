@@ -1,0 +1,1407 @@
+{
+  "nrf5340": {
+    "items": [
+      {
+        "id": "supply_mode",
+        "answer": "yes",
+        "evidence": "normal voltage mode, VDD and VDDH on +3V3_MCU, 3.3 V"
+      },
+      {
+        "id": "vregh_load",
+        "answer": "n/a",
+        "evidence": "not in high voltage mode"
+      },
+      {
+        "id": "dec_pins",
+        "answer": "no",
+        "evidence": "DECR and DECRF aren't joined"
+      },
+      {
+        "id": "vdd_capacitors",
+        "answer": "yes",
+        "evidence": "8 x 100 nF and 2 of 1 uF or more near the chip"
+      },
+      {
+        "id": "capacitor_placement",
+        "answer": "no",
+        "evidence": "furthest from its capacitor: DECUSB, 4.8 mm; supply pins: 3.1, 3.2, 3.3, 3.4, 3.6, 4.1, 4.1, 4.5, 4.6, 4.7, 4.9, 5.8, 5.8, 6.3, 6.8, 7.5, 8.5 mm"
+      },
+      {
+        "id": "usb_supply",
+        "answer": "yes",
+        "evidence": "series resistor 4.7 ohm, 4.7 uF at the pin"
+      },
+      {
+        "id": "usb_data",
+        "answer": "yes",
+        "evidence": "contacts joined: 2 for D+, 2 for D-"
+      },
+      {
+        "id": "hfxo_load",
+        "answer": "yes",
+        "evidence": "no external capacitors"
+      },
+      {
+        "id": "hfxo_layout",
+        "answer": "partial",
+        "evidence": "Y1 is 4.9 mm from the pins; its tracks are 2.9 and 8.3 mm long"
+      },
+      {
+        "id": "rf_match",
+        "answer": "yes",
+        "evidence": "from ANT: C1, L1, C21, with 0.7 pF, 2.2 nH, 0 pF"
+      },
+      {
+        "id": "rf_match_ground",
+        "answer": "no",
+        "evidence": "C1's ground doesn't join J31 on the chip's layer"
+      },
+      {
+        "id": "rf_match_layout",
+        "answer": "partial",
+        "evidence": "steps of 3.2, 1.0, 1.1 mm, 0 vias"
+      },
+      {
+        "id": "rf_clear_below",
+        "answer": "yes",
+        "evidence": "unbroken ground on inner2, and nothing crosses above it"
+      },
+      {
+        "id": "rf_line",
+        "answer": "partial",
+        "evidence": "73 mm, middle value 50 ohm, 100% within the limits, 0.0 mm without ground below, 0% with ground and vias on both sides"
+      },
+      {
+        "id": "die_pad_vias",
+        "answer": "yes",
+        "evidence": "9 vias in the die pad"
+      },
+      {
+        "id": "nc_pins",
+        "answer": "yes",
+        "evidence": "not on ground: none"
+      },
+      {
+        "id": "ground_plane",
+        "answer": "yes",
+        "evidence": "inner2 covers 100% of the area; vias are close enough in 100% of the ground areas"
+      },
+      {
+        "id": "debug_port",
+        "answer": "yes",
+        "evidence": "J4 has SWDCLK, SWDIO and ground and VDD"
+      },
+      {
+        "id": "antenna_control",
+        "answer": "yes",
+        "evidence": "3 GPIOs drive 3 control lines"
+      }
+    ],
+    "left": {
+      "dcdc": "DCC through L2, L2 10uH MLZ1608M100WT000 C76798 L_0603_1608Metric; DCCD through L3, L3 10uH MLZ1608M100WT000 C76798 L_0603_1608Metric; DCCH open: connected correctly, so check that L2, L3 can carry 50 mA (80 mA on DCCH)",
+      "hfxo_crystal": "Y1 [Y1 32MHz XL7EL89CKI-111YLC-32M C2965582 Crystal_SMD_2016-4Pin_2.0x1.6mm] is connected correctly: read its load, tolerance and resistance from the datasheet",
+      "lfxo": "Y2 [Y2 32.768kHz Q13FC13500004 C32346 Crystal_SMD_3215-2Pin_3.2x1.5mm] is on XL1 and XL2 with 18 and 18 pF: read its load capacitance, shunt capacitance (up to 2 pF) and series resistance (up to 90 kohm) from the datasheet"
+    },
+    "marks": {
+      "capacitor_placement": {
+        "nets": [],
+        "at": [
+          {
+            "text": "DECN: 3.7 mm to its nearest capacitor",
+            "layer": 0,
+            "points": [
+              [
+                72.9,
+                146.7
+              ]
+            ]
+          },
+          {
+            "text": "DECA: 3.6 mm to its nearest capacitor",
+            "layer": 0,
+            "points": [
+              [
+                70.9,
+                146.7
+              ]
+            ]
+          },
+          {
+            "text": "DECD: 3.7 mm to its nearest capacitor",
+            "layer": 0,
+            "points": [
+              [
+                71.3,
+                146.7
+              ]
+            ]
+          },
+          {
+            "text": "DECR: 3.9 mm to its nearest capacitor",
+            "layer": 0,
+            "points": [
+              [
+                73.7,
+                146.7
+              ]
+            ]
+          },
+          {
+            "text": "DECUSB: 4.8 mm to its nearest capacitor",
+            "layer": 0,
+            "points": [
+              [
+                69.5,
+                146.3
+              ]
+            ]
+          },
+          {
+            "text": "supply pin A19: 6.8 mm to its nearest capacitor",
+            "layer": 0,
+            "points": [
+              [
+                72.1,
+                146.7
+              ]
+            ]
+          },
+          {
+            "text": "supply pin B8: 4.7 mm to its nearest capacitor",
+            "layer": 0,
+            "points": [
+              [
+                69.9,
+                146.3
+              ]
+            ]
+          },
+          {
+            "text": "supply pin B28: 8.5 mm to its nearest capacitor",
+            "layer": 0,
+            "points": [
+              [
+                73.9,
+                146.3
+              ]
+            ]
+          },
+          {
+            "text": "supply pin E31: 7.5 mm to its nearest capacitor",
+            "layer": 0,
+            "points": [
+              [
+                74.7,
+                145.7
+              ]
+            ]
+          },
+          {
+            "text": "supply pin L1: 4.1 mm to its nearest capacitor",
+            "layer": 0,
+            "points": [
+              [
+                68.3,
+                144.5
+              ]
+            ]
+          },
+          {
+            "text": "supply pin N31: 6.3 mm to its nearest capacitor",
+            "layer": 0,
+            "points": [
+              [
+                74.7,
+                144.1
+              ]
+            ]
+          },
+          {
+            "text": "supply pin U1: 4.5 mm to its nearest capacitor",
+            "layer": 0,
+            "points": [
+              [
+                68.3,
+                143.3
+              ]
+            ]
+          },
+          {
+            "text": "supply pin AC1: 3.6 mm to its nearest capacitor",
+            "layer": 0,
+            "points": [
+              [
+                68.3,
+                142.1
+              ]
+            ]
+          },
+          {
+            "text": "supply pin AJ31: 4.6 mm to its nearest capacitor",
+            "layer": 0,
+            "points": [
+              [
+                74.7,
+                140.9
+              ]
+            ]
+          },
+          {
+            "text": "supply pin AL7: 4.1 mm to its nearest capacitor",
+            "layer": 0,
+            "points": [
+              [
+                69.7,
+                140.3
+              ]
+            ]
+          },
+          {
+            "text": "supply pin AL11: 4.9 mm to its nearest capacitor",
+            "layer": 0,
+            "points": [
+              [
+                70.5,
+                140.3
+              ]
+            ]
+          },
+          {
+            "text": "supply pin AL17: 5.8 mm to its nearest capacitor",
+            "layer": 0,
+            "points": [
+              [
+                71.7,
+                140.3
+              ]
+            ]
+          },
+          {
+            "text": "supply pin AL25: 5.8 mm to its nearest capacitor",
+            "layer": 0,
+            "points": [
+              [
+                73.3,
+                140.3
+              ]
+            ]
+          }
+        ]
+      },
+      "usb_data": {
+        "nets": [
+          "USB_DP_CONN",
+          "USB_DP_MCU",
+          "USB_DM_CONN",
+          "USB_DM_MCU"
+        ],
+        "at": []
+      },
+      "hfxo_layout": {
+        "nets": [
+          "XC1",
+          "XC2"
+        ],
+        "at": []
+      },
+      "rf_match": {
+        "nets": [
+          "NRF_ANT",
+          "RF_MCU_IN"
+        ],
+        "at": []
+      },
+      "rf_match_ground": {
+        "nets": [
+          "NRF_ANT"
+        ],
+        "at": [
+          {
+            "text": "C1's ground should join J31 here, and little else",
+            "layer": 0,
+            "points": [
+              [
+                77.9,
+                143.44
+              ]
+            ]
+          }
+        ]
+      },
+      "rf_match_layout": {
+        "nets": [
+          "NRF_ANT",
+          "RF_MCU_IN"
+        ],
+        "at": [
+          {
+            "text": "3.2 mm to C1, over 2.5 mm",
+            "layer": 0,
+            "points": [
+              [
+                74.7,
+                144.5
+              ],
+              [
+                77.9,
+                144.4
+              ]
+            ]
+          }
+        ]
+      },
+      "rf_clear_below": {
+        "nets": [
+          "NRF_ANT",
+          "RF_MCU_IN",
+          "RF_SW_COM"
+        ],
+        "at": []
+      },
+      "rf_line": {
+        "nets": [
+          "RF_MCU_IN",
+          "RF_SW_COM"
+        ],
+        "at": [
+          {
+            "text": "50 ohm, without ground and vias close by on both sides, for 44.9 mm",
+            "layer": 0,
+            "points": [
+              [
+                73.2,
+                98.0
+              ],
+              [
+                73.339,
+                98.479
+              ],
+              [
+                73.479,
+                98.958
+              ],
+              [
+                73.618,
+                99.437
+              ],
+              [
+                73.758,
+                99.915
+              ],
+              [
+                73.897,
+                100.394
+              ],
+              [
+                74.037,
+                100.873
+              ],
+              [
+                74.176,
+                101.352
+              ],
+              [
+                74.315,
+                101.831
+              ],
+              [
+                74.455,
+                102.31
+              ],
+              [
+                74.594,
+                102.789
+              ],
+              [
+                74.734,
+                103.268
+              ],
+              [
+                74.873,
+                103.746
+              ],
+              [
+                75.013,
+                104.225
+              ],
+              [
+                75.152,
+                104.704
+              ],
+              [
+                75.292,
+                105.183
+              ],
+              [
+                75.431,
+                105.662
+              ],
+              [
+                75.57,
+                106.141
+              ],
+              [
+                75.71,
+                106.62
+              ],
+              [
+                75.849,
+                107.099
+              ],
+              [
+                75.989,
+                107.577
+              ],
+              [
+                76.128,
+                108.056
+              ],
+              [
+                76.268,
+                108.535
+              ],
+              [
+                76.407,
+                109.014
+              ],
+              [
+                76.546,
+                109.493
+              ],
+              [
+                76.686,
+                109.972
+              ],
+              [
+                76.825,
+                110.451
+              ],
+              [
+                76.965,
+                110.93
+              ],
+              [
+                77.104,
+                111.408
+              ],
+              [
+                77.244,
+                111.887
+              ],
+              [
+                77.383,
+                112.366
+              ],
+              [
+                77.523,
+                112.845
+              ],
+              [
+                77.662,
+                113.324
+              ],
+              [
+                77.801,
+                113.803
+              ],
+              [
+                77.941,
+                114.282
+              ],
+              [
+                78.08,
+                114.761
+              ],
+              [
+                78.22,
+                115.239
+              ],
+              [
+                78.359,
+                115.718
+              ],
+              [
+                78.499,
+                116.197
+              ],
+              [
+                78.638,
+                116.676
+              ],
+              [
+                78.777,
+                117.155
+              ],
+              [
+                78.917,
+                117.634
+              ],
+              [
+                79.056,
+                118.113
+              ],
+              [
+                79.196,
+                118.592
+              ],
+              [
+                79.335,
+                119.07
+              ],
+              [
+                79.475,
+                119.549
+              ],
+              [
+                79.614,
+                120.028
+              ],
+              [
+                79.754,
+                120.507
+              ],
+              [
+                79.893,
+                120.986
+              ],
+              [
+                80.032,
+                121.465
+              ],
+              [
+                80.172,
+                121.944
+              ],
+              [
+                80.311,
+                122.423
+              ],
+              [
+                80.451,
+                122.901
+              ],
+              [
+                80.59,
+                123.38
+              ],
+              [
+                80.73,
+                123.859
+              ],
+              [
+                80.869,
+                124.338
+              ],
+              [
+                81.008,
+                124.817
+              ],
+              [
+                81.148,
+                125.296
+              ],
+              [
+                81.287,
+                125.775
+              ],
+              [
+                81.427,
+                126.254
+              ],
+              [
+                81.566,
+                126.732
+              ],
+              [
+                81.706,
+                127.211
+              ],
+              [
+                81.845,
+                127.69
+              ],
+              [
+                81.985,
+                128.169
+              ],
+              [
+                82.124,
+                128.648
+              ],
+              [
+                82.263,
+                129.127
+              ],
+              [
+                82.403,
+                129.606
+              ],
+              [
+                82.542,
+                130.085
+              ],
+              [
+                82.682,
+                130.563
+              ],
+              [
+                82.821,
+                131.042
+              ],
+              [
+                82.961,
+                131.521
+              ],
+              [
+                83.1,
+                132.0
+              ],
+              [
+                83.1,
+                132.5
+              ],
+              [
+                83.1,
+                133.0
+              ],
+              [
+                83.1,
+                133.5
+              ],
+              [
+                83.1,
+                134.0
+              ],
+              [
+                83.1,
+                134.5
+              ],
+              [
+                83.1,
+                135.0
+              ],
+              [
+                83.1,
+                135.5
+              ],
+              [
+                83.1,
+                136.0
+              ],
+              [
+                83.1,
+                136.5
+              ],
+              [
+                83.1,
+                137.0
+              ],
+              [
+                83.1,
+                137.5
+              ],
+              [
+                83.1,
+                138.0
+              ],
+              [
+                83.1,
+                138.5
+              ],
+              [
+                83.1,
+                139.0
+              ],
+              [
+                83.1,
+                139.5
+              ],
+              [
+                83.1,
+                140.0
+              ],
+              [
+                83.1,
+                140.5
+              ],
+              [
+                83.1,
+                141.0
+              ],
+              [
+                83.1,
+                141.5
+              ]
+            ]
+          },
+          {
+            "text": "50 ohm, without ground and vias close by on both sides, for 28.6 mm",
+            "layer": 0,
+            "points": [
+              [
+                73.2,
+                69.431
+              ],
+              [
+                73.2,
+                69.932
+              ],
+              [
+                73.2,
+                70.433
+              ],
+              [
+                73.2,
+                70.935
+              ],
+              [
+                73.2,
+                71.436
+              ],
+              [
+                73.2,
+                71.937
+              ],
+              [
+                73.2,
+                72.438
+              ],
+              [
+                73.2,
+                72.94
+              ],
+              [
+                73.2,
+                73.441
+              ],
+              [
+                73.2,
+                73.942
+              ],
+              [
+                73.2,
+                74.443
+              ],
+              [
+                73.2,
+                74.944
+              ],
+              [
+                73.2,
+                75.446
+              ],
+              [
+                73.2,
+                75.947
+              ],
+              [
+                73.2,
+                76.448
+              ],
+              [
+                73.2,
+                76.949
+              ],
+              [
+                73.2,
+                77.45
+              ],
+              [
+                73.2,
+                77.952
+              ],
+              [
+                73.2,
+                78.453
+              ],
+              [
+                73.2,
+                78.954
+              ],
+              [
+                73.2,
+                79.455
+              ],
+              [
+                73.2,
+                79.956
+              ],
+              [
+                73.2,
+                80.458
+              ],
+              [
+                73.2,
+                80.959
+              ],
+              [
+                73.2,
+                81.46
+              ],
+              [
+                73.2,
+                81.961
+              ],
+              [
+                73.2,
+                82.463
+              ],
+              [
+                73.2,
+                82.964
+              ],
+              [
+                73.2,
+                83.465
+              ],
+              [
+                73.2,
+                83.966
+              ],
+              [
+                73.2,
+                84.467
+              ],
+              [
+                73.2,
+                84.969
+              ],
+              [
+                73.2,
+                85.47
+              ],
+              [
+                73.2,
+                85.971
+              ],
+              [
+                73.2,
+                86.472
+              ],
+              [
+                73.2,
+                86.973
+              ],
+              [
+                73.2,
+                87.475
+              ],
+              [
+                73.2,
+                87.976
+              ],
+              [
+                73.2,
+                88.477
+              ],
+              [
+                73.2,
+                88.978
+              ],
+              [
+                73.2,
+                89.479
+              ],
+              [
+                73.2,
+                89.981
+              ],
+              [
+                73.2,
+                90.482
+              ],
+              [
+                73.2,
+                90.983
+              ],
+              [
+                73.2,
+                91.484
+              ],
+              [
+                73.2,
+                91.985
+              ],
+              [
+                73.2,
+                92.487
+              ],
+              [
+                73.2,
+                92.988
+              ],
+              [
+                73.2,
+                93.489
+              ],
+              [
+                73.2,
+                93.99
+              ],
+              [
+                73.2,
+                94.492
+              ],
+              [
+                73.2,
+                94.993
+              ],
+              [
+                73.2,
+                95.494
+              ],
+              [
+                73.2,
+                95.995
+              ],
+              [
+                73.2,
+                96.496
+              ],
+              [
+                73.2,
+                96.998
+              ],
+              [
+                73.2,
+                97.499
+              ],
+              [
+                73.2,
+                98.0
+              ]
+            ]
+          }
+        ]
+      },
+      "antenna_control": {
+        "nets": [
+          "SW_V3",
+          "SW_V1",
+          "SW_V2"
+        ],
+        "at": []
+      }
+    }
+  },
+  "system": {
+    "items": [
+      {
+        "id": "wifi_capacitors",
+        "answer": "no",
+        "evidence": "nearest 10 uF is 6.8 mm away, nearest 100 nF to 1 uF is 7.2 mm"
+      },
+      {
+        "id": "wifi_enable",
+        "answer": "yes",
+        "evidence": "10000 ohm and 1 uF, 10 ms"
+      },
+      {
+        "id": "wifi_boot",
+        "answer": "yes",
+        "evidence": "GPIO9, GPIO8 and GPIO2 are pulled up, and GPIO9 can be pulled low"
+      },
+      {
+        "id": "wifi_programming",
+        "answer": "yes",
+        "evidence": "U0TXD and U0RXD reach a connector"
+      },
+      {
+        "id": "wifi_link",
+        "answer": "yes",
+        "evidence": "joined by IO4, IO5, IO6, IO7, IO9, RXD, TXD; supplies 3.3 V and 3.3 V"
+      },
+      {
+        "id": "usbc_cc",
+        "answer": "yes",
+        "evidence": "to ground: 5100.0 and 5100.0 ohm"
+      },
+      {
+        "id": "usb_protection",
+        "answer": "yes",
+        "evidence": "U6, 3.8 mm away"
+      },
+      {
+        "id": "feed_lines",
+        "answer": "yes",
+        "evidence": "194 mm, middle value 50 ohm, 100% within the limits, 0.0 mm without ground below"
+      },
+      {
+        "id": "tuning_parts",
+        "answer": "yes",
+        "evidence": "all 6 have a series part and one to ground"
+      },
+      {
+        "id": "vna_link",
+        "answer": "yes",
+        "evidence": "C22 or C23 chooses the path; the stub is 1.1 mm"
+      },
+      {
+        "id": "usb_bulk",
+        "answer": "yes",
+        "evidence": "4.8 uF on the USB 5 V: 4.7 uF damped (C18) and 0.1 uF of plain ceramic"
+      }
+    ],
+    "left": {
+      "wifi_supply": "3V3 is on +3V3 with U4 [U4 XC6220B331MR-G XC6220B331MR-G C86534 SOT-23-5]: compare the regulator's rating with 500 mA plus the rest",
+      "wifi_antenna": "needs a datasheet or a judgement",
+      "usb_routing": "67 mm of D+ and 59 mm of D- track in all, branches included; away from its pads, D+ is 48 mm long and beside D- for 29% of that, at 119 ohm (middle value, by field solution with solder mask and side ground), 0% of it within 81 to 99 ohm, with 0.0 mm of that over no ground: judge its length matching, spacing, vias and ground",
+      "two_supplies": "USB 5 V goes to U1, U5, U6; the external input to D3, U5: does each block current flowing back?",
+      "regulator_circuit": "needs a datasheet or a judgement",
+      "switch_ratings": "needs a datasheet or a judgement",
+      "switch_speed": "needs a datasheet or a judgement",
+      "switch_dc": "needs a datasheet or a judgement",
+      "unused_antennas": "U3 [U3 SKY13418-485LF SKY13418-485LF C150871 SKY13418-485LF_QFN-14_2x2mm] has A1, A2, A3, A4, A5, A6: what do the unselected ports of each do?",
+      "manual_select": "all 3 control lines reach a jumper or pad: can each be set high and low without a clash?"
+    },
+    "marks": {
+      "usb_routing": {
+        "nets": [
+          "USB_DP_CONN",
+          "USB_DP_MCU",
+          "USB_DM_CONN",
+          "USB_DM_MCU"
+        ],
+        "at": [
+          {
+            "text": "131 ohm, outside 81 to 99 ohm, for 0.3 mm",
+            "layer": 0,
+            "points": [
+              [
+                32.8,
+                146.8
+              ],
+              [
+                33.0,
+                147.0
+              ]
+            ]
+          },
+          {
+            "text": "not beside D-, for 0.3 mm",
+            "layer": 0,
+            "points": [
+              [
+                39.8,
+                150.6
+              ],
+              [
+                40.0,
+                150.8
+              ]
+            ]
+          },
+          {
+            "text": "not beside D-, for 0.3 mm",
+            "layer": 0,
+            "points": [
+              [
+                39.4,
+                150.2
+              ],
+              [
+                39.6,
+                150.4
+              ]
+            ]
+          },
+          {
+            "text": "131 ohm, outside 81 to 99 ohm, for 0.3 mm",
+            "layer": 0,
+            "points": [
+              [
+                33.8,
+                147.2
+              ],
+              [
+                34.0,
+                147.4
+              ]
+            ]
+          },
+          {
+            "text": "not beside D-, for 0.3 mm",
+            "layer": 0,
+            "points": [
+              [
+                37.8,
+                148.6
+              ],
+              [
+                38.0,
+                148.8
+              ]
+            ]
+          },
+          {
+            "text": "not beside D-, for 0.3 mm",
+            "layer": 0,
+            "points": [
+              [
+                59.0,
+                151.8
+              ],
+              [
+                59.2,
+                151.6
+              ]
+            ]
+          },
+          {
+            "text": "not beside D-, for 0.3 mm",
+            "layer": 0,
+            "points": [
+              [
+                38.4,
+                149.2
+              ],
+              [
+                38.6,
+                149.4
+              ]
+            ]
+          },
+          {
+            "text": "not beside D-, for 0.3 mm",
+            "layer": 0,
+            "points": [
+              [
+                40.8,
+                151.6
+              ],
+              [
+                41.0,
+                151.8
+              ]
+            ]
+          },
+          {
+            "text": "139 ohm, outside 81 to 99 ohm, for 0.3 mm",
+            "layer": 0,
+            "points": [
+              [
+                37.4,
+                148.2
+              ],
+              [
+                37.6,
+                148.4
+              ]
+            ]
+          },
+          {
+            "text": "not beside D-, for 0.3 mm",
+            "layer": 0,
+            "points": [
+              [
+                38.8,
+                149.6
+              ],
+              [
+                39.0,
+                149.8
+              ]
+            ]
+          },
+          {
+            "text": "not beside D-, for 0.3 mm",
+            "layer": 0,
+            "points": [
+              [
+                40.4,
+                151.2
+              ],
+              [
+                40.6,
+                151.4
+              ]
+            ]
+          },
+          {
+            "text": "134 ohm, outside 81 to 99 ohm, for 0.3 mm",
+            "layer": 0,
+            "points": [
+              [
+                25.8,
+                146.2
+              ],
+              [
+                26.0,
+                146.4
+              ]
+            ]
+          },
+          {
+            "text": "131 ohm, outside 81 to 99 ohm, for 0.3 mm",
+            "layer": 0,
+            "points": [
+              [
+                34.2,
+                147.6
+              ],
+              [
+                34.4,
+                147.8
+              ]
+            ]
+          },
+          {
+            "text": "not beside D-, for 0.3 mm",
+            "layer": 0,
+            "points": [
+              [
+                69.6,
+                151.6
+              ],
+              [
+                69.8,
+                151.8
+              ]
+            ]
+          },
+          {
+            "text": "131 ohm, outside 81 to 99 ohm, for 0.3 mm",
+            "layer": 0,
+            "points": [
+              [
+                25.0,
+                146.0
+              ],
+              [
+                25.2,
+                146.2
+              ]
+            ]
+          },
+          {
+            "text": "not beside D-, for 0.3 mm",
+            "layer": 0,
+            "points": [
+              [
+                41.0,
+                151.8
+              ],
+              [
+                41.2,
+                152.0
+              ]
+            ]
+          },
+          {
+            "text": "not beside D-, for 0.3 mm",
+            "layer": 0,
+            "points": [
+              [
+                58.4,
+                152.0
+              ],
+              [
+                58.6,
+                151.8
+              ]
+            ]
+          },
+          {
+            "text": "131 ohm, outside 81 to 99 ohm, for 0.3 mm",
+            "layer": 0,
+            "points": [
+              [
+                34.4,
+                147.8
+              ],
+              [
+                34.6,
+                148.0
+              ]
+            ]
+          },
+          {
+            "text": "not beside D-, for 0.3 mm",
+            "layer": 0,
+            "points": [
+              [
+                38.0,
+                148.8
+              ],
+              [
+                38.2,
+                149.0
+              ]
+            ]
+          },
+          {
+            "text": "not beside D-, for 0.3 mm",
+            "layer": 0,
+            "points": [
+              [
+                39.0,
+                149.8
+              ],
+              [
+                39.2,
+                150.0
+              ]
+            ]
+          }
+        ]
+      },
+      "feed_lines": {
+        "nets": [
+          "ANT_A1",
+          "SW_RF_A1",
+          "ANT_A2",
+          "SW_RF_A2",
+          "ANT_A3",
+          "SW_RF_A3",
+          "ANT_A4",
+          "SW_RF_A4",
+          "ANT_A5",
+          "SW_RF_A5",
+          "ANT_A6",
+          "SW_RF_A6"
+        ],
+        "at": []
+      },
+      "tuning_parts": {
+        "nets": [
+          "ANT_A1",
+          "SW_RF_A1",
+          "ANT_A2",
+          "SW_RF_A2",
+          "ANT_A3",
+          "SW_RF_A3",
+          "ANT_A4",
+          "SW_RF_A4",
+          "ANT_A5",
+          "SW_RF_A5",
+          "ANT_A6",
+          "SW_RF_A6"
+        ],
+        "at": []
+      },
+      "vna_link": {
+        "nets": [
+          "NRF_ANT",
+          "RF_MCU_IN",
+          "RF_SW_COM",
+          "RF_VNA_IN"
+        ],
+        "at": []
+      },
+      "manual_select": {
+        "nets": [
+          "SW_V3",
+          "SW_V1",
+          "SW_V2"
+        ],
+        "at": []
+      },
+      "usb_bulk": {
+        "nets": [
+          "+5V_USB"
+        ],
+        "at": []
+      }
+    }
+  }
+}

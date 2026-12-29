@@ -1,0 +1,24 @@
+{
+  "task_name": "circuitgen/solartron-tscircuit",
+  "trial_name": "earlier-opus-5.5-tscircuit",
+  "config": {
+    "agent": {
+      "name": "claude-code",
+      "model_name": "anthropic/claude-opus-5-5",
+      "kwargs": {
+        "reasoning_effort": "extra"
+      }
+    }
+  },
+  "agent_result": {
+    "n_input_tokens": 155950000,
+    "n_cache_tokens": 152920000,
+    "n_output_tokens": 382000,
+    "cost_usd": 59.32
+  },
+  "verifier_result": {
+    "rewards": {
+      "reward": 1.0
+    }
+  }
+}

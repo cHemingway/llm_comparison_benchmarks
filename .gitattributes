@@ -1,7 +1,17 @@
 # These run inside Linux containers.
 *.sh text eol=lf
 Dockerfile text eol=lf
-agents-image/antigravity-openrouter/agy text eol=lf
+images/agents/antigravity-openrouter/agy text eol=lf
 # The same bytes on every computer, because Harbor hashes the tasks.
-circuitgen/** text=auto eol=lf
+benchmarks/** text=auto eol=lf
 *.pdf binary
+# Published results only: a task's own files stay as they are, because Harbor hashes them.
+benchmarks/*/results/**/*.pdf filter=lfs diff=lfs merge=lfs -text
+benchmarks/*/results/**/*.zip filter=lfs diff=lfs merge=lfs -text
+benchmarks/*/results/**/*.step filter=lfs diff=lfs merge=lfs -text
+benchmarks/*/results/**/*.stp filter=lfs diff=lfs merge=lfs -text
+benchmarks/*/results/**/*.stl filter=lfs diff=lfs merge=lfs -text
+benchmarks/*/results/**/*.3mf filter=lfs diff=lfs merge=lfs -text
+benchmarks/*/results/**/*.glb filter=lfs diff=lfs merge=lfs -text
+benchmarks/*/results/**/*.png filter=lfs diff=lfs merge=lfs -text
+benchmarks/*/results/**/*.jpg filter=lfs diff=lfs merge=lfs -text

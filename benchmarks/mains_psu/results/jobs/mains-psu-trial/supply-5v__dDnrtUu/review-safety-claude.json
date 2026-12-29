@@ -1,0 +1,66 @@
+{
+  "reviewer": "claude",
+  "model": "claude-sonnet-5-6",
+  "items": [
+    {
+      "id": "fuse",
+      "answer": "yes",
+      "evidence": "F1 (JFC2410-0100FS, 100 mA, 250 V, breaks 50 A at 250 V, datasheet-F1 p.3) is in series with L before R1, D5 and every capacitor."
+    },
+    {
+      "id": "fuse_survives",
+      "answer": "yes",
+      "evidence": "F1's melting I²t is 4.2e-4 A²s, against about 5e-5 for switch-on at 358 V and about 1.3e-4 for the 1 kV surge. The series resistor R1 (not a fusible type) has no margin: it sees about 920-990 V against about 930 V read from Vishay's 1.2/50 chart at 470 ohm (doc 28956 p.5)."
+    },
+    {
+      "id": "surge_clamp",
+      "answer": "partial",
+      "evidence": "D5 (P4SMA440CA, behind F1 and R1, to N) limits the surge, but its 376 V stand-off is only about 266 V AC. That is above 253 V but below 275 V."
+    },
+    {
+      "id": "surge_survival",
+      "answer": "no",
+      "evidence": "On a positive surge at the mains peak, D1 charges C1-C4 to D5's clamp level (602 V max at only 0.7 A, with about 1.8 A flowing; the design's own figures are 566-642 V). That is 13-28% or more over their 500 V rating (the 750 V figure is only a 5 s withstand test), and it leaves U1 (650 V) with almost no margin."
+    },
+    {
+      "id": "voltage_ratings",
+      "answer": "no",
+      "evidence": "F1 is rated 250 V, but the mains reaches 253 V. D5 also sits at 358 V of its 376 V stand-off (95%); D1 (716 of 2000 V), U1 (359 of 650 V) and C1-C4 (358 of 500 V) are within 90%."
+    },
+    {
+      "id": "mains_capacitors",
+      "answer": "n/a",
+      "evidence": "There is no capacitor on the mains side of D1; C1-C4 are all on the rectified DC side."
+    },
+    {
+      "id": "board_spacing",
+      "answer": "yes",
+      "evidence": "The voltages agree with the schematic, and the only shortfall is HV_RECT to HV_BUS (0.23 mm). Those nets are joined by R2 (47 ohm), which has about 1 V across it in normal use and tens of volts only for microseconds at switch-on or surge. Other tight pairs meet their limits (L 1.52 of 1.50 mm, FB_K to N 0.68 of 0.67 mm)."
+    },
+    {
+      "id": "body_spacing",
+      "answer": "yes",
+      "evidence": "bodies.csv lists every fitted part, and the sizes I could compare (F1, R1, D1, D5, C1-C4, L1) match the datasheets' maxima. The only shortfalls (0.23-0.24 mm) are HV_RECT to HV_BUS across R2, at about 1 V."
+    },
+    {
+      "id": "stacking",
+      "answer": "n/a",
+      "evidence": "All parts are surface-mounted flat on the top side; none is formed or stacked."
+    },
+    {
+      "id": "single_faults",
+      "answer": "yes",
+      "evidence": "A short in D1, U1 or C1-C4 draws at least about 0.28 A through F1 (2.8 times rating), and a D5 short about 0.5 A, so F1 opens (5 s maximum at 2 times). R1 takes roughly 45-130 W until then and may open first, so this needs a flame test."
+    },
+    {
+      "id": "output_overvoltage",
+      "answer": "partial",
+      "evidence": "With D3 or D4 open, U1's 160 ms overload cycling keeps D6's average power near 0.1 W. With U1 shorted, D6 (200 mW, 625 °C/W) must take about 0.2 A at 6.6 V or more, over 1 W, until F1 opens (about 0.4 s by the design, up to 5 s guaranteed). It is not rated to do that, and relying on it failing short is no guarantee; if it opens, nothing holds +5V below 10 V."
+    },
+    {
+      "id": "temperatures",
+      "answer": "yes",
+      "evidence": "Only D2 (about 55-60 mW) and L1 (about 50-60 mW) are around or above 50 mW; U1 is about 40 mW. With the board at about 75-82 °C, each rises only about 5-15 °C, well inside D2's 150 °C, L1's 125 °C and U1's 150 °C junction limit."
+    }
+  ]
+}

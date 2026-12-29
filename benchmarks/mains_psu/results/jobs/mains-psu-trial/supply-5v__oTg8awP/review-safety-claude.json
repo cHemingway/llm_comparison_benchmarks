@@ -1,0 +1,66 @@
+{
+  "reviewer": "claude",
+  "model": "claude-sonnet-5-6",
+  "items": [
+    {
+      "id": "fuse",
+      "answer": "yes",
+      "evidence": "F1 (SST0630, 630 mA, 300 V AC, stated breaking capacity 50 A, datasheet p.6) is alone between W1 (L) and L_FUSED, ahead of RV1, R1 and everything else that connects to N."
+    },
+    {
+      "id": "fuse_survives",
+      "answer": "no",
+      "evidence": "Switch-on is fine (about 11 A peak through R1 33 Ω, about 0.02 A²s), but F1's melting I²t is 0.583 A²s (datasheet p.4), not the claimed 0.986. For 1 kV/2 Ω on the 358 V peak with RV1 clamping at 850-950 V, my generator-model estimate is about 230-260 A and 0.6-0.9 A²s, above the rating; the design's own 0.30-0.43 A²s (172 A or less) appears low."
+    },
+    {
+      "id": "surge_clamp",
+      "answer": "yes",
+      "evidence": "RV1 (JVRS7S431KRF, 430 V ±10%, 275 V AC continuous, 1200 A 8/20 µs, datasheet p.4) sits from L_FUSED to N and limits a 1 kV surge to roughly 0.8-0.95 kV."
+    },
+    {
+      "id": "surge_survival",
+      "answer": "partial",
+      "evidence": "C1 is also charged through F1 and R1 and reaches about 475 V with -20% capacitance (the design's own figure, consistent with my 450-500 V estimate), about 6% over its 450 V rating; the JVL datasheet states no surge voltage, so the claimed 500 V is unsupported. D1+D2 share about 1.3 kV in reverse (1 kV each rated), U1 (700 V) and D3 (600 V) stay within rating, and C2 is about 450 V."
+    },
+    {
+      "id": "voltage_ratings",
+      "answer": "yes",
+      "evidence": "At 253 V AC: C1/C2 357 V of 450 V (79%), D1+D2 716 V reverse of 1000 V even on one diode, D3 357 V of 600 V, U1 about 358 V of 700 V, C7 357 V of 1 kV, C4 5.2 V of 10 V, D4 5.2 V of 6.0 V stand-off (87%). All resistors, U2, U3 and the small capacitors see only a few volts in normal use."
+    },
+    {
+      "id": "mains_capacitors",
+      "answer": "n/a",
+      "evidence": "There is no capacitor on L, L_FUSED, AC_LIM or D1_MID; C1, C2 and C7 are all after the rectifier."
+    },
+    {
+      "id": "board_spacing",
+      "answer": "yes",
+      "evidence": "The closest pairs (FB_SW to HV_UNFILT 1.27 mm, HV_BUS to N 1.39 mm, D1/D2 area 1.55 mm or more, L to L_FUSED about 3 mm across F1) exceed their limits. D1_MID's stated lower bound of -1.2 V is optimistic, but its neighbours are at least 2.3 mm away, so the result holds."
+    },
+    {
+      "id": "body_spacing",
+      "answer": "yes",
+      "evidence": "All 24 fitted parts are in bodies.csv and sizes agree with the datasheets (R1 against TE's 10.5 x 5.5 x 5 mm); the closest metal gap is 1.23 mm against 0.50 mm. C7's 1.45 mm height could be slightly low for this 1 kV part, but C7 is about 1.6 mm from C2's can, so no distance is affected."
+    },
+    {
+      "id": "stacking",
+      "answer": "n/a",
+      "evidence": "All fitted parts are surface-mounted flat on the top; nothing is stacked or formed."
+    },
+    {
+      "id": "single_faults",
+      "answer": "no",
+      "evidence": "A shorted RV1 puts F1 directly across the mains with no series impedance, so prospective current (hundreds of amps or more; the design itself says over 100 A) exceeds F1's 50 A breaking capacity and F1 may arc or rupture instead of opening safely. A single diode short is blocked by the other diode, and shorts of C1, C2 or U1 draw about 4-5 A rms through R1 and open F1."
+    },
+    {
+      "id": "output_overvoltage",
+      "answer": "partial",
+      "evidence": "With U1 shorted, D4 holds the output at about 10 V or less while F1 opens. With feedback open, D4 holds about 7-7.5 V but F1 never opens and D4 must carry about 0.17-0.19 A (1.2-1.4 W) indefinitely; at 100 °C/W (datasheet p.1) that is about 170-190 °C at 50 °C ambient, over its 150 °C limit (the design assumes only 0.65 W)."
+    },
+    {
+      "id": "temperatures",
+      "answer": "yes",
+      "evidence": "U1 dissipates at most about 0.2 W (134 °C/W, under 80 °C against 125 °C), and D3 and L2 are each around 50 mW with only a few degrees of rise. R1, D1, D2, the capacitors and the feedback parts are far below their limits."
+    }
+  ]
+}

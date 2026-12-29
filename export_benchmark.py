@@ -4,9 +4,9 @@
 # ///
 """Build a standalone folder for one benchmark, to share as a snapshot of exactly what was run.
 
-    uv run export_benchmark.py --config circuitgen/bench.yaml --out ../my-benchmark
-    uv run export_benchmark.py --config circuitgen/bench.yaml --job jobs/<name> --out ../my-benchmark
-    uv run export_benchmark.py --results-only --job jobs/<name> --out ../<results repo>/results
+    uv run export_benchmark.py --config benchmarks/circuitgen/bench.yaml --out ../my-benchmark
+    uv run export_benchmark.py --config benchmarks/circuitgen/bench.yaml --job jobs/<name> --out ../my-benchmark
+    uv run export_benchmark.py --results-only --job jobs/<name> --out benchmarks/<benchmark>/results
 
 The folder has the config, tasks, Dockerfiles, summary scripts and README, so nothing else from this
 repo is needed. With --job it also has that job's files and its summary, except the agents' raw session
@@ -19,6 +19,7 @@ build history and copies of the task's inputs are left out, so summarise.py can'
 """
 
 import argparse
+import json
 import re
 import shutil
 import subprocess
@@ -28,10 +29,12 @@ from urllib.parse import unquote
 
 import yaml
 
+from report import VIEWER as VIEWER_HERE
 from transcripts import SECRET_PATTERNS, redact
 
 ROOT = Path(__file__).resolve().parent
 SKIP = shutil.ignore_patterns("__pycache__", "codex-secrets", ".hb-transfer-*", "*.tar.gz", "auth.json", ".env")
+VIEWER = "https://chemingway.github.io/llm_comparison_benchmarks/viewer/"  # GitHub Pages of this repository
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@(?:gmail|googlemail|outlook|hotmail|yahoo|icloud|proton|protonmail)\.[a-z.]{2,}")
 FROM = re.compile(r"^FROM\s+(\S+)", re.MULTILINE)
 SCRIPTS = ["summarise.py", "report.py", "stages.py", "transcripts.py", "set-bench-credentials.ps1", ".gitattributes"]
@@ -45,13 +48,12 @@ def skip_in_job(folder: str, names: list[str]) -> set[str]:
 
 
 def skip_in_results(folder: str, names: list[str]) -> set[str]:
-    """Also leaves out raw logs, the inputs every trial was given, and what a build can make again."""
-    parts = Path(folder).parts
-    bulk = {"agent", "inputs", "logs", "dist", "node_modules", "trial.log", "manifest.json"}
-    return skip_in_job(folder, names) | {n for n in names if n in bulk or n.startswith(".") and "design" in parts}
+    """Also leaves out raw logs, the inputs every trial was given, the agent's working files. What the brief asked for is in app/output."""
+    bulk = {"agent", "inputs", "logs", "trial.log", "manifest.json", "review-raw"}
+    return skip_in_job(folder, names) | {n for n in names if n in bulk or (Path(folder).name, n) == ("app", "design")}
 
 
-def export_results(job: Path, out: Path) -> None:
+def export_results(job: Path, out: Path, repo: str | None) -> None:
     report = ROOT / "summary.md"
     text = report.read_text(encoding="utf-8") if report.is_file() else ""
     if not text.startswith(f"# Results: {job.name}\n"):
@@ -66,21 +68,39 @@ def export_results(job: Path, out: Path) -> None:
     for path in [ROOT / "summary.csv", ROOT / "stages.csv", *ROOT.glob("summary-*.png")]:
         shutil.copy2(path, out)
 
+    where = f"{repo or 'cHemingway/circuitgen_benchmarks'}&job={out.name}"
+    if out.is_relative_to(ROOT):  # results kept in this repository, whose viewer is the one of the dev branch
+        where = f"{repo or 'cHemingway/llm_comparison_benchmarks'}&ref=dev&job={out.relative_to(ROOT).as_posix()}"
+    text = text.replace(f"]({VIEWER_HERE}", f"]({VIEWER}?repo={where}/jobs/")
+
     def keep(match: re.Match) -> str:  # links to files that were left out become plain text
         label, target = match.groups()
         return match[0] if "://" in target or (out / unquote(target)).exists() else label
 
-    lines = [line for line in text.splitlines() if ", scratch files:**" not in line]
+    def listed(line: str) -> str:  # a list of a trial's files names only those that are here
+        head, bold, links = line.partition(":** ")
+        if not (bold and line.startswith("- **") and "/artifacts/" in links):
+            return line
+        here = [x for x in links.split(", ") if not (m := re.search(r"\]\(([^)]+)\)$", x)) or (out / unquote(m[1])).exists()]
+        return head + bold + re.sub(r"\[\+\d+ more\]", "[all files]", ", ".join(here))
+
+    lines = [listed(line) for line in text.splitlines() if ", scratch files:**" not in line]
     (out / "README.md").write_text(re.sub(r"(?<!!)\[([^\]]*)\]\(([^)]+)\)", keep, "\n".join(lines)) + "\n", encoding="utf-8", newline="\n")
+    index = out / "jobs" / job.name / "viewer.json"
+    if index.is_file():
+        shown = json.loads(index.read_text(encoding="utf-8"))
+        for trial in shown["trials"]:
+            trial["outputs"] = [p for p in trial["outputs"] if (index.parent / trial["trial"] / p).is_file()]
+        index.write_text(json.dumps(shown, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
     if problems := scrub(out):
         sys.exit("do not publish these results:\n  " + "\n  ".join(problems))
     print(f"Results in {out}. Read them before publishing.")
 
 
 def local_images() -> dict[str, str]:
-    """Image tag -> folder, from the "docker build -t TAG FOLDER" comment in each */Dockerfile and */image/Dockerfile."""
+    """Image tag -> folder, from the "docker build -t TAG FOLDER" comment in each images/*/Dockerfile and benchmarks/*/*image/Dockerfile."""
     found = {}
-    for dockerfile in [*ROOT.glob("*/Dockerfile"), *ROOT.glob("*/image/Dockerfile")]:
+    for dockerfile in [*ROOT.glob("images/*/Dockerfile"), *ROOT.glob("benchmarks/*/*image/Dockerfile")]:
         for tag, folder in BUILD.findall(dockerfile.read_text(encoding="utf-8")):
             if folder == dockerfile.parent.relative_to(ROOT).as_posix():
                 found[tag] = folder
@@ -150,6 +170,7 @@ def main() -> None:
     parser.add_argument("--report", type=Path, help="becomes README.md (default: the README beside the config)")
     parser.add_argument("--out", type=Path, required=True, help="new or empty folder")
     parser.add_argument("--results-only", action="store_true", help="just the report of --job and what it links to")
+    parser.add_argument("--repo", help="GitHub repository that --out is the results folder of, for links to the viewer (default: this one if --out is in it, otherwise circuitgen_benchmarks)")
     args = parser.parse_args()
 
     out = args.out.resolve()
@@ -159,7 +180,7 @@ def main() -> None:
         if not args.job or not (args.job / "config.json").is_file():
             parser.error("--results-only needs --job")
         out.mkdir(parents=True, exist_ok=True)
-        return export_results(args.job.resolve(), out)
+        return export_results(args.job.resolve(), out, args.repo)
     if not args.config:
         parser.error("--config is needed")
     if out.is_relative_to(ROOT):
@@ -187,9 +208,12 @@ def main() -> None:
     shutil.copy2(args.config, out / args.config.name)
     for folder in [*datasets, *(ROOT / name for _, name in images)]:
         shutil.copytree(folder, out / folder.relative_to(ROOT), ignore=SKIP, dirs_exist_ok=True)
+    shutil.copytree(ROOT / "viewer", out / "viewer", ignore=SKIP)
     for name in SCRIPTS:
         shutil.copy2(ROOT / name, out)
     if support:
+        shutil.copytree(ROOT / "pcb_checks", out / "pcb_checks", ignore=SKIP)  # the scripts below import it
+        shutil.copytree(ROOT / "tests" / "boards", out / "tests" / "boards", ignore=SKIP)  # and this, to test the checks
         # Everything beside the config except the config, the template and its CSV.
         for path in support.iterdir():
             target = out / path.relative_to(ROOT)
@@ -206,10 +230,13 @@ def main() -> None:
     commands = [f"docker build -t {tag} {folder}" for tag, folder in images]
     commands.append(f"harbor run -c {args.config.name}")
     # The benchmark's own scripts that work on a finished job.
-    for name, options in (("review_design.py", " --runs 3"), ("board_facts.py", "")):
+    steps = [("scoring/review_design.py", " --runs 3"), ("scoring/electrical_checks.py", ""), ("scoring/board_facts.py", "")]
+    if support and (support / "scoring/score_job.py").is_file():  # it runs the others
+        steps = [("scoring/score_job.py", "")]
+    for name, options in steps:
         if support and (support / name).is_file():
             commands.append(f"uv run {(support / name).relative_to(ROOT).as_posix()} jobs/<name>{options}")
-    names = f" --stage-names {(support / 'stages.json').relative_to(ROOT).as_posix()}" if support and (support / "stages.json").is_file() else ""
+    names = f" --stage-names {(support / 'scoring/stages.json').relative_to(ROOT).as_posix()}" if support and (support / "scoring/stages.json").is_file() else ""
     commands.append(f"uv run summarise.py --stages{names}")
     rerun = "\n\n".join(f"```powershell\n{c}\n```" for c in commands)
     readme = report.read_text(encoding="utf-8").rstrip()

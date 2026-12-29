@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self'; connect-src 'self' https://raw.githubusercontent.com https://media.githubusercontent.com; base-uri 'none'; form-action 'none'">
+<title>Benchmark viewer</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="viewer.css">
+<script src="vendor/marked.js" defer></script>
+<script src="vendor/purify.js" defer></script>
+<script src="gerber.js" defer></script>
+<script src="board.js" defer></script>
+<script src="solid.js" defer></script>
+<script src="viewer.js" defer></script>
+</head>
+<body>
+<header>
+  <div class="pick">
+    <label for="trial">Model and tools</label>
+    <select id="trial"></select>
+  </div>
+  <dl id="figures"></dl>
+  <a id="report">All results</a>
+</header>
+<nav id="tabs" role="tablist" aria-label="What to show"></nav>
+<main>
+  <section id="document" role="tabpanel" aria-label="Document"></section>
+  <section id="scoring" role="tabpanel" aria-label="Scoring"></section>
+</main>
+<noscript>This page needs JavaScript to load the results.</noscript>
+</body>
+</html>

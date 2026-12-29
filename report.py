@@ -3,14 +3,18 @@
 summary.csv and stages.csv have every column at full precision, so this only shows what a person needs.
 """
 
+import json
 import os
 import re
+import statistics
+from collections import Counter
 from pathlib import Path
 from urllib.parse import quote
 
 from transcripts import load
 
 MAX_LINKS = 10
+VIEWER = "viewer/?job=../jobs/"  # works in summary.md through a local web server. export_benchmark.py makes it a public link.
 SUBSCRIPTION = {"CLAUDE_FORCE_OAUTH", "CODEX_FORCE_AUTH_JSON"}
 # Five colours that stay distinct in every pairing, also for colour-blind readers.
 COLOURS = ["#257de0", "#f47230", "#00b894", "#4a3aa7", "#b0204f"]
@@ -21,6 +25,12 @@ def reviews_in(rows: list[dict]) -> dict[str, str]:
     """{kind: title} of each review-<kind>.json that some trial has."""
     kinds = [c.removesuffix("_review") for c in rows[0] if c.endswith("_review")]
     return {k: f"{k.replace('_', ' ').capitalize()} review" for k in sorted(kinds)}
+
+
+def was_capped(r: dict, kind: str) -> bool:
+    """Whether a fatal fault in electrical.json lowered this review's score."""
+    before = r.get(f"{kind}_uncapped")
+    return before is not None and r[f"{kind}_review"] < before
 
 
 # Formatting
@@ -97,9 +107,23 @@ def describe(job: Path, rows: list[dict]) -> list[dict]:
                           "tooling": (main or name) if named else f"{main} ({name})",
                           "tool": re.sub(r"( \d+)[\d.]*$", r"\1", main) if main and not named else name})
     described.sort(key=lambda r: (bool(r["source"]), r["name"], r["task_name"], r["trial"] or ""))
+    for group in combinations(described):
+        for number, r in enumerate(group, start=1):
+            r["run"], r["of"] = number, len(group)
+            r["label"] = f"{r['name']}, {r['tool']}" + (f", run {number}" if len(group) > 1 else "")
+    labels = [r["label"] for r in described]
     for r in described:
-        r["label"] = f"{r['name']}, {r['tool']}"
+        if labels.count(r["label"]) > 1 and r["effort"]:  # the same model and tool at two effort levels
+            r["label"] += f", {r['effort']}"
     return described
+
+
+def combinations(rows: list[dict]) -> list[list[dict]]:
+    """The trials of each model on each task. Imported runs are kept apart from the ones made here."""
+    groups = {}
+    for r in rows:
+        groups.setdefault((r["name"], r["agent"], r["effort"], r["task_name"], bool(r["source"])), []).append(r)
+    return list(groups.values())
 
 
 # Sections
@@ -130,14 +154,18 @@ def results(job: Path, rows: list[dict]) -> list[str]:
             return f"{sum(bool(c.get('passed')) for c in found.values())}/{len(found)}"
         return f"{r['reward']:.2f}" if isinstance(r["reward"], (int, float)) else cell(r["reward"])
 
+    def review(r: dict, kind: str) -> str:
+        return percent(r[f"{kind}_review"]) + (" ‡" if was_capped(r, kind) else "")
+
     def links(r: dict) -> str:
         files = {p.rsplit("/", 1)[-1].lower(): p for p in reversed((r["artifacts"] or "").split(";")) if p}
         found = [link(label, files[name]) for label, name in
                  (("schematic", "schematic.pdf"), ("PCB", "pcb.pdf"), ("README", "readme.md")) if name in files]
         found += [link("transcript", r["trajectory"])] if r["trajectory"] else []
+        found.insert(0, f"[**viewer**]({VIEWER}{quote(job.name)}&trial={quote(r['trial'])})")
         return ", ".join(found + ([f"[source]({r['source']['url']})"] if r["source"] else [])) or "-"
 
-    lines = [[cell(r["name"]) + (" †" if r["source"] else ""), cell(r["tooling"]), *(percent(r[f"{k}_review"]) for k in reviews), score(r),
+    lines = [[cell(r["name"]) + (f", run {r['run']}" if r["of"] > 1 else "") + (" †" if r["source"] else ""), cell(r["tooling"]), *(review(r, k) for k in reviews), score(r),
               *([f"{money(r['bom_usd'])} ({money(r['bom_without_dsub_usd'])})" if r["bom_usd"] is not None else "-", board_size(r)] if priced else []),
               minutes(r["agent_s"]), money(r["cost_usd"]) + ("\\*" if r["trial"] in subscription and r["cost_usd"] else ""),
               *([cell(r["error"])] if failed else []), links(r)] for r in rows]
@@ -150,9 +178,49 @@ def results(job: Path, rows: list[dict]) -> list[str]:
         notes.append("\\* Ran on a subscription: this is what it would have cost at API prices.")
     for name, url, note in dict.fromkeys((s["name"], s["project"], s["note"]) for r in rows if (s := r["source"])):
         notes.append(f"† From [{name}]({url}), not run here. {note}")
+    if any(was_capped(r, k) for r in rows for k in reviews):
+        notes.append("‡ Capped, because the electrical checks found a fault that means the board can't work. The graphs and averages "
+                     "use the capped score.")
     if any(r["used"] for r in rows):
         notes.append("Tool versions are as reported by the agent.")
     return parts + [" ".join(notes)]
+
+
+def spread(values: list, show) -> str:
+    """The mean, and the lowest and highest in brackets."""
+    known = [v for v in values if isinstance(v, (int, float))]
+    if not known:
+        return "-"
+    low, high = show(min(known)), show(max(known))
+    return show(statistics.mean(known)) + (f" ({low} to {high})" if low != high else "")
+
+
+def combination_section(rows: list[dict]) -> list[str]:
+    """The mean and spread of each combination of model and task, if any was run more than once."""
+    groups = combinations(rows)
+    if all(len(group) == 1 for group in groups):
+        return []
+    titles = reviews_in(rows)
+    kinds = [k for k in titles if any(r[f"{k}_review"] is not None for r in rows)]
+    several = len(kinds) > 1
+    columns = ["Model", "Tools", "Runs", *(["Average score"] if several else []), *(titles[k] for k in kinds), "Reward", "Time", "Cost"]
+    lines, short = [], False
+    for group in groups:
+        # A run without a score says how often a model fails, so it is counted here even though no mean can include it.
+        scored = sum((overall(r, kinds) if kinds else r["reward"]) is not None for r in group)
+        short |= scored < len(group)
+        lines.append([cell(group[0]["name"]) + (" †" if group[0]["source"] else ""), cell(group[0]["task_name"]),
+                      str(len(group)) if scored == len(group) else f"{len(group)}, {scored} scored",
+                      *([spread([overall(r, kinds) for r in group], percent)] if several else []),
+                      *(spread([r[f"{k}_review"] for r in group], percent) for k in kinds),
+                      spread([r["reward"] for r in group], lambda v: f"{v:.2f}"),
+                      spread([r["agent_s"] for r in group], minutes), spread([r["cost_usd"] for r in group], money)])
+    notes = ["The mean of the runs, with the lowest and highest in brackets if they differ. Time and cost are as in the table of scores below."]
+    if several:
+        notes.append("The average score is the plain average of a run's reviews.")
+    if short:
+        notes.append("Runs without a score are left out of the score means, so read those together with the number scored.")
+    return ["## Mean and spread", table(columns, lines, tuple(columns[3:])), " ".join(notes)]
 
 
 def overall(r: dict, kinds: list[str]) -> float | None:
@@ -168,6 +236,9 @@ def chart(rows: list[dict], key: str, scale: float, axis: str, title: str, path:
     rows = [r for r in rows if isinstance(r["score"], (int, float)) and r[key] is not None]
     if len(rows) < 2:
         return False
+    runs, rows = rows, [{**g[0], "score": statistics.mean(r["score"] for r in g), key: statistics.mean(r[key] for r in g),
+                         "tool": g[0]["tool"] if len(g) == 1 else g[0]["task_name"]} for g in combinations(rows)]
+    repeated = len(runs) > len(rows)
     measure = "Reward" if not kinds else f"{kinds[0].capitalize()} review" if len(kinds) == 1 else f"Average of {' and '.join(kinds)} reviews"
     import matplotlib
     matplotlib.use("Agg")
@@ -182,8 +253,13 @@ def chart(rows: list[dict], key: str, scale: float, axis: str, title: str, path:
     shape = {t: "osD^v"[i % 5] for i, t in enumerate(tasks)}
     fig, ax = plt.subplots(figsize=(8.4, 5.2))
     points = [(r[key] / scale, r["score"] * 100, r) for r in rows]
-    nearest, furthest = min(p[0] for p in points), max(p[0] for p in points)
+    single = [(r[key] / scale, r["score"] * 100, r) for r in runs]  # the same as points if nothing was repeated
+    nearest, furthest = min(p[0] for p in single), max(p[0] for p in single)
     wide = nearest > 0 and furthest / nearest > 8  # too spread out for an even scale
+    counts = Counter((r["name"], r["task_name"], bool(r["source"])) for r in runs)
+    for x, y, r in single:
+        if counts[r["name"], r["task_name"], bool(r["source"])] > 1:  # small and pale, under the mean but over its label
+            ax.plot(x, y, shape[r["task_name"]], markersize=5, zorder=2.5, clip_on=False, color=colour[r["name"]], alpha=0.45, markeredgewidth=0)
     for x, y, r in points:
         # Colour is always the model. Imported runs are hollow, so they don't read as part of the comparison.
         own = colour[r["name"]]
@@ -205,7 +281,7 @@ def chart(rows: list[dict], key: str, scale: float, axis: str, title: str, path:
         ax.xaxis.set_minor_locator(NullLocator())
     else:
         ax.set_xlim(0, furthest * 1.22)
-    ax.set_ylim(max(0, (min(p[1] for p in points) // 10) * 10 - 5), 103)
+    ax.set_ylim(max(0, (min(p[1] for p in single) // 10) * 10 - 5), 103)
     ax.yaxis.set_major_formatter("{x:.0f}%")
     ax.grid(color=GRID, linewidth=0.8)
     ax.tick_params(length=0, colors=MUTED)
@@ -217,6 +293,8 @@ def chart(rows: list[dict], key: str, scale: float, axis: str, title: str, path:
         others = [Line2D([], [], marker=shape[t], linestyle="", color=MUTED, markersize=8, label=t) for t in tasks]
     if any(r["source"] for r in rows):
         others.append(Line2D([], [], marker="o", linestyle="", color="white", markeredgecolor=MUTED, markeredgewidth=1.5, markersize=9, label="hollow: earlier run"))
+    if repeated:
+        others.append(Line2D([], [], marker="o", linestyle="", color=MUTED, alpha=0.45, markeredgewidth=0, markersize=5, label="small: single runs, large: their mean"))
     fig.suptitle(title, x=0.01, ha="left", color=INK, fontsize=13, fontweight="bold")
     lines = [line for line in (others, models) if line]  # from the bottom up
     for number, line in enumerate(lines):
@@ -235,7 +313,8 @@ def charts(root: Path, rows: list[dict]) -> list[str]:
         path = root / f"summary-score-vs-{word}.png"
         path.unlink(missing_ok=True)
         if chart(rows, key, scale, axis, f"Score against {word}: up and to the left is better", path):
-            parts.append(f"![Scatter graph of score against {word}, one point per trial]({path.name})")
+            points = "the mean and each run of every combination" if any(r["of"] > 1 for r in rows) else "one point per trial"
+            parts.append(f"![Scatter graph of score against {word}, {points}]({path.name})")
     return ["## Score against cost and time", *parts] if parts else []
 
 
@@ -245,12 +324,35 @@ def check_section(job: Path, rows: list[dict]) -> list[str]:
     if not checked:
         return []
     names = list(dict.fromkeys(name for _, c in checked for name in c))
-    lines = [[cell(name)] + [{True: "pass", False: "**fail**"}.get((c.get(name) or {}).get("passed"), "-") for _, c in checked]
-             for name in names]
+    lines = [[f"A{number} {cell(name)}"] + [{True: "pass", False: "**fail**"}.get((c.get(name) or {}).get("passed"), "-") for _, c in checked]
+             for number, name in enumerate(names, 1)]  # as in viewer/
     body = table(["Check", *(cell(r["label"]) for r, _ in checked)], lines)
     if all((c.get(name) or {}).get("passed") for _, c in checked for name in names):
         return ["## Automatic checks", f"All {len(checked)} trials pass all {len(names)} checks.", details("The checks", body)]
     return ["## Automatic checks", body]
+
+
+def electrical_section(job: Path, rows: list[dict]) -> list[str]:
+    """The fatal faults in electrical.json, and what they did to the reviews."""
+    found = {r["trial"]: load(job / r["trial"] / "electrical.json") for r in rows}
+    if not any(found.values()):
+        return []
+
+    def effect(r: dict) -> str:
+        changed = [f"{k.replace('_', ' ')} {percent(r[f'{k}_uncapped'])} to {percent(r[f'{k}_review'])}" for k in reviews_in(rows) if was_capped(r, k)]
+        return cell(", ".join(changed))
+
+    lines = []
+    for r in rows:
+        if checks := found[r["trial"]]:
+            faults = "<br>".join(f"**{cell(f['check'])}:** {cell(f['detail'])}" for f in checks["fatal"]) or "none"
+            lines.append([cell(r["label"]), faults, effect(r), cell(", ".join(checks["not_checked"]))])
+        else:
+            lines.append([cell(r["label"]), "**not run**", "-", "-"])
+    cap = percent(next(c["cap"] for c in found.values() if c))
+    return ["## Electrical checks", "A script follows the copper to find faults that mean the board can't work. Each fatal fault caps the "
+            f"review it belongs to at {cap}. Parts not checked are ones the script has no pinout for, and they don't affect the score.",
+            table(["Trial", "Fatal faults", "Capped", "Parts not checked"], lines)]
 
 
 def agreed(runs: list[dict]) -> dict[str, dict]:
@@ -276,11 +378,15 @@ def review_section(job: Path, rows: list[dict], kind: str, title_of: str) -> lis
     if not reviewed:
         return []
 
+    refs = {i["id"]: i["ref"] for r, _ in reviewed for i in load(job / r["trial"] / f"rules-{kind}.json").get("items", []) if "ref" in i}
+
     def title(item: str) -> str:
-        return cell(item.replace("_", " "))
+        return cell(f"{refs.get(item, '')} {item.replace('_', ' ')}".strip())
 
     answers = [agreed(review["runs"]) for _, review in reviewed]
-    lines = [["**score**", *(f"**{percent(review['score'])}**" for _, review in reviewed)]]
+    lines = [["**score**", *(f"**{percent(r[f'{kind}_review'])}**" for r, _ in reviewed)]]
+    if any(was_capped(r, kind) for r, _ in reviewed):
+        lines.append(["before the cap", *(percent(review["score"]) for _, review in reviewed)])
     repeated = any(len(review["runs"]) > 1 for _, review in reviewed)
     if repeated:
         lines.append(["each review", *(", ".join(percent(run["score"]) for run in review["runs"]) for _, review in reviewed)])
@@ -293,7 +399,7 @@ def review_section(job: Path, rows: list[dict], kind: str, title_of: str) -> lis
              + "Open the evidence below it for the reasons.",
              table(["Item", *(cell(r["label"]) for r, _ in reviewed)], lines)]
     for (r, _), items in zip(reviewed, answers):
-        body = table(["Item", "Answer", "Evidence"], [[title(i["id"]), i["answer"], cell(i["evidence"])] for i in items.values()])
+        body = table(["Item", "Answer", "Evidence"], [[title(i["id"]), i["answer"], cell(("By script: " if i.get("by") == "script" else "") + i["evidence"])] for i in items.values()])
         parts.append(details(f"Evidence: {cell(r['label'])}", body))
     return parts
 
@@ -313,7 +419,7 @@ def parts_section(job: Path, rows: list[dict]) -> list[str]:
                  ("Total", "Without D-sub", "Parts", "Different parts"))
     return ["## Parts cost", "Estimated from the BOM for one board, at single-board quantities and mostly at LCSC prices. The same part costs the "
             "same on every board. The bare board, assembly, shipping and minimum order quantities are left out. Prices and their "
-            "sources are in `circuitgen/prices.json`.", body]
+            "sources are in `benchmarks/circuitgen/scoring/prices.json`.", body]
 
 
 def stage_section(rows: list[dict], stage_rows: list[dict]) -> list[str]:
@@ -367,17 +473,68 @@ def file_section(rows: list[dict]) -> list[str]:
     return ["## Files", "\n".join(lines)] if lines else []
 
 
+def overall_result(folder: Path) -> dict | None:
+    """A trial's total and what it was measured at, for viewer/, from the total.json that the AoA and mains benchmarks write."""
+    found = load(folder / "total.json")
+    if "labels" in found:
+        return supply_result(found)
+    if "without_failing" not in found:
+        return None
+    parts, error = found["parts"], load(folder / found.get("angle_from", "verifier") / "angles.json").get("mean_error")
+    each = load(folder / "cost.json").get("unit_usd")
+    figures = [("Mean angle error", None if error is None else f"{error:.1f}\u00b0"), ("Angle marks", parts.get("angle")),
+               ("Design review marks", parts.get("review")), ("Cost of each board", None if each is None else money(each)), ("Cost marks", parts.get("cost"))]
+    return {"total": found["total"], "failed": found["failed"], "without_failing": found["without_failing"],
+            "figures": [{"name": n, "value": percent(v) if isinstance(v, float | int) else v} for n, v in figures if v is not None]}
+
+
+def supply_result(found: dict) -> dict:
+    """The same for the mains benchmark. A supply that fails keeps its score, and ranks below those that pass."""
+    size, cost, power = found["size"], found["cost"], found["efficiency"]
+    failed = [name.split(":")[0] for kind in ("safety", "function") for name in found[kind]["failed"]]
+    state = {True: "Passes", False: "Fails", None: "Not settled"}
+    figures = [("Safety", state[found["safety"]["passes"]]), ("Function", state[found["function"]["passes"]]),
+               ("Size", f"{size['size_cm3']:.1f} cm\u00b3" if "size_cm3" in size else None), ("Size of the STEP file", f"{size['step_cm3']:.1f} cm\u00b3" if "step_cm3" in size else None), ("Size marks", size["mark"]),
+               ("Cost of each, for 50", money(cost["with_hand_forming_usd"]) if "with_hand_forming_usd" in cost else None), ("Cost marks", cost["mark"]),
+               ("Input power with no load", f"{power['no_load_mw']:.0f} mW" if "no_load_mw" in power else None),
+               ("Efficiency at 20 mA", power.get("efficiency_20ma")), ("Efficiency at 50 mA", power.get("efficiency_50ma")),
+               ("Efficiency marks", power["mark"])]
+    return {"total": found["score"], "failed": failed, "without_failing": None,
+            "figures": [{"name": n, "value": percent(v) if isinstance(v, float | int) else v} for n, v in figures if v is not None]}
+
+
+def viewer_index(job: Path, rows: list[dict]) -> dict:
+    """What viewer/ needs to know about a job, as a web page can't list a folder. Paths are from the trial's folder."""
+    subscription = {r["trial"] for r in rows if on_subscription(job, r)}
+
+    def trial(r: dict) -> dict:
+        folder = job / r["trial"]
+        inside = [p.split(f"{job.name}/{r['trial']}/", 1)[-1] for p in (r["artifacts"] or "").split(";") if p]
+        return {
+            "trial": r["trial"], "label": r["label"], "model": r["name"], "tools": r["tooling"], "effort": r["effort"],
+            "source": r["source"] or None, "agent_s": r["agent_s"], "cost_usd": r["cost_usd"], "subscription": r["trial"] in subscription,
+            "error": r["error"] or None, "result": overall_result(folder),
+            "reviews": [k for k in reviews_in(rows) if (folder / f"review-{k}.json").is_file()],
+            "has": [n for n in ("brief.md", "trajectory.md", "verifier/checks.json", "electrical.json", "marks.json") if (folder / n).is_file()],
+            "outputs": [p for p in inside if "/output/" in p],
+        }
+
+    return {"job": job.name, "trials": [trial(r) for r in rows]}
+
+
 def write(root: Path, job: Path, rows: list[dict], stage_rows: list[dict]) -> None:
     rows = describe(job, rows)
     lock, notes = load(job / "lock.json"), job / "notes.md"  # notes: caveats written by hand
     version = (lock.get("harbor") or {}).get("version") or "unknown"
     started = (lock.get("created_at") or "unknown")[:16].replace("T", " ")
+    (job / "viewer.json").write_text(json.dumps(viewer_index(job, rows), indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
     parts = [f"# Results: {job.name}", f"Started {started} UTC with Harbor {version}. Full figures: "
              f"{link('summary.csv', 'summary.csv')}, {link('stages.csv', 'stages.csv')}."]
     parts += charts(root, rows)
+    parts += combination_section(rows)
     parts += ["## Scores", *results(job, rows)]
     parts += ["## Caveats", notes.read_text(encoding="utf-8").strip()] if notes.is_file() else []
-    parts += check_section(job, rows)
+    parts += check_section(job, rows) + electrical_section(job, rows)
     for kind, title in reviews_in(rows).items():
         parts += review_section(job, rows, kind, title)
     parts += parts_section(job, rows)

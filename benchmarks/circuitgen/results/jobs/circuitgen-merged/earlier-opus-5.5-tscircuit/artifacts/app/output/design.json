@@ -1,0 +1,18 @@
+{
+  "mcu": "U1",
+  "dsub": "J2",
+  "usb": "J1",
+  "dsub_side": "bottom",
+  "usb_side": "top",
+  "isolators": [
+    "U4",
+    "OC1",
+    "OC2",
+    "OC3",
+    "OC4",
+    "OC5"
+  ],
+  "tools": [
+    "tscircuit 0.0.2745"
+  ]
+}

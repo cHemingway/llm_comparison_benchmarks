@@ -1,0 +1,178 @@
+{
+ "guide": {
+  "decoupling_placement": {
+   "nets": [],
+   "at": [
+    {
+     "text": "supply pin 1: 9.6 mm to its nearest capacitor",
+     "layer": 0,
+     "points": [
+      [
+       47.2,
+       57.75
+      ]
+     ]
+    },
+    {
+     "text": "supply pin 6: 8.5 mm to its nearest capacitor",
+     "layer": 0,
+     "points": [
+      [
+       49.2,
+       57.75
+      ]
+     ]
+    },
+    {
+     "text": "supply pin 11: 5.6 mm to its nearest capacitor",
+     "layer": 0,
+     "points": [
+      [
+       51.2,
+       57.75
+      ]
+     ]
+    },
+    {
+     "text": "supply pin 20: 3.9 mm to its nearest capacitor",
+     "layer": 0,
+     "points": [
+      [
+       53.45,
+       60.0
+      ]
+     ]
+    },
+    {
+     "text": "supply pin 23: 5.4 mm to its nearest capacitor",
+     "layer": 0,
+     "points": [
+      [
+       53.45,
+       61.2
+      ]
+     ]
+    },
+    {
+     "text": "supply pin 30: 3.9 mm to its nearest capacitor",
+     "layer": 0,
+     "points": [
+      [
+       53.45,
+       64.0
+      ]
+     ]
+    },
+    {
+     "text": "supply pin 38: 3.9 mm to its nearest capacitor",
+     "layer": 0,
+     "points": [
+      [
+       50.0,
+       64.65
+      ]
+     ]
+    },
+    {
+     "text": "supply pin 39: 6.6 mm to its nearest capacitor",
+     "layer": 0,
+     "points": [
+      [
+       49.6,
+       64.65
+      ]
+     ]
+    },
+    {
+     "text": "supply pin 44: 4.2 mm to its nearest capacitor",
+     "layer": 0,
+     "points": [
+      [
+       47.6,
+       64.65
+      ]
+     ]
+    },
+    {
+     "text": "supply pin 45: 4.3 mm to its nearest capacitor",
+     "layer": 0,
+     "points": [
+      [
+       47.2,
+       64.65
+      ]
+     ]
+    },
+    {
+     "text": "supply pin 53 and 54: 7.4 mm to its nearest capacitor",
+     "layer": 0,
+     "points": [
+      [
+       46.55,
+       61.2
+      ]
+     ]
+    }
+   ]
+  },
+  "crystal_layout": {
+   "nets": [
+    "Net-(C17-Pad1)",
+    "Net-(U1-XIN)",
+    "Net-(U1-XOUT)"
+   ],
+   "at": [
+    {
+     "text": "8.28 mm from XIN, over 5 mm",
+     "layer": 0,
+     "points": [
+      [
+       53.45,
+       60.4
+      ],
+      [
+       61.7,
+       59.65
+      ]
+     ]
+    },
+    {
+     "text": "10.46 mm from XOUT, over 5 mm",
+     "layer": 0,
+     "points": [
+      [
+       53.45,
+       60.8
+      ],
+      [
+       63.9,
+       61.35
+      ]
+     ]
+    }
+   ]
+  },
+  "usb_resistors": {
+   "nets": [
+    "/USB_DP",
+    "Net-(D1-I/O1-Pad6)",
+    "Net-(J2-D+)",
+    "/USB_DM",
+    "Net-(D1-I/O2-Pad4)",
+    "Net-(J2-D-)"
+   ],
+   "at": []
+  },
+  "usb_routing": {
+   "nets": [
+    "/USB_DP",
+    "Net-(D1-I/O1-Pad6)",
+    "Net-(J2-D+)",
+    "/USB_DM",
+    "Net-(D1-I/O2-Pad4)",
+    "Net-(J2-D-)"
+   ],
+   "at": []
+  }
+ }
+}

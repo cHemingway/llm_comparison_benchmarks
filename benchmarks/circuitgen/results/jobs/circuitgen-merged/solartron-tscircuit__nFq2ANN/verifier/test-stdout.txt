@@ -1,0 +1,10 @@
+PASS all files present - 
+PASS copper matches netlist - 370 pads; 0 not on copper []; open []; shorted []
+PASS board is rectangular - 110.0 x 76.0 mm, fills 100% of its bounding box
+PASS no extra mounting holes - large holes away from the connectors: []
+PASS D-sub has all 50 pins - 50 pins on nets; no hole for: []; numbered out of order: []
+PASS D-sub not mirrored - on the bottom, as a plug (male) connector
+PASS connectors on opposite sides - 
+PASS every meter signal is used - pins connected to nothing: []; signals tied together: []
+PASS isolation barrier intact - nets on both sides: []; smallest copper gap 3.43 mm
+PASS uses an RP2354A - U1

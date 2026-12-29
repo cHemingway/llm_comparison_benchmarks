@@ -1,0 +1,88 @@
+{
+ "guide": {
+  "decoupling_placement": {
+   "nets": [],
+   "at": [
+    {
+     "text": "C9 has no ground via of its own within 3 mm",
+     "layer": 0,
+     "points": [
+      [
+       45.6,
+       1.235
+      ]
+     ]
+    },
+    {
+     "text": "C4 has no power via of its own within 3 mm",
+     "layer": 0,
+     "points": [
+      [
+       50.61,
+       7.315
+      ]
+     ]
+    }
+   ]
+  },
+  "crystal_layout": {
+   "nets": [
+    "/USB, MCU and USB-side power/XIN",
+    "/USB, MCU and USB-side power/XOUT",
+    "Net-(C19-Pad2)"
+   ],
+   "at": [
+    {
+     "text": "9.80 mm from XIN, over 5 mm",
+     "layer": 0,
+     "points": [
+      [
+       42.55,
+       9.6
+      ],
+      [
+       32.75,
+       9.9
+      ]
+     ]
+    },
+    {
+     "text": "8.24 mm from XOUT, over 5 mm",
+     "layer": 0,
+     "points": [
+      [
+       42.55,
+       9.2
+      ],
+      [
+       34.45,
+       7.7
+      ]
+     ]
+    }
+   ]
+  },
+  "usb_resistors": {
+   "nets": [
+    "/USB, MCU and USB-side power/USB_DP",
+    "Net-(J1-D+)",
+    "Net-(R2-Pad1)",
+    "/USB, MCU and USB-side power/USB_DM",
+    "Net-(J1-D-)",
+    "Net-(R3-Pad1)"
+   ],
+   "at": []
+  },
+  "usb_routing": {
+   "nets": [
+    "/USB, MCU and USB-side power/USB_DP",
+    "Net-(J1-D+)",
+    "Net-(R2-Pad1)",
+    "/USB, MCU and USB-side power/USB_DM",
+    "Net-(J1-D-)",
+    "Net-(R3-Pad1)"
+   ],
+   "at": []
+  }
+ }
+}

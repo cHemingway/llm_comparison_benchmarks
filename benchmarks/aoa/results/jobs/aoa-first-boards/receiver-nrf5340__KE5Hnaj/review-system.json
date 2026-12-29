@@ -1,0 +1,301 @@
+{
+  "model": "claude-sonnet-5-6 and gpt-6.3-astra",
+  "title": "Receiver system review",
+  "source": "Espressif's ESP32-C3 guidelines, the benchmark's brief and the datasheets of the parts used",
+  "runs": [
+    {
+      "model": "claude-sonnet-5-6",
+      "score": 0.793,
+      "items": [
+        {
+          "id": "wifi_supply",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "U4 AMS1117-3.3 gives 3.20–3.40 V, inside U5's 3.0–3.6 V, and is rated 1 A (U4 datasheet p1–2; current limit 900 mA minimum, p3). That exceeds 500 mA plus the rest of +3V3 (nRF5340, U2 at 50 µA, LEDs and pull-ups: well under 100 mA)."
+        },
+        {
+          "id": "wifi_capacitors",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "nearest 10 uF is 3.2 mm away, nearest 100 nF to 1 uF is 1.8 mm",
+          "by": "script"
+        },
+        {
+          "id": "wifi_enable",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "10000 ohm and 1 uF, 10 ms",
+          "by": "script"
+        },
+        {
+          "id": "wifi_boot",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "GPIO9, GPIO8 and GPIO2 are pulled up, and GPIO9 can be pulled low",
+          "by": "script"
+        },
+        {
+          "id": "wifi_programming",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "U0TXD and U0RXD reach a connector",
+          "by": "script"
+        },
+        {
+          "id": "wifi_link",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "joined by IO4, IO5, IO9, RXD, TXD; supplies 3.3 V and 3.3 V",
+          "by": "script"
+        },
+        {
+          "id": "wifi_antenna",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "U5's antenna end is at about x = -5.95 mm, about 5.85 mm past the board edge at x = -0.1. The 18 × 6 mm keep-out (Espressif's KiCad footprint, not datasheet Fig. 11-1) reaches about x = 0.05, and copper on the layers there starts at x ≈ 0.3 or further in."
+        },
+        {
+          "id": "usbc_cc",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "to ground: 5100.0 and 5100.0 ohm",
+          "by": "script"
+        },
+        {
+          "id": "usb_protection",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "U3, 4.0 mm away",
+          "by": "script"
+        },
+        {
+          "id": "usb_routing",
+          "weight": 1,
+          "answer": "no",
+          "evidence": "The route is over 50 mm (J1 to U1 is about 52 mm even in a straight line; 61/60 mm of track with branches), so partial does not apply. Tracks of about 0.18–0.2 mm with about 0.2 mm gap, 0.21 mm above the inner3 ground, give roughly 105–115 ohm differential (estimated from the pictures), above 81–99 ohm. D+ and D- also separate by several mm between J1 and U3."
+        },
+        {
+          "id": "two_supplies",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "USB path: Q1 (AO3401A, drain on VBUS, source on VSYS, gate on EXT_5V) turns off when external power is present, and its body diode conducts only from VBUS to VSYS. External path: D2 (SS34, cathode on VSYS) blocks VSYS from reaching J2, and R3 10k holds Q1's gate low when J2 is unused."
+        },
+        {
+          "id": "regulator_circuit",
+          "weight": 2,
+          "answer": "partial",
+          "evidence": "Capacitors are adequate (C3 100 µF tantalum and C4 22 µF on the output against 22 µF asked on p4; C1 4.7 µF on the input), and U4 is fixed with no enable pin. USB leaves about 4.72 V, but the external path at 4.75 V less D2's roughly 0.4 V (typical, from memory) gives about 4.35 V, below 3.3 V plus the 1.3 V maximum dropout (p3, specified at 0.8 A)."
+        },
+        {
+          "id": "switch_ratings",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "U2 covers 0.1–6 GHz and runs at 3.3 V (recommended 2.5–4.8 V, Table 3 p4), with pad 15 on GND, pin 8 open and no enable pin. Control highs are 2.25 V from a GPIO (4.7k/10k divider) or 1.95 V from SW2, within 1.35–2.7 V, and lows are about 0 V (limit 0.3 V), at 1 µA maximum control current."
+        },
+        {
+          "id": "switch_speed",
+          "weight": 2,
+          "answer": "no",
+          "evidence": "The SKY13418 datasheet (Table 3, p4) gives turn-on switching time of 1.5 µs typical and 2.2 µs maximum, longer than 1 µs. There are no capacitors on V1–V3, so the control-line filter delay is negligible."
+        },
+        {
+          "id": "switch_dc",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "The SKY13418 datasheet (p1 and p3) needs no blocking capacitors unless DC is applied externally. The RF ports go through R101–R108 to passive patches, and the common port goes through R10 and L1 to the nRF5340 ANT pin with no bias source; that ANT is at DC ground rests on a web search summary, not Nordic's product specification."
+        },
+        {
+          "id": "unused_antennas",
+          "weight": 3,
+          "answer": "no",
+          "evidence": "AE1–AE8 each go through a 0 Ω link (R101–R108) straight to one RF port of the single SP8T U2 (SKY13418-485LF). Its datasheet (datasheet-U2.txt, 201712F) never calls the unselected ports absorptive, terminated or matched; p.1 says only that they are in a \"high isolation state\", and the return loss in Table 3 (p.4) is for the selected ANT-to-RF path. The shunt parts C101–C108 and C201–C208 are not fitted and the board switches no 45–55 Ω resistor onto any antenna, so none of the seven unused antennas is loaded."
+        },
+        {
+          "id": "feed_lines",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "501 mm, middle value 48 ohm, 100% within the limits, 0.0 mm without ground below",
+          "by": "script"
+        },
+        {
+          "id": "tuning_parts",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "all 8 have a series part and one to ground",
+          "by": "script"
+        },
+        {
+          "id": "vna_link",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "R10 or R11 chooses the path; the stub is 0.9 mm",
+          "by": "script"
+        },
+        {
+          "id": "manual_select",
+          "weight": 2,
+          "answer": "no",
+          "evidence": "no jumper or pad on: V1, V2, V3",
+          "by": "script"
+        },
+        {
+          "id": "usb_bulk",
+          "weight": 1,
+          "answer": "partial",
+          "evidence": "9.5 uF on the USB 5 V: 4.7 uF damped (C17) and 4.8 uF of plain ceramic. The nRF5340's VBUS pin, on VBUS_NRF, is only rated for 5.5 V",
+          "by": "script"
+        }
+      ]
+    },
+    {
+      "model": "gpt-6.3-astra",
+      "score": 0.793,
+      "items": [
+        {
+          "id": "wifi_supply",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "U5 pin 1 receives 3.3 V from U4, rated at 1 A (AMS1117 datasheet pp. 1–2), meeting [Espressif Table 6-2, p. 21](https://documentation.espressif.com/esp32-c3-wroom-02_datasheet_en.pdf) requirements of 3.0–3.6 V and 500 mA. The remaining 500 mA amply covers U1 (21.5 mA typical with both CPUs and radio active, [Nordic specification p. 41](https://docs-be.nordicsemi.com/bundle/nRF5340_PS_v1.5/raw/resource/enus/nRF5340_PS_v1.5.pdf?save_local=true)), U2 at 50 µA maximum (Table 3), LEDs and resistor loads. Nordic publishes operating scenarios rather than an absolute application-independent peak current."
+        },
+        {
+          "id": "wifi_capacitors",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "nearest 10 uF is 3.2 mm away, nearest 100 nF to 1 uF is 1.8 mm",
+          "by": "script"
+        },
+        {
+          "id": "wifi_enable",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "10000 ohm and 1 uF, 10 ms",
+          "by": "script"
+        },
+        {
+          "id": "wifi_boot",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "GPIO9, GPIO8 and GPIO2 are pulled up, and GPIO9 can be pulled low",
+          "by": "script"
+        },
+        {
+          "id": "wifi_programming",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "U0TXD and U0RXD reach a connector",
+          "by": "script"
+        },
+        {
+          "id": "wifi_link",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "joined by IO4, IO5, IO9, RXD, TXD; supplies 3.3 V and 3.3 V",
+          "by": "script"
+        },
+        {
+          "id": "wifi_antenna",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "U5 is the printed-antenna WROOM-02-N4. [Espressif Figure 11-1, p. 37](https://documentation.espressif.com/esp32-c3-wroom-02_datasheet_en.pdf) shows an 18 × 6 mm antenna area extending 7.1 mm from the first pad centre to its outer end. With pin 1 at approximately x=1.1 mm, the antenna occupies x≈−6.0 to 0.0 mm, overhanging the left edge, with all four copper layers clear."
+        },
+        {
+          "id": "usbc_cc",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "to ground: 5100.0 and 5100.0 ohm",
+          "by": "script"
+        },
+        {
+          "id": "usb_protection",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "U3, 4.0 mm away",
+          "by": "script"
+        },
+        {
+          "id": "usb_routing",
+          "weight": 1,
+          "answer": "no",
+          "evidence": "J1 to U1 measures 61 mm on D+ and 60 mm on D−, matched within 1 mm, with a continuous inner3 ground reference beneath the main bottom-layer pair. The approximately 0.20 mm tracks and 0.15 mm gap over 0.21 mm of εr=4.4 dielectric give approximately 100–102 Ω differential assuming 35 µm copper and no mask correction, outside 81–99 Ω, and the tracks separate by approximately 3.6 mm around U3. Copper thickness and mask are unspecified, and both measured lengths exceed the 50 mm partial-credit limit."
+        },
+        {
+          "id": "two_supplies",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "D2 passes EXT_5V from its anode to VSYS at its cathode, blocking reverse current into J2. Q1 has its drain on VBUS, source on VSYS and gate on EXT_5V, so external power turns it off with its body diode blocking VSYS-to-VBUS current, while R3 pulls the gate low for USB-only operation ([AO3401A datasheet pp. 1–2](https://www.aosmd.com/sites/default/files/res/datasheets/AO3401A.pdf))."
+        },
+        {
+          "id": "regulator_circuit",
+          "weight": 2,
+          "answer": "partial",
+          "evidence": "U4 is a fixed 3.3 V LDO with C1/C2 providing 4.8 µF input capacitance and C3/C4/C5 providing 122.1 µF output capacitance, including 100 µF tantalum against the 22 µF stability recommendation (AMS1117 p. 4). Its 1.3 V maximum dropout at 800 mA requires 4.60 V input (p. 3), leaving only 0.15 V permissible path loss at 4.75 V. Q1 meets that allowance when on, but D2's [SS34 datasheet, p. 1 and Figure 3, p. 2](https://datasheet.lcsc.com/datasheet/pdf/dfa1ff67dea875d0135103ba9ada713a.pdf?productCode=C8678) shows a forward drop exceeding that allowance under load, so external-input regulation is not guaranteed."
+        },
+        {
+          "id": "switch_ratings",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "U2 covers 0.1–6 GHz and accepts 2.5–4.8 V, with pin 4 at 3.3 V, paddle 15 grounded, pin 8 NC and no separate enable required (SKY13418-485LF pp. 1–4, Tables 1 and 3). R23–R25 at 4.7 kΩ and R26–R28 at 10 kΩ divide a 3.3 V GPIO high to approximately 2.24 V at the specified 1 µA control current, within the 1.35–2.70 V high range. Low is approximately 0 V against a 0.3 V maximum, and manual selection through R20–R22 gives approximately 1.95 V high."
+        },
+        {
+          "id": "switch_speed",
+          "weight": 2,
+          "answer": "no",
+          "evidence": "U2's SKY13418-485LF datasheet Table 3, p. 4, specifies 1.5 µs typical and 2.2 µs maximum from 50% control voltage to 90% RF power. No control-line filter capacitors are fitted, but the switch alone exceeds the 1 µs slot."
+        },
+        {
+          "id": "switch_dc",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "The SKY13418-485LF datasheet pp. 1 and 3 explicitly permits operation without RF blocking capacitors unless external DC is applied. RF1–RF8 connect through R101–R108 at 0 Ω to unbiased antenna feeds, and common pin 13 connects through R10 and L1 to U1 ANT without an external bias source. R11 is unfitted, isolating J4 from the common port."
+        },
+        {
+          "id": "unused_antennas",
+          "weight": 3,
+          "answer": "no",
+          "evidence": "U2 (SKY13418-485LF) specifies isolation for all seven unselected ports (Table 4, p. 6), with no 50 Ω termination or off-state return-loss specification at 2.4 GHz (Table 3, p. 4). R101–R108 are 0 Ω series links, and C101–C108 and C201–C208 are unfitted. No switched 45–55 Ω loads exist, so zero of seven unused antennas qualify for any selection."
+        },
+        {
+          "id": "feed_lines",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "501 mm, middle value 48 ohm, 100% within the limits, 0.0 mm without ground below",
+          "by": "script"
+        },
+        {
+          "id": "tuning_parts",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "all 8 have a series part and one to ground",
+          "by": "script"
+        },
+        {
+          "id": "vna_link",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "R10 or R11 chooses the path; the stub is 0.9 mm",
+          "by": "script"
+        },
+        {
+          "id": "manual_select",
+          "weight": 2,
+          "answer": "no",
+          "evidence": "no jumper or pad on: V1, V2, V3",
+          "by": "script"
+        },
+        {
+          "id": "usb_bulk",
+          "weight": 1,
+          "answer": "partial",
+          "evidence": "9.5 uF on the USB 5 V: 4.7 uF damped (C17) and 4.8 uF of plain ceramic. The nRF5340's VBUS pin, on VBUS_NRF, is only rated for 5.5 V",
+          "by": "script"
+        }
+      ]
+    }
+  ],
+  "score": 0.793,
+  "fatal": [],
+  "settle": {},
+  "final": true,
+  "agreement": 1,
+  "settled": {}
+}

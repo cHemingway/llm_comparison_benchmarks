@@ -1,0 +1,87 @@
+{
+  "model": "claude-sonnet-5-6",
+  "title": "Multimeter interface review",
+  "source": "Solartron 7075 service manual, section 9 (Parallel BCD Interface Unit 70754)",
+  "cost_usd": 0.6992715,
+  "score": 0.942,
+  "runs": [
+    {
+      "score": 0.942,
+      "unclear": 0,
+      "items": [
+        {
+          "id": "outputs_read",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "J1 pins 1\u201336 each pass through their own 4.7 k\u03a9 resistor (RN1\u2013RN9, with a 100 k\u03a9 pull-down in RN10\u2013RN18) to a separate parallel input: 32 on U6\u2013U9 and 4 on U10 D0\u2013D3. Nothing on the board drives these lines."
+        },
+        {
+          "id": "commands_driven",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "Pins 38 and 41\u201350 each go to their own TPIC6B595 drain: pins 38, 41 and 43\u201346 on U11, and pins 42 and 47\u201350 on U12. Both registers are loaded by the MCU through the isolators."
+        },
+        {
+          "id": "sample_trigger",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "U11 DRAIN2 can pull pin 39 to GND_ISO (pin 37), and it is off by default. U11 DRAIN1 with R18 (1 k\u03a9 to 5 V) can also pulse pin 40 by holding it low and releasing it, though pin 40 idles high unless firmware holds it low."
+        },
+        {
+          "id": "command_levels",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "The TPIC6B595 drains have no series resistors and drop well under 0.5 V at 5 mA. Pin 40 gets 5 V from R18; the other command highs rely on the meter's own pull-ups, which the manual implies (unconnected inputs read as 1) but does not state."
+        },
+        {
+          "id": "output_levels",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "The 74HCT165s have TTL thresholds (2.0 V high, 0.8 V low), and the 100 k\u03a9 pull-downs load the 6 k\u03a9 source only lightly. The 4.7 k\u03a9 series resistors limit clamp current to well under 1 mA at 6 V, including when the board is unpowered."
+        },
+        {
+          "id": "meter_ground",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "J1 pin 37 is GND_ISO. It has no connection to USB GND in the netlist: only U4 and the optocouplers U13\u2013U17 span the two sides, and the J1 shield pins are unconnected."
+        },
+        {
+          "id": "isolated_supply",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "U4 (F0512S, 1 W isolated, 5 V to 12 V) feeds U5 (78L05, 100 mA), with C3, C4 and C5 (10 \u00b5F each) and 100 nF decoupling. The estimated meter-side load is about 60 mA worst case, and the command sink current comes from the meter."
+        },
+        {
+          "id": "serial_chain",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "SCK and LATCH reach all of U6\u2013U12, CE is grounded, SRCLR is high and G comes from U13. The data path runs U10, U9, U8, U7, U6, U18, U17 to GPIO4, and MOSI runs U14, U11 pin 3, U11 pin 18, U12 pin 3, with every channel pointing the right way."
+        },
+        {
+          "id": "isolator_circuit",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "LED current is about 11 mA for U13\u2013U16 (150 \u03a9 from 3.3 V) and about 10 mA for U17 (330 \u03a9 from 5 V, driven by U18). Each TLP2362 (10 Mbit/s) has a 1 k\u03a9 pull-up (R12\u2013R16), both sides are powered, and C23\u2013C27 decouple the outputs (placement not checkable)."
+        },
+        {
+          "id": "safe_start",
+          "weight": 1,
+          "answer": "partial",
+          "evidence": "R12 holds G high so all drains stay off, and the undriven GPIOs leave the LEDs off, so there is no lockout and pin 39 is open. However, R18 takes pin 40 from 0 to 5 V as V5_ISO comes up, a positive edge that could start a measurement."
+        },
+        {
+          "id": "unused_inputs",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "U10 D4, D7 and DS are grounded, D5 is tied to V5_ISO, and D6 (LOOPBACK) has R17 (10 k\u03a9) as a pull-up. CE and SRCLR are tied, and every meter data input has a 100 k\u03a9 pull-down."
+        },
+        {
+          "id": "connector_mates",
+          "weight": 2,
+          "answer": "partial",
+          "evidence": "J1 is a DD50P364TXLF, stated as a 50-way D plug (male) mounted vertically, which is correct for SKB. No jackscrews or mating hardware are listed or specified anywhere in the files."
+        }
+      ]
+    }
+  ]
+}

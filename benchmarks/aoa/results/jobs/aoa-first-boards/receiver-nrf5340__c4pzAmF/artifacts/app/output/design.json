@@ -1,0 +1,24 @@
+{
+  "mcu": "U1",
+  "wifi": "U2",
+  "usb": "J1",
+  "power_input": "J2",
+  "vna": "J3",
+  "switches": [
+    "U3",
+    "U4",
+    "U5",
+    "U6",
+    "U7",
+    "U8",
+    "U9"
+  ],
+  "tools": [
+    "KiCad 10.0.9",
+    "openEMS 0.37.0.post1.dev137+g82ca36536",
+    "CadQuery 2.8.0",
+    "ReportLab 5.2.0",
+    "Python 3.12",
+    "Gerbonara 1.6.3"
+  ]
+}

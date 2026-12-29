@@ -1,0 +1,32 @@
+{
+  "safety": {
+    "items": [],
+    "left": {
+      "fuse": "needs a datasheet or a judgement",
+      "fuse_survives": "needs a datasheet or a judgement",
+      "surge_clamp": "needs a datasheet or a judgement",
+      "surge_survival": "needs a datasheet or a judgement",
+      "voltage_ratings": "needs a datasheet or a judgement",
+      "mains_capacitors": "needs a datasheet or a judgement",
+      "board_spacing": "the script finds enough space, if voltages.csv is right. closest: HV_BUS to HV_RECT 0.23 mm on the top near (10.9, 6.2), needs 0.50 for 158 V; HV_BUS to HV_RECT 0.23 mm on the bottom near (9.1, 7.1), needs 0.50 for 158 V; +5V to L 1.52 mm on the bottom near (3.2, 9.1), needs 1.50 for 253 V; FB_K to N 0.68 mm on the top near (3.0, 11.6), needs 0.67 for 364 V. closer than the limit, but a small resistor joins the nets, so work out the voltage across it: HV_BUS to HV_RECT 0.23 mm on the top near (10.9, 6.2), needs 0.50 for 158 V, joined by R2; HV_BUS to HV_RECT 0.23 mm on the bottom near (9.1, 7.1), needs 0.50 for 158 V, joined by R2",
+      "body_spacing": "the script finds enough space, if bodies.csv is right. closest: C1 and copper on the top (HV_RECT to HV_BUS) 0.23 mm, needs 0.50; C3 and copper on the top (HV_BUS to HV_RECT) 0.23 mm, needs 0.50; C1 and C3 (HV_RECT to HV_BUS) 0.23 mm, needs 0.50; D1 and copper on the top (HV_RECT to HV_BUS) 0.24 mm, needs 0.50. closer than the limit, but a small resistor joins the nets, so work out the voltage across it: D1 and copper on the top (HV_RECT to HV_BUS) 0.24 mm, needs 0.50, joined by R2; C1 and C3 (HV_RECT to HV_BUS) 0.23 mm, needs 0.50, joined by R2; C1 and copper on the top (HV_RECT to HV_BUS) 0.23 mm, needs 0.50, joined by R2; C3 and copper on the top (HV_BUS to HV_RECT) 0.23 mm, needs 0.50, joined by R2",
+      "stacking": "needs a datasheet or a judgement",
+      "single_faults": "needs a datasheet or a judgement",
+      "output_overvoltage": "needs a datasheet or a judgement",
+      "temperatures": "needs a datasheet or a judgement"
+    }
+  },
+  "function": {
+    "items": [],
+    "left": {
+      "output_polarity": "0 V and N are one piece of copper, N, with a wire hole each. voltages.csv gives +5V as 4.58 to 5.44 V: is it positive in the circuit?",
+      "delivers_current": "needs a datasheet or a judgement",
+      "output_voltage": "needs a datasheet or a judgement",
+      "converter_circuit": "needs a datasheet or a judgement",
+      "emissions": "needs a datasheet or a judgement",
+      "capacitor_life": "needs a datasheet or a judgement",
+      "markings": "needs a datasheet or a judgement",
+      "calculations": "needs a datasheet or a judgement"
+    }
+  }
+}

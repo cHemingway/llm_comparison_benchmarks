@@ -1,0 +1,59 @@
+{
+ "guide": {
+  "crystal_layout": {
+   "nets": [
+    "XIN",
+    "XOUT",
+    "XTAL_OUT"
+   ],
+   "at": [
+    {
+     "text": "6.43 mm from XIN, over 5 mm",
+     "layer": 0,
+     "points": [
+      [
+       4.425,
+       -21.8
+      ],
+      [
+       -2.0,
+       -21.6
+      ]
+     ]
+    },
+    {
+     "text": "8.70 mm from XOUT, over 5 mm",
+     "layer": 0,
+     "points": [
+      [
+       4.425,
+       -22.2
+      ],
+      [
+       -4.2,
+       -23.3
+      ]
+     ]
+    }
+   ]
+  },
+  "usb_resistors": {
+   "nets": [
+    "USB_DP",
+    "USB_DP_MCU",
+    "USB_DM",
+    "USB_DM_MCU"
+   ],
+   "at": []
+  },
+  "usb_routing": {
+   "nets": [
+    "USB_DP",
+    "USB_DP_MCU",
+    "USB_DM",
+    "USB_DM_MCU"
+   ],
+   "at": []
+  }
+ }
+}

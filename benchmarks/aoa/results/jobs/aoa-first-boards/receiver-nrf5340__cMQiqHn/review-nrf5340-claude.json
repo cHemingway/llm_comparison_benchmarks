@@ -1,0 +1,26 @@
+{
+  "reviewer": "claude",
+  "model": "claude-sonnet-5-6",
+  "items": [
+    {
+      "id": "dcdc",
+      "answer": "yes",
+      "evidence": "DCC (A21) goes through L2 (10 uH) to DECR (A27), DCCD (B10) goes through L3 (10 uH) to DECD (A15), and DCCH is open. L2 and L3 (MLZ1608M100WT000, ±20%) are rated 90 mA saturation (50% inductance drop) and 250 mA temperature rise, above the 50 mA needed (LCSC C76798 product page; TDK's own datasheet could not be opened)."
+    },
+    {
+      "id": "usb_data",
+      "answer": "yes",
+      "evidence": "D+ (B2) runs through ESD array U6 (USBLC6-2SC6, pins 4 to 3) to both J1 A6 and B6, and D- (B4) runs through U6 (pins 6 to 1) to both A7 and B7; the two D- pads are joined on inner3. There is no swap, series resistor or pull-up or pull-down on either line."
+    },
+    {
+      "id": "hfxo_crystal",
+      "answer": "yes",
+      "evidence": "Y1 (32 MHz) is directly between XC1 (C31) and XC2 (B30), pins 2 and 4 are grounded, and there are no external capacitors. CL is 8 pF (LCSC C2965582 page), tolerance is ±10 ppm initial + ±20 ppm over temperature (LCSC) + ±3 ppm/year ageing = 33 ppm, C0 is 3 pF max and ESR 80 ohm max (YXC YSX211SL datasheet p.1), within the 100 ohm limit."
+    },
+    {
+      "id": "lfxo",
+      "answer": "partial",
+      "evidence": "Y2 (FC-135, Q13FC13500004) is correctly on XL1 (N1) and XL2 (R1), but its datasheet (p.1) gives CL = 12.5 pF, above the 9 pF limit. C0 (1 pF typical) and R1 (70 kohm max) are within limits, and C19 = C20 = 18 pF is within 3 pF of 2 x 12.5 - 5 = 20 pF."
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "losses": {
+    "kind": "converter",
+    "rectifier": {
+      "wave": "half",
+      "drop": 1.7
+    },
+    "series_ohm": 147,
+    "output_v": 4.99,
+    "preload_a": 0.00275,
+    "reservoir_f": 9.55e-06,
+    "bias_a": 7.2e-05,
+    "limit_a": 0.21,
+    "delay_s": 1e-07,
+    "max_hz": 62000,
+    "rds_ohm": 32,
+    "inductor": {
+      "h": 0.003,
+      "ohm": 7.3
+    },
+    "diode": {
+      "drop": 1.03,
+      "ohm": 0.27,
+      "recovery_s": 3e-08
+    }
+  },
+  "sources": {
+    "kind": "schematic-1.png sections 01 and 02. U1 is a UCC28880DR high-side buck with D3 freewheeling and L2 and L3 in series.",
+    "rectifier.wave": "schematic-1.png section 01. D1 and D2 conduct in series on the positive mains half-cycle, with neutral as the common return.",
+    "rectifier.drop": "Estimate of 0.85 V per STTH112A at 25 °C and tens of milliamperes charging current. datasheet-D1.txt Table 3 and Figure 2 give no typical 25 °C value at this current. https://www.st.com/resource/en/datasheet/stth112.pdf",
+    "series_ohm": "Schematic and BOM, F1 100 Ω plus F2 47 Ω before the C1/C2 reservoir. F3 is downstream of that reservoir. R10 is across L1.",
+    "output_v": "datasheet-U3.txt section 6.13. TL431BQ typical reference is 2.495 V at 25 °C. Equal 2.2 kΩ feedback resistors R5 and R6 give approximately 4.99 V.",
+    "preload_a": "Estimate from schematic section 03, datasheet-U2.txt pages 5–7 and datasheet-U3.txt section 6.13. R5/R6 draw 1.134 mA. U2 must supply approximately 46 µA through R2 at the 1.02 V FB threshold. Estimated LED current is 0.145 mA with approximately 1.0 V forward drop, giving another 1.47 mA through parallel R4. Total approximately 2.75 mA including the TL431 cathode branch. Low-current CTR estimated using https://www.mouser.com/datasheet/2/239/LTV-357T_series_RevP-1543500.pdf#page=8",
+    "reservoir_f": "datasheet-C1.txt JVL450V4R7M10X10 row gives 4.7 µF each for C1 and C2. datasheet-C3.txt gives 100 nF nominal X7R for each of C3–C5. Estimated 50 nF each at approximately 320 V DC, giving 9.55 µF total at mains-ripple frequency. No applicable DC-bias curve was found in the maker's FM series datasheet https://www.pdc.com.tw/storage/architecture/product~~19/product~~106/product~~152/FM_Series.pdf",
+    "bias_a": "datasheet-U1.txt section 6.5. UCC28880 typical internal full-load supply current is 72 µA, with 58 µA specified at no load. HVIN connects to BUS, so the chip is reservoir-powered. The separate optocoupler transistor feedback path also draws approximately 46 µA from VDD at threshold, outside the specified chip-only current.",
+    "limit_a": "datasheet-U1.txt sections 6.5 and 7.4.3. Typical static current limit at 25 °C is 210 mA. The controller uses a fixed peak threshold and skips pulses, so least_a is omitted.",
+    "delay_s": "Estimated effective propagation delay from the 25 °C current-limit slope in TI UCC28880 Figure 2, approximately 100 ns. Section 7.4.4 distinguishes propagation delay from the combined blanking and minimum on-time of 220 ns. https://www.ti.com/lit/ds/symlink/ucc28880.pdf#page=9",
+    "max_hz": "datasheet-U1.txt section 6.6, typical maximum switching frequency 62 kHz.",
+    "rds_ohm": "datasheet-U1.txt section 6.5, typical MOSFET on-resistance including internal sense resistance at 25 °C is 32 Ω.",
+    "inductor.h": "BOM and schematic show two series FNR8065S152MT inductors. Cjiang FNR series datasheet page 18 gives 1500 µH each. https://datasheet.lcsc.com/datasheet/pdf/a0b12ba9dfe6b9e66b6bb852b7c71c03.pdf?productCode=C168022#page=18",
+    "inductor.ohm": "Cjiang FNR series datasheet page 18, FNR8065S152MT row gives typical DCR 3.650 Ω each, totaling 7.300 Ω in series. https://datasheet.lcsc.com/datasheet/pdf/a0b12ba9dfe6b9e66b6bb852b7c71c03.pdf?productCode=C168022#page=18",
+    "diode.drop": "datasheet-D3.txt page 2, STTH1R06A manufacturer conduction-loss equation gives a 1.03 V intercept. Used as the published linear-model approximation because a typical 25 °C fit is unavailable.",
+    "diode.ohm": "datasheet-D3.txt page 2, STTH1R06A manufacturer conduction-loss equation gives a 0.27 Ω coefficient for squared RMS current.",
+    "diode.recovery_s": "datasheet-D3.txt Table 6. Typical reverse recovery is 30 ns at 25 °C, IF = 1 A, dIF/dt = -50 A/µs and VR = 30 V. The 25 ns headline figure is a maximum under a different test condition."
+  },
+  "efficiency": {
+    "no_load_mw": 44.64,
+    "efficiency_20ma": 0.499,
+    "efficiency_50ma": 0.574,
+    "marks": {
+      "no_load_mw": 0.987,
+      "efficiency_20ma": 0.749,
+      "efficiency_50ma": 0.641
+    },
+    "mark": 0.792
+  }
+}

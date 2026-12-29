@@ -1,0 +1,38 @@
+{
+  "model": "copied from the earlier benchmark's README",
+  "stages": [
+    {
+      "stage": "schematic & research",
+      "steps": "",
+      "time_s": 4080,
+      "input_tokens": 61431000,
+      "cached_tokens": 60270000,
+      "output_tokens": 169000,
+      "tool_calls": null,
+      "cost_usd": 24.69,
+      "cost_estimated": true
+    },
+    {
+      "stage": "pcb",
+      "steps": "",
+      "time_s": 7020,
+      "input_tokens": 75022000,
+      "cached_tokens": 74630000,
+      "output_tokens": 178000,
+      "tool_calls": null,
+      "cost_usd": 21.64,
+      "cost_estimated": true
+    },
+    {
+      "stage": "other",
+      "steps": "",
+      "time_s": 240,
+      "input_tokens": 15974000,
+      "cached_tokens": 15260000,
+      "output_tokens": 26000,
+      "tool_calls": null,
+      "cost_usd": 9.32,
+      "cost_estimated": true
+    }
+  ]
+}

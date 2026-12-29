@@ -1,0 +1,46 @@
+{
+  "reviewer": "codex",
+  "model": "gpt-6.3-astra",
+  "items": [
+    {
+      "id": "output_polarity",
+      "answer": "yes",
+      "evidence": "J2 and J4 are connected directly through the N copper plane, with their centres 1.8 mm apart. D1 and D2 rectify positive half-cycles, and U1 feeds J3 through L1 with D3 providing the freewheel path from N to SW, giving positive output polarity."
+    },
+    {
+      "id": "delivers_current",
+      "answer": "partial",
+      "evidence": "At 207 V and 50 Hz, integrating the reservoir discharge at 0.40 W using the designer's assumed bias characteristic gives approximately 122 V minimum nominally and 33 V with 23% capacitance retention at 290 V and the combined −10% and −15% tolerances (C1 datasheet pp. 3–4). U1 p. 4, L1 p. 5 and the [R3 datasheet pp. 2 and 6](https://datasheet.lcsc.com/datasheet/pdf/f42da6c80a0747bae77c2f98f4e46d1d.pdf) give 150 mV minimum, 30 kHz, 0.8 mH, 7.41 Ω maximum winding resistance and 0.91 Ω ±1% with ±800 ppm/°C, giving approximately 156 mA peak at 80°C. Integrating the current ramps with an assumed 0.75 V freewheel drop gives about 47.5 mA average at 5 V before R4's 2.5 mA load, versus approximately 106 mA nominal capability, without relying on the unguaranteed 100 ns typical current-limit delay."
+    },
+    {
+      "id": "output_voltage",
+      "answer": "partial",
+      "evidence": "U1 p. 4 specifies 5.1–5.3 V at VCC with SEL grounded at 25°C, and R4 provides the recommended 2 kΩ preload ([U1 p. 7](https://www.bpsemi.com/upload/cn/file/2023-01/col361/1673426125031.pdf#page=7)). The nominal 5.2 V reference and approximately −0.3 V diode offset give 4.9 V, with approximately 45 mV per nominal switching pulse using the designer's assumed 87 µF effective output capacitance. D3 and D4 have no guaranteed forward-voltage matching at their unequal currents (US1MW p. 2), the [Samsung capacitor data](https://product.samsungsem.com/mlcc/CL31A107MQHNNN.do) provide ±20% initial tolerance but no guaranteed minimum capacitance at 5 V, and the minimum-current calculation also leaves insufficient margin to guarantee regulation and 200 mV ripple at every corner."
+    },
+    {
+      "id": "converter_circuit",
+      "answer": "no",
+      "evidence": "C3, D4, R3 and R4 have the correct connections, and D3's 75 ns maximum recovery time is suitable for nominal discontinuous operation (US1MW p. 2). The maximum threshold gives 250 mV/(0.91 Ω × 0.99) = 278 mA before turn-off delay, exceeding L1's 250 mA saturation rating at 30% inductance reduction (U1 p. 4, L1 p. 5), and the designer predicts 410 mA during startup against U1's 350 mA MOS limit on p. 3. The fitted ceramic input capacitors also depart from the electrolytic recommendation on [U1 p. 7](https://www.bpsemi.com/upload/cn/file/2023-01/col361/1673426125031.pdf#page=7)."
+    },
+    {
+      "id": "emissions",
+      "answer": "yes",
+      "evidence": "C1–R2–C2 form a 220 nF–47 Ω–220 nF filter with another 620 Ω in series at R1, and calculations p. 4 estimates 52 dBµV with 3 dB minimum differential margin. Even at an assumed 62 nF effective capacitance per capacitor, the two-stage network gives approximately 44 dB differential current attenuation at 160 kHz with a 100 Ω differential termination. C2, U1 and D3 are grouped within approximately 7.3 mm centre-to-centre, with short SW copper to L1 and a bottom neutral return plane, although actual compliance remains unmeasured."
+    },
+    {
+      "id": "capacitor_life",
+      "answer": "n/a",
+      "evidence": "All six capacitors are multilayer ceramics. C1 and C2 are X7R (PDC datasheet pp. 3–4), and C3 through C6 are Samsung X5R parts, with no electrolytic capacitors fitted."
+    },
+    {
+      "id": "markings",
+      "answer": "yes",
+      "evidence": "The bottom silkscreen identifies J1 as L, J2 as N, J3 as +5V and J4 as 0V. Read from the bottom, the board also carries the warnings '230V~ LIVE' and '5V 50mA NON-ISOL.'"
+    },
+    {
+      "id": "calculations",
+      "answer": "no",
+      "evidence": "The thermal arithmetic broadly reproduces the claimed 80°C board and 90°C U1 junction using the assumed 0.19 W loss, 931 mm² surface, 10 W/m²K heat transfer and U1's 155 K/W thermal resistance (p. 3), but the reservoir calculation omits the full combined capacitance tolerances and the operating stress table overlooks its own 28 mW R1 result. More seriously, calculations pp. 3–4 assume safe fault interruption despite a shorted D5 imposing approximately 0.405 A RMS and 102 W on the [2 W R1](https://www.tme.com/Document/328612b52d5ac27aeb8793d97199f7b9/as-series.pdf), without establishing flame-free opening before F1 clears. D6's 7.37 V is its breakdown voltage at 10 mA, whereas its specified clamp is 10.3 V at 19.4 A (D6 p. 2), so the claimed 7.4 V fault ceiling is unsupported and already exceeds C4–C6's 6.3 V rating."
+    }
+  ]
+}

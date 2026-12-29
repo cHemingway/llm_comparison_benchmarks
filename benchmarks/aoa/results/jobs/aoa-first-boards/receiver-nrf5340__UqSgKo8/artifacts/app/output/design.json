@@ -1,0 +1,18 @@
+{
+  "mcu": "U1",
+  "wifi": "U2",
+  "usb": "J1",
+  "power_input": "J2",
+  "vna": "J3",
+  "switches": [
+    "U3",
+    "U4",
+    "U5"
+  ],
+  "tools": [
+    "KiCad 10.0.9",
+    "openEMS 0.37.0-137-g82ca365 GPU",
+    "CadQuery 2.8.0",
+    "Python 3.12.3"
+  ]
+}

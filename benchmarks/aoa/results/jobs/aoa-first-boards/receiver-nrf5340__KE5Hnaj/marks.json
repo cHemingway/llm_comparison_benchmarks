@@ -1,0 +1,422 @@
+{
+ "nrf5340": {
+  "capacitor_placement": {
+   "nets": [],
+   "at": [
+    {
+     "text": "DECUSB: 4.0 mm to its nearest capacitor",
+     "layer": 3,
+     "points": [
+      [
+       56.2,
+       106.5
+      ]
+     ]
+    }
+   ]
+  },
+  "usb_data": {
+   "nets": [
+    "USB_D+",
+    "USB_D-"
+   ],
+   "at": []
+  },
+  "hfxo_layout": {
+   "nets": [
+    "XC1",
+    "XC2"
+   ],
+   "at": []
+  },
+  "rf_match": {
+   "nets": [
+    "ANT",
+    "RF_NRF"
+   ],
+   "at": []
+  },
+  "rf_match_ground": {
+   "nets": [
+    "ANT"
+   ],
+   "at": [
+    {
+     "text": "C13's ground should join J31 here, and little else",
+     "layer": 3,
+     "points": [
+      [
+       57.04,
+       100.05
+      ]
+     ]
+    }
+   ]
+  },
+  "rf_match_layout": {
+   "nets": [
+    "ANT",
+    "RF_NRF"
+   ],
+   "at": []
+  },
+  "rf_clear_below": {
+   "nets": [
+    "ANT",
+    "RF_NRF",
+    "RF_COM"
+   ],
+   "at": []
+  },
+  "rf_line": {
+   "nets": [
+    "RF_NRF",
+    "RF_COM"
+   ],
+   "at": []
+  },
+  "ground_plane": {
+   "nets": [],
+   "at": [
+    {
+     "text": "the nearest ground via is 5.0 mm away",
+     "layer": 2,
+     "points": [
+      [
+       0.95,
+       120.95
+      ]
+     ]
+    },
+    {
+     "text": "the nearest ground via is 3.6 mm away",
+     "layer": 2,
+     "points": [
+      [
+       0.95,
+       138.95
+      ]
+     ]
+    },
+    {
+     "text": "the nearest ground via is 4.0 mm away",
+     "layer": 2,
+     "points": [
+      [
+       4.95,
+       0.95
+      ]
+     ]
+    },
+    {
+     "text": "the nearest ground via is 4.0 mm away",
+     "layer": 2,
+     "points": [
+      [
+       4.95,
+       38.95
+      ]
+     ]
+    },
+    {
+     "text": "the nearest ground via is 4.0 mm away",
+     "layer": 2,
+     "points": [
+      [
+       4.95,
+       50.95
+      ]
+     ]
+    },
+    {
+     "text": "the nearest ground via is 4.4 mm away",
+     "layer": 2,
+     "points": [
+      [
+       4.95,
+       62.95
+      ]
+     ]
+    },
+    {
+     "text": "the nearest ground via is 4.1 mm away",
+     "layer": 2,
+     "points": [
+      [
+       4.95,
+       86.95
+      ]
+     ]
+    },
+    {
+     "text": "the nearest ground via is 4.5 mm away",
+     "layer": 2,
+     "points": [
+      [
+       4.95,
+       98.95
+      ]
+     ]
+    },
+    {
+     "text": "the nearest ground via is 4.0 mm away",
+     "layer": 2,
+     "points": [
+      [
+       4.95,
+       110.95
+      ]
+     ]
+    },
+    {
+     "text": "the nearest ground via is 3.9 mm away",
+     "layer": 2,
+     "points": [
+      [
+       4.95,
+       154.95
+      ]
+     ]
+    },
+    {
+     "text": "the nearest ground via is 3.5 mm away",
+     "layer": 2,
+     "points": [
+      [
+       10.95,
+       140.95
+      ]
+     ]
+    },
+    {
+     "text": "the nearest ground via is 4.2 mm away",
+     "layer": 2,
+     "points": [
+      [
+       12.95,
+       118.95
+      ]
+     ]
+    },
+    {
+     "text": "the nearest ground via is 5.8 mm away",
+     "layer": 2,
+     "points": [
+      [
+       14.95,
+       40.95
+      ]
+     ]
+    },
+    {
+     "text": "the nearest ground via is 6.0 mm away",
+     "layer": 2,
+     "points": [
+      [
+       14.95,
+       52.95
+      ]
+     ]
+    },
+    {
+     "text": "the nearest ground via is 8.3 mm away",
+     "layer": 2,
+     "points": [
+      [
+       14.95,
+       64.95
+      ]
+     ]
+    },
+    {
+     "text": "the nearest ground via is 6.3 mm away",
+     "layer": 2,
+     "points": [
+      [
+       14.95,
+       88.95
+      ]
+     ]
+    },
+    {
+     "text": "the nearest ground via is 6.5 mm away",
+     "layer": 2,
+     "points": [
+      [
+       14.95,
+       100.95
+      ]
+     ]
+    },
+    {
+     "text": "the nearest ground via is 4.2 mm away",
+     "layer": 2,
+     "points": [
+      [
+       14.95,
+       130.95
+      ]
+     ]
+    },
+    {
+     "text": "the nearest ground via is 6.5 mm away",
+     "layer": 2,
+     "points": [
+      [
+       20.95,
+       110.95
+      ]
+     ]
+    },
+    {
+     "text": "the nearest ground via is 3.6 mm away",
+     "layer": 2,
+     "points": [
+      [
+       20.95,
+       144.95
+      ]
+     ]
+    }
+   ]
+  },
+  "antenna_control": {
+   "nets": [
+    "V3",
+    "V2",
+    "V1"
+   ],
+   "at": []
+  }
+ },
+ "system": {
+  "usb_routing": {
+   "nets": [
+    "USB_D+",
+    "USB_D-"
+   ],
+   "at": [
+    {
+     "text": "not beside D-, for 2.7 mm",
+     "layer": 3,
+     "points": [
+      [
+       32.55,
+       148.006
+      ],
+      [
+       32.55,
+       148.255
+      ],
+      [
+       32.55,
+       148.505
+      ],
+      [
+       32.55,
+       148.754
+      ],
+      [
+       32.55,
+       149.004
+      ],
+      [
+       32.55,
+       149.253
+      ],
+      [
+       32.55,
+       149.502
+      ],
+      [
+       32.55,
+       149.752
+      ],
+      [
+       32.55,
+       150.001
+      ],
+      [
+       32.55,
+       150.251
+      ],
+      [
+       32.55,
+       150.5
+      ],
+      [
+       32.39,
+       150.66
+      ]
+     ]
+    }
+   ]
+  },
+  "feed_lines": {
+   "nets": [
+    "ANT1",
+    "RF1",
+    "ANT2",
+    "RF2",
+    "ANT3",
+    "RF3",
+    "ANT4",
+    "RF4",
+    "ANT5",
+    "RF5",
+    "ANT6",
+    "RF6",
+    "ANT7",
+    "RF7",
+    "ANT8",
+    "RF8"
+   ],
+   "at": []
+  },
+  "tuning_parts": {
+   "nets": [
+    "ANT1",
+    "RF1",
+    "ANT2",
+    "RF2",
+    "ANT3",
+    "RF3",
+    "ANT4",
+    "RF4",
+    "ANT5",
+    "RF5",
+    "ANT6",
+    "RF6",
+    "ANT7",
+    "RF7",
+    "ANT8",
+    "RF8"
+   ],
+   "at": []
+  },
+  "vna_link": {
+   "nets": [
+    "ANT",
+    "RF_NRF",
+    "RF_COM",
+    "RF_VNA"
+   ],
+   "at": []
+  },
+  "manual_select": {
+   "nets": [
+    "V3",
+    "V2",
+    "V1"
+   ],
+   "at": []
+  },
+  "usb_bulk": {
+   "nets": [
+    "VBUS",
+    "VSYS"
+   ],
+   "at": []
+  }
+ }
+}

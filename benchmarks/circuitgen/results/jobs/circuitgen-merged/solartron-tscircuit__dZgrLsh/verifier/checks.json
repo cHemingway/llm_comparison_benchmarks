@@ -1,0 +1,42 @@
+{
+  "all files present": {
+    "passed": true,
+    "detail": ""
+  },
+  "copper matches netlist": {
+    "passed": true,
+    "detail": "523 pads; 0 not on copper []; open []; shorted []"
+  },
+  "board is rectangular": {
+    "passed": true,
+    "detail": "100.0 x 64.0 mm, fills 100% of its bounding box"
+  },
+  "no extra mounting holes": {
+    "passed": true,
+    "detail": "large holes away from the connectors: []"
+  },
+  "D-sub has all 50 pins": {
+    "passed": true,
+    "detail": "50 numbered pins"
+  },
+  "D-sub not mirrored": {
+    "passed": true,
+    "detail": "on the bottom, as a plug (male) connector"
+  },
+  "connectors on opposite sides": {
+    "passed": true,
+    "detail": ""
+  },
+  "every meter signal is used": {
+    "passed": true,
+    "detail": "pins connected to nothing: []; signals tied together: []"
+  },
+  "isolation barrier intact": {
+    "passed": true,
+    "detail": "nets on both sides: []; smallest copper gap 5.1 mm"
+  },
+  "uses an RP2354A": {
+    "passed": true,
+    "detail": "U1"
+  }
+}

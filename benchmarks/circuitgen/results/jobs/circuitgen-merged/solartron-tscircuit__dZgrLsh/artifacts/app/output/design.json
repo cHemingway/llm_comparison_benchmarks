@@ -1,0 +1,23 @@
+{
+  "mcu": "U1",
+  "dsub": "J1",
+  "usb": "J2",
+  "dsub_side": "bottom",
+  "usb_side": "top",
+  "isolators": [
+    "U4",
+    "U13",
+    "U14",
+    "U15",
+    "U16",
+    "U17"
+  ],
+  "tools": [
+    "tscircuit 0.0.3386",
+    "@tscircuit/capacity-autorouter 0.0.1188",
+    "circuit-to-svg 0.0.481",
+    "gerber-to-svg 4.2.8",
+    "pdfkit 0.17.2",
+    "bun 1.5.0"
+  ]
+}
