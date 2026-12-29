@@ -62,4 +62,4 @@ if (-not $Force -and (Test-UserSecret 'OPENROUTER_API_KEY')) {
 
 [Environment]::SetEnvironmentVariable('HARBOR_TELEMETRY', '0', 'User')
 Write-Host "`nDone. Open a new terminal (or restart your editor) so it picks up the variables, then run:"
-Write-Host '  harbor run -c bench.yaml --dry-run'
+Write-Host '  harbor run -c benchmarks/example/bench.yaml --dry-run'

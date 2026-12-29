@@ -413,7 +413,7 @@ def parts_section(job: Path, rows: list[dict]) -> list[str]:
                  ("Total", "Without D-sub", "Parts", "Different parts"))
     return ["## Parts cost", "Estimated from the BOM for one board, at single-board quantities and mostly at LCSC prices. The same part costs the "
             "same on every board. The bare board, assembly, shipping and minimum order quantities are left out. Prices and their "
-            "sources are in `circuitgen/prices.json`.", body]
+            "sources are in `benchmarks/circuitgen/scoring/prices.json`.", body]
 
 
 def stage_section(rows: list[dict], stage_rows: list[dict]) -> list[str]:

@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).parents[1]
-sys.path[:0] = [str(ROOT / "aoa/scoring"), str(ROOT / "aoa/fixtures")]
+sys.path[:0] = [str(ROOT / "benchmarks/aoa/scoring"), str(ROOT / "benchmarks/aoa/fixtures")]
 pytest.importorskip("check_design")  # until the checklists are merged
 import check_design  # noqa: E402
 import cost  # noqa: E402
@@ -23,7 +23,7 @@ LEFT = {"nrf5340": {"hfxo_crystal": ""}, "system": {"switch_speed": "", "switch_
 @pytest.fixture
 def job(tmp_path, monkeypatch):
     """Two finished trials, and one whose model left no board."""
-    items = {k: checklist.load(ROOT / f"aoa/scoring/checklist-{k}.json")["items"] for k in LEFT}
+    items = {k: checklist.load(ROOT / f"benchmarks/aoa/scoring/checklist-{k}.json")["items"] for k in LEFT}
     script = {k: {"items": [{"id": i["id"], "answer": "n/a", "evidence": ""} for i in items[k] if i["id"] not in LEFT[k]], "left": LEFT[k]} for k in LEFT}
     (tmp_path / "result.json").write_text("{}")
     for name in ("a", "b", "empty"):
