@@ -102,7 +102,6 @@ class Board {
     if (!this.copper.length) throw new Error(`No copper could be read from the Gerbers. ${gerbers.problems.join(". ")}`);
     this.copper.forEach((l, i) => Object.assign(l, {
       label: i === 0 ? "Top copper" : i === this.copper.length - 1 ? "Bottom copper" : `Inner ${i + 1}`,  // counted from the top, as in Gerber files
-
       colour: Board.COPPER[i === this.copper.length - 1 ? 3 : i === 3 ? 4 : i % 6], shown: i === 0 }));
     this.others = gerbers.layers.filter((l) => l.type !== "copper");
     for (const l of this.others) {
