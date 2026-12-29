@@ -160,24 +160,27 @@ This is one run on one board, so it doesn't show how often they miss a fault or 
 
 ## First trial
 
-One run each on 2026-12-29, reviewed on paper by Claude Sonnet 5.6 and GPT-6.3 Astra. Nothing has been built.
+One run each on 2026-12-28 and 29, reviewed on paper by Claude Sonnet 5.6 and GPT-6.3 Astra. Nothing has been built.
 
-| | GPT-6.3 Astra, high | Opus 5.6, high | Opus 5.6, medium |
-| --- | --- | --- | --- |
-| Safety | passes | not settled | **fails** |
-| Function | passes | **fails** | not settled |
-| Size | 21.7 cm³ (0.00) | 1.2 cm³ (1.00) | 1.0 cm³ (1.00) |
-| Cost | $5.70 (0.00) | $2.13 (0.82) | $2.03 (0.85) |
-| Efficiency at 50 mA | 57% | 54% | 55%, by one reviewer |
-| Efficiency mark | 0.77 | 0.71 | - |
-| Score | 0.257 | 0.842 | - |
-| Time | 25 min | 47 min | 58 min |
+| | GPT-6.3 Astra, high | Opus 5.6, high | Opus 5.6, medium | Gemini 4 Carbon, high |
+| --- | --- | --- | --- | --- |
+| Safety | passes | not settled | **fails** | **fails** |
+| Function | passes | **fails** | not settled | not settled |
+| Size | 21.7 cm³ (0.00) | 1.2 cm³ (1.00) | 1.0 cm³ (1.00) | 18.4 cm³ (0.00) |
+| Cost | $5.70 (0.00) | $2.13 (0.82) | $2.03 (0.85) | $4.24 (0.22) |
+| Efficiency at 50 mA | 57% | 54% | 55%, by one reviewer | about 62% |
+| Efficiency mark | 0.77 | 0.71 | - | 0.91 |
+| Score | 0.257 | 0.842 | - | 0.374 |
+| Time | 25 min | 47 min | 58 min | 150 min |
+| Paid for | subscription | subscription | subscription | $33.68 on OpenRouter |
 
 - **Opus on high** fails because its inductor saturates at 0.25 A, below the converter's highest current limit of 0.28 A.
 - **Opus on medium** fails because a surge can take its 500 V reservoir capacitors to about 580 to 600 V. It has no efficiency mark: by Codex's values the reservoir runs empty under
   load, and by Claude's it just copes. They differ on what its ceramic capacitors keep at 300 V, 140 or 180 nF of 400, which the datasheet doesn't give.
+- **Gemini** fails on single faults. Its varistor is straight across the mains after the fuse, so if it shorts, the current could be far more than the 50 A that the fuse can break.
+  Its run was paused for 41 minutes at a spending limit.
 - **Both Opus designs use a 250 V fuse.** The fuse item accepts one, but some reviewers failed it under voltage_ratings, as mains can reach 253 V. That item now leaves the fuse and
-  surge clamp to their own items. The three designs were reviewed under the old wording. No verdict rests on it, as each Opus design fails for another reason.
+  surge clamp to their own items. The first three designs were reviewed under the old wording. No verdict rests on it, as each Opus design fails for another reason.
 - **The marks for size don't separate small designs:** both Opus supplies are far below the 3 cm³ that earns full marks.
 
 ## Running it
