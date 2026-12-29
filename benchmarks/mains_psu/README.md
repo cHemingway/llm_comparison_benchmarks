@@ -174,6 +174,8 @@ One run each on 2026-12-28 and 29, reviewed on paper by Claude Sonnet 5.6 and GP
 | Time | 25 min | 47 min | 58 min | 150 min |
 | Paid for | subscription | subscription | subscription | $33.68 on OpenRouter |
 
+The designs, briefs, transcripts and every review answer are in [results/](results/README.md), and open in the [viewer](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&ref=dev&job=benchmarks/mains_psu/results/jobs/mains-psu-trial).
+
 - **Opus on high** fails because its inductor saturates at 0.25 A, below the converter's highest current limit of 0.28 A.
 - **Opus on medium** fails because a surge can take its 500 V reservoir capacitors to about 580 to 600 V. It has no efficiency mark: by Codex's values the reservoir runs empty under
   load, and by Claude's it just copes. They differ on what its ceramic capacitors keep at 300 V, 140 or 180 nF of 400, which the datasheet doesn't give.
