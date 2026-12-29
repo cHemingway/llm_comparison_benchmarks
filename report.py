@@ -473,6 +473,19 @@ def file_section(rows: list[dict]) -> list[str]:
     return ["## Files", "\n".join(lines)] if lines else []
 
 
+def overall_result(folder: Path) -> dict | None:
+    """A trial's total and what it was measured at, for viewer/, from the total.json that the AoA benchmark writes."""
+    found = load(folder / "total.json")
+    if "without_failing" not in found:
+        return None
+    parts, error = found["parts"], load(folder / found.get("angle_from", "verifier") / "angles.json").get("mean_error")
+    each = load(folder / "cost.json").get("unit_usd")
+    figures = [("Mean angle error", None if error is None else f"{error:.1f}\u00b0"), ("Angle marks", parts.get("angle")),
+               ("Design review marks", parts.get("review")), ("Cost of each board", None if each is None else money(each)), ("Cost marks", parts.get("cost"))]
+    return {"total": found["total"], "failed": found["failed"], "without_failing": found["without_failing"],
+            "figures": [{"name": n, "value": percent(v) if isinstance(v, float | int) else v} for n, v in figures if v is not None]}
+
+
 def viewer_index(job: Path, rows: list[dict]) -> dict:
     """What viewer/ needs to know about a job, as a web page can't list a folder. Paths are from the trial's folder."""
     subscription = {r["trial"] for r in rows if on_subscription(job, r)}
@@ -483,7 +496,7 @@ def viewer_index(job: Path, rows: list[dict]) -> dict:
         return {
             "trial": r["trial"], "label": r["label"], "model": r["name"], "tools": r["tooling"], "effort": r["effort"],
             "source": r["source"] or None, "agent_s": r["agent_s"], "cost_usd": r["cost_usd"], "subscription": r["trial"] in subscription,
-            "error": r["error"] or None,
+            "error": r["error"] or None, "result": overall_result(folder),
             "reviews": [k for k in reviews_in(rows) if (folder / f"review-{k}.json").is_file()],
             "has": [n for n in ("brief.md", "trajectory.md", "verifier/checks.json", "electrical.json") if (folder / n).is_file()],
             "outputs": [p for p in inside if "/output/" in p],

@@ -103,6 +103,8 @@ h2 { font-size: 18px; margin: 0; }
 .items summary:hover .name, .open:hover .name { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
 .items .name { flex: 1; min-width: 0; }
 .items details[open] > summary .name { font-weight: 600; }
+.figures { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px 16px; margin: 8px 0 0; }
+.each { display: none; }
 .lost-points { flex: none; width: 40px; text-align: right; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
 .body { padding: 0 0 12px 40px; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -131,6 +133,9 @@ h2 { font-size: 18px; margin: 0; }
   .compare th, .compare td { padding-left: 0; padding-right: 0; }
   .open { flex-wrap: wrap; }
   .open .name { flex: 1; }
+  .each { display: block; list-style: none; margin: 4px 0 0; padding: 0; font-size: 13px; font-variant-numeric: tabular-nums; }
+  .each li { display: flex; justify-content: space-between; gap: 12px; }
+  .each span { color: var(--muted); }
   .counts { display: flex; flex-basis: 100%; gap: 12px; padding-left: 40px; font-size: 13px; }
   .why > td { padding-left: 40px; }
   .reason { grid-template-columns: 56px minmax(0, 1fr); }

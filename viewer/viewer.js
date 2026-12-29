@@ -318,10 +318,19 @@ const electricalGroup = (electrical) => ({
   })),
 });
 
+// The board's total and the figures behind it, if the benchmark makes one.
+function resultGroup({ total, failed, without_failing, figures }) {
+  return {
+    id: "result", title: "Total", score: total === null ? "Not final" : percent(total, 1), figures, checks: [],
+    warning: failed.length ? `The board fails: ${failed.join(", ").replaceAll("_", " ")}.${without_failing ? ` Its marks alone would give ${percent(without_failing, 1)}.` : ""}` : null,
+  };
+}
+
 async function scored(of) {
   const electrical = of.has.includes("electrical.json") ? await json(fileUrl("electrical.json", of)).catch(() => null) : null;
   const failed = (error) => ({ error: error.message });
   return Promise.all([
+    ...(of.result ? [resultGroup(of.result)] : []),
     ...of.reviews.map((kind) => reviewGroup(of, kind, electrical).catch(failed)),
     ...(electrical ? [electricalGroup(electrical)] : []),
     ...(of.has.includes("verifier/checks.json") ? [checksGroup(of).catch(failed)] : []),
@@ -387,7 +396,8 @@ function groupSection(group, on) {
     el("summary", { class: "head" }, el("h2", {}, group.title), el("strong", {}, group.score)),
     group.warning ? el("p", { class: "error" }, group.warning) : null,
     group.how ? el("details", { class: "more" }, el("summary", {}, "How this was scored"), el("p", {}, group.how)) : null,
-    el("ul", { class: "items" }, ...group.checks.map((c) => checkRow(c, on, group.chip))));
+    group.figures ? el("dl", { class: "figures" }, ...group.figures.map((f) => el("div", {}, el("dt", {}, f.name), el("dd", {}, f.value)))) : null,
+    group.checks.length ? el("ul", { class: "items" }, ...group.checks.map((c) => checkRow(c, on, group.chip))) : null);
   section.open = !closed.has(group.id);
   section.addEventListener("toggle", () => (section.open ? closed.delete(group.id) : closed.add(group.id)));
   return section;
@@ -460,19 +470,29 @@ async function comparison() {
   const groups = new Map();  // id -> {title, scores, checks: key -> {check, answers}}, with an answer or undefined for each board
   all.forEach((found, b) => found.forEach((group) => {
     if (group.error) return;
-    if (!groups.has(group.id)) groups.set(group.id, { title: group.title, scores: [], checks: new Map() });
+    if (!groups.has(group.id)) groups.set(group.id, { title: group.title, scores: [], figures: new Map(), checks: new Map() });
     const into = groups.get(group.id);
     into.scores[b] = group.score;
+    for (const { name, value } of group.figures || []) {
+      if (!into.figures.has(name)) into.figures.set(name, []);
+      into.figures.get(name)[b] = value;
+    }
     for (const check of group.checks) {
       if (!into.checks.has(check.key)) into.checks.set(check.key, { check, answers: [] });
       into.checks.get(check.key).answers[b] = check;
     }
   }));
 
+  // Shown on a phone, where there is no room for a column each.
+  const perBoard = (values) => el("ul", { class: "each" }, ...boards.map((t, b) => el("li", {}, el("span", {}, t.label), " ", values[b] || "-")));
   const width = boards.length + 1, holder = el("div", { class: "compare" }), bodies = [];
-  for (const { title, scores, checks } of groups.values()) {
-    const body = el("tbody", {}, el("tr", { class: "title" }, el("th", { scope: "rowgroup" }, title),
+  for (const { title, scores, figures, checks } of groups.values()) {
+    const body = el("tbody", {}, el("tr", { class: "title" }, el("th", { scope: "rowgroup" }, title, perBoard(scores)),
       ...boards.map((t, b) => el("td", { class: "cell", "data-board": t.trial }, scores[b] || "-"))));
+    for (const [name, values] of figures) {
+      body.append(el("tr", {}, el("th", { scope: "row" }, name, perBoard(values)),
+        ...boards.map((t, b) => el("td", { class: "cell", "data-board": t.trial }, values[b] || "-"))));
+    }
     for (const { check, answers } of checks.values()) body.append(...compareRow(check, answers, boards, width));
     bodies.push(body);
   }

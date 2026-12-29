@@ -81,3 +81,15 @@ def test_labels_tell_effort_levels_apart(tmp_path):
     rows = [{"trial": f"t{e}", "task": "x/board", "agent": "a", "model": "m/some-model-1", "effort": e} for e in ("high", "xhigh")]
     labels = [r["label"] for r in report.describe(tmp_path, rows)]
     assert len(set(labels)) == 2 and labels[0].endswith(", high")
+
+
+def test_the_total_and_its_figures(tmp_path):
+    assert report.overall_result(tmp_path) is None
+    (tmp_path / "again").mkdir()
+    files = {"total.json": {"total": 0.0, "failed": ["fatal fault: lfxo"], "without_failing": 0.7, "parts": {"angle": 0.928, "review": None, "cost": 0, "other": 0.5}, "angle_from": "again"},
+             "again/angles.json": {"mean_error": 2.71}, "cost.json": {"unit_usd": 34.71}}
+    for name, content in files.items():
+        (tmp_path / name).write_text(json.dumps(content))
+    found = report.overall_result(tmp_path)
+    assert (found["total"], found["failed"]) == (0.0, ["fatal fault: lfxo"])
+    assert [f["value"] for f in found["figures"]] == ["2.7\u00b0", "93%", "$34.71", "0%"]
