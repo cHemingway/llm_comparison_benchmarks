@@ -217,5 +217,4 @@ reviewers' files and asks nobody. The reviewers aren't told which model made a d
 
 ## Still to do
 
-1. Commit prices.json from the first trial with the results.
-2. Check the cost marks against a design with every part priced.
+1. Check the cost marks against a design with every part priced.
