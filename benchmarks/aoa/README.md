@@ -1,8 +1,8 @@
-# Bluetooth angle-of-arrival receiver benchmark (in preparation)
+# Bluetooth angle-of-arrival receiver benchmark
 
 Each model designs a complete Bluetooth angle-of-arrival receiver around the nRF5340: antenna array, RF switches,
 ESP32-C3 WiFi, USB-C, and a case. Firmware is out of scope. The brief is
-[receiver/instruction.md](receiver/instruction.md). No model has run it yet.
+[receiver/instruction.md](receiver/instruction.md). Four boards have been made so far: see [the first four boards](#the-first-four-boards).
 
 ## Scoring
 
