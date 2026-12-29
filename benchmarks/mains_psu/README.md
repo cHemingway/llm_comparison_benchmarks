@@ -174,7 +174,8 @@ One run each on 2026-12-29, reviewed on paper by Claude Sonnet 5.6 and GPT-6.3 A
 | Time | 25 min | 47 min | 58 min |
 
 - **Opus on high** fails because its inductor saturates at 0.25 A, below the converter's highest current limit of 0.28 A.
-- **Opus on medium** fails because a surge can take its 500 V reservoir capacitors to about 580 to 600 V. By Codex's values its reservoir also runs empty under load.
+- **Opus on medium** fails because a surge can take its 500 V reservoir capacitors to about 580 to 600 V. It has no efficiency mark: by Codex's values the reservoir runs empty under
+  load, and by Claude's it just copes. They differ on what its ceramic capacitors keep at 300 V, 140 or 180 nF of 400, which the datasheet doesn't give.
 - **Both Opus designs use a 250 V fuse.** The fuse item accepts one, but some reviewers failed it under voltage_ratings, as mains can reach 253 V. That item now leaves the fuse and
   surge clamp to their own items. The three designs were reviewed under the old wording. No verdict rests on it, as each Opus design fails for another reason.
 - **The marks for size don't separate small designs:** both Opus supplies are far below the 3 cm³ that earns full marks.
@@ -209,6 +210,8 @@ an answer:
 ```
 uv run benchmarks/mains_psu/scoring/score_job.py jobs/<name> --settle <trial>/single_faults=yes
 ```
+
+Reviewing one design takes about 40% of Codex's 5-hour limit on Chris's ChatGPT plan, so one window covers two designs.
 
 If the efficiencies need settling, put a losses.json in the trial's folder, as described in losses.py.
 
