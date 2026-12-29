@@ -45,8 +45,15 @@ const escapePath = (path) => path.split("/").map(encodeURIComponent).join("/");
 const fileUrl = (path, of = trial) => at.raw + escapePath(`${of.trial}/${path}`);
 const pageUrl = (path) => at.page + escapePath(`${trial.trial}/${path}`);
 
-async function get(url) {
-  const reply = await fetch(url);
+async function get(url, tries = 4) {
+  let reply;
+  try {
+    reply = await fetch(url);
+  } catch (error) {  // no answer: Python's web server turns some away when many are asked for at once
+    if (tries < 2) throw new Error(`${decodeURIComponent(url)} could not be loaded (${error.message})`);
+    await new Promise((done) => setTimeout(done, 300 * (5 - tries)));
+    return get(url, tries - 1);
+  }
   if (!reply.ok) throw new Error(`${decodeURIComponent(url)} could not be loaded (${reply.status})`);
   return reply;
 }
