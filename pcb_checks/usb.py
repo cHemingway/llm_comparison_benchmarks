@@ -193,6 +193,7 @@ def two_supplies(d, _):
     return LEFT, f"USB 5 V goes to {', '.join(parts[0])}; the external input to {', '.join(parts[1])}: does each block current flowing back?"
 
 
+THROUGH = [(r"USBLC6-2", (("1", "6"), ("3", "4")))]  # ESD parts that D+ and D- can go in and out of, for a Design's through
 POLAR = re.compile(r"electrolytic|tantal|alumin|(?<!non-)(?<!non)polari[sz]ed|\bCP_|\bradial", re.IGNORECASE)  # their own resistance damps them
 CERAMIC = re.compile(r"ceramic|MLCC|X[5678][RST]|C0G|NP0|(?<!\d)(?:01005|0201|0402|0603|0805|1206|1210|1812|2220)(?!\d)", re.IGNORECASE)
 

@@ -42,7 +42,7 @@ class Design(design.Design):
 
     def __init__(self, pads: list[dict], bom: dict[str, dict], roles: dict, board=None, array: dict | None = None):
         self.array = array or {}
-        super().__init__(pads, bom, roles, board, self.array.get("stackup"), nordic.CHIPS)
+        super().__init__(pads, bom, roles, board, self.array.get("stackup"), nordic.CHIPS, through=usb.THROUGH)
 
 
 def controls(d: Design) -> dict[str, set[str]]:
