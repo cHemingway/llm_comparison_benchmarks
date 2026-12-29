@@ -244,7 +244,7 @@ def row(trial: Path, result: dict, max_lines: int = MAX_LINES) -> dict:
 
 def write_csv(path: Path, columns: list[str], rows: list[dict]) -> None:
     with path.open("w", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=columns)
+        writer = csv.DictWriter(f, fieldnames=columns, extrasaction="ignore")  # rows always have the board columns
         writer.writeheader()
         writer.writerows(rows)
 

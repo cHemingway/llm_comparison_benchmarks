@@ -1,0 +1,68 @@
+"""What the report leaves for viewer/, and the links to it.
+
+    uv run --with pytest --with pyyaml pytest tests/test_viewer.py
+"""
+
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).parents[1]))
+import export_benchmark  # noqa: E402
+import report  # noqa: E402
+import summarise  # noqa: E402
+import transcripts  # noqa: E402
+
+BRIEF = "Design a board.\n\n- `bom.csv`"
+
+
+@pytest.mark.parametrize("steps", [
+    [("user", BRIEF), ("agent", "Right."), ("user", "carry on")],
+    [("system", "You are Codex"), ("user", "<environment_context>"), ("user", BRIEF), ("agent", "Right.")],
+    [("user", f"<USER_REQUEST>\n{BRIEF}\n</USER_REQUEST>\n<ADDITIONAL_METADATA>the time</ADDITIONAL_METADATA>"), ("agent", "Right.")],
+])
+def test_the_brief_is_what_the_agent_was_asked(steps):
+    assert transcripts.brief_of([{"source": s, "message": m} for s, m in steps]) == BRIEF
+
+
+@pytest.fixture
+def job(tmp_path, monkeypatch):
+    monkeypatch.setattr(summarise, "ROOT", tmp_path)
+    monkeypatch.setattr(export_benchmark, "ROOT", tmp_path)
+    trial = tmp_path / "jobs/test/board__a"
+    files = {
+        "result.json": {"task_name": "x/board", "trial_name": "board__a", "config": {"agent": {"name": "a", "model_name": "m/some-model-1-2"}}},
+        "review-guide.json": {"score": 0.5, "title": "T", "source": "S", "model": "M", "runs": [{"score": 0.5, "items": []}]},
+        "agent/trajectory.json": {"steps": [{"source": "user", "message": BRIEF}, {"source": "agent", "message": "Done."}]},
+        "artifacts/app/output/bom.csv": {},
+    }
+    for name, content in files.items():
+        (trial / name).parent.mkdir(parents=True, exist_ok=True)
+        (trial / name).write_text(json.dumps(content))
+    (trial.parent / "config.json").write_text("{}")
+    rows = [summarise.row(trial, files["result.json"])]
+    columns = summarise.add_extras(rows)
+    summarise.write_csv(tmp_path / "summary.csv", columns, rows)
+    summarise.write_csv(tmp_path / "stages.csv", summarise.STAGE_COLUMNS, [])
+    report.write(tmp_path, trial.parent, rows, [])
+    return trial.parent
+
+
+def test_the_index_lists_what_there_is(job):
+    index = json.loads((job / "viewer.json").read_text())
+    [trial] = index["trials"]
+    assert (trial["trial"], trial["model"], trial["reviews"]) == ("board__a", "Some Model 1.2", ["guide"])
+    assert trial["has"] == ["brief.md", "trajectory.md"]
+    assert trial["outputs"] == ["artifacts/app/output/bom.csv"]
+    assert (job / "board__a/brief.md").read_text() == BRIEF + "\n"
+
+
+def test_published_rows_link_to_the_viewer(job, tmp_path):
+    assert "(viewer/?job=../jobs/test&trial=board__a)" in (tmp_path / "summary.md").read_text()
+    out = tmp_path / "published/results"
+    out.mkdir(parents=True)
+    export_benchmark.export_results(job, out, "me/results")
+    assert f"[**viewer**]({export_benchmark.VIEWER}?repo=me/results&job=results/jobs/test&trial=board__a)" in (out / "README.md").read_text()
+    assert (out / "jobs/test/viewer.json").is_file()

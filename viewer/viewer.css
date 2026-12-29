@@ -1,0 +1,78 @@
+:root {
+  color-scheme: light dark;
+  --page: #f6f7f8; --panel: #fff; --ink: #1b1f23; --muted: #5d6670; --line: #d9dee3; --link: #0b5cad;
+  --yes: #1a7440; --partial: #8a5a00; --no: #b3261e; --none: #5d6670;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #14171a; --panel: #1c2024; --ink: #e4e7ea; --muted: #9aa4ae; --line: #343a41; --link: #7db4f0;
+    --yes: #6cc492; --partial: #e0ad4c; --no: #f28b82; --none: #9aa4ae;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; height: 100dvh; display: flex; flex-direction: column; background: var(--page); color: var(--ink);
+  font: 15px/1.5 system-ui, "Segoe UI", Roboto, sans-serif; }
+a { color: var(--link); }
+:focus-visible { outline: 2px solid var(--link); outline-offset: 1px; }
+
+header { display: flex; flex-wrap: wrap; align-items: end; gap: 10px 32px; padding: 12px 16px; background: var(--panel); }
+.pick { display: grid; min-width: 0; max-width: 100%; }
+.pick label, dt { color: var(--muted); font-size: 13px; }
+select { font: inherit; font-weight: 600; color: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: 4px;
+  padding: 6px 8px; max-width: 100%; }
+dl { display: flex; flex-wrap: wrap; gap: 6px 24px; margin: 0; }
+dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+#report { margin-left: auto; }
+
+nav { display: flex; overflow-x: auto; padding: 0 8px; background: var(--panel); border-bottom: 1px solid var(--line); flex: none; }
+nav button { font: inherit; color: var(--muted); background: none; border: 0; border-bottom: 3px solid transparent; padding: 8px 10px; cursor: pointer; white-space: nowrap; }
+nav button:hover { color: var(--ink); }
+nav button[aria-selected="true"] { color: var(--ink); border-color: var(--link); font-weight: 600; }
+
+main { flex: 1; min-height: 0; display: grid; }
+main > section { overflow: auto; min-width: 0; min-height: 0; padding: 16px; background: var(--panel); }
+#document.pdf { padding: 0; display: flex; flex-direction: column; }
+@media (max-width: 999px) {
+  body:not(.scoring) #scoring, body.scoring #document { display: none; }
+}
+@media (min-width: 1000px) {  /* side by side, so the rules can be read against the design */
+  main { grid-template-columns: minmax(0, 1.15fr) minmax(420px, 1fr); }
+  #scoring { border-left: 1px solid var(--line); }
+  nav button[data-tab="scoring"] { display: none; }
+}
+
+.bar { display: flex; gap: 16px; padding: 8px 16px; font-size: 14px; border-bottom: 1px solid var(--line); }
+iframe { flex: 1; width: 100%; border: 0; min-height: 0; }
+.note { color: var(--muted); }
+.error { color: var(--no); }
+
+.text { max-width: 78ch; overflow-wrap: anywhere; }
+.text h1 { font-size: 22px; } .text h2 { font-size: 18px; } .text h3 { font-size: 16px; }
+.text img { max-width: 100%; }
+code, pre { font-family: var(--mono); font-size: 13px; }
+pre { background: var(--page); border: 1px solid var(--line); border-radius: 4px; padding: 10px; overflow-x: auto; white-space: pre-wrap; }
+summary { cursor: pointer; }
+.transcript details { margin: 6px 0; content-visibility: auto; contain-intrinsic-size: auto 24px; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; font-size: 14px; }
+.text table { display: block; overflow-x: auto; }
+th, td { text-align: left; vertical-align: top; padding: 5px 10px 5px 0; border-bottom: 1px solid var(--line); }
+#document th { position: sticky; top: -16px; background: var(--panel); }
+
+#scoring h2 { font-size: 18px; margin: 0; }
+#scoring > section { margin-bottom: 32px; }
+.head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+.head strong { font-size: 18px; font-variant-numeric: tabular-nums; }
+#scoring p { margin: 4px 0 8px; }
+#scoring .note { font-size: 14px; }
+.items { list-style: none; margin: 0; padding: 0; }
+.items li { padding: 10px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.items h3 { font-size: 15px; margin: 0; }
+.items .head span { color: var(--muted); font-size: 13px; white-space: nowrap; }
+.answer { font-weight: 700; }
+.yes { color: var(--yes); } .partial { color: var(--partial); } .no { color: var(--no); } .none { color: var(--none); }
+.items details { font-size: 14px; color: var(--muted); }
+.filter { display: block; margin-bottom: 16px; }
+.lost .items li.full { display: none; }

@@ -3,6 +3,7 @@
 summary.csv and stages.csv have every column at full precision, so this only shows what a person needs.
 """
 
+import json
 import os
 import re
 from pathlib import Path
@@ -11,6 +12,7 @@ from urllib.parse import quote
 from transcripts import load
 
 MAX_LINKS = 10
+VIEWER = "viewer/?job=../jobs/"  # works in summary.md through a local web server. export_benchmark.py makes it a public link.
 SUBSCRIPTION = {"CLAUDE_FORCE_OAUTH", "CODEX_FORCE_AUTH_JSON"}
 # Five colours that stay distinct in every pairing, also for colour-blind readers.
 COLOURS = ["#257de0", "#f47230", "#00b894", "#4a3aa7", "#b0204f"]
@@ -144,6 +146,7 @@ def results(job: Path, rows: list[dict]) -> list[str]:
         found = [link(label, files[name]) for label, name in
                  (("schematic", "schematic.pdf"), ("PCB", "pcb.pdf"), ("README", "readme.md")) if name in files]
         found += [link("transcript", r["trajectory"])] if r["trajectory"] else []
+        found.insert(0, f"[**viewer**]({VIEWER}{quote(job.name)}&trial={quote(r['trial'])})")
         return ", ".join(found + ([f"[source]({r['source']['url']})"] if r["source"] else [])) or "-"
 
     lines = [[cell(r["name"]) + (" †" if r["source"] else ""), cell(r["tooling"]), *(review(r, k) for k in reviews), score(r),
@@ -404,11 +407,31 @@ def file_section(rows: list[dict]) -> list[str]:
     return ["## Files", "\n".join(lines)] if lines else []
 
 
+def viewer_index(job: Path, rows: list[dict]) -> dict:
+    """What viewer/ needs to know about a job, as a web page can't list a folder. Paths are from the trial's folder."""
+    subscription = {r["trial"] for r in rows if on_subscription(job, r)}
+
+    def trial(r: dict) -> dict:
+        folder = job / r["trial"]
+        inside = [p.split(f"{job.name}/{r['trial']}/", 1)[-1] for p in (r["artifacts"] or "").split(";") if p]
+        return {
+            "trial": r["trial"], "label": r["label"], "model": r["name"], "tools": r["tooling"], "effort": r["effort"],
+            "source": r["source"] or None, "agent_s": r["agent_s"], "cost_usd": r["cost_usd"], "subscription": r["trial"] in subscription,
+            "error": r["error"] or None,
+            "reviews": [k for k in reviews_in(rows) if (folder / f"review-{k}.json").is_file()],
+            "has": [n for n in ("brief.md", "trajectory.md", "verifier/checks.json", "electrical.json") if (folder / n).is_file()],
+            "outputs": [p for p in inside if "/output/" in p],
+        }
+
+    return {"job": job.name, "trials": [trial(r) for r in rows]}
+
+
 def write(root: Path, job: Path, rows: list[dict], stage_rows: list[dict]) -> None:
     rows = describe(job, rows)
     lock, notes = load(job / "lock.json"), job / "notes.md"  # notes: caveats written by hand
     version = (lock.get("harbor") or {}).get("version") or "unknown"
     started = (lock.get("created_at") or "unknown")[:16].replace("T", " ")
+    (job / "viewer.json").write_text(json.dumps(viewer_index(job, rows), indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
     parts = [f"# Results: {job.name}", f"Started {started} UTC with Harbor {version}. Full figures: "
              f"{link('summary.csv', 'summary.csv')}, {link('stages.csv', 'stages.csv')}."]
     parts += charts(root, rows)
