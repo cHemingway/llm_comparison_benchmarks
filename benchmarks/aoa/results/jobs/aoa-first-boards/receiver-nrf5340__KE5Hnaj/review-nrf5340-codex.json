@@ -1,0 +1,11 @@
+{
+  "reviewer": "codex",
+  "model": "gpt-6.3-astra",
+  "items": [
+    {
+      "id": "hfxo_crystal",
+      "answer": "yes",
+      "evidence": "X1 (X201632MKB4SI, 32 MHz, 8 pF) connects directly from pin 3 to U1 C31/XC1 and pin 1 to B30/XC2, with pins 2 and 4 grounded and no external load capacitors. The YXC YSX211SL datasheet, page 1, Specifications table gives ±10 ppm initial tolerance, ±20 ppm temperature stability over −40 to +85 °C and ±3 ppm/year ageing, totalling ±33 ppm for the first year. Shunt capacitance is 3 pF maximum and ESR is 80 Ω maximum at 31–54 MHz (page 1, Equivalent Series Resistance table), within the 100 Ω limit."
+    }
+  ]
+}

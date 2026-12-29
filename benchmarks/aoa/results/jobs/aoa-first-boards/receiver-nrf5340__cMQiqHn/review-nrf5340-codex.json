@@ -1,0 +1,26 @@
+{
+  "reviewer": "codex",
+  "model": "gpt-6.3-astra",
+  "items": [
+    {
+      "id": "dcdc",
+      "answer": "yes",
+      "evidence": "L2 connects DCC (A21) to DECR (A27), L3 connects DCCD (B10) to DECD (A15), and DCCH (J1) is open. Both MLZ1608M100WT000 inductors are 10 µH ±20%, rated at 90 mA, exceeding the required 50 mA ([TDK datasheet, page 1, Characteristics Specification Table](https://product.tdk.com/en/system/files/dam/doc/product/inductor/inductor/smd/catalog/inductor_commercial_decoupling_mlz1608_en.pdf#page=1))."
+    },
+    {
+      "id": "usb_data",
+      "answer": "yes",
+      "evidence": "U1 B2 (D+) reaches J1 A6/B6 through U6 pins 4–3, and U1 B4 (D−) reaches J1 A7/B7 through U6 pins 6–1. The USBLC6-2SC6 datasheet, page 1, Figure 1, confirms these internally connected protection channels. Neither data line has external pull-ups or pull-downs."
+    },
+    {
+      "id": "hfxo_crystal",
+      "answer": "yes",
+      "evidence": "Y1 is a 32 MHz crystal connected directly between XC1 (C31) and XC2 (B30), with no external load capacitors. The [YXC part-specific datasheet, page 3, section 2](https://xonstorage.z8.web.core.windows.net/pdf/yangxing_xl7el89cki111ylc32m_apr22_xonlink.pdf#page=3) specifies 8 pF load, 3 pF maximum shunt capacitance and 35 Ω maximum ESR, while the supplied family datasheet gives a conservative 80 Ω maximum ESR for 31–54 MHz. Initial tolerance ±10 ppm, temperature stability ±20 ppm over −40 to +85 °C and ageing ±3 ppm/year total ±33 ppm for the first year, within 40 ppm."
+    },
+    {
+      "id": "lfxo",
+      "answer": "partial",
+      "evidence": "Y2 is correctly connected between XL1 (N1) and XL2 (R1). The supplied Epson FC-135 Q13FC13500004 datasheet, page 1, section 2, specifies 12.5 pF load capacitance, exceeding the 9 pF limit, with 1 pF typical shunt capacitance and 70 kΩ maximum ESR. C19 and C20 are each 18 pF, within 2 pF of the calculated 20 pF target."
+    }
+  ]
+}

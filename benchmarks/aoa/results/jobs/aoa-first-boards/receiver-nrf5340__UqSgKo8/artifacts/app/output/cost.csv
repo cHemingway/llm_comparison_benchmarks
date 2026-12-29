@@ -1,0 +1,16 @@
+item,usd
+Four layer 146 mm square ENIG board with rail allowance (5-up lot divided by 5),5.60
+Standard PCBA single side setup,5.11
+Stencil,1.64
+21 feeder loads including extended parts,6.43
+Placement and solder joints,0.55
+USB shell joints and handling allowance,0.80
+X-ray inspection allowance,1.55
+Small hole allowance for 0.25 mm vias,0.50
+U1 Nordic nRF5340,7.28
+U2 ESP32-C3-WROOM-02-N4,3.04
+U3-U5 SKY13370 at 15 pieces,3.65
+U6 LDL1117 and D1 D2,0.65
+J1 USB-C and J3 U.FL,0.40
+L1-L3 and X1,0.46
+Capacitors and resistors including attrition,0.46

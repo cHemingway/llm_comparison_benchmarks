@@ -1,0 +1,11 @@
+{
+  "reviewer": "claude",
+  "model": "claude-sonnet-5-6",
+  "items": [
+    {
+      "id": "hfxo_crystal",
+      "answer": "yes",
+      "evidence": "Y1 (32 MHz) pin 1 goes to XC2 (B30) and pin 3 to XC1 (C31), with pins 2 and 4 grounded and no external load capacitors. CL is 8 pF (LCSC and JLCPCB C718072 listings, matching the schematic), and tolerance is ±10 ppm initial plus ±20 ppm over temperature plus ±3 ppm first-year ageing, 33 ppm in all (listings and the YSX211SL datasheet p.1, Specifications table). The same datasheet gives C0 ≤3 pF and ESR ≤80 ohm for 31-54 MHz (ESR table), inside the 7 pF and 100 ohm limits."
+    }
+  ]
+}
