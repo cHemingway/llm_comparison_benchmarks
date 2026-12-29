@@ -55,8 +55,17 @@ async function get(url, tries = 4) {
     return get(url, tries - 1);
   }
   if (!reply.ok) throw new Error(`${decodeURIComponent(url)} could not be loaded (${reply.status})`);
-  return reply;
+  const data = await reply.arrayBuffer();
+  if (data.byteLength < 1000 && new TextDecoder().decode(data).startsWith(LFS)) {
+    if (stored(url) === url) throw new Error(`${decodeURIComponent(url)} is only a Git LFS pointer. Run git lfs pull`);
+    return get(stored(url));
+  }
+  return new Response(data);
 }
+
+// A file in Git LFS is a short pointer at its usual address, and GitHub has the file itself at another.
+const LFS = "version https://git-lfs.github.com/spec/";
+const stored = (url) => url.replace(/^https:\/\/raw\.githubusercontent\.com\//, "https://media.githubusercontent.com/media/");
 
 function text(url) {
   if (!files.has(url)) {
@@ -95,7 +104,10 @@ function markdown(source, folder) {
   }));
   // Links in a README are relative to it, not to this page.
   const resolve = (value, base) => { try { return new URL(value, base).href; } catch { return value; } };
-  for (const image of holder.querySelectorAll("img[src]")) image.src = resolve(image.getAttribute("src"), fileUrl(folder));
+  for (const image of holder.querySelectorAll("img[src]")) {
+    image.addEventListener("error", () => { image.src = stored(image.src); }, { once: true });
+    image.src = resolve(image.getAttribute("src"), fileUrl(folder));
+  }
   for (const link of holder.querySelectorAll("a[href]")) {
     link.href = resolve(link.getAttribute("href"), pageUrl(folder));
     link.target = "_blank";
