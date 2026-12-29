@@ -71,6 +71,17 @@ def test_published_rows_link_to_the_viewer(job, tmp_path, tmp_path_factory):
         assert (out / "jobs/test/viewer.json").is_file()
 
 
+def test_working_files_and_3d_models_are_left_out(job, tmp_path, tmp_path_factory):
+    app = job / "board__a/artifacts/app"
+    for name in ("design/output/bom.csv", "design/try.py", "output/assembly.step"):
+        (app / name).parent.mkdir(parents=True, exist_ok=True)
+        (app / name).write_text("x")
+    out = tmp_path_factory.mktemp("published") / "results"
+    out.mkdir()
+    export_benchmark.export_results(job, out, None)
+    assert [p.name for p in (out / "jobs/test/board__a/artifacts/app").rglob("*") if p.is_file()] == ["bom.csv"]
+
+
 @pytest.mark.parametrize("name, count", [("circuitgen", 29), ("aoa", 43)])
 def test_every_check_has_its_own_ref(name, count):
     folder = Path(__file__).parents[1] / "benchmarks" / name / "scoring"

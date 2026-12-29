@@ -19,6 +19,7 @@ build history and copies of the task's inputs are left out, so summarise.py can'
 """
 
 import argparse
+import json
 import re
 import shutil
 import subprocess
@@ -35,6 +36,7 @@ ROOT = Path(__file__).resolve().parent
 SKIP = shutil.ignore_patterns("__pycache__", "codex-secrets", ".hb-transfer-*", "*.tar.gz", "auth.json", ".env")
 VIEWER = "https://chemingway.github.io/llm_comparison_benchmarks/viewer/"  # GitHub Pages of this repository
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@(?:gmail|googlemail|outlook|hotmail|yahoo|icloud|proton|protonmail)\.[a-z.]{2,}")
+MODELS = {".step", ".stp", ".stl", ".3mf", ".glb", ".wrl"}
 FROM = re.compile(r"^FROM\s+(\S+)", re.MULTILINE)
 SCRIPTS = ["summarise.py", "report.py", "stages.py", "transcripts.py", "set-bench-credentials.ps1", ".gitattributes"]
 BUILD = re.compile(r"docker build -t (\S+) (\S+)")
@@ -47,10 +49,9 @@ def skip_in_job(folder: str, names: list[str]) -> set[str]:
 
 
 def skip_in_results(folder: str, names: list[str]) -> set[str]:
-    """Also leaves out raw logs, the inputs every trial was given, and what a build can make again."""
-    parts = Path(folder).parts
-    bulk = {"agent", "inputs", "logs", "dist", "node_modules", "trial.log", "manifest.json"}
-    return skip_in_job(folder, names) | {n for n in names if n in bulk or n.startswith(".") and "design" in parts}
+    """Also leaves out raw logs, the inputs every trial was given, the agent's working files and 3D models, as scoring reads none of them."""
+    bulk = {"agent", "inputs", "logs", "trial.log", "manifest.json"}
+    return skip_in_job(folder, names) | {n for n in names if n in bulk or Path(n).suffix.lower() in MODELS or (Path(folder).name, n) == ("app", "design")}
 
 
 def export_results(job: Path, out: Path, repo: str | None) -> None:
@@ -77,8 +78,21 @@ def export_results(job: Path, out: Path, repo: str | None) -> None:
         label, target = match.groups()
         return match[0] if "://" in target or (out / unquote(target)).exists() else label
 
-    lines = [line for line in text.splitlines() if ", scratch files:**" not in line]
+    def listed(line: str) -> str:  # a list of a trial's files names only those that are here
+        head, bold, links = line.partition(":** ")
+        if not (bold and line.startswith("- **") and "/artifacts/" in links):
+            return line
+        here = [x for x in links.split(", ") if not (m := re.search(r"\]\(([^)]+)\)$", x)) or (out / unquote(m[1])).exists()]
+        return head + bold + re.sub(r"\[\+\d+ more\]", "[all files]", ", ".join(here))
+
+    lines = [listed(line) for line in text.splitlines() if ", scratch files:**" not in line]
     (out / "README.md").write_text(re.sub(r"(?<!!)\[([^\]]*)\]\(([^)]+)\)", keep, "\n".join(lines)) + "\n", encoding="utf-8", newline="\n")
+    index = out / "jobs" / job.name / "viewer.json"
+    if index.is_file():
+        shown = json.loads(index.read_text(encoding="utf-8"))
+        for trial in shown["trials"]:
+            trial["outputs"] = [p for p in trial["outputs"] if (index.parent / trial["trial"] / p).is_file()]
+        index.write_text(json.dumps(shown, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
     if problems := scrub(out):
         sys.exit("do not publish these results:\n  " + "\n  ".join(problems))
     print(f"Results in {out}. Read them before publishing.")

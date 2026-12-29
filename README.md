@@ -334,7 +334,8 @@ To publish results in a repo of their own, run `summarise.py` on the job, delete
 uv run export_benchmark.py --results-only --job jobs/<name> --out benchmarks/<benchmark>/results
 ```
 
-Results go in the benchmark's own `results/` folder. PDFs, Gerber zips, STEP files and pictures there are kept in [Git LFS](https://git-lfs.com):
+Results go in the benchmark's own `results/` folder: what the brief asked for and what scoring wrote. The agent's working files (`/app/design`) and
+3D models are left out, as scoring reads neither. PDFs, zips and pictures there are kept in [Git LFS](https://git-lfs.com):
 run `git lfs install` once before you commit or clone them. The circuit benchmark's results are still in `circuitgen_benchmarks`.
 
 That has the report, graphs, designs, reviews and readable transcripts, but not the raw agent logs. For another repo, add

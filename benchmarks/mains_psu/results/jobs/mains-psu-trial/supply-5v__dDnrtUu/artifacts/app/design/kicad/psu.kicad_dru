@@ -1,8 +1,0 @@
-(version 1)
-(rule "hv_low" (condition "(A.NetName == 'HV_RECT' || A.NetName == 'HV_BUS') && (B.NetName == 'N' || B.NetName == '+5V')") (constraint clearance (min 0.66mm)))
-(rule "hv_sw" (condition "(A.NetName == 'HV_RECT' || A.NetName == 'HV_BUS') && (B.NetName == 'SW' || B.NetName == 'CS' || B.NetName == 'VCC' || B.NetName == 'FB_K')") (constraint clearance (min 0.66mm)))
-(rule "sw_low" (condition "(A.NetName == 'SW' || A.NetName == 'CS' || A.NetName == 'VCC' || A.NetName == 'FB_K') && (B.NetName == 'N' || B.NetName == '+5V')") (constraint clearance (min 0.66mm)))
-(rule "ac_low" (condition "(A.NetName == 'AC_CLAMPED') && (B.NetName == 'N' || B.NetName == '+5V')") (constraint clearance (min 0.5mm)))
-(rule "ac_hv" (condition "(A.NetName == 'AC_CLAMPED') && (B.NetName == 'HV_RECT' || B.NetName == 'HV_BUS' || B.NetName == 'SW' || B.NetName == 'CS' || B.NetName == 'VCC' || B.NetName == 'FB_K')") (constraint clearance (min 0.85mm)))
-(rule "pre" (condition "(A.NetName == 'L' || A.NetName == 'L_FUSED') && (B.NetName == 'AC_CLAMPED' || B.NetName == 'HV_RECT' || B.NetName == 'HV_BUS' || B.NetName == 'SW' || B.NetName == 'CS' || B.NetName == 'VCC' || B.NetName == 'FB_K' || B.NetName == 'N' || B.NetName == '+5V')") (constraint clearance (min 1.5mm)))
-(rule "pour" (condition "A.Type == 'Zone' && A.NetName == 'N' && (B.NetName == 'HV_RECT' || B.NetName == 'HV_BUS' || B.NetName == 'SW' || B.NetName == 'CS' || B.NetName == 'VCC' || B.NetName == 'FB_K')") (constraint clearance (min 0.68mm)))

@@ -1,5 +1,0 @@
-differential, as built                        highest 52 dBuV; least margin to average limit 3 dB at 0.16 MHz
-differential, C1+R2 removed (R1+C2 only)      highest 58 dBuV; least margin to average limit -4 dB at 0.27 MHz
-differential, R1 and R2 shorted               highest 78 dBuV; least margin to average limit -22 dB at 0.16 MHz
-common mode, 0.3 pF switch node to earth      highest 38 dBuV; least margin to average limit 8 dB at 1.37 MHz
-common mode, 0.6 pF                           highest 44 dBuV; least margin to average limit 2 dB at 1.37 MHz

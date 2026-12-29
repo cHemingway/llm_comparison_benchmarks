@@ -1,4 +1,0 @@
-(fp_lib_table
- (version 7)
- (lib (name "Live5")(type "KiCad")(uri "${KIPRJMOD}/Live5.pretty")(options "")(descr "On-board footprints"))
-)
