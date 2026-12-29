@@ -60,13 +60,15 @@ def test_the_index_lists_what_there_is(job):
     assert (job / "board__a/brief.md").read_text() == BRIEF + "\n"
 
 
-def test_published_rows_link_to_the_viewer(job, tmp_path):
+def test_published_rows_link_to_the_viewer(job, tmp_path, tmp_path_factory):
     assert "(viewer/?job=../jobs/test&trial=board__a)" in (tmp_path / "summary.md").read_text()
-    out = tmp_path / "published/results"
-    out.mkdir(parents=True)
-    export_benchmark.export_results(job, out, "me/results")
-    assert f"[**viewer**]({export_benchmark.VIEWER}?repo=me/results&job=results/jobs/test&trial=board__a)" in (out / "README.md").read_text()
-    assert (out / "jobs/test/viewer.json").is_file()
+    here = "cHemingway/llm_comparison_benchmarks&ref=dev"  # tmp_path stands for this repository
+    for out, repo, where in ((tmp_path_factory.mktemp("published") / "results", "me/results", "me/results&job=results"),
+                             (tmp_path / "benchmarks/x/results", None, f"{here}&job=benchmarks/x/results")):
+        out.mkdir(parents=True)
+        export_benchmark.export_results(job, out, repo)
+        assert f"[**viewer**]({export_benchmark.VIEWER}?repo={where}/jobs/test&trial=board__a)" in (out / "README.md").read_text()
+        assert (out / "jobs/test/viewer.json").is_file()
 
 
 @pytest.mark.parametrize("name, count", [("circuitgen", 29), ("aoa", 43)])
