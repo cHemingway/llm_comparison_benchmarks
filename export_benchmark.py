@@ -28,10 +28,12 @@ from urllib.parse import unquote
 
 import yaml
 
+from report import VIEWER as VIEWER_HERE
 from transcripts import SECRET_PATTERNS, redact
 
 ROOT = Path(__file__).resolve().parent
 SKIP = shutil.ignore_patterns("__pycache__", "codex-secrets", ".hb-transfer-*", "*.tar.gz", "auth.json", ".env")
+VIEWER = "https://chemingway.github.io/llm_comparison_benchmarks/viewer/"  # GitHub Pages of this repository
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@(?:gmail|googlemail|outlook|hotmail|yahoo|icloud|proton|protonmail)\.[a-z.]{2,}")
 FROM = re.compile(r"^FROM\s+(\S+)", re.MULTILINE)
 SCRIPTS = ["summarise.py", "report.py", "stages.py", "transcripts.py", "set-bench-credentials.ps1", ".gitattributes"]
@@ -51,7 +53,7 @@ def skip_in_results(folder: str, names: list[str]) -> set[str]:
     return skip_in_job(folder, names) | {n for n in names if n in bulk or n.startswith(".") and "design" in parts}
 
 
-def export_results(job: Path, out: Path) -> None:
+def export_results(job: Path, out: Path, repo: str) -> None:
     report = ROOT / "summary.md"
     text = report.read_text(encoding="utf-8") if report.is_file() else ""
     if not text.startswith(f"# Results: {job.name}\n"):
@@ -65,6 +67,8 @@ def export_results(job: Path, out: Path) -> None:
                 path.unlink()
     for path in [ROOT / "summary.csv", ROOT / "stages.csv", *ROOT.glob("summary-*.png")]:
         shutil.copy2(path, out)
+
+    text = text.replace(f"]({VIEWER_HERE}", f"]({VIEWER}?repo={repo}&job={out.name}/jobs/")
 
     def keep(match: re.Match) -> str:  # links to files that were left out become plain text
         label, target = match.groups()
@@ -150,6 +154,7 @@ def main() -> None:
     parser.add_argument("--report", type=Path, help="becomes README.md (default: the README beside the config)")
     parser.add_argument("--out", type=Path, required=True, help="new or empty folder")
     parser.add_argument("--results-only", action="store_true", help="just the report of --job and what it links to")
+    parser.add_argument("--repo", default="cHemingway/circuitgen_benchmarks", help="GitHub repository that --out is the results folder of, for links to the viewer")
     args = parser.parse_args()
 
     out = args.out.resolve()
@@ -159,7 +164,7 @@ def main() -> None:
         if not args.job or not (args.job / "config.json").is_file():
             parser.error("--results-only needs --job")
         out.mkdir(parents=True, exist_ok=True)
-        return export_results(args.job.resolve(), out)
+        return export_results(args.job.resolve(), out, args.repo)
     if not args.config:
         parser.error("--config is needed")
     if out.is_relative_to(ROOT):
@@ -187,6 +192,7 @@ def main() -> None:
     shutil.copy2(args.config, out / args.config.name)
     for folder in [*datasets, *(ROOT / name for _, name in images)]:
         shutil.copytree(folder, out / folder.relative_to(ROOT), ignore=SKIP, dirs_exist_ok=True)
+    shutil.copytree(ROOT / "viewer", out / "viewer", ignore=SKIP)
     for name in SCRIPTS:
         shutil.copy2(ROOT / name, out)
     if support:

@@ -6,8 +6,8 @@
 --angles names the folder with the angle score, for a trial that was scored again with a corrected scorer.
 --no-hidden is for the pilot runs, whose brief had no hidden test: angle error is then 40%.
 
-Reads what score.py and cost.py leave there, and review-nrf5340.json and review-system.json: the output of
-review_score.py for each checklist, saved in the trial folder. Each checklist is half of the review. The hidden test isn't
+Reads what score.py and cost.py leave there, and review-nrf5340.json and review-system.json, which
+review_design.py writes. Each checklist is half of the review. The hidden test isn't
 in this repository, as the models can read it. It leaves its marks, from 0 to 1, in hidden.json.
 
 A board fails, with a total of 0, if either checklist has a fatal fault or the mean angle error is 10 degrees or more.
