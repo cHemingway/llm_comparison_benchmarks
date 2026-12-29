@@ -167,7 +167,10 @@ async function point(what) {
 
 async function contents(tab) {
   if (tab.id === "board") return { node: (await loadBoard()).host, full: true };
-  if (tab.id === "compare") return { node: await comparison() };
+  if (tab.id === "compare") {
+    focus ??= params.get("check");  // the check that was being read
+    return { node: await comparison() };
+  }
   if (tab.id === "files") {
     return { node: el("ul", {}, ...trial.outputs.map((p) => el("li", {}, outside(pageUrl(p), p.split("/output/").at(-1))))) };
   }
@@ -233,10 +236,7 @@ async function show(id) {
   if (page.full) panel.classList.add("full");
   panel.replaceChildren(page.node);
   panel.scrollTop = 0;
-  if (tab.id === "compare") {
-    focus ??= params.get("check");  // the check that was being read
-    settle(panel);
-  }
+  if (tab.id === "compare") settle(panel);
 }
 
 // ---- The scoring, for one board and for all of them
