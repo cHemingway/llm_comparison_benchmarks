@@ -27,12 +27,15 @@ Finish with JSON only: {{"losses": {{...}}, "sources": {{"<field>": "<where the 
 
 
 def read_reply(reply: str) -> dict:
-    """Checked by running it, so a missing or impossible value is an error here."""
+    """Checked by running it, so a missing value is an error here. A supply that can't give the load by these values is an answer."""
     given = json.loads(reply[reply.index("{") : reply.rindex("}") + 1])
     if "unsupported" not in given:
         if given["losses"].get("kind") not in ("converter", "dropper"):
             raise ValueError("kind must be converter or dropper")
-        given["efficiency"] = total_supply.efficiency(given["losses"])
+        try:
+            given["efficiency"] = total_supply.efficiency(given["losses"])
+        except ValueError as exc:
+            given["cannot"] = str(exc)
     return given
 
 
@@ -64,6 +67,10 @@ def efficiency(results: Path, reviewers: dict[str, str] = REVIEWERS) -> dict:
     given = {r: json.loads(f.read_text(encoding="utf-8")) for r, f in files.items()}
     if odd := [f"{r}: {g['unsupported']}" for r, g in given.items() if "unsupported" in g]:
         return {"mark": None, "needs": f"a loss model for this circuit ({'; '.join(odd)})"}
+    if short := {r: g["cannot"] for r, g in given.items() if "cannot" in g}:
+        if len(short) == len(given):
+            return {"mark": 0.0, "cannot": short, "from": "the reviewers' values, by which it can't give 50 mA"}
+        return {"mark": None, "needs": f"a person's losses.json, as it can't give the load by the values of {', '.join(short)}: {'; '.join(short.values())}"}
     found = {r: total_supply.efficiency(g["losses"]) for r, g in given.items()}
     marks = {r: f["mark"] for r, f in found.items()}
     if max(marks.values()) - min(marks.values()) > LIMITS["efficiency_agreement"]:

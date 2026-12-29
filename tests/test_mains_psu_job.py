@@ -127,3 +127,13 @@ def test_a_peak_current_the_datasheet_leaves_out_is_the_same_for_all():
     given = TIDA | {"limit_a": 0.24}
     marks = [total_supply.efficiency(given | extra)["mark"] for extra in ({"least_a": "not stated"}, {"least_a": 0.08}, {})]
     assert marks[0] == marks[1] != marks[2]
+
+
+def test_a_supply_that_cannot_give_the_load(tmp_path):
+    weak = TIDA | {"reservoir_f": 1e-8}
+    for reviewer, values in (("claude", TIDA), ("codex", weak)):
+        (tmp_path / f"losses-{reviewer}.json").write_text(json.dumps(read_losses.read_reply(json.dumps({"losses": values}))))
+    found = read_losses.efficiency(tmp_path)
+    assert found["mark"] is None and "codex" in found["needs"] and "runs empty" in found["needs"]
+    shutil.copy(tmp_path / "losses-codex.json", tmp_path / "losses-claude.json")
+    assert read_losses.efficiency(tmp_path)["mark"] == 0
