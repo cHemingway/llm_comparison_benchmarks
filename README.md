@@ -19,9 +19,9 @@ AI reviewers. No board has been built.
 
 Costs marked \* ran on a subscription, and are what they would have cost at API prices.
 
-![Scatter graph of each model's total score over the three benchmarks against the total cost of its runs](docs/overall-score-vs-cost.png)
+![Scatter graph of each model's total score over the three benchmarks against the total cost of its runs, all at high effort](docs/overall-score-vs-cost.png)
 
-| Model | Benchmarks run | Total score | If failed designs kept their marks | Total run cost |
+| Model (all high effort) | Benchmarks run | Total score | If failed designs kept their marks | Total run cost |
 | --- | ---: | ---: | ---: | ---: |
 | GPT-6.3 Astra | 3 of 3 | **186** | 186 | $22.39\* |
 | Claude Opus 5.6 | 3 of 3 | **169** | 253 | $43.32\* |
@@ -37,9 +37,9 @@ A USB interface, built around an RP2354A, that plugs into a Solartron 7075 multi
 
 | Model | Score | Time | Run cost |
 | --- | ---: | ---: | ---: |
-| Claude Opus 5.6 | **91%** | 44 min | $10.54\* |
-| GPT-6.3 Astra | **88%** | 19 min | $5.69\* |
-| Gemini 4 Neon | **74%** | 45 min | $8.16 |
+| Claude Opus 5.6 (high) | **91%** | 44 min | $10.54\* |
+| GPT-6.3 Astra (high) | **88%** | 19 min | $5.69\* |
+| Gemini 4 Neon (high) | **74%** | 45 min | $8.16 |
 
 These are the boards made with each model's own choice of tools. Astra had a clearer brief than the other two.
 [Viewer](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&ref=dev&job=benchmarks/circuitgen/results/jobs/circuitgen-merged) ·

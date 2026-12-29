@@ -76,11 +76,11 @@ def draw(models: dict[str, dict], path: Path) -> None:
     ax.set_yticks(range(0, 301, 50))
     ax.xaxis.set_major_formatter("${x:.0f}")
     ax.set_xlabel("Total cost of the runs (US$, at API prices for subscriptions)", color=MUTED)
-    ax.set_title("Total score, out of 300", loc="left", color=INK, fontsize=11)
+    ax.set_title("Total score, out of 300. Up and to the left is better", loc="left", color=INK, fontsize=11)
     ax.grid(color=GRID, linewidth=0.8)
     ax.tick_params(length=0, colors=MUTED)
     ax.spines[:].set_visible(False)
-    fig.suptitle("Total score against total cost: up and to the left is better", x=0.01, ha="left", color=INK, fontsize=13, fontweight="bold")
+    fig.suptitle("Total score against total cost, all at high effort", x=0.01, ha="left", color=INK, fontsize=13, fontweight="bold")
     key = [Line2D([], [], marker="o", linestyle="", color=MUTED, markersize=9, label="failed designs count as 0"),
            Line2D([], [], marker="o", linestyle="", color="white", markeredgecolor=MUTED, markeredgewidth=2, markersize=8, label="if they kept their marks")]
     fig.legend(handles=key, loc="lower left", ncols=2, frameon=False, labelcolor=INK, handletextpad=0.2, columnspacing=1.4)
