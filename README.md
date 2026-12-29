@@ -151,6 +151,10 @@ for a branch other than main. That needs GitHub Pages turned on for this reposit
 - The Board tab draws `gerbers.zip`, with the parts, pins and nets of `netlist.csv` on top. Names in a review's evidence are links to them.
   A net is followed through the Gerbers' own copper and plated holes, so a break or a short shows up whatever the netlist says.
   `gerber.js` reads what the usual PCB tools export, and names any file it can't draw. Test it with `node --test tests/test_board.mjs`.
+- Every check has a short ID, such as G4 (design guide), M8 (meter interface) or A2 (automatic checks), which the report shows too. The
+  reviews' IDs are each item's `ref` in the checklist: give a new item the next number, and don't reuse or renumber old ones. The automatic
+  checks are numbered in the order of `checks.json`. `&check=G4` in the link opens that check.
+- The Compare boards tab shows every board's answer to each check, and opens to each one's reason.
 - Two optional checklist fields help it: an item's `show` lists pins to mark besides those in the evidence, such as `mcu.21`, and `pins_of`
   says whose pins "VREG_AVDD (pin 46)" means. `mcu`, `dsub` and `usb` are the parts named in `design.json`.
 - `vendor/` has [marked](https://github.com/markedjs/marked) 18.4.5 and [DOMPurify](https://github.com/cure53/DOMPurify) 3.5.2, unchanged apart from

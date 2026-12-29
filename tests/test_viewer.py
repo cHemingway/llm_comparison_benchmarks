@@ -4,6 +4,7 @@
 """
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -66,3 +67,10 @@ def test_published_rows_link_to_the_viewer(job, tmp_path):
     export_benchmark.export_results(job, out, "me/results")
     assert f"[**viewer**]({export_benchmark.VIEWER}?repo=me/results&job=results/jobs/test&trial=board__a)" in (out / "README.md").read_text()
     assert (out / "jobs/test/viewer.json").is_file()
+
+
+def test_every_circuitgen_check_has_its_own_ref():
+    folder = Path(__file__).parents[1] / "benchmarks/circuitgen/scoring"
+    refs = [i["ref"] for p in sorted(folder.glob("checklist-*.json")) for i in json.loads(p.read_text(encoding="utf-8"))["items"]]
+    assert len(refs) == len(set(refs)) == 29
+    assert not [r for r in refs if not re.fullmatch(r"[B-Z]\d+", r)]  # A is for the automatic checks

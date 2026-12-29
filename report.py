@@ -320,8 +320,8 @@ def check_section(job: Path, rows: list[dict]) -> list[str]:
     if not checked:
         return []
     names = list(dict.fromkeys(name for _, c in checked for name in c))
-    lines = [[cell(name)] + [{True: "pass", False: "**fail**"}.get((c.get(name) or {}).get("passed"), "-") for _, c in checked]
-             for name in names]
+    lines = [[f"A{number} {cell(name)}"] + [{True: "pass", False: "**fail**"}.get((c.get(name) or {}).get("passed"), "-") for _, c in checked]
+             for number, name in enumerate(names, 1)]  # as in viewer/
     body = table(["Check", *(cell(r["label"]) for r, _ in checked)], lines)
     if all((c.get(name) or {}).get("passed") for _, c in checked for name in names):
         return ["## Automatic checks", f"All {len(checked)} trials pass all {len(names)} checks.", details("The checks", body)]
@@ -374,8 +374,10 @@ def review_section(job: Path, rows: list[dict], kind: str, title_of: str) -> lis
     if not reviewed:
         return []
 
+    refs = {i["id"]: i["ref"] for r, _ in reviewed for i in load(job / r["trial"] / f"rules-{kind}.json").get("items", []) if "ref" in i}
+
     def title(item: str) -> str:
-        return cell(item.replace("_", " "))
+        return cell(f"{refs.get(item, '')} {item.replace('_', ' ')}".strip())
 
     answers = [agreed(review["runs"]) for _, review in reviewed]
     lines = [["**score**", *(f"**{percent(r[f'{kind}_review'])}**" for r, _ in reviewed)]]

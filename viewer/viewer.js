@@ -3,8 +3,9 @@
 // ?job=<folder>&trial=<name>                              files on this web server, for testing
 // ?repo=<owner>/<name>&ref=<branch>&job=<folder>&trial=   files in a public GitHub repository
 //
-// ref is main if left out, and with no job the page shows the published one. The job folder needs viewer.json, which summarise.py writes. Everything loaded is treated as untrusted: text goes in as
-// text, and markdown is cleaned by DOMPurify.
+// ref is main if left out, and with no job the page shows the published one. &show=<tab>&check=<ID> opens a tab and a check.
+// The job folder needs viewer.json, which summarise.py writes. Everything loaded is treated as untrusted: text goes in as text, and
+// markdown is cleaned by DOMPurify.
 "use strict";
 
 const PUBLISHED = { repo: "cHemingway/circuitgen_benchmarks", job: "results/jobs/circuitgen-merged" };
@@ -41,7 +42,7 @@ function source() {
 }
 
 const escapePath = (path) => path.split("/").map(encodeURIComponent).join("/");
-const fileUrl = (path) => at.raw + escapePath(`${trial.trial}/${path}`);
+const fileUrl = (path, of = trial) => at.raw + escapePath(`${of.trial}/${path}`);
 const pageUrl = (path) => at.page + escapePath(`${trial.trial}/${path}`);
 
 async function get(url) {
@@ -77,7 +78,7 @@ function el(tag, attributes = {}, ...children) {
 const outside = (href, label) => el("a", { href, target: "_blank", rel: "noopener" }, label);
 const percent = (value, digits = 0) => (value === null || value === undefined ? "-" : `${(value * 100).toFixed(digits)}%`);
 const minutes = (s) => (s < 60 ? `${Math.round(s)} s` : `${Math.round(s / 60)} min`);
-const words = (id) => { const t = id.replaceAll("_", " "); return t[0].toUpperCase() + t.slice(1); };
+const words = (id) => { const t = id.replaceAll("_", " ").replace(/\b(usb|swd|avdd|3v3)\b/g, (w) => w.toUpperCase()); return t[0].toUpperCase() + t.slice(1); };
 
 function markdown(source, folder) {
   const holder = el("div", { class: "text" });
@@ -123,6 +124,7 @@ const output = (name) => trial.outputs.find((p) => p.toLowerCase().endsWith(`/${
 
 function tabs() {
   const found = [{ id: "scoring", label: "Scoring" }];
+  if (index.trials.length > 1) found.push({ id: "compare", label: "Compare boards" });
   if (output("gerbers.zip")) found.push({ id: "board", label: "Board" });
   found.push({ id: "brief", label: "Brief", path: trial.has.includes("brief.md") ? "brief.md" : null });
   for (const [name, label] of Object.entries(DOCUMENTS)) {
@@ -165,6 +167,7 @@ async function point(what) {
 
 async function contents(tab) {
   if (tab.id === "board") return { node: (await loadBoard()).host, full: true };
+  if (tab.id === "compare") return { node: await comparison() };
   if (tab.id === "files") {
     return { node: el("ul", {}, ...trial.outputs.map((p) => el("li", {}, outside(pageUrl(p), p.split("/output/").at(-1))))) };
   }
@@ -194,17 +197,21 @@ async function contents(tab) {
   return { node: page };
 }
 
+const wide = () => matchMedia("(min-width: 1000px)").matches;
+const address = () => history.replaceState(null, "", `?${params.toString().replaceAll("%2F", "/")}`);
+
 let shown = 0;  // so that a slow file can't replace one that was asked for later
 async function show(id) {
-  const all = tabs(), wide = matchMedia("(min-width: 1000px)").matches;
+  const all = tabs();
   let tab = all.find((t) => t.id === id) || all[0];
-  if (wide && tab.id === "scoring") tab = all[1];
+  if (wide() && tab.id === "scoring") tab = all.find((t) => !["scoring", "compare"].includes(t.id));
   wanted = tab.id;
   document.body.classList.toggle("scoring", tab.id === "scoring");
+  document.body.classList.toggle("comparing", tab.id === "compare");
   for (const button of $("tabs").children) button.setAttribute("aria-selected", String(button.dataset.tab === tab.id));
   params.set("trial", trial.trial);
   params.set("show", tab.id);
-  history.replaceState(null, "", `?${params.toString().replaceAll("%2F", "/")}`);
+  address();
   if (tab.id === "scoring") return;
 
   const turn = ++shown, panel = $("document");
@@ -226,9 +233,17 @@ async function show(id) {
   if (page.full) panel.classList.add("full");
   panel.replaceChildren(page.node);
   panel.scrollTop = 0;
+  if (tab.id === "compare") {
+    focus ??= params.get("check");  // the check that was being read
+    settle(panel);
+  }
 }
 
-// ---- The right side: the scoring
+// ---- The scoring, for one board and for all of them
+
+// Checks opened for one board and in the comparison, and groups closed. They are kept when another board is picked.
+const opened = new Set(), compared = new Set(), closed = new Set();
+let focus = params.get("check");  // the check to go to once it's on the page: its ID, or its key if it has none
 
 // Each item's commonest answer over the reviews, the lower one if tied, as in report.py. lost: its share of the final score.
 function agreed(runs) {
@@ -251,6 +266,58 @@ function agreed(runs) {
   return [...found.values()];
 }
 
+// Everything a board was scored on, in one shape: groups of checks, each with an answer, its evidence and the rule behind it.
+async function reviewGroup(of, kind, electrical) {
+  const review = await json(fileUrl(`review-${kind}.json`, of));
+  const rules = await json(fileUrl(`rules-${kind}.json`, of)).catch(() => null);
+  const byId = new Map((rules?.items || []).map((i) => [i.id, i])), runs = review.runs;
+  const capped = electrical?.fatal.some((f) => [kind, "both"].includes(f.review)) && review.score > electrical.cap;
+  return {
+    id: kind, title: review.title, score: percent(capped ? electrical.cap : review.score, 1), chip: rules?.pins_of,
+    warning: capped ? `Capped from ${percent(review.score, 1)} by a fatal electrical fault.` : null,
+    how: `Checked by ${review.model} against ${review.source}. `
+      + (runs.length > 1 ? `The score is the mean of ${runs.length} reviews: ${runs.map((r) => percent(r.score, 1)).join(", ")}. ` : "")
+      + "Unclear and n/a items don't count. The number beside a check is how many points it took off the score." + (rules ? "" : " The rules for this review aren't saved with the results."),
+    checks: agreed(runs).map((item) => {
+      const rule = byId.get(item.id);
+      return {
+        key: `${kind}.${item.id}`, ref: rule?.ref, name: words(item.id), answer: item.answer, label: words(item.answer), evidence: item.chosen.evidence,
+        lost: item.lost, bad: item.lost > 0, weight: item.weight, rule: rule?.rule, page: rule?.page, show: rule?.show,
+        basis: [item.chosen.by === "script" ? "measured by script" : null, item.votes < runs.length ? `${item.votes} of ${runs.length} reviews` : null].filter(Boolean).join(", "),
+        others: item.given.filter((i) => i.answer !== item.answer),
+      };
+    }),
+  };
+}
+
+async function checksGroup(of) {
+  const checks = Object.entries(await json(fileUrl("verifier/checks.json", of)));
+  return {
+    id: "checks", title: "Automatic checks", score: `${checks.filter(([, c]) => c.passed).length}/${checks.length}`,
+    checks: checks.map(([name, check], i) => ({
+      key: `checks.${name}`, ref: `A${i + 1}`, name: words(name), answer: check.passed ? "yes" : "no", label: check.passed ? "Pass" : "Fail",
+      evidence: check.detail, bad: !check.passed,
+    })),
+  };
+}
+
+const electricalGroup = (electrical) => ({
+  id: "electrical", title: "Electrical checks", score: electrical.fatal.length ? `${electrical.fatal.length} fatal` : "No fatal faults",
+  checks: [...Map.groupBy(electrical.fatal, (f) => f.check)].map(([name, faults]) => ({
+    key: `electrical.${name}`, name: words(name), answer: "no", label: "Fatal", evidence: faults.map((f) => f.detail).join("; "), bad: true,
+  })),
+});
+
+async function scored(of) {
+  const electrical = of.has.includes("electrical.json") ? await json(fileUrl("electrical.json", of)).catch(() => null) : null;
+  const failed = (error) => ({ error: error.message });
+  return Promise.all([
+    ...of.reviews.map((kind) => reviewGroup(of, kind, electrical).catch(failed)),
+    ...(electrical ? [electricalGroup(electrical)] : []),
+    ...(of.has.includes("verifier/checks.json") ? [checksGroup(of).catch(failed)] : []),
+  ]);
+}
+
 // Text with each part, pin and net it names as a button that shows it on the board.
 function linked(text, on, chip) {
   if (!on) return [text];
@@ -261,75 +328,188 @@ function linked(text, on, chip) {
 // A button that marks everything a text names, and the pins that its rule is about.
 function pointer(text, on, chip, show = []) {
   const pads = on ? [...new Set([...on.pins(show), ...on.find(text, chip).flatMap((piece) => piece.pads || [])])] : [];
-  return pads.length ? el("button", { type: "button", class: "point", onclick: () => point({ pads }) }, "Show on board") : null;
+  return pads.length ? el("button", { type: "button", class: "small point", onclick: () => point({ pads }) }, "Show on board") : null;
 }
 
 const answerClass = (answer) => (answer in POINTS ? answer : "none");
+const answerText = (check) => el("span", { class: `answer ${answerClass(check.answer)}` }, check.label);
 
-function reviewItem(item, rule, on, chip) {
-  const others = item.given.filter((i) => i.answer !== item.answer);
-  const count = item.given.length;
-  return el("li", { class: item.lost ? "" : "full" },
-    el("div", { class: "head" }, el("h3", {}, words(item.id)),
-      el("span", {}, `weight ${item.weight}${item.lost ? `, lost ${(item.lost * 100).toFixed(1)} points` : ""}`)),
-    rule ? el("p", { class: "note" }, rule.rule) : null,
-    el("p", {}, el("span", { class: `answer ${answerClass(item.answer)}` }, words(item.answer)),
-      item.votes < count ? ` in ${item.votes} of ${count} reviews` : "",
-      `${item.chosen.by === "script" ? ", measured by script" : ""}. `, ...linked(item.chosen.evidence, on, chip)),
-    pointer(item.chosen.evidence, on, chip, rule?.show),
-    others.length ? el("details", {}, el("summary", {}, "The other answers"),
-      ...others.map((i) => el("p", {}, el("span", { class: `answer ${answerClass(i.answer)}` }, words(i.answer)), ". ", ...linked(i.evidence, on, chip)))) : null);
+function ruleText(check) {
+  if (!check.rule) return null;
+  return el("details", { class: "more" }, el("summary", {}, "The rule"), el("p", {}, check.rule),
+    el("p", { class: "note" }, `Weight ${check.weight}${check.page ? `, page ${check.page} of the reference` : ""}. ID in the results files: ${check.key.split(".").slice(1).join(".")}.`));
 }
 
-async function reviewSection(kind, electrical, on) {
-  const review = await json(fileUrl(`review-${kind}.json`));
-  const rules = await json(fileUrl(`rules-${kind}.json`)).catch(() => null);
-  const byId = new Map((rules?.items || []).map((i) => [i.id, i]));
-  const items = agreed(review.runs), runs = review.runs.length;
-  const capped = electrical?.fatal.some((f) => [kind, "both"].includes(f.review)) && review.score > electrical.cap;
-  return el("section", {},
-    el("div", { class: "head" }, el("h2", {}, review.title), el("strong", {}, percent(capped ? electrical.cap : review.score, 1))),
-    el("p", { class: "note" }, `Checked by ${review.model} against ${review.source}. `,
-      runs > 1 ? `The score is the mean of ${runs} reviews: ${review.runs.map((r) => percent(r.score, 1)).join(", ")}. ` : null,
-      "Unclear and n/a items don't count.",
-      capped ? ` Capped from ${percent(review.score, 1)} by a fatal electrical fault.` : null),
-    rules ? null : el("p", { class: "note" }, "The rules for this review aren't saved with the results."),
-    el("ul", { class: "items" }, ...items.map((i) => reviewItem(i, byId.get(i.id), on, rules?.pins_of))));
+// Keep what is open, and put the last check opened in the address, so that a link can be shared.
+function remember(check, open, where = opened) {
+  const code = check.ref || check.key;
+  if (open) {
+    where.add(check.key);
+    params.set("check", code);
+  } else {
+    where.delete(check.key);
+    if (params.get("check") === code) params.delete("check");
+  }
+  address();
 }
 
-async function checksSection(on) {
-  const checks = Object.entries(await json(fileUrl("verifier/checks.json")));
-  return el("section", {},
-    el("div", { class: "head" }, el("h2", {}, "Automatic checks"), el("strong", {}, `${checks.filter(([, c]) => c.passed).length}/${checks.length}`)),
-    el("ul", { class: "items" }, ...checks.map(([name, check]) => el("li", { class: check.passed ? "full" : "" },
-      el("h3", {}, words(name)),
-      el("p", {}, el("span", { class: `answer ${check.passed ? "yes" : "no"}` }, check.passed ? "Pass" : "Fail"), ...(check.detail ? [". ", ...linked(check.detail, on)] : []))))));
+const isFocus = (check) => focus !== null && [check.ref, check.key].includes(focus);
+
+function checkRow(check, on, chip) {
+  const row = el("details", { "data-key": check.key },
+    el("summary", {}, el("span", { class: "ref" }, check.ref || ""), el("span", { class: "name" }, check.name), answerText(check),
+      el("span", { class: "lost-points", title: "Points lost" }, check.lost ? `-${(check.lost * 100).toFixed(1)}` : "")),
+    el("div", { class: "body" },
+      el("p", {}, ...(check.evidence ? linked(check.evidence, on, chip) : ["No details were recorded."]), check.basis ? el("span", { class: "note" }, ` (${check.basis})`) : null),
+      el("div", { class: "actions" }, pointer(check.evidence || "", on, chip, check.show),
+        index.trials.length > 1 ? el("button", { type: "button", class: "small", onclick: () => compare(check) }, "Compare boards") : null),
+      ruleText(check),
+      check.others?.length ? el("details", { class: "more" }, el("summary", {}, "The other answers"),
+        ...check.others.map((i) => el("p", {}, el("span", { class: `answer ${answerClass(i.answer)}` }, words(i.answer)), ". ", ...linked(i.evidence, on, chip)))) : null));
+  row.open = opened.has(check.key);
+  row.addEventListener("toggle", () => { if (row.open !== opened.has(check.key)) remember(check, row.open); });
+  return el("li", { class: check.bad ? "" : "full" }, row);
 }
 
-function electricalSection(electrical, on) {
-  const faults = electrical.fatal;
-  return el("section", {},
-    el("div", { class: "head" }, el("h2", {}, "Electrical checks"), el("strong", {}, faults.length ? `${faults.length} fatal` : "No fatal faults")),
-    el("ul", { class: "items" }, ...faults.map((f) => el("li", {}, el("h3", {}, words(f.check)), el("p", {}, ...linked(f.detail, on)), pointer(f.detail, on)))));
+function groupSection(group, on) {
+  if (group.error) return el("p", { class: "error" }, group.error);
+  const section = el("details", { class: "group" },
+    el("summary", { class: "head" }, el("h2", {}, group.title), el("strong", {}, group.score)),
+    group.warning ? el("p", { class: "error" }, group.warning) : null,
+    group.how ? el("details", { class: "more" }, el("summary", {}, "How this was scored"), el("p", {}, group.how)) : null,
+    el("ul", { class: "items" }, ...group.checks.map((c) => checkRow(c, on, group.chip))));
+  section.open = !closed.has(group.id);
+  section.addEventListener("toggle", () => (section.open ? closed.delete(group.id) : closed.add(group.id)));
+  return section;
+}
+
+// Open all the checks in a list, or close them if they all are.
+function openAll(rows) {
+  const button = el("button", { type: "button", class: "small" });
+  const allOpen = () => rows().every((r) => r.open);
+  const update = () => { button.textContent = rows().length && allOpen() ? "Close all" : "Open all"; };
+  button.addEventListener("click", () => { 
+    const open = !allOpen();
+    for (const r of rows()) {
+      if (open) opened.add(r.dataset.key);
+      else opened.delete(r.dataset.key);
+      r.open = open;
+    }
+    update();
+  });
+  return { button, update };
 }
 
 async function scoring() {
-  const of = trial, panel = $("scoring");
+  const of = trial, panel = $("scoring"), top = panel.scrollTop;
   panel.replaceChildren(el("p", { class: "note" }, "Loading"));
-  const failed = (error) => el("p", { class: "error" }, error.message);
-  const electrical = of.has.includes("electrical.json") ? await json(fileUrl("electrical.json")).catch(() => null) : null;
   const on = output("gerbers.zip") ? await netlist : null;
-  if (of !== trial) return;
-  const sections = await Promise.all([
-    ...of.reviews.map((kind) => reviewSection(kind, electrical, on).catch(failed)),
-    ...(electrical ? [electricalSection(electrical, on)] : []),
-    ...(of.has.includes("verifier/checks.json") ? [checksSection(on).catch(failed)] : []),
-  ]);
+  const groups = await scored(of);
   if (of !== trial) return;  // another was picked while this loaded
+  const target = groups.flatMap((g) => g.checks || []).find(isFocus);
+  if (target) {
+    opened.add(target.key);
+    closed.delete(groups.find((g) => g.checks?.includes(target)).id);
+    if (!target.bad) panel.classList.remove("lost");
+  }
   const only = el("input", { type: "checkbox", onchange: () => panel.classList.toggle("lost", only.checked) });
   only.checked = panel.classList.contains("lost");
-  panel.replaceChildren(el("label", { class: "filter" }, only, " Only show what lost marks"), ...sections);
-  panel.scrollTop = 0;
+  const sections = groups.map((g) => groupSection(g, on));
+  const all = openAll(() => [...panel.querySelectorAll("details[data-key]")]);
+  const body = el("div", {}, el("div", { class: "filter" }, el("label", {}, only, " Only show what lost marks"), all.button), ...sections);
+  body.addEventListener("toggle", all.update, true);
+  panel.replaceChildren(body);
+  all.update();
+  panel.scrollTop = top;  // the same checks, so that boards can be compared in place
+  if (!target || wanted === "compare") return;
+  focus = null;
+  const row = panel.querySelector(`[data-key="${CSS.escape(target.key)}"]`);
+  row.scrollIntoView({ block: "center" });
+  if (wanted === "board") row.querySelector(".point")?.click();
+}
+
+// ---- Every board side by side
+
+function compare(check) {
+  compared.add(check.key);
+  focus = check.key;
+  params.set("check", check.ref || check.key);
+  show("compare");
+}
+
+// Open one board at a check, with what the check is about marked on it.
+function openBoard(name, check) {
+  opened.add(check.key);
+  focus = check.key;
+  wanted = wide() ? "board" : "scoring";
+  pick(name);
+}
+
+async function comparison() {
+  const boards = index.trials, all = await Promise.all(boards.map(scored));
+  const groups = new Map();  // id -> {title, scores, checks: key -> {check, answers}}, with an answer or undefined for each board
+  all.forEach((found, b) => found.forEach((group) => {
+    if (group.error) return;
+    if (!groups.has(group.id)) groups.set(group.id, { title: group.title, scores: [], checks: new Map() });
+    const into = groups.get(group.id);
+    into.scores[b] = group.score;
+    for (const check of group.checks) {
+      if (!into.checks.has(check.key)) into.checks.set(check.key, { check, answers: [] });
+      into.checks.get(check.key).answers[b] = check;
+    }
+  }));
+
+  const width = boards.length + 1, holder = el("div", { class: "compare" }), bodies = [];
+  for (const { title, scores, checks } of groups.values()) {
+    const body = el("tbody", {}, el("tr", { class: "title" }, el("th", { scope: "rowgroup" }, title),
+      ...boards.map((t, b) => el("td", { class: "cell", "data-board": t.trial }, scores[b] || "-"))));
+    for (const { check, answers } of checks.values()) body.append(...compareRow(check, answers, boards, width));
+    bodies.push(body);
+  }
+  const only = el("input", { type: "checkbox", onchange: () => holder.classList.toggle("lost", only.checked) });
+  const errors = all.flatMap((found, b) => found.filter((g) => g.error).map((g) => el("p", { class: "error" }, `${boards[b].label}: ${g.error}`)));
+  holder.append(el("div", { class: "filter" }, el("label", {}, only, " Only show checks that a board lost marks on")), ...errors,
+    el("table", {}, el("thead", {}, el("tr", {}, el("th", { scope: "col" }, "Check"),
+      ...boards.map((t) => el("th", { scope: "col", class: "cell", "data-board": t.trial }, t.label)))), ...bodies));
+  return holder;
+}
+
+function compareRow(check, answers, boards, width) {
+  const given = boards.map((board, b) => ({ board, answer: answers[b] })).filter((g) => g.answer);
+  const labels = [...new Set(given.toSorted((x, y) => ORDER.indexOf(x.answer.answer) - ORDER.indexOf(y.answer.answer)).map((g) => g.answer.label))];
+  const groups = labels.map((label) => given.filter((g) => g.answer.label === label));
+  const button = el("button", { type: "button", class: "open" }, el("span", { class: "ref" }, check.ref || ""), el("span", { class: "name" }, check.name),
+    el("span", { class: "counts" }, ...groups.map((g) => el("span", { class: `answer ${answerClass(g[0].answer.answer)}` }, `${g.length} ${g[0].answer.label.toLowerCase()}`))));
+  const full = given.some((g) => g.answer.bad) ? "" : "full";
+  const row = el("tr", { class: `check ${full}`, "data-key": check.key }, el("th", { scope: "row" }, button),
+    ...boards.map((t, b) => el("td", { class: "cell", "data-board": t.trial }, answers[b] ? answerText(answers[b]) : "-")));
+  const why = el("tr", { class: `why ${full}` });
+  const set = (open) => {
+    if (open && !why.firstChild) {
+      why.append(el("td", { colspan: width }, ruleText(check), ...groups.flatMap((group) => group.map(({ board, answer }) => el("div", { class: "reason" },
+        answerText(answer), el("button", { type: "button", class: "link", title: "Open this board at this check", onclick: () => openBoard(board.trial, answer) }, board.label),
+        el("p", {}, answer.evidence || "No details were recorded.", answer.basis ? el("span", { class: "note" }, ` (${answer.basis})`) : null))))));
+    }
+    why.hidden = !open;
+    button.setAttribute("aria-expanded", String(open));
+  };
+  set(compared.has(check.key) || isFocus(check));
+  row.addEventListener("click", () => {
+    remember(check, why.hidden, compared);
+    set(why.hidden);
+  });
+  return [row, why];
+}
+
+// After the comparison is on the page: mark the board that is picked, and go to the check that was asked for.
+function settle(panel) {
+  for (const cell of panel.querySelectorAll("[data-board]")) cell.classList.toggle("picked", cell.dataset.board === trial.trial);
+  if (focus === null) return;
+  const row = [...panel.querySelectorAll("tr.check")].find((r) => r.dataset.key === focus || r.querySelector(".ref").textContent === focus);
+  focus = null;
+  if (!row) return;
+  compared.add(row.dataset.key);
+  row.scrollIntoView({ block: "center" });
 }
 
 // ---- The page
