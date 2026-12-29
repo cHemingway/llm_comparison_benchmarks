@@ -17,6 +17,7 @@ const params = new URLSearchParams(location.search);
 const files = new Map();  // url -> promise of its text
 let index, trial, wanted = params.get("show");
 let blobUrl;
+let netlist, board;  // of the trial shown: promises, or null if it has no such files
 
 // ---- Where files are
 
@@ -118,11 +119,14 @@ function table([head, ...rows]) {
 
 // ---- The left side: the brief, and what the model delivered
 
+const output = (name) => trial.outputs.find((p) => p.toLowerCase().endsWith(`/${name}`));
+
 function tabs() {
   const found = [{ id: "scoring", label: "Scoring" }];
+  if (output("gerbers.zip")) found.push({ id: "board", label: "Board" });
   found.push({ id: "brief", label: "Brief", path: trial.has.includes("brief.md") ? "brief.md" : null });
   for (const [name, label] of Object.entries(DOCUMENTS)) {
-    const path = trial.outputs.find((p) => p.toLowerCase().endsWith(`/${name}`));
+    const path = output(name);
     if (path) found.push({ id: name.split(".")[0], label, path });
   }
   if (trial.outputs.length) found.push({ id: "files", label: "Files" });
@@ -130,14 +134,44 @@ function tabs() {
   return found;
 }
 
+const objects = ([head, ...rows]) => rows.map((r) => Object.fromEntries(head.map((name, i) => [name.trim(), r[i] ?? ""])));
+
+async function loadNetlist() {
+  if (!output("netlist.csv")) return null;
+  const [pads, bom, design] = await Promise.all([
+    text(fileUrl(output("netlist.csv"))).then((t) => objects(csv(t))),
+    output("bom.csv") ? text(fileUrl(output("bom.csv"))).then((t) => objects(csv(t))) : [],
+    output("design.json") ? json(fileUrl(output("design.json"))) : {},
+  ]);
+  return new Netlist(pads, bom, design);
+}
+
+function loadBoard() {
+  const load = async () => {
+    const zip = get(fileUrl(output("gerbers.zip"))).then((r) => r.arrayBuffer());
+    return new Board(await Gerber.read(await zip), (await netlist) || new Netlist([], [], {}));
+  };
+  board ||= load().catch((error) => { board = null; throw error; });  // so that it can be tried again
+  return board;
+}
+
+// Go to the board and mark something on it: {pads} or {net}.
+async function point(what) {
+  await show("board");
+  try {
+    (await loadBoard()).mark(what);
+  } catch { /* show() has put the reason on the page */ }
+}
+
 async function contents(tab) {
+  if (tab.id === "board") return { node: (await loadBoard()).host, full: true };
   if (tab.id === "files") {
-    return el("ul", {}, ...trial.outputs.map((p) => el("li", {}, outside(pageUrl(p), p.split("/output/").at(-1)))));
+    return { node: el("ul", {}, ...trial.outputs.map((p) => el("li", {}, outside(pageUrl(p), p.split("/output/").at(-1))))) };
   }
   if (!tab.path) {
     const from = trial.source;
-    return el("p", { class: "note" }, "The brief for this run isn't saved with the results. ",
-      from ? `${from.note} ` : null, from ? outside(from.url, `See ${from.name}`) : null);
+    return { node: el("p", { class: "note" }, "The brief for this run isn't saved with the results. ",
+      from ? `${from.note} ` : null, from ? outside(from.url, `See ${from.name}`) : null) };
   }
   if (tab.path.endsWith(".pdf")) {
     // GitHub sends PDFs as plain data that can't be framed, so they are handed to the browser's own PDF viewer.
@@ -147,24 +181,24 @@ async function contents(tab) {
     bar.append(el("a", { href: url, download: `${trial.trial}-${tab.path.split("/").at(-1)}` }, "Download"));
     if (navigator.pdfViewerEnabled === false) {
       bar.append(el("span", { class: "note" }, "This browser can't show PDFs in a page."));
-      return Object.assign(el("div", {}, bar), { blobUrl: url });
+      return { node: bar, blobUrl: url };
     }
     const pages = document.createDocumentFragment();
     pages.append(bar, el("iframe", { src: `${url}#navpanes=0&view=FitH`, title: tab.label }));
-    return Object.assign(pages, { blobUrl: url, pdf: true });
+    return { node: pages, blobUrl: url, full: true };
   }
   const source = await text(fileUrl(tab.path));
-  if (tab.path.endsWith(".csv")) return table(csv(source));
+  if (tab.path.endsWith(".csv")) return { node: table(csv(source)) };
   const page = markdown(source, tab.path);
   if (tab.id === "transcript") page.classList.add("transcript");
-  return page;
+  return { node: page };
 }
 
 let shown = 0;  // so that a slow file can't replace one that was asked for later
 async function show(id) {
   const all = tabs(), wide = matchMedia("(min-width: 1000px)").matches;
   let tab = all.find((t) => t.id === id) || all[0];
-  if (wide && tab.id === "scoring") tab = all.find((t) => t.id === "schematic") || all[1];
+  if (wide && tab.id === "scoring") tab = all[1];
   wanted = tab.id;
   document.body.classList.toggle("scoring", tab.id === "scoring");
   for (const button of $("tabs").children) button.setAttribute("aria-selected", String(button.dataset.tab === tab.id));
@@ -174,13 +208,14 @@ async function show(id) {
   if (tab.id === "scoring") return;
 
   const turn = ++shown, panel = $("document");
+  if (tab.id === "board" && panel.querySelector(".board")) return;  // keep the view as it is
   panel.className = "";
   panel.replaceChildren(el("p", { class: "note" }, "Loading"));
   let page;
   try {
     page = await contents(tab);
   } catch (error) {
-    page = el("p", { class: "error" }, error.message);
+    page = { node: el("p", { class: "error" }, error.message) };
   }
   if (turn !== shown) {
     if (page.blobUrl) URL.revokeObjectURL(page.blobUrl);
@@ -188,8 +223,8 @@ async function show(id) {
   }
   if (blobUrl) URL.revokeObjectURL(blobUrl);
   blobUrl = page.blobUrl;
-  if (page.pdf) panel.classList.add("pdf");
-  panel.replaceChildren(page);
+  if (page.full) panel.classList.add("full");
+  panel.replaceChildren(page.node);
   panel.scrollTop = 0;
 }
 
@@ -216,9 +251,22 @@ function agreed(runs) {
   return [...found.values()];
 }
 
+// Text with each part, pin and net it names as a button that shows it on the board.
+function linked(text, on, chip) {
+  if (!on) return [text];
+  return on.find(text, chip).map((piece) => (typeof piece === "string" ? piece
+    : el("button", { type: "button", class: "link", title: "Show on the board", onclick: () => point(piece.net ? { net: piece.net } : { pads: piece.pads }) }, piece.text)));
+}
+
+// A button that marks everything a text names, and the pins that its rule is about.
+function pointer(text, on, chip, show = []) {
+  const pads = on ? [...new Set([...on.pins(show), ...on.find(text, chip).flatMap((piece) => piece.pads || [])])] : [];
+  return pads.length ? el("button", { type: "button", class: "point", onclick: () => point({ pads }) }, "Show on board") : null;
+}
+
 const answerClass = (answer) => (answer in POINTS ? answer : "none");
 
-function reviewItem(item, rule) {
+function reviewItem(item, rule, on, chip) {
   const others = item.given.filter((i) => i.answer !== item.answer);
   const count = item.given.length;
   return el("li", { class: item.lost ? "" : "full" },
@@ -227,12 +275,13 @@ function reviewItem(item, rule) {
     rule ? el("p", { class: "note" }, rule.rule) : null,
     el("p", {}, el("span", { class: `answer ${answerClass(item.answer)}` }, words(item.answer)),
       item.votes < count ? ` in ${item.votes} of ${count} reviews` : "",
-      `${item.chosen.by === "script" ? ", measured by script" : ""}. ${item.chosen.evidence}`),
+      `${item.chosen.by === "script" ? ", measured by script" : ""}. `, ...linked(item.chosen.evidence, on, chip)),
+    pointer(item.chosen.evidence, on, chip, rule?.show),
     others.length ? el("details", {}, el("summary", {}, "The other answers"),
-      ...others.map((i) => el("p", {}, el("span", { class: `answer ${answerClass(i.answer)}` }, words(i.answer)), `. ${i.evidence}`))) : null);
+      ...others.map((i) => el("p", {}, el("span", { class: `answer ${answerClass(i.answer)}` }, words(i.answer)), ". ", ...linked(i.evidence, on, chip)))) : null);
 }
 
-async function reviewSection(kind, electrical) {
+async function reviewSection(kind, electrical, on) {
   const review = await json(fileUrl(`review-${kind}.json`));
   const rules = await json(fileUrl(`rules-${kind}.json`)).catch(() => null);
   const byId = new Map((rules?.items || []).map((i) => [i.id, i]));
@@ -245,23 +294,23 @@ async function reviewSection(kind, electrical) {
       "Unclear and n/a items don't count.",
       capped ? ` Capped from ${percent(review.score, 1)} by a fatal electrical fault.` : null),
     rules ? null : el("p", { class: "note" }, "The rules for this review aren't saved with the results."),
-    el("ul", { class: "items" }, ...items.map((i) => reviewItem(i, byId.get(i.id)))));
+    el("ul", { class: "items" }, ...items.map((i) => reviewItem(i, byId.get(i.id), on, rules?.pins_of))));
 }
 
-async function checksSection() {
+async function checksSection(on) {
   const checks = Object.entries(await json(fileUrl("verifier/checks.json")));
   return el("section", {},
     el("div", { class: "head" }, el("h2", {}, "Automatic checks"), el("strong", {}, `${checks.filter(([, c]) => c.passed).length}/${checks.length}`)),
     el("ul", { class: "items" }, ...checks.map(([name, check]) => el("li", { class: check.passed ? "full" : "" },
       el("h3", {}, words(name)),
-      el("p", {}, el("span", { class: `answer ${check.passed ? "yes" : "no"}` }, check.passed ? "Pass" : "Fail"), check.detail ? `. ${check.detail}` : "")))));
+      el("p", {}, el("span", { class: `answer ${check.passed ? "yes" : "no"}` }, check.passed ? "Pass" : "Fail"), ...(check.detail ? [". ", ...linked(check.detail, on)] : []))))));
 }
 
-function electricalSection(electrical) {
+function electricalSection(electrical, on) {
   const faults = electrical.fatal;
   return el("section", {},
     el("div", { class: "head" }, el("h2", {}, "Electrical checks"), el("strong", {}, faults.length ? `${faults.length} fatal` : "No fatal faults")),
-    el("ul", { class: "items" }, ...faults.map((f) => el("li", {}, el("h3", {}, words(f.check)), el("p", {}, f.detail)))));
+    el("ul", { class: "items" }, ...faults.map((f) => el("li", {}, el("h3", {}, words(f.check)), el("p", {}, ...linked(f.detail, on)), pointer(f.detail, on)))));
 }
 
 async function scoring() {
@@ -269,11 +318,12 @@ async function scoring() {
   panel.replaceChildren(el("p", { class: "note" }, "Loading"));
   const failed = (error) => el("p", { class: "error" }, error.message);
   const electrical = of.has.includes("electrical.json") ? await json(fileUrl("electrical.json")).catch(() => null) : null;
+  const on = output("gerbers.zip") ? await netlist : null;
   if (of !== trial) return;
   const sections = await Promise.all([
-    ...of.reviews.map((kind) => reviewSection(kind, electrical).catch(failed)),
-    ...(electrical ? [electricalSection(electrical)] : []),
-    ...(of.has.includes("verifier/checks.json") ? [checksSection().catch(failed)] : []),
+    ...of.reviews.map((kind) => reviewSection(kind, electrical, on).catch(failed)),
+    ...(electrical ? [electricalSection(electrical, on)] : []),
+    ...(of.has.includes("verifier/checks.json") ? [checksSection(on).catch(failed)] : []),
   ]);
   if (of !== trial) return;  // another was picked while this loaded
   const only = el("input", { type: "checkbox", onchange: () => panel.classList.toggle("lost", only.checked) });
@@ -297,6 +347,9 @@ async function pick(name) {
   if (trial.source) figures.push(figure("From", outside(trial.source.url, trial.source.name)));
   $("figures").replaceChildren(...figures);
   $("tabs").replaceChildren(...tabs().map((t) => el("button", { type: "button", role: "tab", "data-tab": t.id, onclick: () => show(t.id) }, t.label)));
+  netlist = loadNetlist().catch(() => null);
+  board = null;
+  $("document").replaceChildren();
   scoring();
   show(wanted);
 }

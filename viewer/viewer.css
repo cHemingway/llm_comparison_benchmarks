@@ -33,7 +33,7 @@ nav button[aria-selected="true"] { color: var(--ink); border-color: var(--link);
 
 main { flex: 1; min-height: 0; display: grid; }
 main > section { overflow: auto; min-width: 0; min-height: 0; padding: 16px; background: var(--panel); }
-#document.pdf { padding: 0; display: flex; flex-direction: column; }
+#document.full { padding: 0; display: flex; flex-direction: column; }
 @media (max-width: 999px) {
   body:not(.scoring) #scoring, body.scoring #document { display: none; }
 }
@@ -43,7 +43,23 @@ main > section { overflow: auto; min-width: 0; min-height: 0; padding: 16px; bac
   nav button[data-tab="scoring"] { display: none; }
 }
 
-.bar { display: flex; gap: 16px; padding: 8px 16px; font-size: 14px; border-bottom: 1px solid var(--line); }
+button { font: inherit; }
+.board { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.board canvas { flex: 1; min-height: 200px; width: 100%; touch-action: none; cursor: grab; background: #15191d; }
+.board canvas:active { cursor: grabbing; }
+.board p { margin: 0; padding: 8px 16px; font-size: 14px; }
+.board .found { min-height: 58px; max-height: 100px; overflow-y: auto; overflow-wrap: anywhere; }
+.bar button, .bar input, .point { color: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 4px 10px; }
+.bar button, .point { cursor: pointer; }
+.bar button:hover, .point:hover { border-color: var(--link); }
+.bar input { flex: 0 1 220px; min-width: 0; }
+.point { font-size: 13px; padding: 2px 8px; }
+.layers { display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 8px 16px; font-size: 13px; }
+.layers label { display: flex; align-items: center; gap: 5px; }
+.key { width: 11px; height: 11px; border-radius: 2px; border: 1px solid var(--line); }
+.link { color: var(--link); background: none; border: 0; padding: 0; text-align: left; cursor: pointer; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+
+.bar { display: flex; flex-wrap: wrap; gap: 8px 16px; padding: 8px 16px; font-size: 14px; border-bottom: 1px solid var(--line); }
 iframe { flex: 1; width: 100%; border: 0; min-height: 0; }
 .note { color: var(--muted); }
 .error { color: var(--no); }
