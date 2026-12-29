@@ -53,3 +53,9 @@ test("names in a sentence", () => {
   assert.deepEqual(found("VREG_AVDD (pin 46) is on +3V3", "mcu"), [["VREG_AVDD (pin 46)", "U1.46"], ["+3V3", "+3V3"]]);
   assert.deepEqual(found("VREG_AVDD (pin 46)"), []);
 });
+
+test("layers without attributes are told apart by name", () => {
+  const found = (name) => { const l = Gerber.layer(name, ""); return l && [l.type, l.order ?? l.side ?? ""].join(" ").trim(); };
+  const names = ["F_Cu.gbr", "board-In2_Cu.gbr", "x/B.Cu.gbr", "a.gtl", "a.g2", "a.gbl", "b-B_Silkscreen.gbr", "a.gto", "F_Mask.gbr", "Edge_Cuts.gbr", "F_Paste.gbr"];
+  assert.deepEqual(names.map(found), ["copper 1", "copper 3", "copper 99", "copper 1", "copper 3", "copper 99", "silk bottom", "silk top", "mask top", "outline", null]);
+});

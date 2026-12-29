@@ -146,12 +146,12 @@ Then open `http://127.0.0.1:8000/viewer/?job=../jobs/<name>`. For published resu
 for a branch other than main. That needs GitHub Pages turned on for this repository.
 
 - `summarise.py` writes `viewer.json` in the job, which lists what there is to show, and each trial's `brief.md`, taken from its transcript.
-- `rules-<kind>.json` is the checklist as it was when `review-<kind>.json` was scored. `benchmarks/circuitgen/scoring/review_design.py` writes both. The AoA
-  reviews keep their answers in other files, so the viewer doesn't show them yet.
+- `rules-<kind>.json` is the checklist as it was when `review-<kind>.json` was scored. `benchmarks/circuitgen/scoring/review_design.py` writes both, and
+  so does the AoA one. `review-<kind>.json` has the same format in each: `runs`, with every answer, its weight and its evidence.
 - The Board tab draws `gerbers.zip`, with the parts, pins and nets of `netlist.csv` on top. Names in a review's evidence are links to them.
   A net is followed through the Gerbers' own copper and plated holes, so a break or a short shows up whatever the netlist says.
   `gerber.js` reads what the usual PCB tools export, and names any file it can't draw. Test it with `node --test tests/test_board.mjs`.
-- Every check has a short ID, such as G4 (design guide), M8 (meter interface) or A2 (automatic checks), which the report shows too. The
+- Every check has a short ID, such as G4 (design guide), M8 (meter interface), N3 (nRF5340), S14 (AoA system) or A2 (automatic checks), which the report shows too. The
   reviews' IDs are each item's `ref` in the checklist: give a new item the next number, and don't reuse or renumber old ones. The automatic
   checks are numbered in the order of `checks.json`. `&check=G4` in the link opens that check.
 - The Compare boards tab shows every board's answer to each check, and opens to each one's reason.

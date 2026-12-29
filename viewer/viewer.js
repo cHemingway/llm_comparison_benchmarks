@@ -78,7 +78,8 @@ function el(tag, attributes = {}, ...children) {
 const outside = (href, label) => el("a", { href, target: "_blank", rel: "noopener" }, label);
 const percent = (value, digits = 0) => (value === null || value === undefined ? "-" : `${(value * 100).toFixed(digits)}%`);
 const minutes = (s) => (s < 60 ? `${Math.round(s)} s` : `${Math.round(s / 60)} min`);
-const words = (id) => { const t = id.replaceAll("_", " ").replace(/\b(usb|swd|avdd|3v3)\b/g, (w) => w.toUpperCase()); return t[0].toUpperCase() + t.slice(1); };
+const words = (id) => { const t = id.replaceAll("_", " ").replace("usbc", "USB-C").replace("wifi", "Wi-Fi").replace("dcdc", "DC/DC")
+    .replace(/\b(usb|swd|avdd|3v3|vdd|vregh|dec|hfxo|lfxo|rf|nc|cc|dc|vna)\b/g, (w) => w.toUpperCase()); return t[0].toUpperCase() + t.slice(1); };
 
 function markdown(source, folder) {
   const holder = el("div", { class: "text" });
@@ -246,16 +247,21 @@ const opened = new Set(), compared = new Set(), closed = new Set();
 let focus = params.get("check");  // the check to go to once it's on the page: its ID, or its key if it has none
 
 // Each item's commonest answer over the reviews, the lower one if tied, as in report.py. lost: its share of the final score.
-function agreed(runs) {
+function agreed(runs, together) {
   const found = new Map();
   for (const run of runs) {
     const counted = run.items.filter((i) => i.answer in POINTS).reduce((sum, i) => sum + i.weight, 0);
     for (const item of run.items) {
       if (!found.has(item.id)) found.set(item.id, { id: item.id, weight: item.weight, given: [], lost: 0 });
       const entry = found.get(item.id);
-      entry.given.push(item);
+      entry.given.push({ ...item, model: run.model });
       if (item.answer in POINTS) entry.lost += (item.weight * (1 - POINTS[item.answer])) / counted / runs.length;
     }
+  }
+  if (together) {  // each item's marks are averaged first, then weighted: as in pcb_checks/checklist.py
+    const marks = [...found.values()].map((entry) => [entry, entry.given.filter((i) => i.answer in POINTS).map((i) => POINTS[i.answer])]).filter(([, m]) => m.length);
+    const counted = marks.reduce((sum, [entry]) => sum + entry.weight, 0);
+    for (const [entry, m] of marks) entry.lost = (entry.weight * (1 - m.reduce((a, b) => a + b) / m.length)) / counted;
   }
   for (const entry of found.values()) {
     const votes = (answer) => entry.given.filter((i) => i.answer === answer).length;
@@ -271,19 +277,23 @@ async function reviewGroup(of, kind, electrical) {
   const review = await json(fileUrl(`review-${kind}.json`, of));
   const rules = await json(fileUrl(`rules-${kind}.json`, of)).catch(() => null);
   const byId = new Map((rules?.items || []).map((i) => [i.id, i])), runs = review.runs;
+  const name = (id) => [byId.get(id)?.ref, words(id)].filter(Boolean).join(" ");
   const capped = electrical?.fatal.some((f) => [kind, "both"].includes(f.review)) && review.score > electrical.cap;
   return {
     id: kind, title: review.title, score: percent(capped ? electrical.cap : review.score, 1), chip: rules?.pins_of,
-    warning: capped ? `Capped from ${percent(review.score, 1)} by a fatal electrical fault.` : null,
+    warning: [capped ? `Capped from ${percent(review.score, 1)} by a fatal electrical fault.` : null,
+      review.fatal?.length ? `Fatal, so the whole board fails: ${review.fatal.map(name).join(", ")}.` : null,
+      review.settle && !review.final ? `Not final. The reviewers disagree, so a person has to decide: ${Object.keys(review.settle).map(name).join(", ")}.` : null,
+    ].filter(Boolean).join(" ") || null,
     how: `Checked by ${review.model} against ${review.source}. `
-      + (runs.length > 1 ? `The score is the mean of ${runs.length} reviews: ${runs.map((r) => percent(r.score, 1)).join(", ")}. ` : "")
+      + (review.settle ? `Each reviewer answered what the script couldn't, and each check's marks are the mean of theirs. ` : runs.length > 1 ? `The score is the mean of ${runs.length} reviews: ${runs.map((r) => percent(r.score, 1)).join(", ")}. ` : "")
       + "Unclear and n/a items don't count. The number beside a check is how many points it took off the score." + (rules ? "" : " The rules for this review aren't saved with the results."),
-    checks: agreed(runs).map((item) => {
+    checks: agreed(runs, Boolean(review.settle)).map((item) => {
       const rule = byId.get(item.id);
       return {
         key: `${kind}.${item.id}`, ref: rule?.ref, name: words(item.id), answer: item.answer, label: words(item.answer), evidence: item.chosen.evidence,
         lost: item.lost, bad: item.lost > 0, weight: item.weight, rule: rule?.rule, page: rule?.page, show: rule?.show,
-        basis: [item.chosen.by === "script" ? "measured by script" : null, item.votes < runs.length ? `${item.votes} of ${runs.length} reviews` : null].filter(Boolean).join(", "),
+        basis: [{ script: "measured by script", person: "decided by a person" }[item.chosen.by] || (item.votes < runs.length && item.chosen.model), item.votes < runs.length ? `${item.votes} of ${runs.length} reviews` : null].filter(Boolean).join(", "),
         others: item.given.filter((i) => i.answer !== item.answer),
       };
     }),
@@ -365,7 +375,7 @@ function checkRow(check, on, chip) {
         index.trials.length > 1 ? el("button", { type: "button", class: "small", onclick: () => compare(check) }, "Compare boards") : null),
       ruleText(check),
       check.others?.length ? el("details", { class: "more" }, el("summary", {}, "The other answers"),
-        ...check.others.map((i) => el("p", {}, el("span", { class: `answer ${answerClass(i.answer)}` }, words(i.answer)), ". ", ...linked(i.evidence, on, chip)))) : null));
+        ...check.others.map((i) => el("p", {}, el("span", { class: `answer ${answerClass(i.answer)}` }, words(i.answer)), i.model ? ` (${i.model})` : "", ". ", ...linked(i.evidence, on, chip)))) : null));
   row.open = opened.has(check.key);
   row.addEventListener("toggle", () => { if (row.open !== opened.has(check.key)) remember(check, row.open); });
   return el("li", { class: check.bad ? "" : "full" }, row);

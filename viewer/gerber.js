@@ -275,18 +275,18 @@ const Gerber = (() => {
   function layer(name, text) {
     const [kind, ...more] = /TF\.FileFunction,([^*]*)\*/.exec(text)?.[1].split(",") || [];
     const low = name.toLowerCase().split("/").at(-1);
-    const side = more.includes("Bot") ? "bottom" : more.includes("Top") ? "top" : /\.gb.$|^b[_.]|[-_]b[_.]|bottom/.test(low) ? "bottom" : "top";
+    const side = more.includes("Bot") ? "bottom" : more.includes("Top") ? "top" : /\.gb[losp]$|^b[_.]|[-_]b[_.]|bottom/.test(low) ? "bottom" : "top";
     if (kind === "Copper") return { type: "copper", order: Number(more[0].slice(1)) };
     if (kind === "Legend") return { type: "silk", side };
     if (kind === "Soldermask") return { type: "mask", side };
     if (kind === "Profile") return { type: "outline" };
     if (kind) return null;  // paste, drill maps and drawings
-    const inner = /\.g(?:l|p)?(\d+)$/.exec(low);
-    if (low.endsWith(".gtl")) return { type: "copper", order: 1 };
-    if (low.endsWith(".gbl")) return { type: "copper", order: 99 };
-    if (inner) return { type: "copper", order: 1 + Number(inner[1]) };
-    if (/\.gt?bo$|\.gto$/.test(low)) return { type: "silk", side };
-    if (/\.g[tb]s$/.test(low)) return { type: "mask", side };
+    const inner = /\.g(?:l|p)?(\d+)$|in(\d+)[_.]cu/.exec(low);
+    if (/\.gtl$|f[_.]cu|top.*copper|copper.*top/.test(low)) return { type: "copper", order: 1 };
+    if (/\.gbl$|b[_.]cu|bottom.*copper|copper.*bottom/.test(low)) return { type: "copper", order: 99 };
+    if (inner) return { type: "copper", order: 1 + Number(inner[1] || inner[2]) };
+    if (/\.g[tb]o$|silk/.test(low)) return { type: "silk", side };
+    if (/\.g[tb]s$|[fb][_.]mask/.test(low)) return { type: "mask", side };
     if (/\.gko$|\.gm1$|edge|outline/.test(low)) return { type: "outline" };
     return null;
   }
@@ -333,5 +333,5 @@ const Gerber = (() => {
     return { layers, holes, problems };
   }
 
-  return { read, gerber, drill, unzip };
+  return { read, gerber, drill, unzip, layer };
 })();

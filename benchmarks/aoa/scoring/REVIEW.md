@@ -93,6 +93,7 @@ If `feed` in `array.json` is beside the switch, the feed line counts as part of 
 
 These add to the format in `benchmarks/circuitgen/scoring/`:
 
+- `ref`: the item's short ID, N1 on for the nRF5340 and S1 on for the system. Give a new item the next number, and don't renumber old ones.
 - `check`: `script` if the design files are enough to decide it. `part` if the script can reject it or measure something, but a reviewer
   must finish, usually with a datasheet. `reviewer` if the script doesn't look at it.
 - `limits`: the numbers in the rule, which the script uses too.

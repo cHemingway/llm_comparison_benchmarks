@@ -40,6 +40,18 @@ def test_two_reviewers_make_one_score(trial, monkeypatch):
     review_design.main()
     result = json.loads((trial / "review-system.json").read_text())
     assert result["score"] == 0.75 and result["final"] and result["agreement"] == 0
+    assert [r["score"] for r in result["runs"]] == [1, 0.5] and result["title"] == "Receiver system review"
+    rules = json.loads((trial / "rules-system.json").read_text())
+    for run in result["runs"]:
+        assert [i["id"] for i in run["items"]] == [i["id"] for i in rules["items"]]
+        assert {i["id"] for i in run["items"] if i.get("by") != "script"} == {"switch_speed", "switch_dc"}
+
+
+def test_only_finished_reviews_become_columns(trial, monkeypatch):
+    import summarise
+    monkeypatch.setattr(review, "ask", lambda reviewer, model, system, prompt, folder: reply(prompt, "yes"))
+    review_design.main()
+    assert set(k for k in summarise.extras(trial) if k.endswith("_review")) == {"nrf5340_review", "system_review"}
 
 
 def test_no_score_until_both_have_answered_and_a_rerun_carries_on(trial, monkeypatch):

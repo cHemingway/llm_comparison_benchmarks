@@ -69,8 +69,9 @@ def test_published_rows_link_to_the_viewer(job, tmp_path):
     assert (out / "jobs/test/viewer.json").is_file()
 
 
-def test_every_circuitgen_check_has_its_own_ref():
-    folder = Path(__file__).parents[1] / "benchmarks/circuitgen/scoring"
+@pytest.mark.parametrize("name, count", [("circuitgen", 29), ("aoa", 42)])
+def test_every_check_has_its_own_ref(name, count):
+    folder = Path(__file__).parents[1] / "benchmarks" / name / "scoring"
     refs = [i["ref"] for p in sorted(folder.glob("checklist-*.json")) for i in json.loads(p.read_text(encoding="utf-8"))["items"]]
-    assert len(refs) == len(set(refs)) == 29
+    assert len(refs) == len(set(refs)) == count
     assert not [r for r in refs if not re.fullmatch(r"[B-Z]\d+", r)]  # A is for the automatic checks
