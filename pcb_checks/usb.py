@@ -193,4 +193,49 @@ def two_supplies(d, _):
     return LEFT, f"USB 5 V goes to {', '.join(parts[0])}; the external input to {', '.join(parts[1])}: does each block current flowing back?"
 
 
-CHECKS = {"usb_data": data, "usbc_cc": cc, "usb_protection": protection, "usb_routing": routing, "two_supplies": two_supplies}
+POLAR = re.compile(r"electrolytic|tantal|alumin|(?<!non-)(?<!non)polari[sz]ed|\bCP_|\bradial", re.IGNORECASE)  # their own resistance damps them
+CERAMIC = re.compile(r"ceramic|MLCC|X[5678][RST]|C0G|NP0|(?<!\d)(?:01005|0201|0402|0603|0805|1206|1210|1812|2220)(?!\d)", re.IGNORECASE)
+
+
+def bulk(d, lim):
+    """Capacitance that damps the ringing of the cable's inductance when USB is plugged in."""
+    start = connector_nets(d, "A4", "A9", "B4", "B9") - {"", d.ground}
+    # Another input's capacitors are behind its own diode, so USB never charges them.
+    rails, queue = set(), list(start)
+    others = set(d.of.get(d.roles.get("power_input"), {}).values()) - start
+    while queue:
+        if (net := queue.pop()) in rails | others | {"", d.ground}:
+            continue
+        rails.add(net)
+        d.about(net)
+        queue += [o for r in d.ends(net) if d.fitted(r) and d.kind(r) in ("D", "Q", "F", "FB", "L") and len(d.of[r]) in (2, 3) for o in d.of[r].values()]
+
+    def small(net):
+        """Where resistors that can damp a capacitor lead from a net."""
+        return {o for r, o in d.across(net, "R") if lim["min_ohm"] <= (d.value(r) or 0) <= lim["max_ohm"]}
+    direct = {r for n in rails for r in d.caps(n)}
+    in_series = {r for n in rails for o in small(n) - rails - {d.ground} for r in d.caps(o)}
+    in_series |= {r for n in rails for r, o in d.across(n, "C") if o not in rails and d.ground in small(o)}
+    if unread := sorted(r for r in direct | in_series if d.value(r) is None):
+        return LEFT, f"no value could be read for {', '.join(unread)} on the USB 5 V"
+    polar = {r for r in direct if POLAR.search(d.text(r))}
+    uf = {r: d.value(r) * 1e6 for r in direct | in_series}
+    if unclear := sorted(r for r in direct - polar if uf[r] >= lim["min_uf"] and not CERAMIC.search(d.text(r))):
+        return LEFT, f"is {', '.join(unclear)} on the USB 5 V ceramic or electrolytic?"
+    damped, bare = (sum(uf[r] for r in refs) for refs in (polar | in_series, direct - polar))
+    found = f"{damped + bare:.3g} uF on the USB 5 V: {damped:.3g} uF damped ({', '.join(sorted(polar | in_series)) or 'none'}) and {bare:.3g} uF of plain ceramic"
+    if damped + bare < lim["min_uf"]:
+        known = {d.mcu, d.wifi, d.usb}
+        beyond = sorted({r for n in rails for r in d.ends(n) if d.kind(r) in ("U", "IC", "Q") and r not in known and not re.search(r"ESD|TVS|USBLC", d.text(r), re.IGNORECASE)
+                         and any(o not in rails | {"", d.ground} and (d.volts(o) or 5) > 4 for o in d.of[r].values())})
+        return (LEFT, f"{found}. {', '.join(beyond)} may pass the 5 V on: what is behind it?") if beyond else ("no", found)
+    if damped >= max(bare, lim["min_uf"]):
+        return "yes", found
+    if own := {d.net("VBUS")} & {n for rail in rails for n in line_to_usb(d, rail, lim["max_ohm"])} - {"", d.ground}:
+        if (rated := d.chip.get("vbus_max", math.inf)) < lim["survive_v"]:
+            return "partial", f"{found}. The {d.chip_name}'s VBUS pin, on {own.pop()}, is only rated for {rated} V"
+    loads = sorted(r for r in {r for n in rails for r in d.ends(n)} if d.fitted(r) and d.kind(r) not in ("R", "J") and r != d.usb)
+    return LEFT, f"{found}. Is everything on it rated for {lim['survive_v']} V or more: {', '.join(loads)}?"
+
+
+CHECKS = {"usb_data": data, "usbc_cc": cc, "usb_protection": protection, "usb_routing": routing, "two_supplies": two_supplies, "usb_bulk": bulk}

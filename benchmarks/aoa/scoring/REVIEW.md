@@ -5,7 +5,7 @@ The review is 40% of a board's total. Two checklists each make half of it, so 20
 | Checklist | Covers | Items | Weight | Script settles | Script, then reviewers | Reviewers only |
 | --- | --- | --- | --- | --- | --- | --- |
 | [checklist-nrf5340.json](checklist-nrf5340.json) | supply, clocks, matching network, USB, ground, debug and antenna control of the nRF5340 | 22 | 48 | 17 | 5 | 0 |
-| [checklist-system.json](checklist-system.json) | ESP32-C3, power, USB-C, antenna switches, VNA connection | 20 | 45 | 10 | 5 | 5 |
+| [checklist-system.json](checklist-system.json) | ESP32-C3, power, USB-C, antenna switches, VNA connection | 21 | 46 | 10 | 6 | 5 |
 
 The antennas' performance and the board's cost are scored elsewhere, so no item covers them.
 

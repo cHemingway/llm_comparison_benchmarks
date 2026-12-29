@@ -147,6 +147,7 @@ def good() -> Spec:
     s.add("D1", "SS14", {1: ("5V", -3, -10), 2: ("VBUS", -3, -12)}, "SMA")
     s.add("D2", "SS14", {1: ("5V", 0, -10), 2: ("VIN", 0, -12)}, "SMA")
     s.two("C53", "10uF", "5V", "GND", 3, -10, 1.0)
+    s.two("C54", "47uF", "5V", "GND", 9, -13, 1.0, footprint="CP_Elec_6.3x5.4")
     s.add("U5", "AP7361C-33", {1: ("5V", 5, -10), 2: ("GND", 6, -10), 3: ("3V3", 7, -10)}, "SOT-223")
     s.add("J5", "SWD", {1: ("3V3", 10, 20), 2: ("SWDIO", 11.3, 20), 3: ("GND", 12.6, 20), 4: ("SWDCLK", 13.9, 20)}, "header")
 
@@ -363,6 +364,7 @@ FAULTS = {
     "wrong CC resistor": (value("R2", "10k"), {"usbc_cc": "no"}),
     "no USB protection": (remove("U4"), {"usb_protection": "no"}),
     "USB protection far away": (move("U4", 0, 20), {"usb_protection": "partial"}),
+    "only a ceramic on the USB 5 V": (remove("C54"), {"usb_bulk": "partial"}),
     "the two 5 V inputs joined": (each(remove("D1", "D2"), rail("VIN", "5V"), rail("VBUS", "5V")), {"two_supplies": "no", "usb_supply": "partial"}),
     "feed tracks too narrow": (widen("SW", 0.12), {"feed_lines": "no"}),
     "antenna without tuning parts": (each(remove("C31", "C41"), rail("FEED1", "SW1"), lambda s: s.array["antennas"][0].update(feed=["U3", "1"])), {"tuning_parts": "no"}),
