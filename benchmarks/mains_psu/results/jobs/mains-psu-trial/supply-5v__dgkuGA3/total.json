@@ -1,0 +1,108 @@
+{
+  "labels": [
+    "DOESN'T MEET THE BRIEF"
+  ],
+  "score": 0.842,
+  "needs": [
+    "safety: voltage_ratings, single_faults"
+  ],
+  "safety": {
+    "passes": null,
+    "failed": [],
+    "needs": "voltage_ratings, single_faults"
+  },
+  "function": {
+    "passes": false,
+    "failed": [
+      "converter_circuit"
+    ]
+  },
+  "size": {
+    "size_cm3": 1.2,
+    "box_mm": [
+      24.4,
+      13.66,
+      3.6
+    ],
+    "board_mm": [
+      24.3,
+      13.56
+    ],
+    "not_in_bodies": [],
+    "mark": 1.0
+  },
+  "cost": {
+    "unit_usd": 2.13,
+    "marks": null,
+    "missing": [],
+    "library_unknown": [],
+    "bare_board_usd": 0.21,
+    "assembly_usd": 0.7,
+    "parts_usd": 1.22,
+    "assembly_type": "economic",
+    "different_parts": 13,
+    "basic_parts": 6,
+    "width_mm": 24,
+    "height_mm": 14,
+    "layers": 2,
+    "smallest_plated_hole_mm": 0.3,
+    "small_hole_fee": 0.0,
+    "assembly_for_50": {
+      "setup and stencil": 9.71,
+      "loading parts": 21.49,
+      "joints": 3.28,
+      "hand soldering": 0.0,
+      "x-ray and placement check": 0.45
+    },
+    "parts": {
+      "C382216 FM43X224K631EGG": 0.3876,
+      "C15008 CL31A107MQHNNNE": 0.2049,
+      "C32713021 BP2525AHL": 0.1689,
+      "C48686858 JFC2410-0100FS": 0.1523,
+      "C965919 AS122WJ0621T4E": 0.071,
+      "C3012542 P6SMB440CA": 0.0701,
+      "C5122837 SNR.6028.TYD102MT00": 0.0631,
+      "C18199123 US1MW": 0.0476,
+      "C19077499 SMF6.0A": 0.032,
+      "C19702 CL10A106KP8NNNC": 0.0132,
+      "C407657 0402WGF910LTCE": 0.006,
+      "C17714 0805W8F470JT5E": 0.0026,
+      "C4109 0402WGF2001TCE": 0.0018
+    },
+    "formed_by_hand": 0,
+    "with_hand_forming_usd": 2.13,
+    "mark": 0.82
+  },
+  "efficiency": {
+    "no_load_mw": 27.706,
+    "efficiency_20ma": 0.426,
+    "efficiency_50ma": 0.544,
+    "mark": 0.706,
+    "by": {
+      "claude": {
+        "no_load_mw": 27.99,
+        "efficiency_20ma": 0.42,
+        "efficiency_50ma": 0.535,
+        "marks": {
+          "no_load_mw": 1.0,
+          "efficiency_20ma": 0.549,
+          "efficiency_50ma": 0.528
+        },
+        "mark": 0.692
+      },
+      "codex": {
+        "no_load_mw": 27.421,
+        "efficiency_20ma": 0.433,
+        "efficiency_50ma": 0.553,
+        "marks": {
+          "no_load_mw": 1.0,
+          "efficiency_20ma": 0.583,
+          "efficiency_50ma": 0.579
+        },
+        "mark": 0.721
+      }
+    },
+    "from": "the mean of the reviewers' values"
+  },
+  "settled": {}
+}

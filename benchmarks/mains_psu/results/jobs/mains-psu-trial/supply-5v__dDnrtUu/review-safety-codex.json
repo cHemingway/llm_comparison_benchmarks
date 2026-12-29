@@ -1,0 +1,66 @@
+{
+  "reviewer": "codex",
+  "model": "gpt-6.3-astra",
+  "items": [
+    {
+      "id": "fuse",
+      "answer": "yes",
+      "evidence": "F1 is the first component after W1, ahead of R1, D5 and D1. The JFC2410-0100FS is a 100 mA fast fuse with 50 A breaking capacity at 250 V (F1 datasheet p. 3, Performance Specification), confirmed for AC by [JDT's UL listing, p. 16](https://www.jdtfuse.com/upload/PDF/JDTZS/ycx-wx-c-g-UL.pdf#page=16)."
+    },
+    {
+      "id": "fuse_survives",
+      "answer": "yes",
+      "evidence": "F1 has 4.2 Ω cold resistance and nominal melting I²t of 0.00042 A²s (F1 datasheet p. 3). Integrating the charging current through R1 and R2 with 400 nF nominal reservoir capacitance gives 0.755 A peak and 0.000051 A²s at peak switch-on, approximately 0.000128 A²s for the 1 kV surge with charged capacitors, and 0.000232 A²s even with an initially empty reservoir."
+    },
+    {
+      "id": "surge_clamp",
+      "answer": "partial",
+      "evidence": "D5 is a bidirectional P4SMA440CA between AC_CLAMPED and N, downstream of the 470 Ω R1. Its 376 V repetitive stand-off corresponds to 265.9 V AC sinusoidal, above 253 V but below 275 V AC (UMW datasheet p. 4, Electrical Characteristics)."
+    },
+    {
+      "id": "surge_survival",
+      "answer": "no",
+      "evidence": "Using D5's 462 V maximum breakdown and 602 V clamp at 0.7 A (p. 4), a 200 Ω linear extrapolation and the 476.2 Ω source path give approximately 727 V at 1.32 A on the negative surge, placing 1085 V reverse across the 2000 V D1. Integrating the positive 1.2/50 µs surge through D1 and R2 gives approximately 521 V on C1 and 518 V on C2–C4 nominally, rising to 579 V and 577 V with the designer's 43 nF bias assumption. All four exceed their 500 V rating, and the 750 V test is a dielectric-strength test limited to 50 mA, with no corresponding surge operating rating (C1 datasheet pp. 5, 7)."
+    },
+    {
+      "id": "voltage_ratings",
+      "answer": "no",
+      "evidence": "F1's maximum rating is 250 V against 253 V AC, a 1.2% excess (F1 datasheet p. 3), and D5 operates at 357.8/376 = 95.2% of stand-off. D1 sees 715.6/2000 V, D2 and D3 approximately 358/1000 V, U1 approximately 359/650 V and C1–C4 358/500 V (respective datasheets pp. 1, 1, 3 and 5). R1–R4 have working-voltage ceilings of 200, 150, 75 and 50 V respectively ([Vishay p. 1](https://www.vishay.com/docs/28956/cma0204-cmb0207.pdf#page=1), [Uniroyal §7](https://xonstorage.z8.web.core.windows.net/pdf/uniroyal_0402wgj0107tce_apr22_xonlink.pdf#page=5)), comfortably above their normal voltage drops, but D4's claimed reverse-voltage sharing also lacks a guaranteed bound below its 40 V rating."
+    },
+    {
+      "id": "mains_capacitors",
+      "answer": "n/a",
+      "evidence": "There is no capacitor on the AC side of D1. C1–C4 are all on its rectified side, and C5–C7 belong to the converter and output."
+    },
+    {
+      "id": "board_spacing",
+      "answer": "yes",
+      "evidence": "The two 0.23 mm gaps near (10.9, 6.2) and (9.1, 7.1) separate nodes joined by R2, whose calculated peak drop is approximately 0.7 V during normal reservoir charging and 23.5 V during peak switch-on, rather than 158 V. The measured L-to-+5V gap is 1.52 mm against 1.50 mm required, and FB_K-to-N is 0.68 mm against 0.67 mm required. Both copper-layer pictures and the local views agree with the measured routing."
+    },
+    {
+      "id": "body_spacing",
+      "answer": "yes",
+      "evidence": "All 20 fitted components are represented, with terminal envelopes consistent with the package drawings, including F1 p. 4, D1 p. 1, D2 p. 3, D5 p. 6, L1 p. 2 and [U1 p. 9](https://www.bpsemi.com/upload/cn/file/2023-01/col361/1673426125031.pdf#page=9). The 0.23 mm C1/C3 and 0.24 mm D1-to-copper exceptions are across R2's low differential voltage, approximately 0.7 V during normal charging and 23.5 V at switch-on. No other measured metal clearance falls below its limit."
+    },
+    {
+      "id": "stacking",
+      "answer": "n/a",
+      "evidence": "The board and body views show all fitted parts mounted directly on the top surface, with no stacked or hand-formed components."
+    },
+    {
+      "id": "single_faults",
+      "answer": "no",
+      "evidence": "At 253 V, a shorted D5 drives 0.534 A and 134 W into R1, a shorted C1 gives 0.377 A RMS and 66.9 W, and a shorted C2–C4 gives 0.343 A RMS with 55.4 W in R1 and 5.54 W in R2. F1 guarantees opening within 5 s at twice rated current (p. 2), but even the designer's 0.4 s estimate gives 22 J in R1 and 2.2 J in R2, far beyond demonstrated overload capability for the 0.4 W and 0.125 W parts ([Vishay pp. 1, 5](https://www.vishay.com/docs/28956/cma0204-cmb0207.pdf), [Uniroyal §7](https://xonstorage.z8.web.core.windows.net/pdf/uniroyal_0402wgj0107tce_apr22_xonlink.pdf#page=5)). A D1 short also imposes negative-half-cycle conduction through U1 and D2, while a U1 short overloads D6, with no demonstrated safe failure sequence or guaranteed interruption at 253 V."
+    },
+    {
+      "id": "output_overvoltage",
+      "answer": "no",
+      "evidence": "D6 is specified at only 5 mA for 5.8–6.6 V and 200 mW at 25 °C, derating to 160 mW at 50 °C (D6 datasheet pp. 1–2). With feedback open, approximately 115–120 mA converter current can impose about 0.7 W for U1's 160 ms overload interval, exceeding the available thermal margin using [Jingdao Fig. 2](https://datasheet.lcsc.com/datasheet/pdf/ceb2ac9474b0aea97ca70833b5058bb3.pdf?productCode=C353561#page=1). With U1 shorted, nominal reservoir discharge through L1 demands approximately 5 A from D6, and without a surviving clamp the output reaches 10 V in about 0.71 ms at the mains peak, before F1 accumulates its nominal melting I²t."
+    },
+    {
+      "id": "temperatures",
+      "answer": "yes",
+      "evidence": "At 253 V and 52.5 mA including R4, a nominal 0.23 A peak gives approximately 90 mA RMS in L1, 47 mW winding loss, 54 mW in D2 and approximately 50–55 mW in U1 using the stated switching-capacitance and transition-time assumptions. With about 0.19 W total loss and 10 W/m²K over 5.65 cm², the estimated board temperature is 84 °C, D2 approximately 89 °C and U1 approximately 93 °C, below their 150 °C limits (D2 p. 1 and U1 p. 3). L1's 5.8 Ω typical resistance and 0.23 A heating rating imply approximately 6 °C additional rise against its 125 °C limit, although the [manufacturer's FNR6028S table, p. 15](https://uploadcdn.oneyac.com/attachments/files/brand_pdf/cjiang/8F/B2/C843275_EA43213B1EB37691E25AA9E440A43523.pdf#page=15) actually lists 0.18/0.22 A saturation figures, and the enclosure thermal estimate remains unverified."
+    }
+  ]
+}

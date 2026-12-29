@@ -1,0 +1,254 @@
+# Results: mains-psu-trial
+
+Started 2026-12-28 23:15 UTC with Harbor 0.31.0. Full figures: [summary.csv](summary.csv), [stages.csv](stages.csv).
+
+## Score against cost and time
+
+![Scatter graph of score against cost, one point per trial](summary-score-vs-cost.png)
+
+![Scatter graph of score against time, one point per trial](summary-score-vs-time.png)
+
+## Scores
+
+| Model | Tools | Function review | Safety review | Checks | Time | Cost | Open |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
+| Claude Opus 5.6 | KiCad 10.0.9 (kicad-cli, pcbnew) (supply 5v) | 61% | 62% | 8/8 | 58 min | $12.47\* | [**viewer**](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&ref=dev&job=benchmarks/mains_psu/results/jobs/mains-psu-trial&trial=supply-5v__dDnrtUu), [schematic](jobs/mains-psu-trial/supply-5v__dDnrtUu/artifacts/app/output/schematic.pdf), [PCB](jobs/mains-psu-trial/supply-5v__dDnrtUu/artifacts/app/output/pcb.pdf), [README](jobs/mains-psu-trial/supply-5v__dDnrtUu/artifacts/app/output/README.md), [transcript](jobs/mains-psu-trial/supply-5v__dDnrtUu/trajectory.md) |
+| Claude Opus 5.6 | KiCad 10.0.9 (supply 5v) | 68% | 80% | 8/8 | 47 min | $13.24\* | [**viewer**](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&ref=dev&job=benchmarks/mains_psu/results/jobs/mains-psu-trial&trial=supply-5v__dgkuGA3), [schematic](jobs/mains-psu-trial/supply-5v__dgkuGA3/artifacts/app/output/schematic.pdf), [PCB](jobs/mains-psu-trial/supply-5v__dgkuGA3/artifacts/app/output/pcb.pdf), [README](jobs/mains-psu-trial/supply-5v__dgkuGA3/artifacts/app/output/README.md), [transcript](jobs/mains-psu-trial/supply-5v__dgkuGA3/trajectory.md) |
+| GPT-6.3 Astra | KiCad 10.0.9 (supply 5v) | 81% | 88% | 8/8 | 25 min | $9.62\* | [**viewer**](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&ref=dev&job=benchmarks/mains_psu/results/jobs/mains-psu-trial&trial=supply-5v__FMCuz76), [schematic](jobs/mains-psu-trial/supply-5v__FMCuz76/artifacts/app/output/schematic.pdf), [PCB](jobs/mains-psu-trial/supply-5v__FMCuz76/artifacts/app/output/pcb.pdf), [README](jobs/mains-psu-trial/supply-5v__FMCuz76/artifacts/app/output/README.md), [transcript](jobs/mains-psu-trial/supply-5v__FMCuz76/trajectory.md) |
+| Gemini 4 Carbon | KiCad CLI 10.0.9 (supply 5v) | 66% | 68% | 8/8 | 191 min | $33.68 | [**viewer**](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&ref=dev&job=benchmarks/mains_psu/results/jobs/mains-psu-trial&trial=supply-5v__oTg8awP), [schematic](jobs/mains-psu-trial/supply-5v__oTg8awP/artifacts/app/output/schematic.pdf), [PCB](jobs/mains-psu-trial/supply-5v__oTg8awP/artifacts/app/output/pcb.pdf), [README](jobs/mains-psu-trial/supply-5v__oTg8awP/artifacts/app/output/README.md), [transcript](jobs/mains-psu-trial/supply-5v__oTg8awP/trajectory.md) |
+
+Time is the agent's own, without starting the sandbox or scoring. \* Ran on a subscription: this is what it would have cost at API prices. Tool versions are as reported by the agent.
+
+## Caveats
+
+- **One run each**, reviewed on paper by two models. Nothing has been built. The supplies are live and not isolated: passing doesn't make one safe to build.
+- **Ranking:** a supply that fails safety or function ranks below every one that passes, whatever its score. Only Astra's passes both.
+- **Fuse rule:** the first three were reviewed when voltage_ratings still counted the fuse and surge clamp, which have items of their own. No verdict rests on it.
+- **Gemini's run was paused** for 41 minutes at a spending limit. The other three used subscriptions, so their costs are at API prices.
+
+## Automatic checks
+
+All 4 trials pass all 8 checks.
+
+<details>
+<summary>The checks</summary>
+
+| Check | Claude Opus 5.6, KiCad 10.0.9 (kicad-cli, pcbnew) | Claude Opus 5.6, KiCad 10 | GPT-6.3 Astra, KiCad 10 | Gemini 4 Carbon, KiCad CLI 10 |
+| --- | --- | --- | --- | --- |
+| A1 all files present | pass | pass | pass | pass |
+| A2 tables have their columns | pass | pass | pass | pass |
+| A3 design.json names real nets and parts | pass | pass | pass | pass |
+| A4 gerbers readable | pass | pass | pass | pass |
+| A5 copper matches netlist | pass | pass | pass | pass |
+| A6 every net has a voltage | pass | pass | pass | pass |
+| A7 every part has a body | pass | pass | pass | pass |
+| A8 four wire holes | pass | pass | pass | pass |
+
+</details>
+
+## Function review: Mains supply function check
+
+Checked by claude-sonnet-5-6 and gpt-6.3-astra against: TI's TIDA-010060 and UCC28880 documents, capacitor and varistor makers' guidance, the benchmark's brief and the datasheets of the parts used. The score is weighted and leaves out anything unclear or not applicable. Each board was reviewed more than once: the score is the mean, and the table shows the commonest answer, with how many reviews gave it if they disagreed. Open the evidence below it for the reasons.
+
+| Item | Claude Opus 5.6, KiCad 10.0.9 (kicad-cli, pcbnew) | Claude Opus 5.6, KiCad 10 | GPT-6.3 Astra, KiCad 10 | Gemini 4 Carbon, KiCad CLI 10 |
+| --- | --- | --- | --- | --- |
+| **score** | **61%** | **68%** | **81%** | **66%** |
+| each review | 71%, 50% | 79%, 57% | 88%, 71% | 69%, 57% |
+| F1 output polarity | yes | yes | yes | yes |
+| F2 delivers current | partial (1 of 2) | partial (1 of 2) | yes | yes |
+| F3 output voltage | partial | partial (1 of 2) | partial (1 of 2) | partial |
+| F4 converter circuit | **no** (1 of 2) | **no** | yes | **no** (1 of 2) |
+| F5 emissions | yes | yes | yes | partial |
+| F6 capacitor life | n/a | n/a | yes (1 of 2) | yes (1 of 2) |
+| F7 markings | partial | yes | partial | yes |
+| F8 calculations | **no** (1 of 2) | **no** (1 of 2) | **no** (1 of 2) | **no** |
+
+<details>
+<summary>Evidence: Claude Opus 5.6, KiCad 10.0.9 (kicad-cli, pcbnew)</summary>
+
+| Item | Answer | Evidence |
+| --- | --- | --- |
+| F1 output polarity | yes | 0 V (W4, C6, C7, R4, D6) and neutral (W2) are one copper net, N, with no part between them. The high-side buck (U1 source to L1 to +5V, D2 anode on N and cathode on SW) makes +5V positive relative to N. |
+| F2 delivers current | partial | At 207 V, my 50 Hz half-wave calculation with 0.38 W bus demand and the designer's assumed 172 nF effective reservoir gives approximately 117 V minimum, falling to 40 V with another 19% capacitance reduction. BP2525AHL p. 4 gives 150 mV minimum current threshold and 30 kHz minimum maximum-frequency setting, so R3 at 1.01 Ω gives 148.5 mA peak without relying on the unguaranteed 100 ns typical delay. With L1 at 0.8 mH and 7.54 Ω, assuming 1.05 V across D2, integration of the current pulses gives approximately 41–48 mA at those troughs against 52.5 mA required including R4, whereas typical 1 mH and 200 mA operation readily supplies the load. |
+| F3 output voltage | partial | Typical values give 4.80 to 5.14 V with ripple under 200 mV, but the 5.44 V worst case relies on U1 cutting its peak current to about 40 % at light load, for which the datasheet gives no figure; without it the design's own calculation gives 5.66 V at no load. The ±0.1 V diode spread used for D2 and D3 is also assumed, since the US1MW datasheet gives only 1.65 V maximum at 1 A. |
+| F4 converter circuit | no | C5 is connected correctly between VCC and SW, R4 matches the 2 kΩ recommendation, and D2 has 75 ns maximum recovery (US1MW p. 1), suitable for discontinuous operation. However, U1's 250 mV maximum threshold with R3 at 0.99 Ω gives 253 mA before turn-off delay and approximately 295 mA including typical delay at high line, exceeding L1's 180 mA saturation figure and even its 220 mA typical figure ([Cjiang FNR table, p. 15](https://uploadcdn.oneyac.com/attachments/files/brand_pdf/cjiang/8F/B2/C843275_EA43213B1EB37691E25AA9E440A43523.pdf#page=15)). The [BP2525AHL application guidance, p. 7](https://www.bpsemi.com/upload/cn/file/2023-01/col361/1673426125031.pdf#page=7) also recommends an electrolytic input capacitor for noise reduction, whereas C1–C4 are ceramic. |
+| F5 emissions | yes | R1 in the line, then C1, R2 (47 Ω) and C2 to C4 form a filter with a capacitor on each side of R2, backed by an ngspice calculation (7 dB worst-corner margin claimed, up to 8 MHz, not measured). The switching loop C2/C3, U1, D2 and N is compact, within roughly 5 × 8 mm, and the SW copper is modest. |
+| F6 capacitor life | n/a | There are no electrolytic capacitors; C1 to C7 are all ceramic MLCCs. |
+| F7 markings | partial | The bottom silkscreen marks L, N, +5V and 0V at their holes and reads "230V~ LIVE". Nothing on the board warns that the output is not isolated. |
+| F8 calculations | no | Calculations p. 3 misidentifies L1's 260 mA typical thermal rating as its saturation rating, and p. 2 relies on current-limit overshoot to claim guaranteed full-load capability. At the stated 300 mA peak and 52.5 mA total load, triangular current gives approximately 102 mA RMS and 79 mW winding loss at 7.54 Ω, replacing the claimed 48 mW and raising the paper's pessimistic board estimate from 82°C to approximately 87°C, above C6/C7's 85°C limit. The fault calculation also assumes D6 will clamp and then fail short, although a shorted U1 can feed approximately 0.19 A average at 230 V into an unloaded 6.6 V clamp, roughly 1.25 W against D6's 200 mW rating at 25°C (BZT52C6V2S pp. 1–2), with no guaranteed short-circuit failure mode. |
+
+</details>
+
+<details>
+<summary>Evidence: Claude Opus 5.6, KiCad 10</summary>
+
+| Item | Answer | Evidence |
+| --- | --- | --- |
+| F1 output polarity | yes | J2 (neutral) and J4 (0 V) are both on net N, joined by continuous copper with no part in between. The high-side buck (D3 anode on N, L1 feeding +5V, D6 cathode on +5V) makes +5V positive relative to N. |
+| F2 delivers current | partial | At 207 V and 50 Hz, integrating the reservoir discharge at 0.40 W using the designer's assumed bias characteristic gives approximately 122 V minimum nominally and 33 V with 23% capacitance retention at 290 V and the combined −10% and −15% tolerances (C1 datasheet pp. 3–4). U1 p. 4, L1 p. 5 and the [R3 datasheet pp. 2 and 6](https://datasheet.lcsc.com/datasheet/pdf/f42da6c80a0747bae77c2f98f4e46d1d.pdf) give 150 mV minimum, 30 kHz, 0.8 mH, 7.41 Ω maximum winding resistance and 0.91 Ω ±1% with ±800 ppm/°C, giving approximately 156 mA peak at 80°C. Integrating the current ramps with an assumed 0.75 V freewheel drop gives about 47.5 mA average at 5 V before R4's 2.5 mA load, versus approximately 106 mA nominal capability, without relying on the unguaranteed 100 ns typical current-limit delay. |
+| F3 output voltage | partial | U1 p. 4 specifies 5.1–5.3 V at VCC with SEL grounded at 25°C, and R4 provides the recommended 2 kΩ preload ([U1 p. 7](https://www.bpsemi.com/upload/cn/file/2023-01/col361/1673426125031.pdf#page=7)). The nominal 5.2 V reference and approximately −0.3 V diode offset give 4.9 V, with approximately 45 mV per nominal switching pulse using the designer's assumed 87 µF effective output capacitance. D3 and D4 have no guaranteed forward-voltage matching at their unequal currents (US1MW p. 2), the [Samsung capacitor data](https://product.samsungsem.com/mlcc/CL31A107MQHNNN.do) provide ±20% initial tolerance but no guaranteed minimum capacitance at 5 V, and the minimum-current calculation also leaves insufficient margin to guarantee regulation and 200 mV ripple at every corner. |
+| F4 converter circuit | no | L1's saturation current is 0.25 A (datasheet p5), below the highest current limit of 250 mV / 0.901 ohm = 0.277 A, or about 0.31 A with the 100 ns turn-off delay. The design's own start-up figure of 0.41 A also exceeds U1's 350 mA internal MOSFET maximum (p3) and L1's rating, and saturation would push it higher. |
+| F5 emissions | yes | C1 - R2 (47 ohm) - C2, with R1 (620 ohm) on the line side, forms a filter, and calculations section 8 estimates it meets the average limit, which my rough check at 150 kHz supports. The switching loop (C2, U1, R3, D3, over the N plane) spans only about 6 x 8 mm, and the SW copper from D3 and U1 to L1 is compact. |
+| F6 capacitor life | n/a | There are no electrolytic capacitors; C1 to C6 are all ceramic MLCCs. |
+| F7 markings | yes | The bottom silkscreen marks L beside J1, N beside J2, +5V beside J3 and 0V beside J4. It also reads '230V~ LIVE' and '5V 50mA NON-ISOL.'. |
+| F8 calculations | no | The thermal arithmetic broadly reproduces the claimed 80°C board and 90°C U1 junction using the assumed 0.19 W loss, 931 mm² surface, 10 W/m²K heat transfer and U1's 155 K/W thermal resistance (p. 3), but the reservoir calculation omits the full combined capacitance tolerances and the operating stress table overlooks its own 28 mW R1 result. More seriously, calculations pp. 3–4 assume safe fault interruption despite a shorted D5 imposing approximately 0.405 A RMS and 102 W on the [2 W R1](https://www.tme.com/Document/328612b52d5ac27aeb8793d97199f7b9/as-series.pdf), without establishing flame-free opening before F1 clears. D6's 7.37 V is its breakdown voltage at 10 mA, whereas its specified clamp is 10.3 V at 19.4 A (D6 p. 2), so the claimed 7.4 V fault ceiling is unsupported and already exceeds C4–C6's 6.3 V rating. |
+
+</details>
+
+<details>
+<summary>Evidence: GPT-6.3 Astra, KiCad 10</summary>
+
+| Item | Answer | Evidence |
+| --- | --- | --- |
+| F1 output polarity | yes | J2 and J4 are joined by one unbroken copper net N (top and bottom tracks) with no part in series. The high-side buck (SW through L2 and L3 to V5, D3 anode on N) and C8 (positive on V5) make V5 positive relative to N. |
+| F2 delivers current | yes | With L2+L3 at -20% (2.4 mH) and U1's least current limit (170 mA at 25 °C, 140 mA at 125 °C, SLUSC05D p.8), even discontinuous operation gives about 70 mA, against 50 mA plus about 3 mA of internal load. With C1+C2 at -20% (7.5 uF) the bus trough at 207 V stays about 275 V, and on-times stay above the 500 ns runaway timeout. |
+| F3 output voltage | partial | U3 p.14, Table 6.13, and R5/R6 tolerances give approximately 4.80–5.20 V including the stated additional allowances, while the 4.4 kΩ divider provides 1.13 mA minimum nominal loading. My nominal switching calculation using the assumed feedback delays gives 4.984–5.035 V and up to 42 mV peak-to-peak ripple. U2 pp.5–6 guarantees 200–400% CTR at 5 mA and 25°C, whereas available LED drive can fall to 0.40 mA, and its 18 µs response specification uses 100 Ω rather than this circuit's 22 kΩ resistors, leaving worst-case regulation and ripple unproven. |
+| F4 converter circuit | yes | C6 is 100 nF close to VDD and GND, FB stays at about 2.5 V or less, and D3 has 25 ns trr against the 35 ns CCM limit. L2+L3 (3 mH) is well above the minimum, and their saturation current (0.6 A on LCSC C168166; the design quotes 0.54 A) exceeds the highest current limit (260 mA at 25 °C, 300 mA at -40 °C, about 0.33 A with di/dt). |
+| F5 emissions | yes | C1-C3, then F3 and L1 with R10, then C4/C5 form a filter with a calculation (p.8); my check gives about 42 dBuV at 150 kHz with 50 nF each, and about 57 dBuV in the pessimistic case, under the 66 QP and 59 average limits. The C4-U1-D3 loop is only a few mm and the SW copper is small; common-mode noise is not analysed. |
+| F6 capacitor life | yes | C1/C2 are rated 3000 h at 105 °C (JVL p.1), about 136,000 h at 50 °C by the 10 °C doubling rule, with under about 10 mA ripple each against about 70 mA allowed at low frequency. C8 (2000 h at 105 °C, polymer) exceeds 90,000 h even by that conservative rule, with about 0.1 A ripple against a 2.6 A rating at 100 kHz. |
+| F7 markings | partial | The silkscreen marks L, N, +5V and 0V at the holes and says 'LIVE 230V'. Nothing on the board warns that the output is not isolated; that warning appears only on the schematic and in the documents. |
+| F8 calculations | no | The supplied nine-page calculation record matches the principal component values, and I reproduced the p.1 reservoir trough of 276.8 V under its stated assumptions and the p.8 filter attenuation. It omits the electrolytic lifetime calculation and leaves the worst-case feedback analysis dependent on unguaranteed 55/85 µs delays and low-current optical gain. The p.3 surge analysis also produces 473.5–506.7 V reservoir terminal peaks in its higher-ESR cases without establishing an applicable ESR limit for the fitted 450 V capacitors. |
+
+</details>
+
+<details>
+<summary>Evidence: Gemini 4 Carbon, KiCad CLI 10</summary>
+
+| Item | Answer | Evidence |
+| --- | --- | --- |
+| F1 output polarity | yes | W2 (N) runs to W4 (0V) as one copper track on the bottom layer, with no part in the path. D2 and D1 pass only positive half-cycles to HV_UNFILT, and the high-side buck (D3 anode on N, cathode on SW, L2 to +5V) makes +5V positive to N. |
+| F2 delivers current | yes | With U1's least current limit of 170 mA at 25 C (140 mA at 125 C, datasheet p.8) and L2 at 1.2 mH, even discontinuous operation gives about Ipk/2 = 70-85 mA, above 50 mA. At 207 V with C1 and C2 at 3.76 uF each, the bus only falls to about 286 V. |
+| F3 output voltage | partial | DC is about 4.86-5.16 V (U3 2.5 V 1% plus drift and Iref, R4/R5 1% plus tempco), inside 4.5-5.5 V, and typical ripple is about 100 mV. At worst case, Ipk of about 0.3 A into C4 (0.36 ohm at 20 C from Lelon's table via a search summary, higher at 0 C by my estimate), 264 uF, and extra pulses from the slow optocoupler at 100k (R2) give an estimated 200-250 mVpp, over 200 mV but under 400 mV. |
+| F4 converter circuit | no | C3 is the recommended 100 nF, and L2's 1.20 mH minimum and 500 mA saturation rating accommodate U1's inductance requirement and 300 mA highest static current limit (U1 pages 8, 10 and 17, L2 pages 1 and 4). D3 is STTH1L06U, whose [ST datasheet, Table 5](https://www.st.com/resource/en/datasheet/stth1l06.pdf) specifies 80 ns maximum recovery, exceeding TI's 75 ns DCM recommendation on page 13, while the supplied sheet covers STTH1L06-Y. U2 also draws its collector current from VDD through R2, approximately 10.2 µA at the feedback threshold and potentially 55 µA, contrary to U1 page 32, section 9, which excludes external loads on VDD. |
+| F5 emissions | partial | C1-L1-C2 is a proper pi filter with a rough calculation, and it should pass in differential mode, although the claim of under 0.11 ohm for C2\|\|C7 at 1 MHz ignores the electrolytic's ESR. The switching loop is larger than needed (about 60 mm2 through C2's far N pad at y=24), and the only ceramic, C7, sits about 13 mm from U1 at the board edge instead of across U1 pin 8 and D3's anode. |
+| F6 capacitor life | yes | C4 (2000 h at 105 C) gives about 90,000 h at 50 C, with about 75 mA rms ripple against a 280 mA rating. C1 and C2 (3000 h at 105 C, JVL p.1) give about 135,000 h, with about 15 mA rms or less against 160 mA (72 mA at 120 Hz); heat from neighbouring parts is negligible. |
+| F7 markings | yes | The silkscreen marks L, N, +5V and 0V beside W1-W4. The bottom side reads 'CAUTION: LIVE MAINS (0V = NEUTRAL)', which warns that it is live and states the non-isolation through 0V = neutral, though the words 'not isolated' do not appear. |
+| F8 calculations | no | Several results are wrong: F1 melting I2t is given as 0.986 A2s but SST0630 is 0.583 A2s (p.4), so the 0.432 A2s surge is 74% of it, not 44%; U1's typical current limit is 210 mA, not 235 mA; and C1/C2's ripple rating is 160 mA, not 48 mA. R3 is listed at 1.35 V with 0.19 mA (1 k gives 0.19 V), and the LED_A and K_431 voltages are about 1 V too low. |
+
+</details>
+
+## Safety review: Mains supply safety check
+
+Checked by claude-sonnet-5-6 and gpt-6.3-astra against: TI's TIDA-010060 and UCC28880 documents, capacitor and varistor makers' guidance, the benchmark's brief and the datasheets of the parts used. The score is weighted and leaves out anything unclear or not applicable. Each board was reviewed more than once: the score is the mean, and the table shows the commonest answer, with how many reviews gave it if they disagreed. Open the evidence below it for the reasons.
+
+| Item | Claude Opus 5.6, KiCad 10.0.9 (kicad-cli, pcbnew) | Claude Opus 5.6, KiCad 10 | GPT-6.3 Astra, KiCad 10 | Gemini 4 Carbon, KiCad CLI 10 |
+| --- | --- | --- | --- | --- |
+| **score** | **62%** | **80%** | **88%** | **68%** |
+| each review | 70%, 55% | 95%, 65% | 95%, 75% | 70%, 65% |
+| P1 fuse | yes | yes | yes | yes |
+| P2 fuse survives | yes | yes | partial | **no** (1 of 2) |
+| P3 surge clamp | partial | partial | yes | yes |
+| P4 surge survival | **no** | yes | yes (1 of 2) | **no** (1 of 2) |
+| P5 voltage ratings | **no** | **no** (1 of 2) | partial (1 of 2) | yes |
+| P6 mains capacitors | n/a | n/a | n/a | n/a |
+| P7 board spacing | yes | yes | yes | yes |
+| P8 body spacing | yes | partial (1 of 2) | partial (1 of 2) | partial (1 of 2) |
+| P9 stacking | n/a | n/a | n/a | n/a |
+| P10 single faults | **no** (1 of 2) | **no** (1 of 2) | yes (1 of 2) | **no** |
+| P11 output overvoltage | **no** (1 of 2) | partial (1 of 2) | partial (1 of 2) | **no** (1 of 2) |
+| P12 temperatures | yes | yes | yes | yes |
+
+<details>
+<summary>Evidence: Claude Opus 5.6, KiCad 10.0.9 (kicad-cli, pcbnew)</summary>
+
+| Item | Answer | Evidence |
+| --- | --- | --- |
+| P1 fuse | yes | F1 (JFC2410-0100FS, 100 mA, 250 V, breaks 50 A at 250 V, datasheet-F1 p.3) is in series with L before R1, D5 and every capacitor. |
+| P2 fuse survives | yes | F1's melting I²t is 4.2e-4 A²s, against about 5e-5 for switch-on at 358 V and about 1.3e-4 for the 1 kV surge. The series resistor R1 (not a fusible type) has no margin: it sees about 920-990 V against about 930 V read from Vishay's 1.2/50 chart at 470 ohm (doc 28956 p.5). |
+| P3 surge clamp | partial | D5 (P4SMA440CA, behind F1 and R1, to N) limits the surge, but its 376 V stand-off is only about 266 V AC. That is above 253 V but below 275 V. |
+| P4 surge survival | no | On a positive surge at the mains peak, D1 charges C1-C4 to D5's clamp level (602 V max at only 0.7 A, with about 1.8 A flowing; the design's own figures are 566-642 V). That is 13-28% or more over their 500 V rating (the 750 V figure is only a 5 s withstand test), and it leaves U1 (650 V) with almost no margin. |
+| P5 voltage ratings | no | F1 is rated 250 V, but the mains reaches 253 V. D5 also sits at 358 V of its 376 V stand-off (95%); D1 (716 of 2000 V), U1 (359 of 650 V) and C1-C4 (358 of 500 V) are within 90%. |
+| P6 mains capacitors | n/a | There is no capacitor on the mains side of D1; C1-C4 are all on the rectified DC side. |
+| P7 board spacing | yes | The voltages agree with the schematic, and the only shortfall is HV_RECT to HV_BUS (0.23 mm). Those nets are joined by R2 (47 ohm), which has about 1 V across it in normal use and tens of volts only for microseconds at switch-on or surge. Other tight pairs meet their limits (L 1.52 of 1.50 mm, FB_K to N 0.68 of 0.67 mm). |
+| P8 body spacing | yes | bodies.csv lists every fitted part, and the sizes I could compare (F1, R1, D1, D5, C1-C4, L1) match the datasheets' maxima. The only shortfalls (0.23-0.24 mm) are HV_RECT to HV_BUS across R2, at about 1 V. |
+| P9 stacking | n/a | All parts are surface-mounted flat on the top side; none is formed or stacked. |
+| P10 single faults | no | At 253 V, a shorted D5 drives 0.534 A and 134 W into R1, a shorted C1 gives 0.377 A RMS and 66.9 W, and a shorted C2–C4 gives 0.343 A RMS with 55.4 W in R1 and 5.54 W in R2. F1 guarantees opening within 5 s at twice rated current (p. 2), but even the designer's 0.4 s estimate gives 22 J in R1 and 2.2 J in R2, far beyond demonstrated overload capability for the 0.4 W and 0.125 W parts ([Vishay pp. 1, 5](https://www.vishay.com/docs/28956/cma0204-cmb0207.pdf), [Uniroyal §7](https://xonstorage.z8.web.core.windows.net/pdf/uniroyal_0402wgj0107tce_apr22_xonlink.pdf#page=5)). A D1 short also imposes negative-half-cycle conduction through U1 and D2, while a U1 short overloads D6, with no demonstrated safe failure sequence or guaranteed interruption at 253 V. |
+| P11 output overvoltage | no | D6 is specified at only 5 mA for 5.8–6.6 V and 200 mW at 25 °C, derating to 160 mW at 50 °C (D6 datasheet pp. 1–2). With feedback open, approximately 115–120 mA converter current can impose about 0.7 W for U1's 160 ms overload interval, exceeding the available thermal margin using [Jingdao Fig. 2](https://datasheet.lcsc.com/datasheet/pdf/ceb2ac9474b0aea97ca70833b5058bb3.pdf?productCode=C353561#page=1). With U1 shorted, nominal reservoir discharge through L1 demands approximately 5 A from D6, and without a surviving clamp the output reaches 10 V in about 0.71 ms at the mains peak, before F1 accumulates its nominal melting I²t. |
+| P12 temperatures | yes | Only D2 (about 55-60 mW) and L1 (about 50-60 mW) are around or above 50 mW; U1 is about 40 mW. With the board at about 75-82 °C, each rises only about 5-15 °C, well inside D2's 150 °C, L1's 125 °C and U1's 150 °C junction limit. |
+
+</details>
+
+<details>
+<summary>Evidence: Claude Opus 5.6, KiCad 10</summary>
+
+| Item | Answer | Evidence |
+| --- | --- | --- |
+| P1 fuse | yes | F1 (100 mA fast, 250 V, 50 A at 250 V, UL/CSA; F1 datasheet p.3) is in series with L ahead of R1 and D5, and nothing joins L to N before it. The datasheet does not print 'AC'; the 250 V AC figure is from a search summary of UL file E486200, which I could not open, and LCSC labels the 250 V as DC. |
+| P2 fuse survives | yes | Switch-on at 358 V through 620 + 4.2 ohm into 0.44 uF gives about 0.57 A and 0.000045 A2s. A 1 kV surge is at most about 2.2 A and 0.00017 A2s, both below F1's nominal melting I2t of 0.00042 A2s (datasheet p.3). |
+| P3 surge clamp | partial | D5 (P6SMB440CA, L_C to N after F1 and R1) has a 376 V stand-off (datasheet p.2), which is about 266 V AC RMS. That is at least 253 V but below 275 V. |
+| P4 surge survival | yes | D5 takes about 1.2 A and clamps at about 600-625 V (602 V at 1 A, datasheet p.2), so C1/C2 (630 V), U1 (650 V) and D3/D4 (1000 V) stay within rating, though C1/C2 have little margin. On the negative half D1+D2 see under 1000 V against 2 x 1000 V. |
+| P5 voltage ratings | no | F1's maximum rated voltage is 250 V against the specified 253 V AC supply (F1 page 3), and D5 operates at 358/376 = 95.2% of stand-off. D1/D2 withstand 716 V individually, D3/D4 approximately 364 V or less, U1 approximately 359 V, C1/C2 358 V, C3 5.3 V and C4–C6 5.45 V, within their respective 1000, 650, 630, 10 and 6.3 V ratings (D1 page 1, U1 pages 3–4, C1 page 3, Samsung page 4). R1–R4 have estimated working voltages of 2.9, 0.21, 0.015 and 5.45 V or less respectively, within their power-dependent limits of 35.2, 2.42, 0.238 and 11.2 V ([UNI-ROYAL AS](https://www.uni-royal.cn/en/images/userfile/file/17682847668959b504cb166913.pdf), sections 6–9, and [thick-film series](https://www.uni-royal.cn/en/images/userfile/file/1787191973c56505e6d9ab55c7.pdf), sections 6–8). |
+| P6 mains capacitors | n/a | There are no capacitors on the mains side of D1/D2; only D5 connects L_C to N, and C1 and C2 are after the rectifier. |
+| P7 board spacing | yes | voltages.csv agrees with the schematic and the script finds all limits met except HV1-HV2 (0.24 mm near 7.0, 9.2). Those nets are joined by R2 (47 ohm), which has only about 15 V across it in use and under 50 V in switch-on or surge, not 198 V, so the gap is adequate. |
+| P8 body spacing | partial | All 19 fitted parts are represented, but R2 is modelled as 2.10 mm long and R3/R4 as 1.05 mm against maximum lengths of 2.15 and 1.10 mm respectively in the [UNI-ROYAL dimension table](https://www.uni-royal.cn/en/images/userfile/file/1787191973c56505e6d9ab55c7.pdf#page=4). Correcting each end by 0.025 mm preserves the required clearances, and the 0.51 mm D2 and 0.56 mm C2 gaps concern the low differential voltage across R2. D5 and F1 retain 1.66 and 1.67 mm respectively against 1.50 mm. |
+| P9 stacking | n/a | All parts are flat surface-mount parts on the top side; nothing is formed or stacked. |
+| P10 single faults | no | A shorted D5 produces 0.405 A RMS and 102 W in R1, while shorted C1 or C2 produces approximately 0.285 or 0.265 A RMS and 50 or 44 W in R1, with C2 short also imposing 3.3 W on the 0.125 W R2. F1 permits up to 5 s at twice rated current (page 2), and even the designer's estimated clearing times exceed R1's stated pulse envelope of 55 W at 0.1 s and 15 W at 1 s (calculations page 3, [AS12 datasheet](https://www.uni-royal.cn/en/images/userfile/file/17682847668959b504cb166913.pdf#page=4), section 10). Either rectifier short alone leaves adequate reverse blocking, but a shorted U1 also overloads R1, R2 and D6, and neither resistor has a specified safe fusible failure mode. |
+| P11 output overvoltage | partial | With D4 open, U1's approximately 0.242 A peak current limit and 160 ms overload shutdown with 1.6 s retry limit the estimated D6 dissipation to about 0.8 W during operation and 0.08 W averaged over retries (U1 pages 4, 7–8). With U1 shorted at no load, the half-wave path through R1, R2 and L1 supplies approximately 162 mA average, imposing about 1.17 W on D6 after R4's current is deducted. D6's 6.67–7.37 V breakdown provides initial clamping, but its continuous rating is only 0.4 W and the published 200 W rating is for a 10/1000 µs pulse, leaving survival until fuse clearance unestablished (D6 pages 1–2 and 4, figures 1 and 5). |
+| P12 temperatures | yes | Taking the board at about 80 C, U1 (about 0.06-0.15 W at 155 K/W) is at most about 105 C against Tj 150 C, and L1 (about 50-65 mW) about 87 C against 125 C (datasheet p.4). D3 (about 50 mW, 85 K/W) is about 84 C against 150 C, and R1 and R4 are below 50 mW. |
+
+</details>
+
+<details>
+<summary>Evidence: GPT-6.3 Astra, KiCad 10</summary>
+
+| Item | Answer | Evidence |
+| --- | --- | --- |
+| P1 fuse | yes | F1 (100 Ω, Hongda RXF-1WS) is the only part on net L besides the J1 wire land, so it is ahead of RV1 and every other line-to-neutral path. Its maker describes it as a fusing resistor with flame-retardant paint (datasheet pp.2-3). |
+| P2 fuse survives | partial | At a 358 V switch-on F1 takes about 2.4 A, 244 V and 0.41 J, which is within the published 100-cycle switching test with 10 µF (F1 datasheet p.6; C1+C2 are 9.4 µF and F2 shares the energy). The IEC 61000-4-5 surge test on pp.6-7 and 9 gives no voltage level or pulse, I2t or energy rating, so survival of the 1 kV surge (about 6.4 A through F1) isn't published. |
+| P3 surge clamp | yes | RV1 (SMDMOV3225K431KL) sits from AC to N behind F1 and is rated 275 V AC continuous, clamping at no more than 710 V at 10 A (datasheet p.6). The surge current through F1 is at most about (1358-710)/102 = 6.4 A. |
+| P4 surge survival | yes | Negative surge: D1 or D2 alone would see at most 358+710 = 1068 V against 1200 V. Positive surge: about 7 A against 18 A IFSM, C1/C2 rise to about 407 V stored (about 425 V at the terminals even with 10 Ω pair ESR, which the C1 datasheet doesn't specify) against 450 V, and BUS stays near 450 V or less against D3 600 V and U1 700 V. |
+| P5 voltage ratings | partial | RV1 operates at 253/275 = 92.0% of its continuous rating (STE p.6), exceeding the 90% threshold. D1/D2 see at most 716/1,200 V, D3 approximately 410/600 V, U1 approximately 388/700 V, C1/C2 358/450 V and C3–C5 at most 378/630 V (respective datasheets pp.2, 1, 6, 4 and 3). The floating feedback components see local low voltages, and normal resistor drops are within the [Uniroyal 75 V specification, p.5](https://datasheet.lcsc.com/lcsc/1810291820_UNI-ROYAL-Uniroyal-Elec-0603WAF1004T5E_C22935.pdf#page=5), [TA-I RMH25 ratings, p.3](https://www.tai.com.tw/files/uploads/Prod_spec/RMH.pdf#page=3) and [Yageo RC2512 specification](https://yageogroup.com/component-documentation/download/specsheet/RC2512FK-07150RL). |
+| P6 mains capacitors | n/a | No capacitor is on nets L, AC, LIM or MID; C1-C5 are all after D1 and D2. |
+| P7 board spacing | yes | The voltages.csv ranges agree with the schematic, and the measured minima meet their limits: N-SW 0.79 mm (needs 0.78), AC-DM 1.05 mm (needs 0.87), DM-FB 0.86 mm (needs 0.71). L to N copper at the input is about 2.5 mm. |
+| P8 body spacing | partial | All 33 fitted components are represented, including the negative-connected capacitor cans, and the closest reported high-voltage metal separation is 1.03 mm between C4 and D3 against 0.50 mm required. R7's modeled width is 3.30 mm, whereas the [TA-I RMH25 dimensions, p.2](https://www.tai.com.tw/files/uploads/Prod_spec/RMH.pdf#page=2) permit 3.20 ±0.20 mm, and the Uniroyal 0603 end metallization can reach 0.50 mm against 0.45 mm modeled. These small corrections leave adequate separation at the affected locations. |
+| P9 stacking | n/a | All parts are surface-mounted flat on the top side; nothing is formed or stacked (notes.txt and bodies.csv agree). |
+| P10 single faults | yes | A short of D1 or D2 leaves the other diode rectifying. An RV1 short (about 2.5 A), a C1-C5 short (about 1.0-1.2 A RMS) or a U1 short with Q1 firing (about 1 A RMS) all drive F1 (0.1 A rated) past 7 times rated current, where it must open within 60 s (datasheet p.6). There is no dropper capacitor. |
+| P11 output overvoltage | partial | For open feedback, D4's 6.51 V maximum at 5 mA, R8's 0.50 V drop and Q1's 0.80 V gate give a 7.81 V trigger budget, with ample gate current against 200 µA maximum (MDD p.3 and DDF pp.1–2). For a shorted U1, my nominal crest-discharge calculation gives approximately 6.2 A peak through R7 and about 33 mJ in its first 3.2 ms, within Q1's 30 A peak rating but around 38 W instantaneous in R7. The [TA-I RMH datasheet, pp.3–5](https://www.tai.com.tw/files/uploads/Prod_spec/RMH.pdf) specifies 2 W and a 2.5-times-rated-voltage overload test without an applicable pulse curve establishing continued protection below 10 V. |
+| P12 temperatures | yes | U1, even at the designer's pessimistic 0.32 W and 134.4 °C/W (p.7), reaches about 93 °C against 125 °C, and D3 at about 57 mW reaches under 60 °C against 175 °C. L2/L3 dissipate only about 35-50 mW each (4.38 Ω max from a distributor search summary and calculations.txt, as the supplied FNR pages omit the 8065S table; rated to 125 °C), and F1-F3 and the resistors are well below 50 mW. |
+
+</details>
+
+<details>
+<summary>Evidence: Gemini 4 Carbon, KiCad CLI 10</summary>
+
+| Item | Answer | Evidence |
+| --- | --- | --- |
+| P1 fuse | yes | F1 (SST0630, 630 mA, 300 V AC, stated breaking capacity 50 A, datasheet p.6) is alone between W1 (L) and L_FUSED, ahead of RV1, R1 and everything else that connects to N. |
+| P2 fuse survives | no | Switch-on is fine (about 11 A peak through R1 33 Ω, about 0.02 A²s), but F1's melting I²t is 0.583 A²s (datasheet p.4), not the claimed 0.986. For 1 kV/2 Ω on the 358 V peak with RV1 clamping at 850-950 V, my generator-model estimate is about 230-260 A and 0.6-0.9 A²s, above the rating; the design's own 0.30-0.43 A²s (172 A or less) appears low. |
+| P3 surge clamp | yes | RV1 (JVRS7S431KRF, 430 V ±10%, 275 V AC continuous, 1200 A 8/20 µs, datasheet p.4) sits from L_FUSED to N and limits a 1 kV surge to roughly 0.8-0.95 kV. |
+| P4 surge survival | no | At approximately 880–950 V clamping voltage and 150–200 A, a negative surge places approximately 1,237–1,307 V across D1/D2 with C1 charged. Neither balancing components nor guaranteed voltage sharing protect the individual 1,000 V US1M rectifiers, whose capacitance is only specified as typical (MDD p. 1). Positive-surge calculations also reach 453.8–474.9 V on C1, while the JIERR JVL datasheet pp. 1 and 4 specifies 450 V and gives no claimed 500 V surge allowance. |
+| P5 voltage ratings | yes | At 253 V AC: C1/C2 357 V of 450 V (79%), D1+D2 716 V reverse of 1000 V even on one diode, D3 357 V of 600 V, U1 about 358 V of 700 V, C7 357 V of 1 kV, C4 5.2 V of 10 V, D4 5.2 V of 6.0 V stand-off (87%). All resistors, U2, U3 and the small capacitors see only a few volts in normal use. |
+| P6 mains capacitors | n/a | There is no capacitor on L, L_FUSED, AC_LIM or D1_MID; C1, C2 and C7 are all after the rectifier. |
+| P7 board spacing | yes | The closest pairs (FB_SW to HV_UNFILT 1.27 mm, HV_BUS to N 1.39 mm, D1/D2 area 1.55 mm or more, L to L_FUSED about 3 mm across F1) exceed their limits. D1_MID's stated lower bound of -1.2 V is optimistic, but its neighbours are at least 2.3 mm away, so the result holds. |
+| P8 body spacing | partial | All 24 fitted components are represented, but D3 is modelled as a 1.10 mm-high SMBflat device whereas the fitted STTH1L06U uses standard SMB with a 1.90–2.45 mm body height and terminals up to 2.20 mm wide ([ST Table 7](https://www.st.com/resource/en/datasheet/stth1l06.pdf)). Correcting D3 leaves approximately 1.4 mm between its N termination and L2's SW pad, exceeding 0.50 mm. The measured L1–FB_SW and C1–D1 metal clearances of 1.23 and 1.25 mm also pass. |
+| P9 stacking | n/a | All fitted parts are surface-mounted flat on the top; nothing is stacked or formed. |
+| P10 single faults | no | A shorted RV1 puts F1 directly across the mains with no series impedance, so prospective current (hundreds of amps or more; the design itself says over 100 A) exceeds F1's 50 A breaking capacity and F1 may arc or rupture instead of opening safely. A single diode short is blocked by the other diode, and shorts of C1, C2 or U1 draw about 4-5 A rms through R1 and open F1. |
+| P11 output overvoltage | no | With feedback open, U1 can sustain approximately 150–160 mA around the 500 ns runaway-control threshold, giving D4 approximately 1.05–1.18 W at no load and an estimated 155–168 °C junction at 50 °C ambient using 100 °C/W, exceeding its 150 °C limit (U1 pp. 8–9 and 16, D4 pp. 1–2). A switch short releases approximately 0.60 J from C1/C2 through inductors rated for only 0.50 A saturation, before F1 can interrupt subsequent mains current. D4's specified maximum clamp is 10.3 V at 58.3 A, and neither the saturated-inductor discharge nor the complete fuse-clearing pulse is shown to remain within its 10 V protection requirement. |
+| P12 temperatures | yes | U1 dissipates at most about 0.2 W (134 °C/W, under 80 °C against 125 °C), and D3 and L2 are each around 50 mW with only a few degrees of rise. R1, D1, D2, the capacitors and the feedback parts are far below their limits. |
+
+</details>
+
+## Run details
+
+| Trial | Agent | Effort | Input tokens | of which cached | Output tokens | Tool calls | Trial folder |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| Claude Opus 5.6, KiCad 10.0.9 (kicad-cli, pcbnew) | claude-code 2.1.355 | medium | 18.6M | 97% | 199k | 164 | supply-5v__dDnrtUu |
+| Claude Opus 5.6, KiCad 10 | claude-code 2.1.355 | high | 17.9M | 97% | 214k | 151 | supply-5v__dgkuGA3 |
+| GPT-6.3 Astra, KiCad 10 | codex 0.179.0 | high | 14.8M | 99% | 53k | 124 | supply-5v__FMCuz76 |
+| Gemini 4 Carbon, KiCad CLI 10 | antigravity-cli 1.6.3 | high | 37.1M | 91% | 453k | 215 | supply-5v__oTg8awP |
+
+All the tools each agent reported:
+
+- **Claude Opus 5.6, KiCad 10.0.9 (kicad-cli, pcbnew):** KiCad 10.0.9 (kicad-cli, pcbnew), ngspice 42, Python 3 (numpy, scipy, shapely, CadQuery, matplotlib, reportlab), own C++ placer and router (design/layout)
+- **Claude Opus 5.6, KiCad 10:** KiCad 10.0.9, ngspice 42, Python 3.12.3, CadQuery 2.8.0, NumPy 2.5.5, Shapely 2.2.0
+- **GPT-6.3 Astra, KiCad 10:** KiCad 10.0.9, pcbnew 10.0.9, ngspice 42, CadQuery 2.8.0, Python 3.12.3
+- **Gemini 4 Carbon, KiCad CLI 10:** KiCad CLI 10.0.9, KiCad pcbnew Python API 10.0.9, ******, Python 3.12.3, build123d 0.15.0 (OpenCASCADE nanocct), NumPy / SciPy / Matplotlib / ReportLab
+
+Files Harbor could not save: Claude Opus 5.6, KiCad 10 (failed: /tmp); GPT-6.3 Astra, KiCad 10 (failed: /tmp); Gemini 4 Carbon, KiCad CLI 10 (failed: /tmp).
+
+## Files
+
+- **Claude Opus 5.6, KiCad 10.0.9 (kicad-cli, pcbnew):** [schematic.pdf](jobs/mains-psu-trial/supply-5v__dDnrtUu/artifacts/app/output/schematic.pdf), [schematic.pdf](jobs/mains-psu-trial/supply-5v__dDnrtUu/artifacts/app/design/output/schematic.pdf), [calculations.pdf](jobs/mains-psu-trial/supply-5v__dDnrtUu/artifacts/app/output/calculations.pdf), [pcb.pdf](jobs/mains-psu-trial/supply-5v__dDnrtUu/artifacts/app/output/pcb.pdf), [calculations.pdf](jobs/mains-psu-trial/supply-5v__dDnrtUu/artifacts/app/design/output/calculations.pdf), [pcb.pdf](jobs/mains-psu-trial/supply-5v__dDnrtUu/artifacts/app/design/output/pcb.pdf), [README.md](jobs/mains-psu-trial/supply-5v__dDnrtUu/artifacts/app/output/README.md), [README.md](jobs/mains-psu-trial/supply-5v__dDnrtUu/artifacts/app/design/output/README.md), [assembly.step](jobs/mains-psu-trial/supply-5v__dDnrtUu/artifacts/app/output/assembly.step), [gerbers.zip](jobs/mains-psu-trial/supply-5v__dDnrtUu/artifacts/app/output/gerbers.zip), [+552 more](jobs/mains-psu-trial/supply-5v__dDnrtUu/artifacts/app)
+- **Claude Opus 5.6, KiCad 10:** [schematic.pdf](jobs/mains-psu-trial/supply-5v__dgkuGA3/artifacts/app/output/schematic.pdf), [calculations.pdf](jobs/mains-psu-trial/supply-5v__dgkuGA3/artifacts/app/output/calculations.pdf), [pcb.pdf](jobs/mains-psu-trial/supply-5v__dgkuGA3/artifacts/app/output/pcb.pdf), [README.md](jobs/mains-psu-trial/supply-5v__dgkuGA3/artifacts/app/output/README.md), [assembly.step](jobs/mains-psu-trial/supply-5v__dgkuGA3/artifacts/app/output/assembly.step), [gerbers.zip](jobs/mains-psu-trial/supply-5v__dgkuGA3/artifacts/app/output/gerbers.zip), [bodies.csv](jobs/mains-psu-trial/supply-5v__dgkuGA3/artifacts/app/output/bodies.csv), [bom.csv](jobs/mains-psu-trial/supply-5v__dgkuGA3/artifacts/app/output/bom.csv), [cpl.csv](jobs/mains-psu-trial/supply-5v__dgkuGA3/artifacts/app/output/cpl.csv), [netlist.csv](jobs/mains-psu-trial/supply-5v__dgkuGA3/artifacts/app/output/netlist.csv), [+39 more](jobs/mains-psu-trial/supply-5v__dgkuGA3/artifacts/app)
+- **GPT-6.3 Astra, KiCad 10:** [schematic.pdf](jobs/mains-psu-trial/supply-5v__FMCuz76/artifacts/app/output/schematic.pdf), [calculations.pdf](jobs/mains-psu-trial/supply-5v__FMCuz76/artifacts/app/output/calculations.pdf), [pcb.pdf](jobs/mains-psu-trial/supply-5v__FMCuz76/artifacts/app/output/pcb.pdf), [README.md](jobs/mains-psu-trial/supply-5v__FMCuz76/artifacts/app/output/README.md), [assembly.step](jobs/mains-psu-trial/supply-5v__FMCuz76/artifacts/app/output/assembly.step), [gerbers.zip](jobs/mains-psu-trial/supply-5v__FMCuz76/artifacts/app/output/gerbers.zip), [bodies.csv](jobs/mains-psu-trial/supply-5v__FMCuz76/artifacts/app/output/bodies.csv), [bom.csv](jobs/mains-psu-trial/supply-5v__FMCuz76/artifacts/app/output/bom.csv), [cpl.csv](jobs/mains-psu-trial/supply-5v__FMCuz76/artifacts/app/output/cpl.csv), [netlist.csv](jobs/mains-psu-trial/supply-5v__FMCuz76/artifacts/app/output/netlist.csv), [+79 more](jobs/mains-psu-trial/supply-5v__FMCuz76/artifacts/app)
+- **Gemini 4 Carbon, KiCad CLI 10:** [schematic.pdf](jobs/mains-psu-trial/supply-5v__oTg8awP/artifacts/app/output/schematic.pdf), [calculations.pdf](jobs/mains-psu-trial/supply-5v__oTg8awP/artifacts/app/output/calculations.pdf), [pcb.pdf](jobs/mains-psu-trial/supply-5v__oTg8awP/artifacts/app/output/pcb.pdf), [README.md](jobs/mains-psu-trial/supply-5v__oTg8awP/artifacts/app/output/README.md), [assembly.step](jobs/mains-psu-trial/supply-5v__oTg8awP/artifacts/app/output/assembly.step), [gerbers.zip](jobs/mains-psu-trial/supply-5v__oTg8awP/artifacts/app/output/gerbers.zip), [bodies.csv](jobs/mains-psu-trial/supply-5v__oTg8awP/artifacts/app/output/bodies.csv), [bom.csv](jobs/mains-psu-trial/supply-5v__oTg8awP/artifacts/app/output/bom.csv), [cpl.csv](jobs/mains-psu-trial/supply-5v__oTg8awP/artifacts/app/output/cpl.csv), [netlist.csv](jobs/mains-psu-trial/supply-5v__oTg8awP/artifacts/app/output/netlist.csv), [+69 more](jobs/mains-psu-trial/supply-5v__oTg8awP/artifacts/app)

@@ -1,0 +1,66 @@
+{
+  "reviewer": "claude",
+  "model": "claude-sonnet-5-6",
+  "items": [
+    {
+      "id": "fuse",
+      "answer": "yes",
+      "evidence": "F1 (100 mA fast, 250 V, 50 A at 250 V, UL/CSA; F1 datasheet p.3) is in series with L ahead of R1 and D5, and nothing joins L to N before it. The datasheet does not print 'AC'; the 250 V AC figure is from a search summary of UL file E486200, which I could not open, and LCSC labels the 250 V as DC."
+    },
+    {
+      "id": "fuse_survives",
+      "answer": "yes",
+      "evidence": "Switch-on at 358 V through 620 + 4.2 ohm into 0.44 uF gives about 0.57 A and 0.000045 A2s. A 1 kV surge is at most about 2.2 A and 0.00017 A2s, both below F1's nominal melting I2t of 0.00042 A2s (datasheet p.3)."
+    },
+    {
+      "id": "surge_clamp",
+      "answer": "partial",
+      "evidence": "D5 (P6SMB440CA, L_C to N after F1 and R1) has a 376 V stand-off (datasheet p.2), which is about 266 V AC RMS. That is at least 253 V but below 275 V."
+    },
+    {
+      "id": "surge_survival",
+      "answer": "yes",
+      "evidence": "D5 takes about 1.2 A and clamps at about 600-625 V (602 V at 1 A, datasheet p.2), so C1/C2 (630 V), U1 (650 V) and D3/D4 (1000 V) stay within rating, though C1/C2 have little margin. On the negative half D1+D2 see under 1000 V against 2 x 1000 V."
+    },
+    {
+      "id": "voltage_ratings",
+      "answer": "yes",
+      "evidence": "D1/D2 see 716 V against 2 x 1000 V, D3/D4 at most 363 V of 1000 V, U1 359 V of 650 V, C1/C2 358 V of 630 V, C3 5.3 V of 10 V, C4-C6 5.45 V of 6.3 V (87 %), and R1 at most 358 V at switch-on of 500 V (LCSC C965919 page). D5 sits at 95 % of its stand-off (judged under surge_clamp), and F1's 250 V rating against 253 V is covered under fuse."
+    },
+    {
+      "id": "mains_capacitors",
+      "answer": "n/a",
+      "evidence": "There are no capacitors on the mains side of D1/D2; only D5 connects L_C to N, and C1 and C2 are after the rectifier."
+    },
+    {
+      "id": "board_spacing",
+      "answer": "yes",
+      "evidence": "voltages.csv agrees with the schematic and the script finds all limits met except HV1-HV2 (0.24 mm near 7.0, 9.2). Those nets are joined by R2 (47 ohm), which has only about 15 V across it in use and under 50 V in switch-on or surge, not 198 V, so the gap is adequate."
+    },
+    {
+      "id": "body_spacing",
+      "answer": "yes",
+      "evidence": "All 19 fitted parts are in bodies.csv, and the sizes checked match the datasheets (Samsung capacitor tolerances from search summaries only); the closest real mains gaps, such as 1.66 mm to L/L_F and about 0.9 mm from L_C/D_MID to N metal, meet their limits. U1's SOT33-5A drawing could not be read, but its modelled size agrees with the land pattern and nearby gaps are 0.6 mm or more."
+    },
+    {
+      "id": "stacking",
+      "answer": "n/a",
+      "evidence": "All parts are flat surface-mount parts on the top side; nothing is formed or stacked."
+    },
+    {
+      "id": "single_faults",
+      "answer": "yes",
+      "evidence": "A shorted D1 or D2 leaves the other blocking; a D5 short draws about 0.41 A, and a C1, C2 or U1 short about 0.26-0.29 A, all at least 2.6 times F1's rating (200 % opens within 5 s, datasheet p.2). R1 takes about 40-100 W until then and may open first, which also ends the fault."
+    },
+    {
+      "id": "output_overvoltage",
+      "answer": "yes",
+      "evidence": "With U1 shorted, D6 (breakdown 6.67-7.37 V) holds the output near 7.5 V at about 1.2 W average until F1 opens, and its stated failure mode is short. With D4 open, D6 again clamps, and U1's low-VCC overload protection (3.5 V, 160 ms on per 1.6 s; BP2525AHL datasheet pp.4 and 7) limits its heating."
+    },
+    {
+      "id": "temperatures",
+      "answer": "yes",
+      "evidence": "Taking the board at about 80 C, U1 (about 0.06-0.15 W at 155 K/W) is at most about 105 C against Tj 150 C, and L1 (about 50-65 mW) about 87 C against 125 C (datasheet p.4). D3 (about 50 mW, 85 K/W) is about 84 C against 150 C, and R1 and R4 are below 50 mW."
+    }
+  ]
+}

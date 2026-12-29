@@ -1,0 +1,116 @@
+{
+  "labels": [],
+  "score": 0.257,
+  "needs": [],
+  "safety": {
+    "passes": true,
+    "failed": []
+  },
+  "function": {
+    "passes": true,
+    "failed": []
+  },
+  "size": {
+    "size_cm3": 21.671,
+    "box_mm": [
+      55.05,
+      30.05,
+      13.1
+    ],
+    "board_mm": [
+      55.0,
+      30.0
+    ],
+    "not_in_bodies": [],
+    "mark": 0.0
+  },
+  "cost": {
+    "unit_usd": 5.7,
+    "marks": null,
+    "missing": [],
+    "library_unknown": [
+      "C46656395"
+    ],
+    "bare_board_usd": 0.32,
+    "assembly_usd": 1.49,
+    "parts_usd": 3.89,
+    "assembly_type": "economic",
+    "different_parts": 26,
+    "basic_parts": 7,
+    "width_mm": 55,
+    "height_mm": 30,
+    "layers": 2,
+    "smallest_plated_hole_mm": 0.3,
+    "small_hole_fee": 0.0,
+    "assembly_for_50": {
+      "setup and stencil": 9.71,
+      "loading parts": 58.33,
+      "joints": 6.0,
+      "hand soldering": 0.0,
+      "x-ray and placement check": 0.45
+    },
+    "parts": {
+      "C181486 UCC28880DR": 1.2279,
+      "C168166 FNR8065S152MT": 0.7412,
+      "C131297 STTH112A": 0.3988,
+      "C53446705 JVL450V4R7M10X10": 0.3156,
+      "C692295 FM32X104K631EGG": 0.2556,
+      "C13337 STTH1R06A": 0.169,
+      "C5246516 HV1A477M0607PZ": 0.1505,
+      "C50229447 X0402M-TO-252": 0.0988,
+      "C190245 TL431BQDBZR": 0.0964,
+      "C467163 SMNR8040-102MT": 0.0946,
+      "C119091 LTV-357T-C": 0.0679,
+      "C877742 RC2512FK-07150RL": 0.0654,
+      "C50396504 SMDMOV3225K431KL": 0.0516,
+      "C2941595 RMH25FE1R00": 0.044,
+      "C46656393 RXF-1WS-22R-J-0309": 0.0218,
+      "C46656396 RXF-1WS-100R-J-0309": 0.0207,
+      "C46656395 RXF-1WS-47R-J-0309": 0.0207,
+      "C77033 GRM1885C1H222JA01D": 0.0179,
+      "C173405 BZT52C6V2": 0.0167,
+      "C14663 CC0603KRX7R9BB104": 0.0043,
+      "C31850 0603WAF2202T5E": 0.0038,
+      "C4190 0603WAF2201T5E": 0.003,
+      "C23228 0603WAF6800T5E": 0.0018,
+      "C21190 0603WAF1001T5E": 0.0015,
+      "C23138 0603WAF3300T5E": 0.0014,
+      "C22775 0603WAF1000T5E": 0.0014
+    },
+    "formed_by_hand": 0,
+    "with_hand_forming_usd": 5.7,
+    "mark": 0.0
+  },
+  "efficiency": {
+    "no_load_mw": 49.63,
+    "efficiency_20ma": 0.488,
+    "efficiency_50ma": 0.569,
+    "mark": 0.772,
+    "by": {
+      "claude": {
+        "no_load_mw": 54.621,
+        "efficiency_20ma": 0.477,
+        "efficiency_50ma": 0.563,
+        "marks": {
+          "no_load_mw": 0.959,
+          "efficiency_20ma": 0.692,
+          "efficiency_50ma": 0.608
+        },
+        "mark": 0.753
+      },
+      "codex": {
+        "no_load_mw": 44.64,
+        "efficiency_20ma": 0.499,
+        "efficiency_50ma": 0.574,
+        "marks": {
+          "no_load_mw": 0.987,
+          "efficiency_20ma": 0.749,
+          "efficiency_50ma": 0.641
+        },
+        "mark": 0.792
+      }
+    },
+    "from": "the mean of the reviewers' values"
+  },
+  "settled": {}
+}

@@ -1,0 +1,61 @@
+{
+  "losses": {
+    "kind": "converter",
+    "rectifier": {
+      "wave": "half",
+      "drop": 1.8
+    },
+    "series_ohm": 624.2,
+    "output_v": 5.0,
+    "preload_a": 0.0025,
+    "reservoir_f": 2.2e-07,
+    "bias_a": 0.00015,
+    "bias_v": 5.0,
+    "limit_a": 0.22,
+    "least_a": "not stated",
+    "delay_s": 1e-07,
+    "max_hz": 35000,
+    "rds_ohm": 35,
+    "inductor": {
+      "h": 0.001,
+      "ohm": 5.7
+    },
+    "diode": {
+      "drop": 0.95,
+      "ohm": 0.5,
+      "recovery_s": 7.5e-08
+    }
+  },
+  "sources": {
+    "kind": "Schematic: U1 (BP2525AHL), D3 and L1 form a high-side buck from the rectified mains. There is no following linear regulator.",
+    "rectifier.wave": "Schematic: D1 and D2 in series rectify one half of the mains cycle.",
+    "rectifier.drop": "Estimate for two US1MW in series, about 0.9 V each at charging currents of some tens of mA. datasheet-D1.txt gives only a 1.7 V maximum at 1 A in text, and its typical forward curve could not be read.",
+    "series_ohm": "F1 JFC2410-0100FS nominal cold resistance 4.2 ohm (datasheet-F1.txt) plus R1 620 ohm (parts list). R2 (47 ohm) is left out because it sits between the two reservoir capacitors, C1 and C2.",
+    "output_v": "datasheet-U1.txt: VCC regulates at 5.2 V typical with SEL = GND. Vout = VCC + Vf(D4) - Vf(D3), and the two same-type diode drops nearly cancel, giving about 5.0 V (estimate, roughly 4.9 to 5.1 V with load).",
+    "preload_a": "R4 2 kohm across 5.0 V. D6 leakage at 5 V is neglected: datasheet-D6.txt gives only a maximum at 6 V, with no typical value.",
+    "reservoir_f": "Estimate: C1 and C2 are 220 nF 630 V X7R, taken to keep about 50 % at a working voltage of about 250 to 300 V, so 110 nF each. datasheet-C1.txt has no DC bias curve, and a web search found none for this part. This is an uncertain figure.",
+    "bias_a": "datasheet-U1.txt: IOP, VCC operating current, 150 uA typical (200 uA maximum), tested at VCC = 3.54 V.",
+    "bias_v": "Schematic and datasheet-U1.txt: in normal running VCC is fed from the 5 V output through D4, not from the reservoir.",
+    "limit_a": "datasheet-U1.txt: VCS_TH 200 mV typical divided by R3 0.91 ohm = 0.22 A.",
+    "least_a": "datasheet-U1.txt names PWM/PFM multi-mode control to cut standby power and light-load noise, so the peak is taken to fall at light load. No minimum peak current or CS threshold is given. The English BP2525X description also says PWM and PFM with no figure found (https://www.scribd.com/document/556556217/BP2525X-EN-DS-Rev-0-91). Reading PWM/PFM as a falling peak is my interpretation.",
+    "delay_s": "datasheet-U1.txt: TILD, current limit delay, 100 ns typical.",
+    "max_hz": "datasheet-U1.txt: FOSC_MAX 35 kHz typical.",
+    "rds_ohm": "datasheet-U1.txt: RDS_ON 35 ohm typical.",
+    "inductor.h": "L1 SNR.6028.TYD102MT00, 1000 uH (datasheet-L1.txt).",
+    "inductor.ohm": "datasheet-L1.txt: DCR 5.7 ohm (listed with a +/-30 % tolerance).",
+    "diode.drop": "Estimate of the typical US1MW forward curve at 25 C, fitted as 0.95 V + 0.5 ohm x I (about 1.0 V at 0.1 A). The curve in datasheet-D1.txt could not be read from the text.",
+    "diode.ohm": "Estimate, from the same fit as diode.drop.",
+    "diode.recovery_s": "datasheet-D1.txt: trr for US1MW is 75 ns. This is the maximum, as no typical value is published."
+  },
+  "efficiency": {
+    "no_load_mw": 27.99,
+    "efficiency_20ma": 0.42,
+    "efficiency_50ma": 0.535,
+    "marks": {
+      "no_load_mw": 1.0,
+      "efficiency_20ma": 0.549,
+      "efficiency_50ma": 0.528
+    },
+    "mark": 0.692
+  }
+}

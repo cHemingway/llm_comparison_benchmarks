@@ -1,0 +1,126 @@
+{
+  "model": "claude-sonnet-5-6 and gpt-6.3-astra",
+  "title": "Mains supply function check",
+  "source": "TI's TIDA-010060 and UCC28880 documents, capacitor and varistor makers' guidance, the benchmark's brief and the datasheets of the parts used",
+  "runs": [
+    {
+      "model": "claude-sonnet-5-6",
+      "score": 0.688,
+      "items": [
+        {
+          "id": "output_polarity",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "W2 (N) runs to W4 (0V) as one copper track on the bottom layer, with no part in the path. D2 and D1 pass only positive half-cycles to HV_UNFILT, and the high-side buck (D3 anode on N, cathode on SW, L2 to +5V) makes +5V positive to N."
+        },
+        {
+          "id": "delivers_current",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "With U1's least current limit of 170 mA at 25 C (140 mA at 125 C, datasheet p.8) and L2 at 1.2 mH, even discontinuous operation gives about Ipk/2 = 70-85 mA, above 50 mA. At 207 V with C1 and C2 at 3.76 uF each, the bus only falls to about 286 V."
+        },
+        {
+          "id": "output_voltage",
+          "weight": 1,
+          "answer": "partial",
+          "evidence": "DC is about 4.86-5.16 V (U3 2.5 V 1% plus drift and Iref, R4/R5 1% plus tempco), inside 4.5-5.5 V, and typical ripple is about 100 mV. At worst case, Ipk of about 0.3 A into C4 (0.36 ohm at 20 C from Lelon's table via a search summary, higher at 0 C by my estimate), 264 uF, and extra pulses from the slow optocoupler at 100k (R2) give an estimated 200-250 mVpp, over 200 mV but under 400 mV."
+        },
+        {
+          "id": "converter_circuit",
+          "weight": 1,
+          "answer": "partial",
+          "evidence": "C3 100 nF, the optocoupler feedback with R2, and L2 (1.2 mH minimum, 0.5 A Isat against a 300 mA highest limit) are suitable. D3 (STTH1L06U) has trr max 80 ns (web summary; the folder's -Y variant sheet says 60 ns) against TI's under 75 ns for DCM, and under 35 ns for the CCM it enters at start-up and in pulse bursts, since L2 needs about 50 us to demagnetise and U1's minimum off time is about 8 us (p.8, p.13)."
+        },
+        {
+          "id": "emissions",
+          "weight": 1,
+          "answer": "partial",
+          "evidence": "C1-L1-C2 is a proper pi filter with a rough calculation, and it should pass in differential mode, although the claim of under 0.11 ohm for C2||C7 at 1 MHz ignores the electrolytic's ESR. The switching loop is larger than needed (about 60 mm2 through C2's far N pad at y=24), and the only ceramic, C7, sits about 13 mm from U1 at the board edge instead of across U1 pin 8 and D3's anode."
+        },
+        {
+          "id": "capacitor_life",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "C4 (2000 h at 105 C) gives about 90,000 h at 50 C, with about 75 mA rms ripple against a 280 mA rating. C1 and C2 (3000 h at 105 C, JVL p.1) give about 135,000 h, with about 15 mA rms or less against 160 mA (72 mA at 120 Hz); heat from neighbouring parts is negligible."
+        },
+        {
+          "id": "markings",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "The silkscreen marks L, N, +5V and 0V beside W1-W4. The bottom side reads 'CAUTION: LIVE MAINS (0V = NEUTRAL)', which warns that it is live and states the non-isolation through 0V = neutral, though the words 'not isolated' do not appear."
+        },
+        {
+          "id": "calculations",
+          "weight": 1,
+          "answer": "no",
+          "evidence": "Several results are wrong: F1 melting I2t is given as 0.986 A2s but SST0630 is 0.583 A2s (p.4), so the 0.432 A2s surge is 74% of it, not 44%; U1's typical current limit is 210 mA, not 235 mA; and C1/C2's ripple rating is 160 mA, not 48 mA. R3 is listed at 1.35 V with 0.19 mA (1 k gives 0.19 V), and the LED_A and K_431 voltages are about 1 V too low."
+        }
+      ]
+    },
+    {
+      "model": "gpt-6.3-astra",
+      "score": 0.571,
+      "items": [
+        {
+          "id": "output_polarity",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "W2 and W4 share the continuous N copper trace on the bottom layer. D1 and D2 rectify positive mains half-cycles, and U1, D3 and L2 form a positive high-side buck feeding W3, consistent with the UCC28880 datasheet, page 25, Figure 19."
+        },
+        {
+          "id": "delivers_current",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "At 207 VAC, the 292.7 V peak and minimum C1+C2 of 7.52 µF give approximately 280 V at the ripple trough even allowing 0.75 W input and 3.4 V rectifier drop (JVL page 1, US1M page 1). With L2 at 1.20 mH, U1 at its 140 mA minimum limit, 5.5 V output, 1.3 V diode drop and 6 Ω winding resistance, I calculate 0.624 µs on-time, 23.3 µs demagnetization and 1.64 µC per pulse, sufficient for 55 mA at 33.5 kHz. This exceeds the 500 ns protection threshold and stays below the minimum 52 kHz switching ceiling (U1 pages 8, 16 and 22, L2 pages 1 and 4)."
+        },
+        {
+          "id": "output_voltage",
+          "weight": 1,
+          "answer": "partial",
+          "evidence": "R4/R5 and U3 give approximately 5.003 V nominal and 4.859–5.165 V using ±1.25% resistance, 15 mV reference deviation and 200 nA maximum combined reference current (ATL431 page 4, section 5.5, [resistor performance table, page 3](https://img.eecart.com/dev/file/part/spec/0603WAF1003T5E-UNI-ROYAL.pdf)). A nominal 210 mA pulse supplies approximately 5.24 µC, giving 16 mV capacitive ripple plus approximately 55 mV using the designer's assumed 0.26 Ω, and the divider provides 25 µA minimum-load current nominally. Worst-case regulation and ripple are unsubstantiated because U2's 200–400% CTR is specified at 5 mA rather than the actual sub-milliampere drive, U1 permits multiple-pulse bursts, and C4's exact size has no published impedance entry (U2 page 3, U1 pages 15 and 21, C4 page 2)."
+        },
+        {
+          "id": "converter_circuit",
+          "weight": 1,
+          "answer": "no",
+          "evidence": "C3 is the recommended 100 nF, and L2's 1.20 mH minimum and 500 mA saturation rating accommodate U1's inductance requirement and 300 mA highest static current limit (U1 pages 8, 10 and 17, L2 pages 1 and 4). D3 is STTH1L06U, whose [ST datasheet, Table 5](https://www.st.com/resource/en/datasheet/stth1l06.pdf) specifies 80 ns maximum recovery, exceeding TI's 75 ns DCM recommendation on page 13, while the supplied sheet covers STTH1L06-Y. U2 also draws its collector current from VDD through R2, approximately 10.2 µA at the feedback threshold and potentially 55 µA, contrary to U1 page 32, section 9, which excludes external loads on VDD."
+        },
+        {
+          "id": "emissions",
+          "weight": 1,
+          "answer": "partial",
+          "evidence": "C1–L1–C2 form a genuine 4.7 µF–1.5 mH–4.7 µF differential filter with C7 in parallel, giving a calculated resonance around 2.68 kHz. The U1–D3–C2 commutation loop extends approximately 13 mm horizontally and 13 mm vertically through the bottom return, with C7 approximately 15 mm from U1, and L2's SW pad alone occupies approximately 15 mm², exceeding the claimed total of 12 mm². The claimed emissions margin also relies on unsupported L1 self-resonance and stray-capacitance assumptions, contrary to the layout guidance on U1 page 32."
+        },
+        {
+          "id": "capacitor_life",
+          "weight": 1,
+          "answer": "unclear",
+          "evidence": "C1/C2 have 3,000 h endurance and 160 mA ripple ratings at 105°C, while the 6.3 mm C4 case has 2,000 h endurance (JVL pages 1–4, VZH page 1). Estimated RMS ripple is approximately 6 mA in C1, 14 mA in C2 and 66–86 mA in C4, whose neighbouring L2 is only 0.6 mm away and has approximately 32–46 mW copper loss. Neither supplied sheet provides the required lifetime formula, and the [manufacturer's VZH table, page 2](https://www.lelon.com.tw/upload/prod/177555008088.pdf) omits the fitted 330 µF, 10 V, 6.3 × 7.7 mm combination, preventing verification of its ripple heating and 30,000 h lifetime."
+        },
+        {
+          "id": "markings",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "Both copper-layer pictures show the corresponding silkscreen labels L, N, +5V and 0V beside W1–W4. The bottom warning reads 'CAUTION: LIVE MAINS (0V = NEUTRAL)', explicitly identifying the live circuit and direct mains connection of the output return."
+        },
+        {
+          "id": "calculations",
+          "weight": 1,
+          "answer": "no",
+          "evidence": "Calculations pages 2–6 use 0.986 A²s for F1, whereas the SST0630 row gives 0.583 A²s typical pre-arcing energy integral and 50 A breaking capacity (F1 pages 4–6). During a C1 short, that integral alone implies approximately 19.2 J in R1 before arcing, exceeding the claimed 10 J, and the stated RV1 short current above 100 A is beyond F1's documented mains interruption rating. Other material errors include assuming equal surge-voltage sharing between D1/D2 without balancing components, using 420 mA instead of L2's 380 mA thermal rating, and omitting electrolytic lifetime calculations."
+        }
+      ]
+    }
+  ],
+  "score": 0.656,
+  "fatal": [],
+  "settle": {
+    "converter_circuit": [
+      "partial",
+      "no"
+    ]
+  },
+  "final": false,
+  "agreement": 0.75,
+  "settled": {}
+}

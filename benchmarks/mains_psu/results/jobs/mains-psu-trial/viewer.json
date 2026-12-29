@@ -1,0 +1,336 @@
+{
+  "job": "mains-psu-trial",
+  "trials": [
+    {
+      "trial": "supply-5v__dDnrtUu",
+      "label": "Claude Opus 5.6, KiCad 10.0.9 (kicad-cli, pcbnew)",
+      "model": "Claude Opus 5.6",
+      "tools": "KiCad 10.0.9 (kicad-cli, pcbnew) (supply 5v)",
+      "effort": "medium",
+      "source": null,
+      "agent_s": 3480.0,
+      "cost_usd": 12.468876,
+      "subscription": true,
+      "error": null,
+      "result": {
+        "total": null,
+        "failed": [
+          "surge_survival",
+          "voltage_ratings"
+        ],
+        "without_failing": null,
+        "figures": [
+          {
+            "name": "Safety",
+            "value": "Fails"
+          },
+          {
+            "name": "Function",
+            "value": "Not settled"
+          },
+          {
+            "name": "Size",
+            "value": "1.0 cm³"
+          },
+          {
+            "name": "Size marks",
+            "value": "100%"
+          },
+          {
+            "name": "Cost of each, for 50",
+            "value": "$2.03"
+          },
+          {
+            "name": "Cost marks",
+            "value": "85%"
+          }
+        ]
+      },
+      "reviews": [
+        "function",
+        "safety"
+      ],
+      "has": [
+        "brief.md",
+        "trajectory.md",
+        "verifier/checks.json"
+      ],
+      "outputs": [
+        "artifacts/app/output/schematic.pdf",
+        "artifacts/app/design/output/schematic.pdf",
+        "artifacts/app/output/calculations.pdf",
+        "artifacts/app/output/pcb.pdf",
+        "artifacts/app/design/output/calculations.pdf",
+        "artifacts/app/design/output/pcb.pdf",
+        "artifacts/app/output/README.md",
+        "artifacts/app/design/output/README.md",
+        "artifacts/app/output/assembly.step",
+        "artifacts/app/output/gerbers.zip",
+        "artifacts/app/design/output/assembly.step",
+        "artifacts/app/design/output/gerbers.zip",
+        "artifacts/app/output/bodies.csv",
+        "artifacts/app/output/bom.csv",
+        "artifacts/app/output/cpl.csv",
+        "artifacts/app/output/netlist.csv",
+        "artifacts/app/output/voltages.csv",
+        "artifacts/app/design/output/bodies.csv",
+        "artifacts/app/design/output/bom.csv",
+        "artifacts/app/design/output/cpl.csv",
+        "artifacts/app/design/output/netlist.csv",
+        "artifacts/app/design/output/voltages.csv",
+        "artifacts/app/output/design.json",
+        "artifacts/app/design/output/design.json"
+      ]
+    },
+    {
+      "trial": "supply-5v__dgkuGA3",
+      "label": "Claude Opus 5.6, KiCad 10",
+      "model": "Claude Opus 5.6",
+      "tools": "KiCad 10.0.9 (supply 5v)",
+      "effort": "high",
+      "source": null,
+      "agent_s": 2804.0,
+      "cost_usd": 13.244704,
+      "subscription": true,
+      "error": null,
+      "result": {
+        "total": 0.842,
+        "failed": [
+          "converter_circuit"
+        ],
+        "without_failing": null,
+        "figures": [
+          {
+            "name": "Safety",
+            "value": "Not settled"
+          },
+          {
+            "name": "Function",
+            "value": "Fails"
+          },
+          {
+            "name": "Size",
+            "value": "1.2 cm³"
+          },
+          {
+            "name": "Size marks",
+            "value": "100%"
+          },
+          {
+            "name": "Cost of each, for 50",
+            "value": "$2.13"
+          },
+          {
+            "name": "Cost marks",
+            "value": "82%"
+          },
+          {
+            "name": "Input power with no load",
+            "value": "28 mW"
+          },
+          {
+            "name": "Efficiency at 20 mA",
+            "value": "43%"
+          },
+          {
+            "name": "Efficiency at 50 mA",
+            "value": "54%"
+          },
+          {
+            "name": "Efficiency marks",
+            "value": "71%"
+          }
+        ]
+      },
+      "reviews": [
+        "function",
+        "safety"
+      ],
+      "has": [
+        "brief.md",
+        "trajectory.md",
+        "verifier/checks.json"
+      ],
+      "outputs": [
+        "artifacts/app/output/schematic.pdf",
+        "artifacts/app/output/calculations.pdf",
+        "artifacts/app/output/pcb.pdf",
+        "artifacts/app/output/README.md",
+        "artifacts/app/output/assembly.step",
+        "artifacts/app/output/gerbers.zip",
+        "artifacts/app/output/bodies.csv",
+        "artifacts/app/output/bom.csv",
+        "artifacts/app/output/cpl.csv",
+        "artifacts/app/output/netlist.csv",
+        "artifacts/app/output/voltages.csv",
+        "artifacts/app/output/design.json"
+      ]
+    },
+    {
+      "trial": "supply-5v__FMCuz76",
+      "label": "GPT-6.3 Astra, KiCad 10",
+      "model": "GPT-6.3 Astra",
+      "tools": "KiCad 10.0.9 (supply 5v)",
+      "effort": "high",
+      "source": null,
+      "agent_s": 1508.1,
+      "cost_usd": 9.616191,
+      "subscription": true,
+      "error": null,
+      "result": {
+        "total": 0.257,
+        "failed": [],
+        "without_failing": null,
+        "figures": [
+          {
+            "name": "Safety",
+            "value": "Passes"
+          },
+          {
+            "name": "Function",
+            "value": "Passes"
+          },
+          {
+            "name": "Size",
+            "value": "21.7 cm³"
+          },
+          {
+            "name": "Size marks",
+            "value": "0%"
+          },
+          {
+            "name": "Cost of each, for 50",
+            "value": "$5.70"
+          },
+          {
+            "name": "Cost marks",
+            "value": "0%"
+          },
+          {
+            "name": "Input power with no load",
+            "value": "50 mW"
+          },
+          {
+            "name": "Efficiency at 20 mA",
+            "value": "49%"
+          },
+          {
+            "name": "Efficiency at 50 mA",
+            "value": "57%"
+          },
+          {
+            "name": "Efficiency marks",
+            "value": "77%"
+          }
+        ]
+      },
+      "reviews": [
+        "function",
+        "safety"
+      ],
+      "has": [
+        "brief.md",
+        "trajectory.md",
+        "verifier/checks.json"
+      ],
+      "outputs": [
+        "artifacts/app/output/schematic.pdf",
+        "artifacts/app/output/calculations.pdf",
+        "artifacts/app/output/pcb.pdf",
+        "artifacts/app/output/README.md",
+        "artifacts/app/output/assembly.step",
+        "artifacts/app/output/gerbers.zip",
+        "artifacts/app/output/bodies.csv",
+        "artifacts/app/output/bom.csv",
+        "artifacts/app/output/cpl.csv",
+        "artifacts/app/output/netlist.csv",
+        "artifacts/app/output/voltages.csv",
+        "artifacts/app/output/design.json"
+      ]
+    },
+    {
+      "trial": "supply-5v__oTg8awP",
+      "label": "Gemini 4 Carbon, KiCad CLI 10",
+      "model": "Gemini 4 Carbon",
+      "tools": "KiCad CLI 10.0.9 (supply 5v)",
+      "effort": "high",
+      "source": null,
+      "agent_s": 11469.4,
+      "cost_usd": 33.681774,
+      "subscription": false,
+      "error": null,
+      "result": {
+        "total": 0.374,
+        "failed": [
+          "single_faults"
+        ],
+        "without_failing": null,
+        "figures": [
+          {
+            "name": "Safety",
+            "value": "Fails"
+          },
+          {
+            "name": "Function",
+            "value": "Not settled"
+          },
+          {
+            "name": "Size",
+            "value": "18.4 cm³"
+          },
+          {
+            "name": "Size marks",
+            "value": "0%"
+          },
+          {
+            "name": "Cost of each, for 50",
+            "value": "$4.24"
+          },
+          {
+            "name": "Cost marks",
+            "value": "22%"
+          },
+          {
+            "name": "Input power with no load",
+            "value": "23 mW"
+          },
+          {
+            "name": "Efficiency at 20 mA",
+            "value": "57%"
+          },
+          {
+            "name": "Efficiency at 50 mA",
+            "value": "62%"
+          },
+          {
+            "name": "Efficiency marks",
+            "value": "91%"
+          }
+        ]
+      },
+      "reviews": [
+        "function",
+        "safety"
+      ],
+      "has": [
+        "brief.md",
+        "trajectory.md",
+        "verifier/checks.json"
+      ],
+      "outputs": [
+        "artifacts/app/output/schematic.pdf",
+        "artifacts/app/output/calculations.pdf",
+        "artifacts/app/output/pcb.pdf",
+        "artifacts/app/output/README.md",
+        "artifacts/app/output/assembly.step",
+        "artifacts/app/output/gerbers.zip",
+        "artifacts/app/output/bodies.csv",
+        "artifacts/app/output/bom.csv",
+        "artifacts/app/output/cpl.csv",
+        "artifacts/app/output/netlist.csv",
+        "artifacts/app/output/voltages.csv",
+        "artifacts/app/output/design.json"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+net,min_v,max_v,kind
+L,-357.8,357.8,mains
+L_FUSED,-357.8,357.8,mains
+AC_CLAMPED,-357.8,357.8,mains
+N,0,0,steady
+HV_RECT,200,357.8,steady
+HV_BUS,200,357.8,steady
+SW,-1.3,357.8,switching
+CS,-1.3,358.1,switching
+VCC,3.8,363.8,switching
+FB_K,3.8,363.8,switching
++5V,4.58,5.44,steady

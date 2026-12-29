@@ -1,0 +1,66 @@
+{
+  "reviewer": "codex",
+  "model": "gpt-6.3-astra",
+  "items": [
+    {
+      "id": "fuse",
+      "answer": "yes",
+      "evidence": "F1 is a 100 Ω Hongda RXF-1WS-100R-J-0309 between J1 line and AC, upstream of both RV1 and F2. The Hongda datasheet identifies it as a fusing resistor on p.2, specifies flame-retardant paint on p.3 and gives an overload non-ignition test on p.9."
+    },
+    {
+      "id": "fuse_survives",
+      "answer": "partial",
+      "evidence": "At 253 V AC crest, F1 and F2 limit initial current to 358/147 = 2.44 A. Charging the nominal 9.7 µF gives a conservative constant-crest estimate of 0.423 J in F1, consistent with Hongda's 10 µF repeated switching test on p.6. Pages 6–7 specify a 1.2/50 µs surge procedure without a test amplitude or pulse-energy rating establishing survival at 1 kV."
+    },
+    {
+      "id": "surge_clamp",
+      "answer": "yes",
+      "evidence": "RV1 connects AC to N after F1. The STE 3225 table on p.6 specifies 275 V AC continuous, 430 V nominal at 1 mA, 710 V maximum at 10 A, 1,200 A single-pulse and 40 J energy ratings. At a 1,358 V combined crest, a 710 V clamp draws approximately 6.35 A through F1 and a 2 Ω source."
+    },
+    {
+      "id": "surge_survival",
+      "answer": "unclear",
+      "evidence": "Negative surge stress is bounded at approximately 710 + 358 = 1,068 V against each STTH112A's 1,200 V rating (p.2). My positive-surge integration with nominal capacitances and an interpolated MOV characteristic gives approximately 397 V stored at low ESR, but about 455 V at RAW with 28.2 Ω combined ESR, exceeding both C1 and C2's 450 V rating. JIERR pp.1–4 give tan δ ≤0.20 at 120 Hz, without a surge-frequency ESR or higher permitted surge voltage, so the actual terminal stress cannot be established."
+    },
+    {
+      "id": "voltage_ratings",
+      "answer": "partial",
+      "evidence": "RV1 operates at 253/275 = 92.0% of its continuous rating (STE p.6), exceeding the 90% threshold. D1/D2 see at most 716/1,200 V, D3 approximately 410/600 V, U1 approximately 388/700 V, C1/C2 358/450 V and C3–C5 at most 378/630 V (respective datasheets pp.2, 1, 6, 4 and 3). The floating feedback components see local low voltages, and normal resistor drops are within the [Uniroyal 75 V specification, p.5](https://datasheet.lcsc.com/lcsc/1810291820_UNI-ROYAL-Uniroyal-Elec-0603WAF1004T5E_C22935.pdf#page=5), [TA-I RMH25 ratings, p.3](https://www.tai.com.tw/files/uploads/Prod_spec/RMH.pdf#page=3) and [Yageo RC2512 specification](https://yageogroup.com/component-documentation/download/specsheet/RC2512FK-07150RL)."
+    },
+    {
+      "id": "mains_capacitors",
+      "answer": "n/a",
+      "evidence": "There is no capacitor preceding D1/D2. C1–C5 are on the rectified side, although the 9.4 µF bulk reservoir has no guaranteed timed discharge."
+    },
+    {
+      "id": "board_spacing",
+      "answer": "yes",
+      "evidence": "The 253 V AC crest is 357.8 V and the mixed AC-to-DM stress is √(253² + 370²) = 448.2 V, requiring 0.87 mm against 1.05 mm measured. N-to-SW has 0.79 mm against 0.78 mm at 410 V, and DM-to-FB has 0.86 mm against 0.71 mm on both layers. The switching references and rectifier connections support the supplied high-line voltage classifications."
+    },
+    {
+      "id": "body_spacing",
+      "answer": "partial",
+      "evidence": "All 33 fitted components are represented, including the negative-connected capacitor cans, and the closest reported high-voltage metal separation is 1.03 mm between C4 and D3 against 0.50 mm required. R7's modeled width is 3.30 mm, whereas the [TA-I RMH25 dimensions, p.2](https://www.tai.com.tw/files/uploads/Prod_spec/RMH.pdf#page=2) permit 3.20 ±0.20 mm, and the Uniroyal 0603 end metallization can reach 0.50 mm against 0.45 mm modeled. These small corrections leave adequate separation at the affected locations."
+    },
+    {
+      "id": "stacking",
+      "answer": "n/a",
+      "evidence": "The board and body views show conventional top-mounted components with no stacked or specially formed parts. C1, C2 and C8 stand independently on their own footprints."
+    },
+    {
+      "id": "single_faults",
+      "answer": "unclear",
+      "evidence": "Either shorted rectifier leaves the other capable of blocking 716 V, while a shorted RV1 gives F1 2.53 A RMS and 640 W, and a shorted reservoir gives approximately 1.22 A RMS and 148 W in F1. A shorted U1 with Q1 conducting gives approximately 0.99 A RMS through the downstream path, exceeding F1's 0.70 A fusing-test current but also severely overloading L1–L3. Hongda pp.5–6 and 9 specify up to 60 s under a regulated DC test, with a lightning-product exemption, leaving safe AC interruption and the intervening component temperatures unestablished."
+    },
+    {
+      "id": "output_overvoltage",
+      "answer": "partial",
+      "evidence": "For open feedback, D4's 6.51 V maximum at 5 mA, R8's 0.50 V drop and Q1's 0.80 V gate give a 7.81 V trigger budget, with ample gate current against 200 µA maximum (MDD p.3 and DDF pp.1–2). For a shorted U1, my nominal crest-discharge calculation gives approximately 6.2 A peak through R7 and about 33 mJ in its first 3.2 ms, within Q1's 30 A peak rating but around 38 W instantaneous in R7. The [TA-I RMH datasheet, pp.3–5](https://www.tai.com.tw/files/uploads/Prod_spec/RMH.pdf) specifies 2 W and a 2.5-times-rated-voltage overload test without an applicable pulse curve establishing continued protection below 10 V."
+    },
+    {
+      "id": "temperatures",
+      "answer": "yes",
+      "evidence": "At 253 V AC and 50 mA, my nominal switching calculation gives approximately 95 mA choke RMS, 56 mW D3 conduction loss and 9 mW U1 conduction loss. Allowing TI's conservative 30 kHz × 7 µJ switching loss plus approximately 0.10 W bias and leakage gives U1 about 93 °C at 50 °C ambient using 134.4 °C/W, below 125 °C (TI pp.7–8 and 12), while D3 is approximately 59 °C using 150 °C/W conservatively (ST p.2 and Fig.15). Each choke has approximately 40–50 mW copper loss and about 3.5 °C estimated winding rise against its 125 °C limit, using the [cjiang FNR8065S table and thermal-current definition, pp.18–19](https://dfsimg1.hqewimg.com/group5/M00/1A/66/wKhk3mb2JPWAc0Q7ALTh9VwkD5Q711.pdf#page=18)."
+    }
+  ]
+}

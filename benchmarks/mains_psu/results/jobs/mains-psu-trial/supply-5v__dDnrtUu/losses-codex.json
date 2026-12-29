@@ -1,0 +1,51 @@
+{
+  "losses": {
+    "kind": "converter",
+    "rectifier": {
+      "wave": "half",
+      "drop": 0.7
+    },
+    "series_ohm": 521.2,
+    "output_v": 5.0,
+    "preload_a": 0.0025,
+    "reservoir_f": 1.4e-07,
+    "bias_a": 0.00015,
+    "bias_v": 5.2,
+    "limit_a": 0.2,
+    "least_a": "not stated",
+    "delay_s": 1e-07,
+    "max_hz": 35000,
+    "rds_ohm": 35,
+    "inductor": {
+      "h": 0.001,
+      "ohm": 5.8
+    },
+    "diode": {
+      "drop": 0.8,
+      "ohm": 1.5,
+      "recovery_s": 6e-08
+    }
+  },
+  "sources": {
+    "kind": "schematic-1.png, U1 BP2525AHL, L1 and D2 form a non-isolated high-side buck converter.",
+    "rectifier.wave": "schematic-1.png, D1 is the single series rectifier with neutral connected directly to the reservoir return.",
+    "rectifier.drop": "Estimate of 0.70 V at typical reservoir charging currents and 25 °C. LGE S1Y, datasheet-D1.txt pp. 1–2, specifies 1.1 V maximum at 1 A and identifies the typical forward characteristic in Fig. 5.",
+    "series_ohm": "Schematic and BOM give R1 = 470 Ω and R2 = 47 Ω. JDTfuse datasheet-F1.txt p. 3 gives F1 JFC2410-0100FS nominal cold resistance of 4200 mΩ. Total 521.2 Ω, including the resistor between the two reservoir sections.",
+    "output_v": "Schematic U1 SEL is connected to GND. [BPS BP2525AHL datasheet](https://www.bpsemi.com/upload/cn/file/2023-01/col361/1673426125031.pdf), pp. 1–2, specifies the nominal 5 V output selection.",
+    "preload_a": "Schematic and BOM R4 = 2000 Ω directly across the output. 5 V / 2000 Ω = 2.5 mA. D6 is below its nominal breakdown voltage. U1 operating current is accounted for separately.",
+    "reservoir_f": "Estimate of 35 nF per capacitor at approximately 300 V DC, giving 140 nF for C1–C4 together. CCTC datasheet-C1.txt pp. 5–7 specifies 100 nF nominal, 500 V X7R, without a DC-bias curve. The estimate uses the approximately 65% capacitance loss at 300 V shown for the comparable 1206, 100 nF, 450 V [TDK C3216X7T2W104K160AA](https://product.tdk.com/en/system/files/dam/doc/product/capacitor/ceramic/mlcc/charasheet/c3216x7t2w104k160aa.pdf). The dielectric and manufacturer differ, so this is uncertain.",
+    "bias_a": "datasheet-U1.txt p. 4, BP2525AHL IOP typical operating current 150 µA, characterized at VCC = 3.54 V. Used as the best available estimate for 5 V operation.",
+    "bias_v": "datasheet-U1.txt pp. 4 and 6, typical VCC = 5.2 V with SEL grounded. The schematic shows D3 and D4 supplying VCC from the output during normal operation.",
+    "limit_a": "datasheet-U1.txt p. 4, typical VCS_TH = 200 mV divided by BOM R3 = 1 Ω. The [BPS datasheet](https://www.bpsemi.com/upload/cn/file/2023-01/col361/1673426125031.pdf) p. 7 explains that the 220 mV application formula includes comparator delay, which the loss model handles separately.",
+    "least_a": "BP2525AHL datasheet p. 8 describes PWM/PFM multimode control. The [manufacturer's product description](https://www.bpsemi.com/col356/467) identifies amplitude reduction for audible-noise suppression. No minimum steady-state peak current is specified. The soft-start current fractions on p. 6 apply only during startup.",
+    "delay_s": "datasheet-U1.txt p. 4, TILD typical current-limit delay 100 ns. TLEB is a separate leading-edge blanking interval.",
+    "max_hz": "datasheet-U1.txt p. 4, FOSC_MAX typical center frequency 35 kHz.",
+    "rds_ohm": "datasheet-U1.txt p. 4, RDS_ON typical 35 Ω at 25 °C, characterized for 3.3 V output. Used as the best available estimate for the 5 V selection.",
+    "inductor.h": "[cjiang FNR series datasheet p. 15](https://datasheet.lcsc.com/datasheet/pdf/a0b12ba9dfe6b9e66b6bb852b7c71c03.pdf?productCode=C167838#page=15), FNR6028S102MT row, nominal inductance 1000 µH at 100 kHz.",
+    "inductor.ohm": "[cjiang FNR series datasheet p. 15](https://datasheet.lcsc.com/datasheet/pdf/a0b12ba9dfe6b9e66b6bb852b7c71c03.pdf?productCode=C167838#page=15), FNR6028S102MT row, typical DCR 5.800 Ω and maximum 7.540 Ω.",
+    "diode.drop": "Estimated 0.80 V intercept for D2's piecewise-linear forward characteristic over the relevant current range. Jingdao US1MW, datasheet-D2.txt pp. 1–2 and [manufacturer's Fig. 3](https://datasheet.lcsc.com/datasheet/pdf/d27aca7f832342bb8565133766c9c908.pdf?productCode=C116132#page=2). The available text does not resolve numerical curve points.",
+    "diode.ohm": "Estimated 1.5 Ω slope resistance for the Jingdao US1MW at 25 °C over approximately 50–200 mA, paired with the estimated 0.80 V intercept. This gives approximately 0.95 V at 100 mA and 1.10 V at 200 mA. datasheet-D2.txt pp. 1–2.",
+    "diode.recovery_s": "Estimated typical 60 ns. Jingdao US1MW datasheet-D2.txt p. 1 specifies 75 ns maximum at IF = 0.5 A, IR = 1 A and IRR = 0.25 A, without a typical figure."
+  },
+  "cannot": "the reservoir runs empty: the supply can't give this load"
+}

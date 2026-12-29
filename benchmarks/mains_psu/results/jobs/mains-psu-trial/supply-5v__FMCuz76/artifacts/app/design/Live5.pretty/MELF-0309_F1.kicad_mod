@@ -1,0 +1,67 @@
+(footprint "MELF-0309_F1"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(property "Reference" "F1"
+		(at 0 0 0)
+		(layer "F.SilkS")
+		(hide yes)
+		(uuid "846ec807-dd6d-4d3a-9d3c-e88063fb902d")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Value" "100R fusible 1W"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "7be5b958-a173-458c-9b58-e0ef74f960f5")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "def0f17c-4005-4913-a658-d39feaa33ec7")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "59bde486-5c2d-4028-9239-3b1daa8092a1")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(attr smd)
+	(duplicate_pad_numbers_are_jumpers no)
+	(pad "1" smd rect
+		(at -3.95 0)
+		(size 2.75 3.9)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(thermal_bridge_angle 45)
+		(uuid "27c8efaf-2513-4b7d-833e-1d1ce5271b33")
+	)
+	(pad "2" smd rect
+		(at 3.95 0)
+		(size 2.75 3.9)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(thermal_bridge_angle 45)
+		(uuid "f511e217-57be-4cfa-a659-d95cb65fbb8a")
+	)
+	(embedded_fonts no)
+)

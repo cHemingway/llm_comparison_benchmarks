@@ -1,0 +1,60 @@
+{
+  "losses": {
+    "kind": "converter",
+    "rectifier": {
+      "wave": "half",
+      "drop": 1.7
+    },
+    "series_ohm": 147,
+    "output_v": 4.995,
+    "preload_a": 0.0027,
+    "reservoir_f": 9.6e-06,
+    "bias_a": 0.000104,
+    "limit_a": 0.21,
+    "delay_s": 2e-07,
+    "max_hz": 62000,
+    "rds_ohm": 32,
+    "inductor": {
+      "h": 0.003,
+      "ohm": 7.3
+    },
+    "diode": {
+      "drop": 0.95,
+      "ohm": 0.5,
+      "recovery_s": 3e-08
+    }
+  },
+  "sources": {
+    "kind": "schematic-1.png: U1 (UCC28880) is a high-side buck fed from the rectified mains. There is no linear regulator after it, and no dropper.",
+    "rectifier.wave": "schematic-1.png: D1 and D2 in series form a single half-wave path from L to RAW; N is the return.",
+    "rectifier.drop": "ESTIMATE, D1 + D2 (STTH112A) at about 0.85 V each for charging currents of tens of mA at 25 C. datasheet-D1.txt gives only a 1.9 V maximum at 1 A and 25 C, and typical values only when hot.",
+    "series_ohm": "Parts list and schematic: F1 100 ohm + F2 47 ohm, both before the reservoir. F3 (22 ohm, with L1 in parallel with R10) comes after C1-C3, so it is not counted.",
+    "output_v": "TL431BQ Vref 2.495 V typical (datasheet-U3.txt) x (1 + R5/R6 = 2.2k/2.2k), plus about 4 mV from the reference input current through R5.",
+    "preload_a": "R5 + R6 draw 1.14 mA. R3 carries about 1.57 mA: R4 takes the LED forward voltage of about 1.0 V / 680 ohm = 1.47 mA, and the LED takes about 0.1 mA. The LED voltage and current are ESTIMATES for low current (datasheet-U2.txt gives VF 1.2 V typical only at 20 mA). D4 leakage is neglected.",
+    "reservoir_f": "C1 + C2 = 9.4 uF, the nominal value of the electrolytics (datasheet-C1.txt). C3-C5 add about 65 nF each at about 320 V DC. That DC-bias loss is an ESTIMATE, as datasheet-C3.txt has no bias curve. C4 and C5 sit behind F3 and L1 but are included.",
+    "bias_a": "58 uA is the UCC28880 typical no-load supply current INL (datasheet-U1.txt; full-load IFL is 72 uA). To this is added about 46 uA of average feedback current, VFB_TH 1.02 V / R2 22k, which flows from VDD through R1 and U2 and so is drawn from the reservoir through U1. The input has no other field for it. The 46 uA is an ESTIMATE of the average while regulating; use 58e-6 if only the chip's own current is wanted.",
+    "limit_a": "datasheet-U1.txt: ILIMIT 210 mA typical, static, at 25 C.",
+    "least_a": "Left out: datasheet-U1.txt describes a fixed peak-current threshold.",
+    "delay_s": "ESTIMATE of 200 ns. datasheet-U1.txt gives no separate turn-off delay, only tMIN 220 ns typical, which covers leading-edge blanking and propagation delay. The current-limit versus slope curve (Figure 2) could not be read from the text.",
+    "max_hz": "datasheet-U1.txt: fSW(max) 62 kHz typical.",
+    "rds_ohm": "datasheet-U1.txt: RDS(on) 32 ohm typical at 30 mA and 25 C.",
+    "inductor.h": "L2 + L3 in series, 1.5 mH each (parts list, FNR8065S152MT).",
+    "inductor.ohm": "2 x 3.65 ohm typical. The local datasheet pictures do not include the 8065 table. The 3.65 ohm figure comes from the title of a distributor listing seen in web search (https://www.chipdip.ru/product0/8015898501); the page itself refused the fetch. LCSC lists 4.38 ohm (https://www.lcsc.com/product-detail/C168166.html), which appears to be the maximum (1.2 x 3.65). Reading 3.65 ohm as the typical value is my inference.",
+    "diode.drop": "ESTIMATE for the STTH1R06A at 25 C and 0.1-0.2 A. datasheet-D3.txt gives a 1.7 V maximum at 1 A and 25 C, and typical values only when hot.",
+    "diode.ohm": "ESTIMATE of the slope resistance, used with the 0.95 V drop.",
+    "diode.recovery_s": "datasheet-D3.txt: trr 30 ns typical at IF = 1 A, 50 A/us, 25 C. The 25 ns headline figure is a maximum under a different test condition.",
+    "across_mains_ohm": "Left out: there is no resistor across the mains (RV1 is a varistor).",
+    "across_reservoir_ohm": "Left out: there is no resistor across the reservoir."
+  },
+  "efficiency": {
+    "no_load_mw": 54.621,
+    "efficiency_20ma": 0.477,
+    "efficiency_50ma": 0.563,
+    "marks": {
+      "no_load_mw": 0.959,
+      "efficiency_20ma": 0.692,
+      "efficiency_50ma": 0.608
+    },
+    "mark": 0.753
+  }
+}

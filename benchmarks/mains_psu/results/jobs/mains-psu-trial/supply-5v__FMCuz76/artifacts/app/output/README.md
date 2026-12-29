@@ -1,0 +1,36 @@
+# N5 · mains-referenced 5 V supply · A1
+
+**Danger — all four wire lands and the load are live.** This board is for a closed, clean, dry appliance. Its safety against electric shock depends on the complete enclosure. Treat neutral as hazardous even with correctly polarized wiring. Never connect an exposed connector, programmer, earthed oscilloscope ground or user-accessible interface. The reservoir can retain charge after unplugging. There is no timed discharge guarantee.
+
+The package is prepared for a 50-piece engineering build. It includes the assembly files, a checked layout and analytical estimates. Hardware qualification is still open. No order was submitted.
+
+## How it works
+
+J1 feeds a half-wave rectifier through a **fusible wirewound resistor F1** and the surge network. J2 and J4 are the same copper net, N. Two 1,200 V diodes face the same way so either can block the whole reverse voltage. Two upright 450 V reservoirs share ripple current. C3, F3, L1, R10 and C4–C5 form the on-board differential filter. R10 limits ringing when high-frequency reservoir impedance rises.
+
+U1 is a high-side buck. Its GND pins move with SW. D3 carries current from neutral during the off interval. Series chokes L2 and L3 give the current limiter time to respond, including at high line. U3 senses the actual output and U2 translates that signal to U1. The two sides share a mains circuit. The optocoupler does not isolate the load. The sensing network draws a small minimum load. D4 and Q1 provide an independent overvoltage crowbar. This protection can sacrifice the supply and does not guarantee downstream electronics will survive a fault.
+
+## Order and assembly
+
+* Order the single design from `gerbers.zip` at 55 × 30 mm, two copper layers, 1.6 mm flame-retardant FR-4, 1 oz finished copper, plated holes, tented vias, top paste and top legend. ENIG or lead-free HASL. Allow the assembler to panelize. Do not scale the Gerbers.
+* Use **top assembly only**, 33 placements per board. `bom.csv` has the requested individual records. The grouped JLCPCB import file is [jlc_bom.csv](../design/jlc_bom.csv). Use it with `cpl.csv`. All 26 MPNs matched the catalog at design time. [sourcing.csv](../design/sourcing.csv) contains the stock snapshot and source links. Confirm allocation in the JLCPCB quote. U1 is NRND in TI’s current order table. No generic substitution for the fuse elements, MOV, recovery diode, optocoupler rank or SCR.
+* JLCPCB coordinates are millimetres from the lower left, looking at the top. Positive rotation is counterclockwise. CPL uses supplier-reference orientations where identifiable, including U1 at 90° and U3 at 270°. The footprints themselves were drawn from package data. The [JLCEDA/EasyEDA Official Library](https://easyeda.com/) ([JLCEDA](https://lceda.cn/)) was consulted for zero-angle checks. Q1 uses tab up at 0° and RV1 has horizontal terminations at 0°. Those two library zeros could not be retrieved. Inspect JLCPCB’s placement preview against page 1 of `pcb.pdf` before accepting any rotation correction.
+* C1, C2 and C8 positive ends face right. D1–D3 bands face right. D4 band faces left. U1 and U2 pin 1 face lower right. U1’s absent site lies on the left, just above the lower left pad. TI calls the lower left drain pin 8. U3 pin 1 is lower left. Q1 has its tab toward the top edge and gate at lower right. Use the package outline and pad map as the orientation authority.
+* Request a qualified reflow profile compatible with the high-voltage JVL cans. Their body limit is 240 °C peak, 60 s above 200 °C, 50 s above 217 °C and 30 s above 230 °C. Avoid a second pass. Check seating, solder bridges and the positive-lead clearance to can metal. No stacking, adhesive, lead forming or hand-installed board components are needed.
+* Solder insulated wires into the 1.30 mm finished holes. J1 is L, J2 is N, J3 is +5V and J4 is 0V. Keep insulation close to each land. Route and strain-relieve the wires in the case. No loose strands or exposed conductor crossing the board. Maintain 1.5 mm of air around all line metal and 0.5 mm after the clamp, plus the surface distances in the brief.
+* Board plus component envelopes measure **55 × 30 × 13.1 mm**. Allow space for solder, mounting, wiring and at least 2 mm above each capacitor vent. The STEP file and `bodies.csv` are simplified engineering envelopes. The negative-net metal can starts above the insulating base. Package cavities, sleeves, solder fillets, under-mould lead shapes and flexible wires are not detailed. The capacitors use the maximum catalog height with a conservative base footprint.
+
+## Verification and release
+
+The [layout source](../design/live.kicad_pcb) has zero KiCad DRC violations and zero unconnected items. The 79 pad records in `netlist.csv` were exported from a reloaded board and reconciled against the copper Gerber. Voltage ranges are engineering envelopes at 253 V after startup, including packet excursions and switching allowances. MID can float between the two rectifiers. Its range assumes no reliable sharing. CSV ranges are not simultaneous differential stresses. See `calculations.pdf` for RMS spacing, thermal estimates, modeled tolerances and fault responses.
+
+**Before releasing for use**, a qualified mains laboratory must verify the following.
+
+1. Test cold and hot starts under a constant 50 mA load, no-load regulation, the complete load sweep and ripple. Check dynamics of the real controller, U2 low-current CTR, C8 impedance, VDD, peak current and recovery spikes. Verify magnetic winding pulse ratings and hot saturation.
+2. Test IEC 61000-4-5 differential surges of both signs over phase, including rectifier commutation. Confirm reservoir ESR under cold conditions. The high-ESR sensitivity cases in the report exceed the 450 V terminal rating. Check dielectric and terminal stress separately.
+3. Obtain the RXF grade’s fuse and surge evidence. F1 is a 100 Ω fuse resistor with a rated continuous current of 100 mA. It is not a conventional 100 mA fuse-link. The data do not establish a 253 V breaking capacity. Confirm repeated crest inrush, protective opening and no flame or re-strike, including the lowest available fault current. Perform the individual fault tests in the report in a containment fixture.
+4. Measure 50 °C temperatures in the closed enclosure, then conduct EN 55014-1 LISN tests with the intended harness on both conductors. There is no external EMI filter in the model. No surge, fault, thermal, EMC or regulation result in this package is a physical test result.
+
+## References
+
+The engineering basis includes the [TI UCC28880 data sheet](https://www.ti.com/lit/ds/symlink/ucc28880.pdf), particularly sections 6–9 and Figure 28, [TI TL431BQ](https://www.ti.com/lit/ds/symlink/tl431.pdf), [STTH1R06](https://www.st.com/resource/en/datasheet/stth1r06.pdf), [Hongda RXF](https://datasheet.lcsc.com/datasheet/pdf/affe00956ee080e21b20ae9172b45b7d.pdf), [STE MOV](https://datasheet.lcsc.com/datasheet/pdf/41744cd78549de184afc058840b5efc2.pdf), and [an EN 55014-1 conducted-emission test example](https://www.nirey.com.tw/wp-content/uploads/2019/06/C1S1802078-E180078-Nirey-KE-500-180307-EN-55014-1-2-Category-I-AC.pdf#page=13). The remaining manufacturer sheets are indexed by MPN in the sourcing file.

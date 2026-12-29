@@ -1,0 +1,61 @@
+{
+  "losses": {
+    "kind": "converter",
+    "rectifier": {
+      "wave": "half",
+      "drop": 0.8
+    },
+    "series_ohm": 521.2,
+    "output_v": 5.0,
+    "preload_a": 0.0025,
+    "reservoir_f": 1.8e-07,
+    "bias_a": 0.00015,
+    "bias_v": 5.0,
+    "limit_a": 0.2,
+    "least_a": "not stated",
+    "delay_s": 1e-07,
+    "max_hz": 35000,
+    "rds_ohm": 35,
+    "inductor": {
+      "h": 0.001,
+      "ohm": 5.8
+    },
+    "diode": {
+      "drop": 0.9,
+      "ohm": 0.8,
+      "recovery_s": 7.5e-08
+    }
+  },
+  "sources": {
+    "kind": "Schematic: U1 BP2525AHL is a high-side buck fed from the rectified mains, with L1 and freewheel diode D2. No linear regulator follows.",
+    "rectifier.wave": "Schematic: a single series diode, D1.",
+    "rectifier.drop": "Estimate. The D1 (LGE S1Y) datasheet gives only a 1.1 V maximum at 1 A in readable form, and its typical curve could not be read from the text. About 0.8 V is assumed at the tens of mA that charge the reservoir.",
+    "series_ohm": "F1 JFC2410-0100FS nominal cold resistance 4.2 ohm (datasheet-F1.txt) + R1 470 ohm + R2 47 ohm (schematic and parts list). R2 sits between C1 and C2-C4, so it is counted as ahead of the reservoir because three of the four capacitors are behind it. This slightly overstates its loss.",
+    "output_v": "Estimate at light to 50 mA load. VCC is 5.2 V typical with SEL tied to GND (datasheet-U1.txt), and Vout = VCC - VF(D2) + VF(D3) + VF(D4), taking about 1.0, 0.6 and 0.2 V. The diode forward voltages are estimates.",
+    "preload_a": "R4 2 kohm across the 5 V output gives 2.5 mA. D6 leakage below its 6.2 V zener voltage is neglected.",
+    "reservoir_f": "C1-C4, 4 x 100 nF 500 V X7R. The CCTC datasheet has no DC-bias curve, so about 45 nF each at roughly 300 V is a best estimate for a 1206 500 V X7R part.",
+    "bias_a": "datasheet-U1.txt: VCC operating current 150 uA typical (200 uA is the next column, taken as the maximum).",
+    "bias_v": "Schematic and datasheet-U1.txt: in normal running VCC is fed from the 5 V output through D3 and D4, not from the high-voltage bus.",
+    "limit_a": "datasheet-U1.txt: CS threshold 200 mV typical / R3 1 ohm. The datasheet's 220 mV design formula is not used because the delay is entered separately.",
+    "least_a": "datasheet-U1.txt names PWM/PFM multi-mode control to cut light-load loss and noise, but gives no figure for the lowest peak current. Reading this as a falling peak is an interpretation of the Chinese text, whose extraction is garbled.",
+    "delay_s": "datasheet-U1.txt: current-limit delay TILD 100 ns typical.",
+    "max_hz": "datasheet-U1.txt: maximum switching frequency 35 kHz typical (30 to 40 kHz).",
+    "rds_ohm": "datasheet-U1.txt: MOSFET on-resistance 35 ohm typical.",
+    "inductor.h": "L1 FNR6028S102MT, 1 mH +/-20 % (parts list; LCSC page https://www.lcsc.com/product-detail/C168049.html).",
+    "inductor.ohm": "The local datasheet pictures do not include the FNR6028S table. LCSC gives 7.54 ohm, which is taken to be the maximum (https://www.lcsc.com/product-detail/C168049.html). The typical 5.8 ohm is inferred from the maximum = 1.3 x typical ratio in the maker's other FNR series tables, and matches the designer's figure.",
+    "diode.drop": "Estimate of a straight-line fit for D2 (Jingdao US1MW) between about 0.05 and 0.25 A. The typical curve in datasheet-D2.txt is a graph that could not be read.",
+    "diode.ohm": "Estimate, from the same straight-line fit as diode.drop.",
+    "diode.recovery_s": "datasheet-D2.txt: reverse recovery time of the US1JW to US1MW group, 75 ns. This is a maximum, as no typical value is given."
+  },
+  "efficiency": {
+    "no_load_mw": 29.029,
+    "efficiency_20ma": 0.411,
+    "efficiency_50ma": 0.549,
+    "marks": {
+      "no_load_mw": 1.0,
+      "efficiency_20ma": 0.528,
+      "efficiency_50ma": 0.569
+    },
+    "mark": 0.699
+  }
+}

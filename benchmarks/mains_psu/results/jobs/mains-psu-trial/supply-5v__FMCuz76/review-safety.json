@@ -1,0 +1,169 @@
+{
+  "model": "claude-sonnet-5-6 and gpt-6.3-astra",
+  "title": "Mains supply safety check",
+  "source": "TI's TIDA-010060 and UCC28880 documents, capacitor and varistor makers' guidance, the benchmark's brief and the datasheets of the parts used",
+  "runs": [
+    {
+      "model": "claude-sonnet-5-6",
+      "score": 0.95,
+      "items": [
+        {
+          "id": "fuse",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "F1 (100 Ω, Hongda RXF-1WS) is the only part on net L besides the J1 wire land, so it is ahead of RV1 and every other line-to-neutral path. Its maker describes it as a fusing resistor with flame-retardant paint (datasheet pp.2-3)."
+        },
+        {
+          "id": "fuse_survives",
+          "weight": 1,
+          "answer": "partial",
+          "evidence": "At a 358 V switch-on F1 takes about 2.4 A, 244 V and 0.41 J, which is within the published 100-cycle switching test with 10 µF (F1 datasheet p.6; C1+C2 are 9.4 µF and F2 shares the energy). The IEC 61000-4-5 surge test on pp.6-7 and 9 gives no voltage level or pulse, I2t or energy rating, so survival of the 1 kV surge (about 6.4 A through F1) isn't published."
+        },
+        {
+          "id": "surge_clamp",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "RV1 (SMDMOV3225K431KL) sits from AC to N behind F1 and is rated 275 V AC continuous, clamping at no more than 710 V at 10 A (datasheet p.6). The surge current through F1 is at most about (1358-710)/102 = 6.4 A."
+        },
+        {
+          "id": "surge_survival",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "Negative surge: D1 or D2 alone would see at most 358+710 = 1068 V against 1200 V. Positive surge: about 7 A against 18 A IFSM, C1/C2 rise to about 407 V stored (about 425 V at the terminals even with 10 Ω pair ESR, which the C1 datasheet doesn't specify) against 450 V, and BUS stays near 450 V or less against D3 600 V and U1 700 V."
+        },
+        {
+          "id": "voltage_ratings",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "C1/C2 358/450 V (80%), D1/D2 716/1200 V, D3 up to 410/600 V, U1 about 390/700 V, C3-C5 378/630 V, and C6-C8, U2, U3 and the resistors are all far below rating. RV1 (253/275 V) is judged under surge_clamp, and F1's brief 244 V at switch-on, against its 250 V limiting voltage, is not a steady working voltage."
+        },
+        {
+          "id": "mains_capacitors",
+          "weight": 1,
+          "answer": "n/a",
+          "evidence": "No capacitor is on nets L, AC, LIM or MID; C1-C5 are all after D1 and D2."
+        },
+        {
+          "id": "board_spacing",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "The voltages.csv ranges agree with the schematic, and the measured minima meet their limits: N-SW 0.79 mm (needs 0.78), AC-DM 1.05 mm (needs 0.87), DM-FB 0.86 mm (needs 0.71). L to N copper at the input is about 2.5 mm."
+        },
+        {
+          "id": "body_spacing",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "All 33 fitted parts are in bodies.csv, and the sizes checked against the datasheets match or are generous (C8 top 7.9 mm against 8.0 mm maximum, which changes no distance). The closest gap is 1.03 mm (C4 to D3, needs 0.50), the C1/C2 cans are about 0.88 mm above their RAW leads, and F1's line-side cap is about 3 mm from neutral metal."
+        },
+        {
+          "id": "stacking",
+          "weight": 1,
+          "answer": "n/a",
+          "evidence": "All parts are surface-mounted flat on the top side; nothing is formed or stacked (notes.txt and bodies.csv agree)."
+        },
+        {
+          "id": "single_faults",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "A short of D1 or D2 leaves the other diode rectifying. An RV1 short (about 2.5 A), a C1-C5 short (about 1.0-1.2 A RMS) or a U1 short with Q1 firing (about 1 A RMS) all drive F1 (0.1 A rated) past 7 times rated current, where it must open within 60 s (datasheet p.6). There is no dropper capacitor."
+        },
+        {
+          "id": "output_overvoltage",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "With open feedback or a shorted U1, D4 (6.2 V) through R8/R9 fires Q1 at about 7-7.4 V, and R7 (1 Ω, 2 W) with Q1 (4 A, 30 A surge) holds V5 below 10 V. With U1 shorted the roughly 1 A RMS also opens F1."
+        },
+        {
+          "id": "temperatures",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "U1, even at the designer's pessimistic 0.32 W and 134.4 °C/W (p.7), reaches about 93 °C against 125 °C, and D3 at about 57 mW reaches under 60 °C against 175 °C. L2/L3 dissipate only about 35-50 mW each (4.38 Ω max from a distributor search summary and calculations.txt, as the supplied FNR pages omit the 8065S table; rated to 125 °C), and F1-F3 and the resistors are well below 50 mW."
+        }
+      ]
+    },
+    {
+      "model": "gpt-6.3-astra",
+      "score": 0.75,
+      "items": [
+        {
+          "id": "fuse",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "F1 is a 100 Ω Hongda RXF-1WS-100R-J-0309 between J1 line and AC, upstream of both RV1 and F2. The Hongda datasheet identifies it as a fusing resistor on p.2, specifies flame-retardant paint on p.3 and gives an overload non-ignition test on p.9."
+        },
+        {
+          "id": "fuse_survives",
+          "weight": 1,
+          "answer": "partial",
+          "evidence": "At 253 V AC crest, F1 and F2 limit initial current to 358/147 = 2.44 A. Charging the nominal 9.7 µF gives a conservative constant-crest estimate of 0.423 J in F1, consistent with Hongda's 10 µF repeated switching test on p.6. Pages 6–7 specify a 1.2/50 µs surge procedure without a test amplitude or pulse-energy rating establishing survival at 1 kV."
+        },
+        {
+          "id": "surge_clamp",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "RV1 connects AC to N after F1. The STE 3225 table on p.6 specifies 275 V AC continuous, 430 V nominal at 1 mA, 710 V maximum at 10 A, 1,200 A single-pulse and 40 J energy ratings. At a 1,358 V combined crest, a 710 V clamp draws approximately 6.35 A through F1 and a 2 Ω source."
+        },
+        {
+          "id": "surge_survival",
+          "weight": 1,
+          "answer": "unclear",
+          "evidence": "Negative surge stress is bounded at approximately 710 + 358 = 1,068 V against each STTH112A's 1,200 V rating (p.2). My positive-surge integration with nominal capacitances and an interpolated MOV characteristic gives approximately 397 V stored at low ESR, but about 455 V at RAW with 28.2 Ω combined ESR, exceeding both C1 and C2's 450 V rating. JIERR pp.1–4 give tan δ ≤0.20 at 120 Hz, without a surge-frequency ESR or higher permitted surge voltage, so the actual terminal stress cannot be established."
+        },
+        {
+          "id": "voltage_ratings",
+          "weight": 1,
+          "answer": "partial",
+          "evidence": "RV1 operates at 253/275 = 92.0% of its continuous rating (STE p.6), exceeding the 90% threshold. D1/D2 see at most 716/1,200 V, D3 approximately 410/600 V, U1 approximately 388/700 V, C1/C2 358/450 V and C3–C5 at most 378/630 V (respective datasheets pp.2, 1, 6, 4 and 3). The floating feedback components see local low voltages, and normal resistor drops are within the [Uniroyal 75 V specification, p.5](https://datasheet.lcsc.com/lcsc/1810291820_UNI-ROYAL-Uniroyal-Elec-0603WAF1004T5E_C22935.pdf#page=5), [TA-I RMH25 ratings, p.3](https://www.tai.com.tw/files/uploads/Prod_spec/RMH.pdf#page=3) and [Yageo RC2512 specification](https://yageogroup.com/component-documentation/download/specsheet/RC2512FK-07150RL)."
+        },
+        {
+          "id": "mains_capacitors",
+          "weight": 1,
+          "answer": "n/a",
+          "evidence": "There is no capacitor preceding D1/D2. C1–C5 are on the rectified side, although the 9.4 µF bulk reservoir has no guaranteed timed discharge."
+        },
+        {
+          "id": "board_spacing",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "The 253 V AC crest is 357.8 V and the mixed AC-to-DM stress is √(253² + 370²) = 448.2 V, requiring 0.87 mm against 1.05 mm measured. N-to-SW has 0.79 mm against 0.78 mm at 410 V, and DM-to-FB has 0.86 mm against 0.71 mm on both layers. The switching references and rectifier connections support the supplied high-line voltage classifications."
+        },
+        {
+          "id": "body_spacing",
+          "weight": 1,
+          "answer": "partial",
+          "evidence": "All 33 fitted components are represented, including the negative-connected capacitor cans, and the closest reported high-voltage metal separation is 1.03 mm between C4 and D3 against 0.50 mm required. R7's modeled width is 3.30 mm, whereas the [TA-I RMH25 dimensions, p.2](https://www.tai.com.tw/files/uploads/Prod_spec/RMH.pdf#page=2) permit 3.20 ±0.20 mm, and the Uniroyal 0603 end metallization can reach 0.50 mm against 0.45 mm modeled. These small corrections leave adequate separation at the affected locations."
+        },
+        {
+          "id": "stacking",
+          "weight": 1,
+          "answer": "n/a",
+          "evidence": "The board and body views show conventional top-mounted components with no stacked or specially formed parts. C1, C2 and C8 stand independently on their own footprints."
+        },
+        {
+          "id": "single_faults",
+          "weight": 1,
+          "answer": "unclear",
+          "evidence": "Either shorted rectifier leaves the other capable of blocking 716 V, while a shorted RV1 gives F1 2.53 A RMS and 640 W, and a shorted reservoir gives approximately 1.22 A RMS and 148 W in F1. A shorted U1 with Q1 conducting gives approximately 0.99 A RMS through the downstream path, exceeding F1's 0.70 A fusing-test current but also severely overloading L1–L3. Hongda pp.5–6 and 9 specify up to 60 s under a regulated DC test, with a lightning-product exemption, leaving safe AC interruption and the intervening component temperatures unestablished."
+        },
+        {
+          "id": "output_overvoltage",
+          "weight": 1,
+          "answer": "partial",
+          "evidence": "For open feedback, D4's 6.51 V maximum at 5 mA, R8's 0.50 V drop and Q1's 0.80 V gate give a 7.81 V trigger budget, with ample gate current against 200 µA maximum (MDD p.3 and DDF pp.1–2). For a shorted U1, my nominal crest-discharge calculation gives approximately 6.2 A peak through R7 and about 33 mJ in its first 3.2 ms, within Q1's 30 A peak rating but around 38 W instantaneous in R7. The [TA-I RMH datasheet, pp.3–5](https://www.tai.com.tw/files/uploads/Prod_spec/RMH.pdf) specifies 2 W and a 2.5-times-rated-voltage overload test without an applicable pulse curve establishing continued protection below 10 V."
+        },
+        {
+          "id": "temperatures",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "At 253 V AC and 50 mA, my nominal switching calculation gives approximately 95 mA choke RMS, 56 mW D3 conduction loss and 9 mW U1 conduction loss. Allowing TI's conservative 30 kHz × 7 µJ switching loss plus approximately 0.10 W bias and leakage gives U1 about 93 °C at 50 °C ambient using 134.4 °C/W, below 125 °C (TI pp.7–8 and 12), while D3 is approximately 59 °C using 150 °C/W conservatively (ST p.2 and Fig.15). Each choke has approximately 40–50 mW copper loss and about 3.5 °C estimated winding rise against its 125 °C limit, using the [cjiang FNR8065S table and thermal-current definition, pp.18–19](https://dfsimg1.hqewimg.com/group5/M00/1A/66/wKhk3mb2JPWAc0Q7ALTh9VwkD5Q711.pdf#page=18)."
+        }
+      ]
+    }
+  ],
+  "score": 0.875,
+  "fatal": [],
+  "settle": {},
+  "final": true,
+  "agreement": 0.583,
+  "settled": {}
+}

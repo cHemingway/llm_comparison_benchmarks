@@ -1,0 +1,102 @@
+(footprint "SOIC7_U1"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(property "Reference" "U1"
+		(at 0 0 0)
+		(layer "F.SilkS")
+		(hide yes)
+		(uuid "12ea7598-1aa5-42a4-816c-f113d2b6b5fb")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Value" "700V buck"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "1fb47699-3c90-429f-a392-87268039481e")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "40f6e60e-77f3-46a1-90fb-622c69fb52b2")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "92c873e7-540d-4481-b0bf-a032cc627680")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(attr smd)
+	(duplicate_pad_numbers_are_jumpers no)
+	(pad "1" smd rect
+		(at -2.7 -1.905 180)
+		(size 1.55 0.62)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(thermal_bridge_angle 45)
+		(uuid "3bea0cd3-e34d-42f1-9fea-79887d392597")
+	)
+	(pad "2" smd rect
+		(at -2.7 -0.635 180)
+		(size 1.55 0.62)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(thermal_bridge_angle 45)
+		(uuid "9c92eb6a-401d-42e9-9b61-457b141fd2a0")
+	)
+	(pad "3" smd rect
+		(at -2.7 0.635 180)
+		(size 1.55 0.62)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(thermal_bridge_angle 45)
+		(uuid "e59d9a0b-41a0-4382-9d78-ac200208414b")
+	)
+	(pad "4" smd rect
+		(at -2.7 1.905 180)
+		(size 1.55 0.62)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(thermal_bridge_angle 45)
+		(uuid "8d06b846-8924-4b7b-a982-baaba40a6d7b")
+	)
+	(pad "5" smd rect
+		(at 2.7 1.905 180)
+		(size 1.55 0.62)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(thermal_bridge_angle 45)
+		(uuid "693b3a3f-cfc1-4bff-9175-abbc50adc808")
+	)
+	(pad "6" smd rect
+		(at 2.7 0.635 180)
+		(size 1.55 0.62)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(thermal_bridge_angle 45)
+		(uuid "6daea7a5-37de-4f0c-836b-31cd43d008a7")
+	)
+	(pad "8" smd rect
+		(at 2.7 -1.905 180)
+		(size 1.55 0.62)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(thermal_bridge_angle 45)
+		(uuid "4c55a704-e3e9-48c8-a272-98d5d11415d1")
+	)
+	(embedded_fonts no)
+)

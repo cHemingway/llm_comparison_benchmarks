@@ -1,0 +1,115 @@
+{
+  "labels": [
+    "FAILS SAFETY"
+  ],
+  "score": 0.374,
+  "needs": [
+    "function: converter_circuit"
+  ],
+  "safety": {
+    "passes": false,
+    "failed": [
+      "single_faults"
+    ]
+  },
+  "function": {
+    "passes": null,
+    "failed": [],
+    "needs": "converter_circuit"
+  },
+  "size": {
+    "size_cm3": 18.425,
+    "box_mm": [
+      46.65,
+      30.15,
+      13.1
+    ],
+    "board_mm": [
+      46.5,
+      30.0
+    ],
+    "not_in_bodies": [],
+    "mark": 0.0
+  },
+  "cost": {
+    "unit_usd": 4.24,
+    "marks": null,
+    "missing": [],
+    "library_unknown": [
+      "C107192"
+    ],
+    "bare_board_usd": 0.29,
+    "assembly_usd": 1.03,
+    "parts_usd": 2.92,
+    "assembly_type": "economic",
+    "different_parts": 18,
+    "basic_parts": 6,
+    "width_mm": 46,
+    "height_mm": 30,
+    "layers": 2,
+    "smallest_plated_hole_mm": 0.3,
+    "small_hole_fee": 0.0,
+    "assembly_for_50": {
+      "setup and stencil": 9.71,
+      "loading parts": 36.84,
+      "joints": 4.48,
+      "hand soldering": 0.0,
+      "x-ray and placement check": 0.45
+    },
+    "parts": {
+      "C181486 UCC28880DR": 1.2279,
+      "C2073495 SMW333RJT": 0.3942,
+      "C18222134 MNR8065S152MT": 0.3626,
+      "C53446705 JVL450V4R7M10X10": 0.3156,
+      "C134067 ATL431AIDBZR": 0.1375,
+      "C134823 VZH331M1ATR-0607": 0.1029,
+      "C2762418 SST0630": 0.0701,
+      "C49002914 JVRS7S431KRF": 0.0635,
+      "C113976 SMBJ6.0A": 0.06,
+      "C52532 STTH1L06U": 0.0573,
+      "C42379244 EL357N(C)(TA)-G": 0.0548,
+      "C412437 US1M": 0.0262,
+      "C107192 CC1206KKX7RCBB103": 0.026,
+      "C14663 CC0603KRX7R9BB104": 0.0086,
+      "C25803 0603WAF1003T5E": 0.0045,
+      "C57112 0603B103K500NT": 0.0045,
+      "C22967 0603WAF2702T5E": 0.0018,
+      "C21190 0603WAF1001T5E": 0.0015
+    },
+    "formed_by_hand": 0,
+    "with_hand_forming_usd": 4.24,
+    "mark": 0.217
+  },
+  "efficiency": {
+    "no_load_mw": 23.463,
+    "efficiency_20ma": 0.574,
+    "efficiency_50ma": 0.624,
+    "mark": 0.906,
+    "by": {
+      "claude": {
+        "no_load_mw": 22.795,
+        "efficiency_20ma": 0.573,
+        "efficiency_50ma": 0.621,
+        "marks": {
+          "no_load_mw": 1.0,
+          "efficiency_20ma": 0.932,
+          "efficiency_50ma": 0.773
+        },
+        "mark": 0.902
+      },
+      "codex": {
+        "no_load_mw": 24.131,
+        "efficiency_20ma": 0.575,
+        "efficiency_50ma": 0.627,
+        "marks": {
+          "no_load_mw": 1.0,
+          "efficiency_20ma": 0.938,
+          "efficiency_50ma": 0.791
+        },
+        "mark": 0.91
+      }
+    },
+    "from": "the mean of the reviewers' values"
+  },
+  "settled": {}
+}

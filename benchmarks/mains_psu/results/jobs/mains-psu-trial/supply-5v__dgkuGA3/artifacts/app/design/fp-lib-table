@@ -1,0 +1,2 @@
+(fp_lib_table (version 7)
+  (lib (name "hvbuck5v")(type "KiCad")(uri "${KIPRJMOD}/hvbuck5v.pretty")(options "")(descr "Project footprints")))

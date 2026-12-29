@@ -1,0 +1,112 @@
+* Non-Isolated 230VAC to 5V 50mA PSU - Corner Simulation (Cold Startup 207VAC 50mA)
+.func stp(x) {0.5*(1.0 + tanh(200.0*(x)))}
+.param VAC_RMS = 207.0
+.param VPK = 292.74220692
+.param RLOAD = 100.0
+
+* Mains AC source (50 Hz, starting at peak phase 90 deg for worst-case inrush & immediate startup)
+Vac L_src 0 SIN(0 {VPK} 50 0 0 90)
+Rsrc L_src L 0.4
+
+* Primary Fuse F1 (SST0630: 0.256 ohm)
+Rf1 L L_FUSED 0.256
+
+* MOV RV1 (JVRS7S431KRF: 150pF + leakage < 0.5uA at 253VAC)
+Cmov L_FUSED 0 150p
+Rmov_leak L_FUSED 0 600Meg
+
+* Flameproof Wirewound Surge/Inrush Resistor R1 (SMW333RJT: 33 ohm)
+Rr1 L_FUSED AC_LIM 33.0
+
+* Series Half-Wave Rectifiers D1, D2 (2x US1M)
+.model D_US1M D(Is=5n N=1.85 Rs=0.25 Cjo=15p Tt=75n BV=1100 IBV=1u)
+D1 AC_LIM D1_MID D_US1M
+D2 D1_MID HV_UNFILT D_US1M
+
+* HV Pi-Filter: C1 (4.7uF 450V) - L1 (1.5mH, 3.65R) - C2 (4.7uF 450V) + C7 (2.2nF 1kV)
+Rc1 HV_UNFILT n_c1 12.0
+Cc1 n_c1 0 3.76u IC=0
+Rl11 HV_UNFILT 0 120Meg
+Rl1 HV_UNFILT n_l1 3.65
+Ll1 n_l1 HV_BUS 1.5m
+Cl1p HV_UNFILT HV_BUS 10p
+Rc2 HV_BUS n_c2 12.0
+Cc2 n_c2 0 3.76u IC=0
+Rl12 HV_BUS 0 120Meg
+Cc7 HV_BUS 0 2.2n IC=0
+
+* === UCC28880DR Behavioral Switcher Model (Referenced to SW = Pins 1,2 GND) ===
+* Internal HV regulator from HV_BUS (Pins 5,8) to VDD_SW (Pin 4 = SW + 5.0V), INL=58uA + DRAIN_ILEAK=3uA
+Bhvin HV_BUS SW I = (61u + 14u * stp(1.02 - (v(FB_SW)-v(SW)))) * stp((v(HV_BUS)-v(SW)) - 25.0)
+Vvdd VDD_SW SW 5.0
+Cvdd VDD_SW SW 100n
+
+* 62 kHz gated oscillator (T = 16.13us: 8.06us high, 8.07us low)
+Vosc osc_clk 0 PULSE(0 5 10u 50n 50n 8.01u 16.13u)
+
+* Current-sense & PWM latch approximation:
+* In DCM with L2=1.5mH, each enabled clock cycle ramps MOSFET current from 0 to ILIM (~235mA) in t_on = L2 * ILIM / (V(HV_BUS)-V(OUT5V))
+* Let's switch the actual 700V MOSFET cycle-by-cycle using an SR-style behavioral gate!
+* R-S latch using capacitor state node 'q_latch': set on rising edge of osc_clk when V(FB_SW,SW) < 1.02V, reset when I(Vsense) > 0.235A or osc_clk == 0!
+Bq 0 q_lat I = 4m * stp(v(osc_clk)-4.0) * stp(1.02 - (v(FB_SW)-v(SW))) * stp(1.5 - v(osc_dly)) * stp((v(HV_BUS)-v(SW))-30.0) - 12m * (stp(i(Vsense) - 0.235) + stp(1.0 - v(osc_clk)))
+Cq q_lat 0 10p IC=0
+Rq q_lat 0 100k
+Dql 0 q_lat DCLMP
+Dqh q_lat v5_ref DCLMP
+V5r v5_ref 0 5.0
+.model DCLMP D(Is=1p N=0.2)
+* Small RC delay on osc_clk so set pulse is 350ns wide (rising-edge triggered!)
+Rosc osc_clk osc_dly 1k
+Cosc osc_dly 0 350p IC=0
+
+* High-side 700V MOSFET (RDSon = 34 ohm, Coss = 8pF) between HV_BUS and SW
+Smos HV_BUS d_sense q_lat 0 SW_MOS
+.model SW_MOS SW(Vt=2.5 Vh=0.4 Ron=34 Roff=150Meg)
+Vsense d_sense SW 0
+Coss HV_BUS SW 8p
+
+* Freewheeling Diode D3 (STTH1L06U: VF~0.68V@0.15A, Cjo=12pF, trr=35ns) from 0 (N) to SW
+.model D_STTH D(Is=80n N=1.58 Rs=0.22 Cjo=12p Vj=0.6 M=0.35 Tt=30n BV=650 IBV=1u)
+D3 0 SW D_STTH
+
+* Buck Power Inductor L2 (MNR8065S152MT: 1.5mH, DCR=3.65 ohm, Cp=10pF)
+Rl2 SW n_l2 3.65
+Ll2 n_l2 OUT5V 1.5m
+Cl2p SW OUT5V 10p
+
+* Output Capacitors C4 (VZH331M1ATR-0607: 330uF, ESR=0.22 ohm) + C5 (100nF MLCC)
+Rc4 OUT5V n_c4 0.22
+Cc4 n_c4 0 330.0u IC=0
+Cc5 OUT5V 0 100n IC=0
+
+* Output OVP TVS D4 (SMBJ6.0A: breakdown ~6.8V)
+.model D_TVS6 D(Is=1p N=1.5 BV=6.8 IBV=1m)
+D4 0 OUT5V D_TVS6
+
+* Precision Feedback: R4=100k, R5=100k, U3=ATL431 (2.500V), R3=1k, R6=27k, C6=10nF, U2=EL357N, R2=100k
+R4 OUT5V FB_REF 100.0k
+R5 FB_REF 0 100.0k
+R3 OUT5V LED_A 1k
+R6 LED_A K_431 27k
+.model D_LED D(Is=1e-16 N=1.55 Rs=2 Cjo=15p)
+Dled LED_A K_431 D_LED
+* ATL431 behavioral model (Vref=2.500V, gain=1000, clamped >= 1.8V to OUT5V, Iq=20uA)
+C6 K_431 FB_REF 10n
+Batl K_431 0 I = (20u + uramp(v(FB_REF) - 2.5) * 0.25) * stp(v(K_431) - 1.90)
+Datl_min 0 K_431 D_US1M
+
+* Optocoupler phototransistor (CTR = 180%, bandwidth pole ~ 50kHz) from VDD_SW to FB_SW, R2=100k to SW
+Bopto VDD_SW FB_SW I = min(1.8 * i(Dled), (v(VDD_SW)-v(FB_SW))/150.0)
+R2 FB_SW SW 100k
+Copto FB_SW SW 25p
+
+* External Load
+Rload OUT5V 0 {RLOAD}
+
+.options reltol=1e-3 abstol=1e-7 vntol=1e-4 method=trap maxord=2
+.control
+tran 0.5u 45m uic
+wrdata /tmp/sim_startup_207.dat v(L) v(L_FUSED) v(AC_LIM) v(D1_MID) v(HV_UNFILT) v(HV_BUS) v(SW) v(VDD_SW) v(FB_SW) v(OUT5V) v(FB_REF) v(LED_A) v(K_431) i(Vac) i(Vsense)
+quit
+.endc
+.end
