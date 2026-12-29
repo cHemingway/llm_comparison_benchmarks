@@ -93,3 +93,15 @@ def test_the_total_and_its_figures(tmp_path):
     found = report.overall_result(tmp_path)
     assert (found["total"], found["failed"]) == (0.0, ["fatal fault: lfxo"])
     assert [f["value"] for f in found["figures"]] == ["2.7\u00b0", "93%", "$34.71", "0%"]
+
+
+def test_a_supply_that_fails_keeps_its_score(tmp_path):
+    found = {"labels": ["FAILS SAFETY"], "score": 0.374, "safety": {"passes": False, "failed": ["single_faults", "board_spacing: 0.2 mm"]},
+             "function": {"passes": None, "failed": []}, "size": {"size_cm3": 18.425, "mark": 0.0}, "cost": {"with_hand_forming_usd": 4.24, "mark": 0.217},
+             "efficiency": {"no_load_mw": 23.4, "efficiency_20ma": 0.574, "efficiency_50ma": 0.624, "mark": 0.906}}
+    (tmp_path / "total.json").write_text(json.dumps(found))
+    result = report.overall_result(tmp_path)
+    assert result["total"] == 0.374 and result["failed"] == ["single_faults", "board_spacing"]
+    assert [f["value"] for f in result["figures"]] == ["Fails", "Not settled", "18.4 cm\u00b3", "0%", "$4.24", "22%", "23 mW", "57%", "62%", "91%"]
+    (tmp_path / "total.json").write_text(json.dumps(found | {"score": None, "efficiency": {"mark": None, "needs": "x"}}))
+    assert report.overall_result(tmp_path)["total"] is None

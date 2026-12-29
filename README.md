@@ -156,7 +156,8 @@ for a branch other than main. That needs GitHub Pages turned on for this reposit
   reviews' IDs are each item's `ref` in the checklist: give a new item the next number, and don't reuse or renumber old ones. The automatic
   checks are numbered in the order of `checks.json`. `&check=G4` in the link opens that check.
 - The Compare boards tab shows every board's answer to each check, and opens to each one's reason.
-- An AoA board starts with its total, angle error and cost, which `summarise.py` takes from `total.json`, `angles.json` and `cost.json`.
+- An AoA board starts with its total, angle error and cost, which `summarise.py` takes from `total.json`, `angles.json` and `cost.json`. A mains supply
+  starts with its score, both pass or fail checks, size, cost and efficiency, from `total.json`.
 - `marks.json` says which nets each scripted check is about, and the places that fail: "Show on board" highlights those tracks and puts a numbered
   mark at each place. The review scripts write it from what a check passes to `d.about(net)` and `d.mark(text, layer, (x, y))` in `pcb_checks`,
   so call these in a new check. To add it to a finished review, with no model and no change to the answers, use `check_design.py <output> --marks <trial>`
