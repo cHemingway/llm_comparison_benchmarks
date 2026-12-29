@@ -18,11 +18,11 @@ from pathlib import Path
 import stages
 
 from . import cost, esp32c3
-from .checklist import agreement, score
+from .checklist import agreement, save_marks, score
 from .copper import MM, GerberFile, shape
 from .design import Design
 from .files import gerber_texts
-from .scoring import NO_POINTS, POINTS
+from .scoring import NO_POINTS, POINTS, weighted_mean
 
 REVIEWERS = {"claude": "claude-sonnet-5-6", "codex": "gpt-6.3-astra"}
 SETTLED = "settled.json"  # a person's answers to items the reviewers couldn't agree on: {"switch_speed": "yes"}
@@ -238,6 +238,22 @@ def read_reply(reply: str, wanted: list[str]) -> list[dict]:
     return [{"id": i, "answer": given[i]["answer"], "evidence": str(given[i].get("evidence", ""))} for i in wanted]
 
 
+def report(checklist: dict, reviews: list[dict], script: dict, settled: dict[str, str]) -> dict:
+    """The finished review in the format every benchmark uses, which the report and viewer/ read: one run for each reviewer, with an
+    answer to every item. by says whose answer it is if not the reviewer's: script, or person for one that was settled."""
+    runs = []
+    for review in reviews:
+        given = {a["id"]: a for a in review["items"]} | {a["id"]: a | {"by": "script"} for a in script["items"]}
+        for name, answer in settled.items():
+            said = "; ".join(f"{r['reviewer']} said {a['answer']}: {a['evidence']}" for r in reviews for a in r["items"] if a["id"] == name)
+            given[name] = {"id": name, "answer": answer, "evidence": f"Settled by a person. {said}", "by": "person"}
+        items = [{"id": i["id"], "weight": i["weight"], **{k: given[i["id"]][k] for k in ("answer", "evidence", "by") if k in given[i["id"]]}}
+                 for i in checklist["items"]]
+        share = weighted_mean([(i["weight"], POINTS[i["answer"]]) for i in items if i["answer"] in POINTS])
+        runs.append({"model": review["model"], "score": None if share is None else round(share, 3), "items": items})
+    return {"model": " and ".join(r["model"] for r in reviews), "title": checklist["title"], "source": checklist["source"], "runs": runs}
+
+
 def finish(results: Path, checklists: dict, reviewers: dict[str, str]) -> tuple[dict, list[str]]:
     """Score the answers in a results folder, with those a person settled. Returns the scores, None for a checklist that
     isn't answered in full, and the lines that show every answer."""
@@ -254,7 +270,9 @@ def finish(results: Path, checklists: dict, reviewers: dict[str, str]) -> tuple[
         used = {i: a for i, a in settled.items() if i in score(checklist, reviews, script[kind])["settle"]}
         answers = {"items": script[kind]["items"] + [{"id": i, "answer": a} for i, a in used.items()]}
         scores[kind] = score(checklist, reviews, answers) | {"agreement": agreement(reviews), "settled": used}
-        (results / f"review-{kind}.json").write_text(json.dumps(scores[kind], indent=2), encoding="utf-8")
+        whole = report(checklist, reviews, script[kind], used) | scores[kind]
+        (results / f"review-{kind}.json").write_text(json.dumps(whole, indent=2, ensure_ascii=False), encoding="utf-8")
+        (results / f"rules-{kind}.json").write_text(json.dumps(checklist, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
         lines.append(f"\n{kind}: {json.dumps(scores[kind])}")
         for given in zip(*(r["items"] for r in reviews)):
             same = len({a["answer"] for a in given}) == 1
@@ -275,6 +293,7 @@ def review(output: Path, results: Path, checklists: dict, system: str, read: Cal
     design = read(output)
     script = answer(design)
     (results / "script.json").write_text(json.dumps(script, indent=2), encoding="utf-8")
+    save_marks(results, script)
     folder = (results / "review-files").resolve()
     prepare(output, design, {k: v for s in script.values() for k, v in s["left"].items()}, folder)
     if only_prepare:

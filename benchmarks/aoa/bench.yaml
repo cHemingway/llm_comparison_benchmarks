@@ -1,5 +1,5 @@
 # harbor run -c benchmarks/aoa/bench.yaml
-# Three models on high effort, each in its own agent. Trials run two at a time.
+# Four models on high effort, each in its own agent. Trials run two at a time.
 # Needs an NVIDIA GPU, which the trials share: openEMS runs on it for the agents and for scoring.
 n_concurrent_trials: 2
 
@@ -45,9 +45,20 @@ agents:
 
   # OpenRouter, billed per token: no Google account needed. The address is the adapter in the agents image
   # (images/agents/antigravity-openrouter), which passes calls on to OpenRouter. It never leaves the sandbox
-  # unencrypted, so plain http is fine.
+  # unencrypted, so plain http is fine. The same goes for the next agent.
   - name: antigravity-cli
     model_name: openrouter/google/gemini-4-neon
+    kwargs:
+      skip_install: true
+      reasoning_effort: high
+    env:
+      GEMINI_API_KEY: "${OPENROUTER_API_KEY}"
+      GOOGLE_GEMINI_BASE_URL: "http://127.0.0.1:8377"
+      HARBOR_ALLOW_INSECURE_MODEL_BASE_URL: "true"
+      AGY_CLI_DISABLE_AUTO_UPDATE: "true"
+
+  - name: antigravity-cli
+    model_name: openrouter/google/gemini-4-carbon
     kwargs:
       skip_install: true
       reasoning_effort: high

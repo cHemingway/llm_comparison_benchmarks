@@ -1,5 +1,6 @@
 """Read ATIF trajectories and export them to markdown. Used by summarise.py."""
 
+import itertools
 import json
 import os
 import re
@@ -200,11 +201,22 @@ def render_result(result: dict, title: str, max_lines: int) -> str:
     return details(f"{title} ({len(text.splitlines())} lines)", fenced(truncate(text, max_lines)))
 
 
+def brief_of(steps: list[dict]) -> str:
+    """The brief as the agent got it: the last user message before its first reply. Agents put their own context before it."""
+    before = itertools.takewhile(lambda s: s.get("source") != "agent", steps)
+    messages = [text_of(s.get("message")).strip() for s in before if s.get("source") == "user"]
+    text = messages[-1] if messages else ""
+    wrapped = re.search(r"<USER_REQUEST>(.*?)</USER_REQUEST>", text, re.DOTALL)  # Antigravity's
+    return redact(wrapped[1].strip() if wrapped else text)
+
+
 def export_markdown(trial: Path, heading: str, max_lines: int = MAX_LINES) -> Path | None:
-    """Write trajectory.md into the trial folder. Returns None if there is no trajectory."""
+    """Write trajectory.md into the trial folder, and brief.md for the viewer. Returns None if there is no trajectory."""
     steps = main_steps(trial)
     if not steps:
         return None
+    if brief := brief_of(steps):
+        (trial / "brief.md").write_text(brief + "\n", encoding="utf-8", errors="replace")
     blocks = [f"# {heading}", *render_steps(steps, max_lines)]
     target = trial / "trajectory.md"
     target.write_text("\n\n".join(b for b in blocks if b) + "\n", encoding="utf-8", errors="replace")

@@ -91,6 +91,9 @@ def test_settling_finishes_the_job_without_asking_again(job, asked, monkeypatch,
     assert read(job / "b/total.json")["total"] == pytest.approx(0.73)
     assert "settled by hand: switch_speed=yes" in capsys.readouterr().out
     assert read(job / "b/review-system.json")["settled"] == {"switch_speed": "yes"}
+    for one in read(job / "b/review-system.json")["runs"]:
+        [item] = [i for i in one["items"] if i["id"] == "switch_speed"]
+        assert (item["answer"], item["by"]) == ("yes", "person") and "codex said no: codex looked" in item["evidence"]
     assert read(job / "b/review-system-codex.json")["items"][0]["answer"] == "no"  # what the reviewer said is kept
     assert run(monkeypatch, job) == 0  # and it stays settled
     assert run(monkeypatch, job, "--settle", "b/switch_speed=no") == 0  # a person may change their mind

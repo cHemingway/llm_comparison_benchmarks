@@ -86,23 +86,44 @@ def judge_decoupling(d: Design, chip: str, supply: list[str | tuple[str, ...]], 
     must = must or {}
     result = decoupling(d, chip, [*must.values(), *supply], lim)
     pins = result["pins"]
+    named = {g: name for name, g in must.items()}
+
+    def spot(pin, text):
+        for pad in d.at.get((chip, pin), [])[:1]:
+            d.mark(text, pad["side"], (pad["x"], pad["y"]))
+    for given in [*must.values(), *supply]:
+        if pins[given][0] > lim["max_mm"]:
+            nearest = "no capacitor on its net" if math.isinf(pins[given][0]) else f"{pins[given][0]:.1f} mm to its nearest capacitor"
+            spot(group(given)[0], f"{named.get(given) or 'supply pin ' + ' and '.join(group(given))}: {nearest}")
     worst = max(must.values(), key=lambda g: pins[g][0], default=None)
     found = (f"furthest from its capacitor: {next(name for name, g in must.items() if g == worst)}, {pins[worst][0]:.1f} mm; " if must else "") + "supply pins: " + ", ".join(f"{s:.1f}" for s in sorted(pins[g][0] for g in supply)) + " mm"
     if must and pins[worst][0] > lim["max_mm"] or sum(pins[g][0] <= lim["max_mm"] for g in supply) < lim["pins"]:
         return "no", found
     nets = {d.of[chip].get(p, "") for g in supply for p in group(g)} - {""}
     if cut := [p for net in sorted(nets) for p in d.severed(net, [(chip, p) for g in supply for p in group(g)])]:
+        for pin in cut:
+            spot(pin, f"pin {pin} isn't joined to its supply")
         return "no", f"{found}; the copper doesn't join {', '.join(cut)} to its supply"
     if cut := [name for name, g in must.items() if not joined_to_capacitor(d, chip, g)]:
+        for name in cut:
+            spot(group(must[name])[0], f"{name} isn't joined to a capacitor")
         return "no", f"{found}; the copper doesn't join {', '.join(cut)} to a capacitor"
     short = []
     if loose := [name for name, g in must.items() if not pins[g][1]]:
+        for name in loose:
+            spot(group(must[name])[0], f"{name} isn't joined to a capacitor on this layer")
         short.append(f"{', '.join(loose)} not joined to a capacitor on the chip's layer")
     direct = sum(pins[g][1] for g in supply)
     found += f"; {direct} of {len(supply)} supply pins joined to a capacitor on the chip's layer"
     if direct < lim["direct_pins"]:
+        for g in supply:
+            if not pins[g][1] and pins[g][0] <= lim["max_mm"]:
+                spot(group(g)[0], f"supply pin {' and '.join(group(g))} isn't joined to a capacitor on this layer")
         short.append("too few supply pins joined that way")
     for key, kind in (("no_ground_via", "ground"), ("no_power_via", "power")):
+        for ref in result[key]:
+            pad = d.pad(ref, d.ground) if kind == "ground" else next(p for p in d.pads if p["ref"] == ref and p["net"] != d.ground)
+            d.mark(f"{ref} has no {kind} via of its own within {lim['via_mm']} mm", pad["side"], (pad["x"], pad["y"]))
         if result[key]:
             short.append(f"no {kind} via of its own within {lim['via_mm']} mm: {', '.join(result[key])}")
     return ("partial", f"{found}; {'; '.join(short)}") if short else ("yes", found)

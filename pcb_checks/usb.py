@@ -11,7 +11,7 @@ from .checklist import LEFT
 from .design import Design
 from .impedance import pair_impedance
 from .layout import nearest
-from .lines import parts_of, tracks_of
+from .lines import mark_stretches, parts_of, tracks_of
 
 
 def pin_names(pin: str) -> list[str]:
@@ -63,6 +63,7 @@ def data(d, lim):
     ends, state = contacts(d), []
     for name, other in (("D+", "D-"), ("D-", "D+")):
         nets = line_to_usb(d, d.net(name), lim["max_ohm"]) if d.net(name) else set()
+        d.about(*sorted(nets))
         if nets & connector_nets(d, *ends[other]):
             return "no", f"{name} goes to the connector's {other}"
         joined = [c for c in ends[name] if nets & connector_nets(d, c)]
@@ -97,10 +98,8 @@ def protection(d, lim):
     usb_pads = [p for p in d.pads if p["ref"] == d.usb]
     far = max(nearest([p for p in d.pads if p["ref"] == r], usb_pads) for r in guards)
     covered = any(on[r] & power for r in guards) or any(d.kind(r) in ("D", "TVS") and len(d.of[r]) == 2 and on[r] & power for r in chips)
-    rails = power | {o for n in power for r in d.ends(n) if len(d.of[r]) in (2, 3) and d.kind(r) in ("D", "Q", "F", "FB", "L") for o in d.of[r].values() if o != d.ground}
-    bulk = max((sum(d.farads(n).values()) for n in rails), default=0)
-    faults = [t for bad, t in ((not covered, "the 5 V isn't covered"), (far > lim["reach_mm"], "too far away"), (bulk < lim["bulk_uf"] * 0.95e-6, "too little capacitance")) if bad]
-    return "partial" if faults else "yes", f"{', '.join(sorted(guards))}, {far:.1f} mm away, {bulk * 1e6:g} uF on 5 V" + "".join(f"; {f}" for f in faults)
+    faults = [t for bad, t in ((not covered, "the 5 V isn't covered"), (far > lim["reach_mm"], "too far away")) if bad]
+    return "partial" if faults else "yes", f"{', '.join(sorted(guards))}, {far:.1f} mm away" + "".join(f"; {f}" for f in faults)
 
 
 def pair_along(d: Design, neck: float = 0.0, reach: float = 1.0) -> dict | None:
@@ -109,7 +108,7 @@ def pair_along(d: Design, neck: float = 0.0, reach: float = 1.0) -> dict | None:
     plus, minus = ([m for n in connector_nets(d, *c) - {""} for m in line_to_usb(d, n, 33)] for c in contacts(d).values())
     pads = [(p["x"], p["y"]) for n in (*plus, *minus) for p in d.on[n]]
     total = beside = bare = 0.0
-    ohms = []
+    ohms, samples = [], []
     for layer, x1, y1, x2, y2, width in tracks_of(d, plus):
         length = math.dist((x1, y1), (x2, y2))
         if length < 0.05:
@@ -123,6 +122,8 @@ def pair_along(d: Design, neck: float = 0.0, reach: float = 1.0) -> dict | None:
             if any(math.dist((x, y), p) < neck for p in pads):
                 continue
             total += length / count
+            ends = [(x + ux * s * length / count / 2, y + uy * s * length / count / 2) for s in (-1, 1)]
+            samples.append(("not beside D-", None, layer, *ends))
 
             def hits(sign, copper, far):
                 """Where copper starts and ends along a ray to one side."""
@@ -138,15 +139,17 @@ def pair_along(d: Design, neck: float = 0.0, reach: float = 1.0) -> dict | None:
             beside += length / count
             depth = next((heights[n] for n in d.below(layer) if n in heights and d.solid(d.ground, n).contains(Point(x, y))), None)
             if depth is None:
+                samples[-1] = ("no ground below", None, layer, *ends)
                 bare += length / count
                 continue
             own = next((a - width / 2 for a, _ in hits(-sign, ground, width / 2 + 2)), 2.0)
             mate = next((a - end for a, _ in hits(sign, ground, end + 2) if a > end), 2.0)
             shape = (round(width, 2), round(max(start - width / 2, 0.05), 2), round(max((own + mate) / 2, 0.05), 1 if own + mate > 1 else 2), round(depth[0], 3), round(depth[1], 2))
             ohms.append((pair_impedance(*shape), length / count))
+            samples[-1] = (None, ohms[-1][0], layer, *ends)
     if not ohms:
         return None
-    return {"mm": total, "beside": beside, "bare": bare, "ohms": ohms, "middle": sorted(z for z, _ in ohms)[len(ohms) // 2]}
+    return {"mm": total, "beside": beside, "bare": bare, "ohms": ohms, "samples": samples, "middle": sorted(z for z, _ in ohms)[len(ohms) // 2]}
 
 
 def routing(d, lim):
@@ -157,12 +160,15 @@ def routing(d, lim):
     lengths = []
     for ends in contacts(d).values():
         nets = {m for n in connector_nets(d, *ends) - {""} for m in line_to_usb(d, n, 33)}
+        d.about(*sorted(nets))
         lengths.append(sum(math.dist((x1, y1), (x2, y2)) for layer, x1, y1, x2, y2, _ in d.board.tracks
                            if any(d.copper(n, layer).intersects(Point((x1 + x2) / 2, (y1 + y2) / 2)) for n in nets)))
     pair = pair_along(d, lim["neck_mm"]) or pair_along(d)  # a very short route may be all ends
     straight = nearest([p for p in d.pads if p["ref"] == d.usb], [p for p in d.pads if p["ref"] == host])
     found = f"{lengths[0]:.0f} mm of D+ and {lengths[1]:.0f} mm of D- track in all, branches included"
     if pair:
+        mark_stretches(d, [(fault or (None if lim["min_ohm"] <= z <= lim["max_ohm"] else f"outside {lim['min_ohm']} to {lim['max_ohm']} ohm"), z, *place)
+                           for fault, z, *place in pair["samples"]])
         inside = sum(w for z, w in pair["ohms"] if lim["min_ohm"] <= z <= lim["max_ohm"]) / pair["beside"]
         found += (f"; away from its pads, D+ is {pair['mm']:.0f} mm long and beside D- for {pair['beside'] / pair['mm']:.0%} of that, at {pair['middle']:.0f} ohm (middle value, by field solution with solder mask and side ground)"
                   f", {inside:.0%} of it within {lim['min_ohm']} to {lim['max_ohm']} ohm, with {pair['bare']:.1f} mm of that over no ground")
@@ -187,4 +193,50 @@ def two_supplies(d, _):
     return LEFT, f"USB 5 V goes to {', '.join(parts[0])}; the external input to {', '.join(parts[1])}: does each block current flowing back?"
 
 
-CHECKS = {"usb_data": data, "usbc_cc": cc, "usb_protection": protection, "usb_routing": routing, "two_supplies": two_supplies}
+THROUGH = [(r"USBLC6-2", (("1", "6"), ("3", "4")))]  # ESD parts that D+ and D- can go in and out of, for a Design's through
+POLAR = re.compile(r"electrolytic|tantal|alumin|(?<!non-)(?<!non)polari[sz]ed|\bCP_|\bradial", re.IGNORECASE)  # their own resistance damps them
+CERAMIC = re.compile(r"ceramic|MLCC|X[5678][RST]|C0G|NP0|(?<!\d)(?:01005|0201|0402|0603|0805|1206|1210|1812|2220)(?!\d)", re.IGNORECASE)
+
+
+def bulk(d, lim):
+    """Capacitance that damps the ringing of the cable's inductance when USB is plugged in."""
+    start = connector_nets(d, "A4", "A9", "B4", "B9") - {"", d.ground}
+    # Another input's capacitors are behind its own diode, so USB never charges them.
+    rails, queue = set(), list(start)
+    others = set(d.of.get(d.roles.get("power_input"), {}).values()) - start
+    while queue:
+        if (net := queue.pop()) in rails | others | {"", d.ground}:
+            continue
+        rails.add(net)
+        d.about(net)
+        queue += [o for r in d.ends(net) if d.fitted(r) and d.kind(r) in ("D", "Q", "F", "FB", "L") and len(d.of[r]) in (2, 3) for o in d.of[r].values()]
+
+    def small(net):
+        """Where resistors that can damp a capacitor lead from a net."""
+        return {o for r, o in d.across(net, "R") if lim["min_ohm"] <= (d.value(r) or 0) <= lim["max_ohm"]}
+    direct = {r for n in rails for r in d.caps(n)}
+    in_series = {r for n in rails for o in small(n) - rails - {d.ground} for r in d.caps(o)}
+    in_series |= {r for n in rails for r, o in d.across(n, "C") if o not in rails and d.ground in small(o)}
+    if unread := sorted(r for r in direct | in_series if d.value(r) is None):
+        return LEFT, f"no value could be read for {', '.join(unread)} on the USB 5 V"
+    polar = {r for r in direct if POLAR.search(d.text(r))}
+    uf = {r: d.value(r) * 1e6 for r in direct | in_series}
+    if unclear := sorted(r for r in direct - polar if uf[r] >= lim["min_uf"] and not CERAMIC.search(d.text(r))):
+        return LEFT, f"is {', '.join(unclear)} on the USB 5 V ceramic or electrolytic?"
+    damped, bare = (sum(uf[r] for r in refs) for refs in (polar | in_series, direct - polar))
+    found = f"{damped + bare:.3g} uF on the USB 5 V: {damped:.3g} uF damped ({', '.join(sorted(polar | in_series)) or 'none'}) and {bare:.3g} uF of plain ceramic"
+    if damped + bare < lim["min_uf"]:
+        known = {d.mcu, d.wifi, d.usb}
+        beyond = sorted({r for n in rails for r in d.ends(n) if d.kind(r) in ("U", "IC", "Q") and r not in known and not re.search(r"ESD|TVS|USBLC", d.text(r), re.IGNORECASE)
+                         and any(o not in rails | {"", d.ground} and (d.volts(o) or 5) > 4 for o in d.of[r].values())})
+        return (LEFT, f"{found}. {', '.join(beyond)} may pass the 5 V on: what is behind it?") if beyond else ("no", found)
+    if damped >= max(bare, lim["min_uf"]):
+        return "yes", found
+    if own := {d.net("VBUS")} & {n for rail in rails for n in line_to_usb(d, rail, lim["max_ohm"])} - {"", d.ground}:
+        if (rated := d.chip.get("vbus_max", math.inf)) < lim["survive_v"]:
+            return "partial", f"{found}. The {d.chip_name}'s VBUS pin, on {own.pop()}, is only rated for {rated} V"
+    loads = sorted(r for r in {r for n in rails for r in d.ends(n)} if d.fitted(r) and d.kind(r) not in ("R", "J") and r != d.usb)
+    return LEFT, f"{found}. Is everything on it rated for {lim['survive_v']} V or more: {', '.join(loads)}?"
+
+
+CHECKS = {"usb_data": data, "usbc_cc": cc, "usb_protection": protection, "usb_routing": routing, "two_supplies": two_supplies, "usb_bulk": bulk}

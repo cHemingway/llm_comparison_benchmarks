@@ -4,6 +4,8 @@ import sys
 from pathlib import Path
 
 import pytest
+from shapely.geometry import LineString, Point
+from shapely.ops import unary_union
 
 AOA = Path(__file__).resolve().parent.parent / "benchmarks/aoa"
 sys.path[:0] = [str(AOA / "scoring"), str(AOA / "fixtures")]
@@ -57,6 +59,33 @@ def test_sound_variants_are_not_marked_down(name, good):
     assert answers(review_board.variant(name).design()) == good | review_board.VARIANTS[name][1]
 
 
+# A missing part has no place, and a check of whole lengths only has nets.
+NO_PLACE = {"a stub on one crystal track", "no 32 MHz crystal", "series capacitor in place of the matching inductor", "no place for the last matching part"}
+PLACED = {"capacitor_placement", "hfxo_layout", "rf_match_layout", "rf_clear_below", "rf_line", "ground_plane", "feed_lines"}
+
+
+def marks(design) -> dict[str, dict]:
+    return {name: m for result in check_design.answer(design, LISTS).values() for name, m in result["marks"].items()}
+
+
+def test_marks_on_the_good_board_are_only_its_nets():
+    design = review_board.good().design()
+    found = marks(design)
+    assert {name: m["at"] for name, m in found.items() if name in PLACED and m["at"]} == {}
+    assert found["rf_line"]["nets"] and design.ground not in {n for m in found.values() for n in m["nets"]}
+
+
+@pytest.mark.parametrize("name", [n for n, (_, expected) in review_board.FAULTS.items() if n not in NO_PLACE and any(expected.get(i) in ("no", "partial") for i in PLACED)])
+def test_a_layout_fault_is_marked_where_it_is(name):
+    design = review_board.faulty(name).design()
+    found, (x0, y0, x1, y1) = marks(design), design.board.outline.bounds
+    wrong = [i for i in PLACED if review_board.FAULTS[name][1].get(i) in ("no", "partial")]
+    assert any(found.get(i, {"at": []})["at"] for i in wrong)
+    for place in (p for m in found.values() for p in m["at"]):
+        assert 0 <= place["layer"] < len(design.layers())
+        assert all(x0 <= x <= x1 and y0 <= y <= y1 for x, y in place["points"])
+
+
 def test_every_scripted_check_has_a_fault_that_fails_it():
     caught = {k for _, expected in review_board.FAULTS.values() for k, v in expected.items() if v in ("no", "partial")}
     assert set(check_design.CHECKS) - caught == {"vregh_load", "usb_routing", "unused_antennas"}
@@ -104,7 +133,7 @@ def test_changing_a_limit_in_the_checklist_changes_the_answer():
 
 
 def test_chip_table_is_complete():
-    keys = {"vdd", "pins", "gpio", "die_pad", "to_ground", "match_ground", "dec", "optional", "dcdc", "crystal_capacitors_inside", "usb_needed", "match", "limits"}
+    keys = {"vdd", "pins", "gpio", "die_pad", "to_ground", "match_ground", "dec", "optional", "dcdc", "crystal_capacitors_inside", "usb_needed", "vbus_max", "match", "limits"}
     for chip in nordic.CHIPS.values():
         assert set(chip) == keys
         assert {n for names, _ in chip["dec"] for n in names} | set(chip["dcdc"]) <= set(chip["pins"])
@@ -290,3 +319,77 @@ def test_ends_of_the_usb_pair_are_left_out():
     whole, middle = (usb.pair_along(spec.design(), neck) for neck in (0, 2))
     assert whole["beside"] / whole["mm"] < 0.9
     assert middle["beside"] == pytest.approx(middle["mm"]) and middle["mm"] == pytest.approx(8, abs=0.5)
+
+
+@pytest.mark.parametrize("count, answer", [(9, "yes"), (8, "partial"), (2, "partial"), (1, "no")])
+def test_vias_under_the_chip(count, answer):
+    spec = review_board.good()
+    review_board.fewer_pad_vias(count)(spec)
+    assert one_answer(spec.design(), "die_pad_vias") == answer
+
+
+def bulk(*edits):
+    spec = review_board.good()
+    for edit in edits:
+        edit(spec)
+    system = {"system": {"items": [i for i in LISTS["system"]["items"] if i["id"] == "usb_bulk"]}}
+    result = check_design.answer(spec.design(), system)["system"]
+    assert "check failed" not in str(result["left"]), result
+    return (result["items"][0]["answer"], result["items"][0]["evidence"]) if result["items"] else (check_design.LEFT, result["left"]["usb_bulk"])
+
+
+def test_usb_bulk_capacitance():
+    remove, value, net, each = review_board.remove, review_board.value, review_board.net, review_board.each
+    own = remove("C17")  # the nRF5340's own, which R1 damps
+    assert bulk(own)[0] == "yes"
+    assert bulk(own, value("C54", "4.7uF"))[0] == "partial"  # less than the ceramic
+    assert bulk(own, remove("C54"))[0] == "partial"  # the VBUS pin can't take the overshoot
+    assert bulk(own, remove("C53", "C54"))[0] == "no"
+    # 10 uF and 4.7 ohm, with the resistor on either side of the capacitor.
+    series = lambda s: s.two("R60", "4.7R", "DAMP", "GND", 12, -13, 1.0)  # noqa: E731
+    assert bulk(own, remove("C54"), net("C53", 2, "DAMP"), series)[0] == "yes"
+    series = lambda s: s.two("R60", "4.7R", "5V", "DAMP", 12, -13, 1.0)  # noqa: E731
+    assert bulk(own, remove("C54"), net("C53", 1, "DAMP"), series)[0] == "yes"
+    # Behind the other input's diode it doesn't help USB.
+    assert bulk(own, net("C54", 1, "VIN"))[0] == "partial"
+    # Without the nRF5340's pin on it, a reviewer looks up what the other parts take.
+    answer, evidence = bulk(own, remove("C54"), net("U1", "A5", ""))
+    assert answer == check_design.LEFT and "18 V" in evidence and "U5" in evidence
+    # A switch passes the 5 V on, and the capacitors are behind it.
+    switch = lambda s: s.add("U9", "TPS2116", {1: ("5V", 12, -13), 2: ("GND", 13, -13), 3: ("5V_OUT", 14, -13)}, "SOT")  # noqa: E731
+    assert bulk(own, net("C53", 1, "5V_OUT"), net("C54", 1, "5V_OUT"), switch)[0] == check_design.LEFT
+    assert bulk(each(own, lambda s: s.parts["C54"].__setitem__(1, "custom")))[0] == check_design.LEFT
+
+
+@pytest.mark.parametrize("length, answer", [(0, "yes"), (4, "no")])
+def test_connector_pads_are_not_tracks(length, answer):
+    """A through-hole pin of another net inside the ground area, alone and with a track on it."""
+    design = review_board.good().design()
+    assert one_answer(design, "ground_plane") == "yes"
+    x, y = 5.0, 0.5
+    pad = unary_union([Point(x, y).buffer(0.85), LineString([(x, y), (x + length, y)]).buffer(0.1)])
+    design.board.holes.append((x, y, 1.0))
+    design.board.copper = {n: [p.difference(pad.buffer(0.2)) for p in items] + [pad] for n, items in design.board.copper.items()}
+    design.board._connect()
+    design._pieces.clear()
+    assert one_answer(design, "ground_plane") == answer
+
+
+def test_usb_protection_ignores_capacitance():
+    spec = review_board.good()
+    for ref in [r for r in spec.parts if r.startswith("C")]:
+        del spec.parts[ref]
+    system = {"system": {"items": [i for i in LISTS["system"]["items"] if i["id"] == "usb_protection"]}}
+    assert check_design.answer(spec.design(), system)["system"]["items"][0]["answer"] == "yes"
+
+
+def test_usb_through_a_protection_part():
+    """Each line goes in at one pin of a USBLC6 and out at the pin it is joined to inside, on a net of its own."""
+    spec = review_board.good()
+    spec.parts["U4"][2] |= {"6": ["CHIP_P", -8, -11], "4": ["CHIP_N", -6, -11]}
+    review_board.net("U1", "B2", "CHIP_P")(spec)
+    review_board.net("U1", "B4", "CHIP_N")(spec)
+    design = spec.design()
+    assert one_answer(design, "usb_data") == "yes"
+    system = {"system": {"items": [i for i in LISTS["system"]["items"] if i["id"] == "usb_routing"]}}
+    assert "the connector is" not in str(check_design.answer(design, system))  # so not measured to the ESP32

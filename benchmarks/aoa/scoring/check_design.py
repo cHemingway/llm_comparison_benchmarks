@@ -42,7 +42,7 @@ class Design(design.Design):
 
     def __init__(self, pads: list[dict], bom: dict[str, dict], roles: dict, board=None, array: dict | None = None):
         self.array = array or {}
-        super().__init__(pads, bom, roles, board, self.array.get("stackup"), nordic.CHIPS)
+        super().__init__(pads, bom, roles, board, self.array.get("stackup"), nordic.CHIPS, through=usb.THROUGH)
 
 
 def controls(d: Design) -> dict[str, set[str]]:
@@ -76,6 +76,7 @@ def antenna_control(d, lim):
     lines = controls(d)
     if not lines:
         return "no", "no chip drives the antenna switches"
+    d.about(*lines)
 
     def gpio_on(nets):
         nets = {m for n in nets for m in (n, *(o for _, o in d.across(n, "R")))}
@@ -107,6 +108,7 @@ def feed_lines(d, lim):
         # The antenna's own copper is on the first net too, so take only the way to the first part.
         on = d.on[path["nets"][0]]
         lines += route(d, path["nets"][0], path["feed"], [p for p in on if p["ref"] in (*path["series"], *path["shunt"], *d.switches)])
+    d.about(*(n for path in paths for n in path["nets"]))
     nets = {n for path in paths for n in path["nets"][1:]}
     nets |= {n for s in d.switches for n in d.of[s].values() if n and d.ends(n) <= d.switches and len(d.ends(n)) > 1}
     return judge_line(d, lines + tracks_of(d, sorted(nets)), lim, False, [p for p in d.pads if p["ref"] in parts and p["net"] != d.ground])
@@ -136,7 +138,11 @@ def tuning_parts(d, lim):
         sizes = [int(m[1]) for r in parts if (m := re.search(r"(?<!\d)(0201|0402|0603|0805|01005)(?!\d)", d.text(r)))]
         level = 0 if not parts else 2 if path["series"] and path["shunt"] and min(sizes, default=402) >= lim["smallest"] else 1
         worst = min(worst, level)
+        d.about(*(path["nets"] if path else []))
         if level < 2:
+            feed = d.at[antenna["feed"][0], str(antenna["feed"][1])]
+            if feed:
+                d.mark(f"{antenna['name']}: tuning parts {', '.join(parts) or 'missing'}", feed[0]["side"], (feed[0]["x"], feed[0]["y"]))
             notes.append(f"{antenna['name']}: {', '.join(parts) or 'none'}")
     return ("no", "partial", "yes")[worst], "; ".join(notes[:4]) or f"all {len(antennas)} have a series part and one to ground"
 
@@ -178,6 +184,7 @@ def vna_link(d, lim):
     radio, port = paths(ant), paths(centre)
     if not radio or not port:
         return "no", f"no path from the {'radio' if not radio else 'VNA connector'} to the switches"
+    d.about(*radio[0], *port[0])
     for link in set(radio[1]) & set(port[1]):
         before = [nets[parts.index(link)] for nets, parts in (radio, port)]
         if d.kind(link) in LINKS and before[0] != before[1]:
@@ -191,13 +198,17 @@ def vna_link(d, lim):
     joint = set(d.of[ends[0]].values()) & set(d.of[ends[1]].values()) - {d.ground}
     if not joint:
         return LEFT, f"links {ends[0]} and {ends[1]} don't meet at one net"
-    stub = nearest([d.pad(ends[0], next(iter(joint)))], [d.pad(ends[1], next(iter(joint)))])
+    meet = [d.pad(ref, next(iter(joint))) for ref in ends]
+    stub = nearest(meet[:1], meet[1:])
+    if stub > lim["stub_mm"]:
+        d.mark(f"a stub of {stub:.1f} mm, over {lim['stub_mm']} mm", meet[0]["side"], *((p["x"], p["y"]) for p in meet))
     return "yes" if stub <= lim["stub_mm"] else "partial", f"{ends[0]} or {ends[1]} chooses the path; the stub is {stub:.1f} mm"
 
 
 def manual_select(d, _):
     kinds = ("SW", "S", "TP", *LINKS)
     lines = controls(d)
+    d.about(*lines)
     missing = [n for n in lines if not any(d.kind(r) in kinds or d.connector(r) for m in {n, *(o for _, o in d.across(n, "R") if o != d.ground)} for r in d.ends(m))]
     if missing or not lines:
         return "no", f"no jumper or pad on: {', '.join(sorted(missing)) or 'any control line'}"
@@ -233,9 +244,12 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("output", type=Path, help="folder with netlist.csv, bom.csv, design.json and gerbers.zip")
     parser.add_argument("--json", type=Path, help="write the answers here")
+    parser.add_argument("--marks", type=Path, help="write what the checks mark on the board into this folder, as marks.json for the viewer")
     parser.add_argument("--skip", default="", help="items, or a checklist (nrf5340), that this board's brief didn't ask for")
     args = parser.parse_args()
     results = answer(read(args.output), {k: checklist.load(HERE / f"checklist-{k}.json") for k in KINDS}, set(filter(None, args.skip.split(","))))
+    if args.marks:
+        checklist.save_marks(args.marks, results)
     for kind, result in results.items():
         print(f"\n{kind}: {len(result['items'])} settled, {len(result['left'])} left for reviewers")
         for item in result["items"]:

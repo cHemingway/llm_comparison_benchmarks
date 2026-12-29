@@ -82,17 +82,29 @@ def layout(d: Design, lim: dict, a: str, b: str) -> tuple[str, str]:
         return "no", f"no crystal between {a} and {b}"
     sides = [{n, d.net(name)} for n, name in zip(nets, (a, b))]
     both = sides[0] | sides[1]
+    d.about(*sorted(both))
     pads = [d.pad(ref, n) for n in nets]
-    far = max(nearest([p], d.at[d.mcu, d.chip["pins"][n]]) for p, n in zip(pads, (a, b)))
+    away = [nearest([p], d.at[d.mcu, d.chip["pins"][n]]) for p, n in zip(pads, (a, b))]
+    far = max(away)
+    for pad, mm, name in zip(pads, away, (a, b)):
+        if mm > lim["yes_mm"]:
+            pin = d.at[d.mcu, d.chip["pins"][name]][0]
+            d.mark(f"{mm:.2f} mm from {name}, over {lim['yes_mm']} mm", pad["side"], (pin["x"], pin["y"]), (pad["x"], pad["y"]))
     own = [d.copper(n, pads[0]["side"]) for n in both]
     faults = []
     if pads[0]["side"] != d.at[d.mcu, d.chip["pins"][a]][0]["side"] or any(c.intersects(Point(x, y)) for c in own for x, y, _ in d.board.holes):
         faults.append("changes layer")
+        for x, y in {(x, y) for c in own for x, y, _ in d.board.holes if c.intersects(Point(x, y))}:
+            d.mark("a via on the crystal's track", pads[0]["side"], (x, y))
     body = MultiPoint([(p["x"], p["y"]) for p in d.pads if p["ref"] == ref]).envelope.buffer(0.01)
     side = pads[0]["side"]
     for layer in (side, *d.below(side)[:1]):
         quiet = unary_union([d.copper(d.ground, layer), *(d.copper(n, layer) for n in both)])
-        if any(p.intersects(body) and not p.intersects(quiet) for p in d.board.copper[layer]):
+        crossing = [p for p in d.board.copper[layer] if p.intersects(body) and not p.intersects(quiet)]
+        for piece in crossing:
+            at = piece.intersection(body).representative_point()
+            d.mark("another signal crosses the crystal", layer, (at.x, at.y))
+        if crossing:
             faults.append(f"another signal crosses it on {layer}")
     # Both sides need the same stray capacitance, and that goes with the length of track, branches included.
     lengths = [unary_union([LineString([t[1:3], t[3:5]]) for t in tracks_of(d, sorted(n))]).length for n in sides]

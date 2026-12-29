@@ -36,9 +36,9 @@ sys.path[:0] = [str(TESTS), str(ROOT)]
 import score  # noqa: E402
 from shapely.geometry import Point  # noqa: E402
 
-from known_parts import CRYSTALS, PARTS, USB_ESD  # noqa: E402
+from known_parts import CRYSTALS, PARTS  # noqa: E402
 
-from pcb_checks import design, rp2350  # noqa: E402
+from pcb_checks import design, rp2350, usb  # noqa: E402
 from pcb_checks.circuit import Circuit  # noqa: E402
 from pcb_checks.design import Design  # noqa: E402
 from pcb_checks.layout import mask_covers, too_close  # noqa: E402
@@ -67,7 +67,7 @@ class MeterCircuit(Circuit):
 def read_board(output: Path) -> Design:
     def make(pads, bom, roles, board):
         ground = next((p["net"] for p in pads if p["ref"] == roles["usb"] and p["pin"] == "4"), "")  # not the meter's
-        return Design(pads, bom, roles, board, chips=rp2350.CHIP, ground=ground, crystals=CRYSTALS, through=USB_ESD)
+        return Design(pads, bom, roles, board, chips=rp2350.CHIP, ground=ground, crystals=CRYSTALS, through=usb.THROUGH)
     return design.read(output, make)
 
 

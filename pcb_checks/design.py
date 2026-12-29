@@ -39,6 +39,7 @@ class Design:
     def __init__(self, pads: list[dict], bom: dict[str, dict], roles: dict, board=None, stackup: list[dict] | None = None, chips: dict[str, dict] | None = None,
                  ground: str = "", crystals: dict[str, float] | None = None, through: list[tuple] = ()):
         self.crystals, self.through = crystals or {}, through
+        self.start_marks()
         self.bom, self.roles, self.board, self.stackup, chips = bom, roles, board, stackup or [], chips or {}
         self._index(pads)
         grounds = [n for n in self.on if GROUND.match(n)]
@@ -92,6 +93,19 @@ class Design:
     def extra_facts(self, folder: Path) -> str:
         """More for the reviewers to read. Files can be added to the folder."""
         return ""
+
+    # what a check is about, for the viewer to show on the board
+    def start_marks(self) -> None:
+        self.marks = {"nets": [], "at": []}
+
+    def about(self, *nets: str) -> None:
+        """Nets whose tracks the check that is running is about."""
+        self.marks["nets"] = list(dict.fromkeys([*self.marks["nets"], *(n for n in nets if n in self.on and n != self.ground)]))
+
+    def mark(self, text: str, layer: str, *points: tuple[float, float]) -> None:
+        """A place where the rule isn't met: one point, the points along a stretch of track, or both ends of a distance. The layer is saved as its number from the top,
+        from 0, because Gerber files name the inner ones in different ways."""
+        self.marks["at"].append({"text": text, "layer": self.layers().index(layer), "points": [[round(x, 3), round(y, 3)] for x, y in points]})
 
     # parts
     def text(self, ref: str) -> str:

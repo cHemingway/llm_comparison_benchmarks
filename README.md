@@ -9,6 +9,7 @@ Runs several coding agents on the same tasks in Docker sandboxes, using
 | `benchmarks/example/` | Example to test the setup with: a bug in interval merging, with hidden tests |
 | `make_variants.py` | Make copies of a task from a CSV of substitutions |
 | `summarise.py` | Tables, trajectories and stage breakdown for a job (uses `report.py`, `transcripts.py`, `stages.py`) |
+| `viewer/` | Web page that shows a trial's brief, outputs and scoring side by side. See [Viewer](#viewer) |
 | `export_benchmark.py` | Make a standalone folder of one benchmark to share, with or without results |
 | `benchmarks/circuitgen/` | Circuit design benchmark. See its [README](benchmarks/circuitgen/README.md) |
 | `benchmarks/aoa/` | Bluetooth angle-of-arrival receiver benchmark, in preparation: task, images and a scorer that simulates the antennas. See its [README](benchmarks/aoa/README.md) |
@@ -131,6 +132,39 @@ a trial can still pass or fail normally, so check this before concluding an agen
 - `tool_calls` comes from `agent/trajectory.json`, including subagents.
 
 To browse trajectories and logs in a web page instead: `harbor view jobs`.
+
+### Viewer
+
+`viewer/` is a static page that shows one trial: its brief, the board, what else the model delivered, and each mark beside the rule it was given
+for. Each row of the report links to it. It loads the files directly, from GitHub or from this folder. For local results, start a web server here:
+
+```powershell
+uv run python -m http.server --bind 127.0.0.1
+```
+
+Then open `http://127.0.0.1:8000/viewer/?job=../jobs/<name>`. For published results, the link is
+`https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=<owner>/<name>&job=<path to the job>&trial=<trial>`, with `&ref=<branch>`
+for a branch other than main. That needs GitHub Pages turned on for this repository.
+
+- `summarise.py` writes `viewer.json` in the job, which lists what there is to show, and each trial's `brief.md`, taken from its transcript.
+- `rules-<kind>.json` is the checklist as it was when `review-<kind>.json` was scored. `benchmarks/circuitgen/scoring/review_design.py` writes both, and
+  so does the AoA one. `review-<kind>.json` has the same format in each: `runs`, with every answer, its weight and its evidence.
+- The Board tab draws `gerbers.zip`, with the parts, pins and nets of `netlist.csv` on top. Names in a review's evidence are links to them.
+  A net is followed through the Gerbers' own copper and plated holes, so a break or a short shows up whatever the netlist says.
+  `gerber.js` reads what the usual PCB tools export, and names any file it can't draw. Test it with `node --test tests/test_board.mjs`.
+- Every check has a short ID, such as G4 (design guide), M8 (meter interface), N3 (nRF5340), S14 (AoA system) or A2 (automatic checks), which the report shows too. The
+  reviews' IDs are each item's `ref` in the checklist: give a new item the next number, and don't reuse or renumber old ones. The automatic
+  checks are numbered in the order of `checks.json`. `&check=G4` in the link opens that check.
+- The Compare boards tab shows every board's answer to each check, and opens to each one's reason.
+- An AoA board starts with its total, angle error and cost, which `summarise.py` takes from `total.json`, `angles.json` and `cost.json`.
+- `marks.json` says which nets each scripted check is about, and the places that fail: "Show on board" highlights those tracks and puts a numbered
+  mark at each place. The review scripts write it from what a check passes to `d.about(net)` and `d.mark(text, layer, (x, y))` in `pcb_checks`,
+  so call these in a new check. To add it to a finished review, with no model and no change to the answers, use `check_design.py <output> --marks <trial>`
+  for AoA, or `review_design.py jobs/<name> --marks` for circuitgen, then `summarise.py`.
+- Two optional checklist fields help it: an item's `show` lists pins to mark besides those in the evidence, such as `mcu.21`, and `pins_of`
+  says whose pins "VREG_AVDD (pin 46)" means. `mcu`, `dsub` and `usb` are the parts named in `design.json`.
+- `vendor/` has [marked](https://github.com/markedjs/marked) 18.4.5 and [DOMPurify](https://github.com/cure53/DOMPurify) 3.5.2, unchanged apart from
+  the source map comments. Everything a model wrote goes through DOMPurify.
 
 ### Stage breakdown (uses subscription quota)
 
@@ -259,7 +293,7 @@ Only `instruction.md` is substituted.
 1. **One folder per benchmark.** Its config, task template, image, scoring scripts, reference documents and README
    go in `benchmarks/<benchmark>/`, with the scoring scripts in its `scoring/`. The root is only for tools that any benchmark can use.
 2. **Root scripts don't depend on a benchmark.** They pick up files a benchmark leaves in a trial, if there are any:
-   `verifier/checks.json`, `review-<kind>.json` (`title`, `source`, `model`, `score` and `runs`), `board-facts.json`,
+   `verifier/checks.json`, `review-<kind>.json` (`title`, `source`, `model`, `score` and `runs`), `rules-<kind>.json`, `marks.json`, `board-facts.json`,
    `electrical.json` (`fatal`, `cap` and `not_checked`: a fatal fault caps its `review`, or every review if that is `both`),
    `source.json` for a run made elsewhere, and `notes.md` in the job for caveats. A job without them looks as it did before.
 3. **Don't change a task after running it.** Harbor hashes the task folder, `tests/` included, so an edit there stops a
@@ -298,7 +332,8 @@ To publish results in a repo of their own, run `summarise.py` on the job, delete
 uv run export_benchmark.py --results-only --job jobs/<name> --out ../circuitgen_benchmarks/results
 ```
 
-That has the report, graphs, designs, reviews and readable transcripts, but not the raw agent logs.
+That has the report, graphs, designs, reviews and readable transcripts, but not the raw agent logs. For another repo, add
+`--repo <owner>/<name>`, so that the report's viewer links point to it.
 
 ## Circuit design benchmark
 
@@ -334,8 +369,9 @@ uv run summarise.py --stages --stage-names benchmarks/circuitgen/scoring/stages.
 
 ## Licence
 
-[MIT](LICENSE), except for documents and text from other people, which stay under their owners' terms:
+[MIT](LICENSE), except for documents, text and libraries from other people, which stay under their owners' terms:
 
+- `viewer/vendor/`: marked (MIT) and DOMPurify (Apache 2.0 or MPL 2.0), with their licences beside them.
 - Raspberry Pi's *Hardware design with RP2350* (`circuitgen/guide/`) is under CC BY-ND 4.0.
 - The Solartron 7075 service manual (`circuitgen/solartron/environment/inputs/`, and one section in `circuitgen/guide/`)
   belongs to its copyright holder.

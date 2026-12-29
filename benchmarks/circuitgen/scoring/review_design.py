@@ -14,8 +14,8 @@ There are two reviews: "guide" checks the RP2354A circuit against "Hardware desi
 schematic, tables of what connects to what, and for the guide pictures of the copper. It never sees the
 model, agent, tools or README. Each checklist item needs evidence. Items that the design files settle, on decoupling, the crystal
 and USB, are answered by the checks in pcb_checks instead, and the reviewer isn't asked about them. Writes review-guide.json and
-review-interface.json next to the trial's result (or in the output folder), and summarise.py shows the
-scores. Weights and rules are in checklist-*.json beside this script.
+review-interface.json next to the trial's result (or in the output folder), with the rules they were scored on in rules-*.json,
+and summarise.py shows the scores. Weights and rules are in checklist-*.json beside this script.
 """
 
 import argparse
@@ -165,6 +165,17 @@ def by_script(output: Path, kind: str, rules: dict) -> tuple[list[dict], dict[st
     return [i | {"by": "script"} for i in found["items"]], {name: why for name, why in found["left"].items() if name in CHECKS}
 
 
+def save_marks(folder: Path, output: Path) -> None:
+    """The nets and places on the board that the script's checks are about, for the viewer."""
+    checklist.save_marks(folder, checklist.answer(read_board(output), {"guide": checklist.load(HERE / "checklist-guide.json")}, CHECKS))
+
+
+def save_rules(folder: Path, kind: str) -> None:
+    """Keep the checklist that a review was scored against beside it, for the viewer. The one in this repository can change."""
+    rules = checklist.load(HERE / f"checklist-{kind}.json")
+    (folder / f"rules-{kind}.json").write_text(json.dumps(rules, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+
+
 def grade(answers: list[dict], items: list[dict]) -> dict:
     answers = {a["id"]: a for a in answers}
     if missing := [i["id"] for i in items if answers.get(i["id"], {}).get("answer") not in (*POINTS, *NO_POINTS)]:
@@ -216,6 +227,7 @@ def main() -> None:
     parser.add_argument("--runs", type=int, default=1, help="reviews per board; the score is their mean")
     parser.add_argument("--only", choices=REVIEWS, help="do one of the two reviews")
     parser.add_argument("--redo", action="store_true", help="review again even if it has been done")
+    parser.add_argument("--marks", action="store_true", help="only write marks.json, which the viewer draws on the board: no model, and no score changes")
     parser.add_argument("--rescore", action="store_true", help="put the script's answers into finished reviews, without a model")
     args = parser.parse_args()
 
@@ -226,6 +238,11 @@ def main() -> None:
                   for t in sorted(args.path.glob("*/result.json"))}
     if not boards:
         sys.exit(f"no finished trials in {args.path}")
+
+    if args.marks:
+        for folder, output in boards.items():
+            save_marks(folder, output)
+        return
 
     def one(job: tuple[Path, Path, str]) -> str:
         folder, output, kind = job
@@ -239,6 +256,9 @@ def main() -> None:
             except Exception as exc:  # leave this board's review as it was
                 return f"{label}: NOT RESCORED, {type(exc).__name__}: {exc}"
             target.write_text(json.dumps(result, indent=2), encoding="utf-8")
+            save_rules(folder, kind)
+            if kind == "guide":
+                save_marks(folder, output)
             was, now = ({i["id"]: i for i in r["runs"][0]["items"]} for r in (saved, result))
             changed = [f"  {name:22} {was[name]['answer']} -> {i['answer']}: {i['evidence']}" for name, i in now.items() if was[name]["answer"] != i["answer"]]
             return "\n".join([f"{label}: {saved['score']:.1%} -> {result['score']:.1%}", *changed])
@@ -249,6 +269,9 @@ def main() -> None:
         except Exception as exc:  # an unusable board shouldn't stop the others
             return f"{label}: NOT REVIEWED, {type(exc).__name__}: {exc}"
         target.write_text(json.dumps(result, indent=2), encoding="utf-8")
+        save_rules(folder, kind)
+        if kind == "guide":
+            save_marks(folder, output)
         lines = [f"{label}: {result['score']:.0%} (runs {[r['score'] for r in result['runs']]}, "
                  f"${result['cost_usd']:.2f} at API prices)"]
         lines += [f"  {i['answer']:8} {i['id']:22} {i['evidence']}" for i in result["runs"][0]["items"]]

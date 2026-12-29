@@ -3,6 +3,7 @@
 summary.csv and stages.csv have every column at full precision, so this only shows what a person needs.
 """
 
+import json
 import os
 import re
 import statistics
@@ -13,6 +14,7 @@ from urllib.parse import quote
 from transcripts import load
 
 MAX_LINKS = 10
+VIEWER = "viewer/?job=../jobs/"  # works in summary.md through a local web server. export_benchmark.py makes it a public link.
 SUBSCRIPTION = {"CLAUDE_FORCE_OAUTH", "CODEX_FORCE_AUTH_JSON"}
 # Five colours that stay distinct in every pairing, also for colour-blind readers.
 COLOURS = ["#257de0", "#f47230", "#00b894", "#4a3aa7", "#b0204f"]
@@ -109,6 +111,10 @@ def describe(job: Path, rows: list[dict]) -> list[dict]:
         for number, r in enumerate(group, start=1):
             r["run"], r["of"] = number, len(group)
             r["label"] = f"{r['name']}, {r['tool']}" + (f", run {number}" if len(group) > 1 else "")
+    labels = [r["label"] for r in described]
+    for r in described:
+        if labels.count(r["label"]) > 1 and r["effort"]:  # the same model and tool at two effort levels
+            r["label"] += f", {r['effort']}"
     return described
 
 
@@ -156,6 +162,7 @@ def results(job: Path, rows: list[dict]) -> list[str]:
         found = [link(label, files[name]) for label, name in
                  (("schematic", "schematic.pdf"), ("PCB", "pcb.pdf"), ("README", "readme.md")) if name in files]
         found += [link("transcript", r["trajectory"])] if r["trajectory"] else []
+        found.insert(0, f"[**viewer**]({VIEWER}{quote(job.name)}&trial={quote(r['trial'])})")
         return ", ".join(found + ([f"[source]({r['source']['url']})"] if r["source"] else [])) or "-"
 
     lines = [[cell(r["name"]) + (f", run {r['run']}" if r["of"] > 1 else "") + (" †" if r["source"] else ""), cell(r["tooling"]), *(review(r, k) for k in reviews), score(r),
@@ -317,8 +324,8 @@ def check_section(job: Path, rows: list[dict]) -> list[str]:
     if not checked:
         return []
     names = list(dict.fromkeys(name for _, c in checked for name in c))
-    lines = [[cell(name)] + [{True: "pass", False: "**fail**"}.get((c.get(name) or {}).get("passed"), "-") for _, c in checked]
-             for name in names]
+    lines = [[f"A{number} {cell(name)}"] + [{True: "pass", False: "**fail**"}.get((c.get(name) or {}).get("passed"), "-") for _, c in checked]
+             for number, name in enumerate(names, 1)]  # as in viewer/
     body = table(["Check", *(cell(r["label"]) for r, _ in checked)], lines)
     if all((c.get(name) or {}).get("passed") for _, c in checked for name in names):
         return ["## Automatic checks", f"All {len(checked)} trials pass all {len(names)} checks.", details("The checks", body)]
@@ -371,8 +378,10 @@ def review_section(job: Path, rows: list[dict], kind: str, title_of: str) -> lis
     if not reviewed:
         return []
 
+    refs = {i["id"]: i["ref"] for r, _ in reviewed for i in load(job / r["trial"] / f"rules-{kind}.json").get("items", []) if "ref" in i}
+
     def title(item: str) -> str:
-        return cell(item.replace("_", " "))
+        return cell(f"{refs.get(item, '')} {item.replace('_', ' ')}".strip())
 
     answers = [agreed(review["runs"]) for _, review in reviewed]
     lines = [["**score**", *(f"**{percent(r[f'{kind}_review'])}**" for r, _ in reviewed)]]
@@ -464,11 +473,44 @@ def file_section(rows: list[dict]) -> list[str]:
     return ["## Files", "\n".join(lines)] if lines else []
 
 
+def overall_result(folder: Path) -> dict | None:
+    """A trial's total and what it was measured at, for viewer/, from the total.json that the AoA benchmark writes."""
+    found = load(folder / "total.json")
+    if "without_failing" not in found:
+        return None
+    parts, error = found["parts"], load(folder / found.get("angle_from", "verifier") / "angles.json").get("mean_error")
+    each = load(folder / "cost.json").get("unit_usd")
+    figures = [("Mean angle error", None if error is None else f"{error:.1f}\u00b0"), ("Angle marks", parts.get("angle")),
+               ("Design review marks", parts.get("review")), ("Cost of each board", None if each is None else money(each)), ("Cost marks", parts.get("cost"))]
+    return {"total": found["total"], "failed": found["failed"], "without_failing": found["without_failing"],
+            "figures": [{"name": n, "value": percent(v) if isinstance(v, float | int) else v} for n, v in figures if v is not None]}
+
+
+def viewer_index(job: Path, rows: list[dict]) -> dict:
+    """What viewer/ needs to know about a job, as a web page can't list a folder. Paths are from the trial's folder."""
+    subscription = {r["trial"] for r in rows if on_subscription(job, r)}
+
+    def trial(r: dict) -> dict:
+        folder = job / r["trial"]
+        inside = [p.split(f"{job.name}/{r['trial']}/", 1)[-1] for p in (r["artifacts"] or "").split(";") if p]
+        return {
+            "trial": r["trial"], "label": r["label"], "model": r["name"], "tools": r["tooling"], "effort": r["effort"],
+            "source": r["source"] or None, "agent_s": r["agent_s"], "cost_usd": r["cost_usd"], "subscription": r["trial"] in subscription,
+            "error": r["error"] or None, "result": overall_result(folder),
+            "reviews": [k for k in reviews_in(rows) if (folder / f"review-{k}.json").is_file()],
+            "has": [n for n in ("brief.md", "trajectory.md", "verifier/checks.json", "electrical.json", "marks.json") if (folder / n).is_file()],
+            "outputs": [p for p in inside if "/output/" in p],
+        }
+
+    return {"job": job.name, "trials": [trial(r) for r in rows]}
+
+
 def write(root: Path, job: Path, rows: list[dict], stage_rows: list[dict]) -> None:
     rows = describe(job, rows)
     lock, notes = load(job / "lock.json"), job / "notes.md"  # notes: caveats written by hand
     version = (lock.get("harbor") or {}).get("version") or "unknown"
     started = (lock.get("created_at") or "unknown")[:16].replace("T", " ")
+    (job / "viewer.json").write_text(json.dumps(viewer_index(job, rows), indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
     parts = [f"# Results: {job.name}", f"Started {started} UTC with Harbor {version}. Full figures: "
              f"{link('summary.csv', 'summary.csv')}, {link('stages.csv', 'stages.csv')}."]
     parts += charts(root, rows)

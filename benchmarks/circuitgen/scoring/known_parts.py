@@ -53,6 +53,5 @@ REGULATORS = [  # pins, and volts as a number or as a pattern that finds them
 ]
 SWITCHES = [(r"TPS22919", ("1", "2", "6", "3"))]  # load switches: in, ground, out, enable
 FETS = r"AO340[01]"  # gate 1, source 2, drain 3
-USB_ESD = [(r"USBLC6-2", (("1", "6"), ("3", "4")))]  # not in PARTS: electrical_checks.py gives it to the Design, which Circuit reads it from
 
 PARTS = Parts(LOGIC, REGISTERS_IN, REGISTERS_OUT, OPTOS, CONVERTERS, REGULATORS, SWITCHES, FETS)
