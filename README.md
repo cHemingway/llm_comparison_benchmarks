@@ -159,7 +159,7 @@ you share it.
 
 [MIT](LICENSE), except for documents, text and libraries from other people, which stay under their owners' terms:
 
-- `viewer/vendor/`: marked (MIT), DOMPurify (Apache 2.0 or MPL 2.0) and occt-import-js with Open CASCADE (LGPL 2.1), with their licences beside them.
+- `viewer/vendor/`: marked (MIT), DOMPurify (Apache 2.0 or MPL 2.0), KaTeX (MIT) and occt-import-js with Open CASCADE (LGPL 2.1), with their licences beside them.
 - Raspberry Pi's *Hardware design with RP2350* (`benchmarks/circuitgen/guide/`) is under CC BY-ND 4.0.
 - The Solartron 7075 service manual (`benchmarks/circuitgen/solartron/environment/inputs/`, and one section in `benchmarks/circuitgen/guide/`)
   belongs to its copyright holder.

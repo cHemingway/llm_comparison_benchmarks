@@ -97,11 +97,12 @@ const minutes = (s) => (s < 60 ? `${Math.round(s)} s` : `${Math.round(s / 60)} m
 const words = (id) => { const t = id.replaceAll("_", " ").replace("usbc", "USB-C").replace("wifi", "Wi-Fi").replace("dcdc", "DC/DC")
     .replace(/\b(usb|swd|avdd|3v3|vdd|vregh|dec|hfxo|lfxo|rf|nc|cc|dc|vna)\b/g, (w) => w.toUpperCase()); return t[0].toUpperCase() + t.slice(1); };
 
-function markdown(source, folder) {
+function markdown(source, folder, options) {
   const holder = el("div", { class: "text" });
-  holder.append(DOMPurify.sanitize(marked.parse(source), {
+  holder.append(DOMPurify.sanitize(marked.parse(source, options), {
     RETURN_DOM_FRAGMENT: true, FORBID_TAGS: ["style", "form", "input", "button"], FORBID_ATTR: ["style", "id", "name", "class"],
   }));
+  Maths.draw(holder);
   // Links in a README are relative to it, not to this page.
   const resolve = (value, base) => { try { return new URL(value, base).href; } catch { return value; } };
   for (const image of holder.querySelectorAll("img[src]")) {
@@ -114,6 +115,19 @@ function markdown(source, folder) {
     link.rel = "noopener";
   }
   return holder;
+}
+
+// The transcript keeps a model's reasoning as plain text, but models write it as markdown, often with maths. Tags in it are shown, not used.
+function formatReasoning(page, folder) {
+  const renderer = new marked.Renderer();
+  renderer.html = ({ text }) => text.replaceAll("&", "&amp;").replaceAll("<", "&lt;");
+  for (const summary of page.querySelectorAll("details > summary")) {
+    const block = summary.nextElementSibling;
+    if (summary.textContent.trim() !== "Reasoning" || block?.tagName !== "PRE") continue;
+    const reasoning = markdown(block.textContent, folder, { breaks: true, renderer });
+    reasoning.className = "reasoning";
+    block.replaceWith(reasoning);
+  }
 }
 
 function csv(source) {
@@ -239,7 +253,10 @@ async function contents(tab) {
   const source = await text(fileUrl(tab.path));
   if (tab.path.endsWith(".csv")) return { node: table(csv(source)) };
   const page = markdown(source, tab.path);
-  if (tab.id === "transcript") page.classList.add("transcript");
+  if (tab.id === "transcript") {
+    page.classList.add("transcript");
+    formatReasoning(page, tab.path);
+  }
   return { node: page };
 }
 

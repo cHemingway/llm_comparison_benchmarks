@@ -115,8 +115,10 @@ for a branch other than main. With no job in the link, it opens the circuit benc
   for AoA, or `review_design.py jobs/<name> --marks` for circuitgen, then `summarise.py`.
 - Two optional checklist fields help it: an item's `show` lists pins to mark besides those in the evidence, such as `mcu.21`, and `pins_of`
   says whose pins "VREG_AVDD (pin 46)" means. `mcu`, `dsub` and `usb` are the parts named in `design.json`.
-- `vendor/` has [marked](https://github.com/markedjs/marked) 18.4.5 and [DOMPurify](https://github.com/cure53/DOMPurify) 3.5.2, unchanged apart from
-  the source map comments. Everything a model wrote goes through DOMPurify.
+- LaTeX maths in a README, brief or transcript is drawn: `$...$`, `$$...$$`, `\(...\)` and `\[...\]`. `maths.js` has the rules that keep prices and shell
+  variables as they are. The browser draws the MathML that KaTeX makes, so there are no fonts to load. Test it with `node --test tests/test_maths.mjs`.
+- `vendor/` has [marked](https://github.com/markedjs/marked) 18.4.5, [DOMPurify](https://github.com/cure53/DOMPurify) 3.5.2 and
+  [KaTeX](https://github.com/KaTeX/KaTeX) 0.19.6, unchanged apart from the source map comments. Everything a model wrote goes through DOMPurify.
 
 ### Stage breakdown (uses subscription quota)
 
