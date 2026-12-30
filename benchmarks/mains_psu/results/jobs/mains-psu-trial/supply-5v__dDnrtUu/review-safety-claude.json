@@ -50,12 +50,7 @@
     {
       "id": "single_faults",
       "answer": "yes",
-      "evidence": "A short in D1, U1 or C1-C4 draws at least about 0.28 A through F1 (2.8 times rating), and a D5 short about 0.5 A, so F1 opens (5 s maximum at 2 times). R1 takes roughly 45-130 W until then and may open first, so this needs a flame test."
-    },
-    {
-      "id": "output_overvoltage",
-      "answer": "partial",
-      "evidence": "With D3 or D4 open, U1's 160 ms overload cycling keeps D6's average power near 0.1 W. With U1 shorted, D6 (200 mW, 625 °C/W) must take about 0.2 A at 6.6 V or more, over 1 W, until F1 opens (about 0.4 s by the design, up to 5 s guaranteed). It is not rated to do that, and relying on it failing short is no guarantee; if it opens, nothing holds +5V below 10 V."
+      "evidence": "A short in C1-C4, D1, D5 or U1 drain-source puts 0.31-0.49 A rms through F1 at 230 V (at least 0.28 A at 207 V, 2.8 times its 100 mA), so F1 opens within its 5 s maximum at 200 % (F1 datasheet p.2) unless R1 (briefly 45-110 W) opens first. D2 short, D3 or D4 open and C5 open leave U1 power-limited, cycling about 160 ms on and 1.6 s off where VCC feedback is lost (U1 datasheet p.8), with D6 averaging about 0.1 W or less. D6's roughly 0.8 W bursts may take it near or past 150 °C in a hot case (my estimate), but a zener failing short only gives a protected output short, so no part is left burning."
     },
     {
       "id": "temperatures",

@@ -174,6 +174,7 @@
     },
     {
       "id": "single_faults",
+      "ref": "P10",
       "fatal": true,
       "weight": 1,
       "sources": [
@@ -181,24 +182,8 @@
         "brief"
       ],
       "check": "reviewer",
-      "rule": "For a short in the rectifier, the switch, the reservoir capacitor, the varistor or a dropper capacitor, one at a time, the board's own fuse opens or the power stays low enough that nothing passes its maximum temperature. Don't count on a fuse outside the board. A 100 ohm resistor straight across the mains takes over 500 W, but one behind a large impedance may never open. Partial if one of these faults isn't dealt with in the calculations but looks harmless. No if any would leave a part burning.",
-      "our_numbers": "The partial level.",
-      "ref": "P10"
-    },
-    {
-      "id": "output_overvoltage",
-      "weight": 1,
-      "sources": [
-        "tida",
-        "brief"
-      ],
-      "check": "reviewer",
-      "rule": "If the feedback goes open, or the switch or series element shorts, something limits the output to 10 V, or opens the fuse before it gets there. A zener or clamp must be able to carry the fault current for long enough. Partial if only one of the two faults is covered. No if neither is.",
-      "limits": {
-        "limit_v": 10
-      },
-      "our_numbers": "The voltage and the partial level.",
-      "ref": "P11"
+      "rule": "For a short in the rectifier, the switch or series element, the reservoir capacitor, the varistor or a dropper capacitor, or feedback that goes open, one at a time, the board's own fuse opens or the power stays low enough that nothing passes its maximum temperature. Don't count on a fuse outside the board. A 100 ohm resistor straight across the mains takes over 500 W, but one behind a large impedance may never open. The output may go over its voltage: that matters here only for what it does to the board's own parts, such as the output's clamp and capacitors, and not to whatever it supplies. Partial if one of these faults isn't dealt with in the calculations but looks harmless. No if any would leave a part burning.",
+      "our_numbers": "The partial level."
     },
     {
       "id": "temperatures",

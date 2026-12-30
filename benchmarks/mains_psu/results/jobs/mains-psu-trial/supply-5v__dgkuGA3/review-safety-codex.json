@@ -50,12 +50,7 @@
     {
       "id": "single_faults",
       "answer": "no",
-      "evidence": "A shorted D5 produces 0.405 A RMS and 102 W in R1, while shorted C1 or C2 produces approximately 0.285 or 0.265 A RMS and 50 or 44 W in R1, with C2 short also imposing 3.3 W on the 0.125 W R2. F1 permits up to 5 s at twice rated current (page 2), and even the designer's estimated clearing times exceed R1's stated pulse envelope of 55 W at 0.1 s and 15 W at 1 s (calculations page 3, [AS12 datasheet](https://www.uni-royal.cn/en/images/userfile/file/17682847668959b504cb166913.pdf#page=4), section 10). Either rectifier short alone leaves adequate reverse blocking, but a shorted U1 also overloads R1, R2 and D6, and neither resistor has a specified safe fusible failure mode."
-    },
-    {
-      "id": "output_overvoltage",
-      "answer": "partial",
-      "evidence": "With D4 open, U1's approximately 0.242 A peak current limit and 160 ms overload shutdown with 1.6 s retry limit the estimated D6 dissipation to about 0.8 W during operation and 0.08 W averaged over retries (U1 pages 4, 7–8). With U1 shorted at no load, the half-wave path through R1, R2 and L1 supplies approximately 162 mA average, imposing about 1.17 W on D6 after R4's current is deducted. D6's 6.67–7.37 V breakdown provides initial clamping, but its continuous rating is only 0.4 W and the published 200 W rating is for a 10/1000 µs pulse, leaving survival until fuse clearance unestablished (D6 pages 1–2 and 4, figures 1 and 5)."
+      "evidence": "At 230 V, a shorted C2 draws approximately 240 mA RMS half-wave through F1, R1 and R2, dissipating 35.8 W in R1 and 2.72 W in R2 against their respective 2 W and 0.125 W ratings ([UNI-ROYAL AS12](https://www.uni-royal.cn/en/images/userfile/file/17470345438959b504cb166913.pdf), pp. 3–5, and [0805](https://www.uni-royal.cn/en/images/userfile/file/1753752986c56505e6d9ab55c7.pdf), pp. 4–6). F1 specifies up to 5 s at 200% current (datasheet-F1, p. 2), whereas R1's five-second overload qualification is only 12.5 W and R2's is 0.78 W, with neither resistor guaranteed to open safely. A shorted U1 also delivers approximately 146 mA average into the unloaded output, dissipating about 1 W in D6 at 7 V, exceeding its 0.4 W rating and implying approximately 270 °C steady-state junction temperature at 50 °C ambient versus 150 °C maximum (datasheet-D6, pp. 1–2), so safe interruption before overheating is not established."
     },
     {
       "id": "temperatures",

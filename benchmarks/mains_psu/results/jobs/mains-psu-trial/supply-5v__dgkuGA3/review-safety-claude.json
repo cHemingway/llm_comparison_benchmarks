@@ -50,12 +50,7 @@
     {
       "id": "single_faults",
       "answer": "yes",
-      "evidence": "A shorted D1 or D2 leaves the other blocking; a D5 short draws about 0.41 A, and a C1, C2 or U1 short about 0.26-0.29 A, all at least 2.6 times F1's rating (200 % opens within 5 s, datasheet p.2). R1 takes about 40-100 W until then and may open first, which also ends the fault."
-    },
-    {
-      "id": "output_overvoltage",
-      "answer": "yes",
-      "evidence": "With U1 shorted, D6 (breakdown 6.67-7.37 V) holds the output near 7.5 V at about 1.2 W average until F1 opens, and its stated failure mode is short. With D4 open, D6 again clamps, and U1's low-VCC overload protection (3.5 V, 160 ms on per 1.6 s; BP2525AHL datasheet pp.4 and 7) limits its heating."
+      "evidence": "At 253 V, shorts of D5, C1, C2 or U1 drain-source put about 0.41, 0.29, 0.27 and 0.26 A RMS through F1 (at least 0.21 A at 207 V), over 200 % of 100 mA, where F1 opens within 5 s (datasheet p.2); R1 (about 44-102 W) or R2 (3.3 W) may open first, which also ends the fault. A short of D1 or D2 leaves the other blocking about 716 V of its 1000 V, and with D4 open VCC stays below the 3.5 V overload threshold (U1 datasheet p.4), so U1 only runs in 160 ms bursts every 1.6 s into D6. Calculations section 7 covers these faults; D6's roughly 1.2 W before F1 clears a U1 short is not calculated there, but it lasts only seconds and a D6 failing short would be harmless."
     },
     {
       "id": "temperatures",
