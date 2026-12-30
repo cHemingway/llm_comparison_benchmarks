@@ -1,0 +1,46 @@
+{
+  "reviewer": "codex",
+  "model": "gpt-6.3-astra",
+  "items": [
+    {
+      "id": "output_polarity",
+      "answer": "yes",
+      "evidence": "J2 and J4 share uninterrupted N copper on the bottom layer. D1 rectifies the positive half-cycle and U1, D2 and L2 form a positive high-side buck feeding J3, consistent with datasheet-U1 p.7 Table 3."
+    },
+    {
+      "id": "delivers_current",
+      "answer": "yes",
+      "evidence": "At 207 V AC, modelling the half-wave input with 94 Ω series resistance, C1+C2 at their 3.52 µF minimum and a conservative 0.5 W input gives approximately 281 V at the reservoir trough, well above U1's recommended 70 V minimum (datasheet-C1 p.1 and datasheet-U1 p.10). Using even the lower 180 mA reduced current limit, 544 µH minimum L2 and 62 kHz gives 0.546 W of available discontinuous-mode magnetic energy per second, sufficient for 50 mA plus internal loads and conversion losses (datasheet-U1 pp.11–12 and datasheet-L2 pp.3–5)."
+    },
+    {
+      "id": "output_voltage",
+      "answer": "partial",
+      "evidence": "U1's 1.974–2.026 V and 44–54 µA thresholds with R3/R4 at ±1% give a feedback capacitor threshold of 4.939–5.224 V before diode errors and temperature effects (datasheet-U1 p.11). An approximate switching calculation using [MURS160 Fig. 1](https://xonstorage.z8.web.core.windows.net/pdf/fuxinsemi_murs160_apr22_xonlink.pdf#page=2), nominal capacitances and assumed 0.5 Ω C4 ESR gives roughly 4.61–5.11 V and 104 mV peak-to-peak, but about 4.47 V at the low feedback corner. D2/D3 have no guaranteed forward-voltage matching, C4 has no specified high-frequency ESR, and R5 supplies only 1.06 mA against the 3 mA minimum specified on datasheet-U1 p.6."
+    },
+    {
+      "id": "converter_circuit",
+      "answer": "no",
+      "evidence": "C7 correctly selects reduced current limit, C3 is within the recommended 10–22 µF range, and D2's 50 ns recovery meets the 75 ns mostly-discontinuous-mode limit (datasheet-U1 pp.2, 6 and datasheet-D2 p.1). L2 has adequate current capacity with 0.55 A typical saturation current against U1's 289 mA maximum at 415 mA/µs (datasheet-L2 pp.5–6 and datasheet-U1 p.12). However, U1 p.6 recommends X7R for C7 and 2.49 kΩ for the lower feedback resistor, whereas C7 is X5R and R4 is 2.7 kΩ, and R5 fails the required 3 mA preload."
+    },
+    {
+      "id": "emissions",
+      "answer": "yes",
+      "evidence": "C1–L1–C2 forms a 2.2 µF–1 mH–2.2 µF differential filter with R2 damping and C6 high-frequency bypass, and calculations pp.3–4 include attenuation estimates from 150 kHz. At 150 kHz the ideal L1/R2 parallel impedance is approximately 686 Ω against 0.48 Ω capacitive reactance, supporting substantial attenuation. The C6–U1–D2 commutation loop has a direct 11.9 mm bottom return and the main SW connection from U1 to L2 is approximately 6 mm, consistent with datasheet-U1 p.8 layout guidance."
+    },
+    {
+      "id": "capacitor_life",
+      "answer": "unclear",
+      "evidence": "C1/C2 and C4 have 2,000-hour endurance at 105 °C (datasheet-C1 p.1 and datasheet-C4 p.4), implying 30,000 hours below 65.9 °C under the generic ten-degree doubling assumption. Estimated C4 ripple is about 60 mA RMS against 63 mA at 120 Hz or 94.5 mA at high frequency using [KNSCHA RVT Tables 14–15](https://xonstorage.z8.web.core.windows.net/pdf/knscha_rvt100uf35v67rv0034_apr22_xonlink.pdf#page=11), and L2 is only 1.25 mm from C4. Neither maker's applicable lifetime extrapolation formula nor sufficient thermal data to establish capacitor core temperatures including neighbouring heat could be found, so the claimed 84,000 hours cannot be verified."
+    },
+    {
+      "id": "markings",
+      "answer": "partial",
+      "evidence": "The top silkscreen correctly identifies J1 as L, J2 as N, J3 as +5V and J4 as 0V. Neither board layer carries a live or non-isolated warning."
+    },
+    {
+      "id": "calculations",
+      "answer": "no",
+      "evidence": "Calculations p.3 overlooks L2's 50 V absolute maximum (datasheet-L2 p.6), although its winding sees approximately 353 V at high-line switch turn-on, and incorrectly assigns C4 the taller case's 93 mA rating instead of 63 mA (datasheet-C4 p.2). Page 2 assumes unguaranteed diode matching and p.3 claims a minimum PCB spacing of 0.90 mm although SW to +5V measures 0.75 mm. Page 4 also assumes guaranteed first-half-cycle fuse clearing and a fail-short TVS without supporting guarantees from datasheet-F2 pp.2–3 or datasheet-D4 pp.1–2, leaving material fire-safety conclusions unsupported."
+    }
+  ]
+}

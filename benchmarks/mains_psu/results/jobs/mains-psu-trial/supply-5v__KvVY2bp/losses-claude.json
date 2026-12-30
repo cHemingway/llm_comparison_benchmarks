@@ -1,0 +1,58 @@
+{
+  "losses": {
+    "kind": "converter",
+    "rectifier": {
+      "wave": "half",
+      "drop": 0.75
+    },
+    "series_ohm": 95.78,
+    "output_v": 4.87,
+    "preload_a": 0.00184,
+    "reservoir_f": 4.41e-06,
+    "bias_a": 8e-05,
+    "limit_a": 0.205,
+    "delay_s": 1.2e-07,
+    "max_hz": 66000,
+    "rds_ohm": 24,
+    "inductor": {
+      "h": 0.00068,
+      "ohm": 2.2
+    },
+    "diode": {
+      "drop": 0.78,
+      "ohm": 0.35,
+      "recovery_s": 3.5e-08
+    }
+  },
+  "sources": {
+    "kind": "Schematic: U1 LNK3204D is a high-side buck from the half-wave rectified mains, with L2, freewheel diode D2 and feedback through D3 and C3. No linear regulator follows. There are no resistors across the mains or the reservoir (R2 is across L1, and RV1 is a varistor).",
+    "rectifier.wave": "Schematic: single series diode D1.",
+    "rectifier.drop": "Estimate. The D1 (Jingdao M20A) datasheet gives only 1.1 V max at 1 A, and its typical curve is a graph that the text copy doesn't include. 0.75 V is assumed at the tens of mA of the charging pulses.",
+    "series_ohm": "F1 JFC2410-1100TS is 0.126 ohm and F2 JFC2410-0200FS is 1.65 ohm (nominal cold resistance, datasheets). R1A and R1B are 47 ohm each, 94 ohm in total (parts list). L1 (13 ohm DCR, with R2 1k in parallel) is left out because it sits between the two reservoir capacitors C1 and C2, not before the reservoir.",
+    "output_v": "Calculated. VFB is 2.00 V and IFB 49 uA (U1 datasheet), with R3 = 3.9k and R4 = 2.7k, so C3 regulates at 5.08 V. About 0.2 V is taken off as the estimated difference between the D2 drop (freewheel current) and the D3 drop (small charging current), since the output is V(C3) - V(D2) + V(D3).",
+    "preload_a": "R5 4.7k draws 4.87 V / 4.7k = 1.04 mA. The R3/R4 feedback current, 2.0 V / 2.7k + 49 uA = 0.79 mA, is recharged from the output through D3. D4 leakage is estimated at 0.01 mA: its datasheet gives only 800 uA max at 6 V.",
+    "reservoir_f": "C1 + C2 = 2 x 2.2 uF electrolytic, with no DC bias loss, plus about 0.01 uF for C6 (X7R).",
+    "bias_a": "U1 datasheet: IS1 is 75 uA when not switching and IS2 is 113 uA when switching every cycle (LNK3204). 80 uA is an estimate for switching in roughly 10 to 20% of cycles. The chip is fed from its drain pin, so there is no bias_v.",
+    "limit_a": "U1 datasheet: LNK3204 reduced current limit, selected by C7 = 1 uF, is 205 mA typical at di/dt = 65 mA/us.",
+    "least_a": "Omitted. LinkSwitch-TN2 has a fixed current limit and uses on/off control.",
+    "delay_s": "Derived from the U1 datasheet: the typical reduced limit rises from 205 mA at 65 mA/us to 258 mA at 415 mA/us. 0.12 us on top of limit_a gives about 261 mA at this circuit's di/dt of about 0.46 A/us (about 320 V across 680 uH).",
+    "max_hz": "U1 datasheet: fOSC 66 kHz typical.",
+    "rds_ohm": "U1 datasheet: LNK3204 RDS(on) 24 ohm typical at 25 C.",
+    "inductor.h": "L2 CKNR8040Z-681MC, 680 uH (CHK datasheet).",
+    "inductor.ohm": "L2 datasheet: 680 uH row, DCR 2200 mOhm typical (2640 mOhm max).",
+    "diode.drop": "Estimate. The D2 (FUXINSEMI MURS160) datasheet gives only a maximum forward voltage (about 1.25 V at 1 A) and no readable typical curve.",
+    "diode.ohm": "Estimate, chosen with diode.drop to give about 0.85 V at 0.2 A and 1.13 V at 1 A.",
+    "diode.recovery_s": "Estimate of a typical value. The D2 datasheet gives only trr = 50 ns max (IF 0.5 A, IR 1 A, Irr 0.25 A). A web search found the same 50 ns maximum for other makers' MURS160 and no typical value (https://www.diodes.com/datasheet/download/MURS160.pdf)."
+  },
+  "efficiency": {
+    "no_load_mw": 39.839,
+    "efficiency_20ma": 0.511,
+    "efficiency_50ma": 0.583,
+    "marks": {
+      "no_load_mw": 1.0,
+      "efficiency_20ma": 0.778,
+      "efficiency_50ma": 0.666
+    },
+    "mark": 0.815
+  }
+}

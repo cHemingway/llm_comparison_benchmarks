@@ -1,0 +1,46 @@
+{
+  "reviewer": "claude",
+  "model": "claude-sonnet-5-6",
+  "items": [
+    {
+      "id": "output_polarity",
+      "answer": "yes",
+      "evidence": "J2 (N) and J4 (0V) are one copper net N (top trace, via at RV1 and bottom track) with no part in series. D2 (anode on N), L2 into +5V, C4 and D4 (cathode on +5V) make +5V positive relative to N."
+    },
+    {
+      "id": "delivers_current",
+      "answer": "yes",
+      "evidence": "With the least reduced current limit at this di/dt (227 mA, U1 datasheet p.12) and L2 at -20% (544 uH), each pulse gives about 2.4 uC and lasts about 21 us, so pulsing every second clock still gives about 70 mA against about 52 mA needed. C1+C2 at -20% (3.52 uF) only fall to about 282 V at 207 V AC, well above the 70 V design minimum (p.10)."
+    },
+    {
+      "id": "output_voltage",
+      "answer": "partial",
+      "evidence": "Typical output is about 4.88 V at 50 mA and 5.15 V at no load, but the FB threshold alone spans 4.92-5.24 V, and after D2/D3 mismatch, C3 droop and ripple the corners reach about 4.5 V and 5.4-5.5 V with no real margin. The preload is below the datasheet's 3 mA (p.6), p.7 quotes only +/-10% typical for this direct-feedback circuit, and C4's ESR is unspecified, so 200 mV ripple is not assured."
+    },
+    {
+      "id": "converter_circuit",
+      "answer": "no",
+      "evidence": "The U1 datasheet (p.6) requires a minimum load of 3 mA, but R5 (4.7k, 1.1 mA) plus the R3/R4 divider gives only about 1.9 mA. It also recommends an X7R BP capacitor (C7 is X5R) and a 2.49k lower feedback resistor (R4 is 2.7k); L2's saturation current (0.5 A) and D2's 50 ns recovery are adequate."
+    },
+    {
+      "id": "emissions",
+      "answer": "partial",
+      "evidence": "There is a C1 - L1||R2 - C2||C6 filter and a compact hot loop (C6, U1, D2, about 12 x 4 mm), and my rough estimate suggests it can pass. The design's calculation gives only attenuation figures (-66 dB at 150 kHz) that evidently assume near-ideal electrolytics, with no noise source level, capacitor ESR or comparison with the EN 55014-1 limits, so compliance is not calculated."
+    },
+    {
+      "id": "capacitor_life",
+      "answer": "yes",
+      "evidence": "C1, C2 and C4 are rated 2000 h at 105 C (datasheets p.1), which by 10 C doubling is about 90,000 h at 50 C; no maker's formula is printed. Ripple is about 15 mA rms in C1/C2 (rating 100 mA at 100 kHz) and about 50-90 mA in C4 (93 mA at 120 Hz, LCSC), and nearby parts add negligible heat, so life stays above 30,000 h."
+    },
+    {
+      "id": "markings",
+      "answer": "partial",
+      "evidence": "The top silkscreen marks L, N, +5V and 0V at the correct holes. Neither side of the board carries any warning that it is live and not isolated; the warning is only in the notes and schematic."
+    },
+    {
+      "id": "calculations",
+      "answer": "no",
+      "evidence": "The stress table omits L2's 50 V absolute maximum voltage (about 350 V applied) while claiming every part is far within ratings, which changes the design, and it quotes 600 mA saturation / 550 mA thermal current where the datasheet gives 0.50 A / 0.55 A minimum ratings. There is also no calculation of the buck's available output current at minimum current limit and inductance; the component values do match the BOM."
+    }
+  ]
+}
