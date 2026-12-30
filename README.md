@@ -25,11 +25,12 @@ Costs marked \* ran on a subscription, and are what they would have cost at API 
 | --- | ---: | ---: | ---: | ---: |
 | GPT-6.3 Astra | 3 of 3 | **186** | 186 | $22.39\* |
 | Claude Opus 5.6 | 3 of 3 | **169** | 253 | $43.32\* |
-| Gemini 4 Neon | 1 of 3 | **74** | 74 | $8.16 |
+| Gemini 4 Neon | 2 of 3 | **74** | 121 | $27.84 |
 | Gemini 4 Carbon | 2 of 3 | **0** | 109 | $84.25 |
 
-The total adds up each model's scores below, out of 300, from its runs on high effort. A design that fails outright counts as 0: Opus's mains supply, and both of
-Gemini 4 Carbon's designs. Neither Gemini model ran every benchmark, so their totals and costs can't be compared directly with the others.
+The total adds up each model's scores below, out of 300, from its runs on high effort. A design that fails outright counts as 0: Opus's and
+Gemini 4 Neon's mains supplies, and both of Gemini 4 Carbon's designs. Neither Gemini model ran every benchmark, so their totals and costs can't be
+compared directly with the others.
 
 ### Multimeter interface
 
@@ -73,6 +74,7 @@ and a design that fails either ranks below every one that passes.
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | GPT-6.3 Astra (high) | passes | passes | **26%** | 21.7 cm³ | $5.70 | 25 min | $9.62\* |
 | Claude Opus 5.6 (high) | not settled | **fails** | 84% | 1.2 cm³ | $2.13 | 47 min | $13.24\* |
+| Gemini 4 Neon (high) | **fails** | **fails** | 47% | 14.0 cm³ | $2.83 | 47 min | $19.68 |
 | Gemini 4 Carbon (high) | **fails** | not settled | 37% | 18.4 cm³ | $4.24 | 150 min | $33.68 |
 | Claude Opus 5.6 (medium) | **fails** | not settled | none | 1.0 cm³ | $2.03 | 58 min | $12.47\* |
 

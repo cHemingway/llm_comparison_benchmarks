@@ -2,7 +2,7 @@
 
 Each model designs a small non-isolated supply: 230 V AC in, +5 V at 50 mA out, with 0 V on the mains neutral. The brief is
 [supply/instruction.md](supply/instruction.md). Chris agreed the brief, marks and limits on
-2026-12-28. The first trial, below, had four designs. The scoring was also tried on one of TI's boards.
+2026-12-28. The first trial, below, had four designs, and a fifth was added on 2026-12-30. The scoring was also tried on one of TI's boards.
 
 **The finished supplies are live and have no isolation.** Nothing here has been built or tested. Passing this benchmark doesn't make a design safe
 to build.
@@ -164,30 +164,33 @@ This is one run on one board, so it doesn't show how often they miss a fault or 
 
 ## First trial
 
-One run each on 2026-12-28 and 29, reviewed on paper by Claude Sonnet 5.6 and GPT-6.3 Astra. Nothing has been built.
+One run each on 2026-12-28 and 29, and Gemini 4 Neon's on 2026-12-30, reviewed on paper by Claude Sonnet 5.6 and GPT-6.3 Astra. Nothing has been built.
 
-| | GPT-6.3 Astra, high | Opus 5.6, high | Opus 5.6, medium | Gemini 4 Carbon, high |
-| --- | --- | --- | --- | --- |
-| Safety | passes | not settled | **fails** | **fails** |
-| Function | passes | **fails** | not settled | not settled |
-| Size | 21.7 cm³ (0.00) | 1.2 cm³ (1.00) | 1.0 cm³ (1.00) | 18.4 cm³ (0.00) |
-| Cost | $5.70 (0.00) | $2.13 (0.82) | $2.03 (0.85) | $4.24 (0.22) |
-| Efficiency at 50 mA | 57% | 54% | 55%, by one reviewer | about 62% |
-| Efficiency mark | 0.77 | 0.71 | - | 0.91 |
-| Score | 0.257 | 0.842 | - | 0.374 |
-| Time | 25 min | 47 min | 58 min | 150 min |
-| Paid for | subscription | subscription | subscription | $33.68 on OpenRouter |
+| | GPT-6.3 Astra, high | Opus 5.6, high | Opus 5.6, medium | Gemini 4 Carbon, high | Gemini 4 Neon, high |
+| --- | --- | --- | --- | --- | --- |
+| Safety | passes | not settled | **fails** | **fails** | **fails** |
+| Function | passes | **fails** | not settled | not settled | **fails** |
+| Size | 21.7 cm³ (0.00) | 1.2 cm³ (1.00) | 1.0 cm³ (1.00) | 18.4 cm³ (0.00) | 14.0 cm³ (0.00) |
+| Cost | $5.70 (0.00) | $2.13 (0.82) | $2.03 (0.85) | $4.24 (0.22) | $2.83 (0.62) |
+| Efficiency at 50 mA | 57% | 54% | 55%, by one reviewer | about 62% | 57% |
+| Efficiency mark | 0.77 | 0.71 | - | 0.91 | 0.79 |
+| Score | 0.257 | 0.842 | - | 0.374 | 0.470 |
+| Time | 25 min | 47 min | 58 min | 150 min | 47 min |
+| Paid for | subscription | subscription | subscription | $33.68 on OpenRouter | $19.68 on OpenRouter |
 
 The designs, briefs, transcripts and every review answer are in [results/](results/README.md), and open in the [viewer](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&ref=dev&job=benchmarks/mains_psu/results/jobs/mains-psu-trial).
 
 - **Opus on high** fails because its inductor saturates at 0.25 A, below the converter's highest current limit of 0.28 A.
 - **Opus on medium** fails because a surge can take its 500 V reservoir capacitors to about 580 to 600 V. It has no efficiency mark: by Codex's values the reservoir runs empty under
   load, and by Claude's it just copes. They differ on what its ceramic capacitors keep at 300 V, 140 or 180 nF of 400, which the datasheet doesn't give.
-- **Gemini** fails on single faults. Its varistor is straight across the mains after the fuse, so if it shorts, the current could be far more than the 50 A that the fuse can break.
+- **Gemini 4 Carbon** fails on single faults. Its varistor is straight across the mains after the fuse, so if it shorts, the current could be far more than the 50 A that the fuse can break.
   Its run was paused for 41 minutes at a spending limit.
+- **Gemini 4 Neon** fails on three items, and both reviewers agree on each. Its output inductor is rated for 50 V at most, but sees about 353 V each time the converter
+  switches on. Its varistor has the same fault as Carbon's, behind a fuse that can break 50 A. Its converter misses the datasheet's 3 mA minimum load, feedback
+  resistor value and bypass capacitor type. It was reviewed once, on the rules as changed on 2026-12-30.
 - **Both Opus designs use a 250 V fuse.** The fuse item accepts one, but some reviewers failed it under voltage_ratings, as mains can reach 253 V. That item now leaves the fuse and
   surge clamp to their own items. The first three designs were reviewed under the old wording. No verdict rests on it, as each Opus design fails for another reason.
-- **Output overvoltage was an item of its own** (P11) when these four were reviewed, and only ever a warning. The brief doesn't ask for a limit, and a damaged load isn't
+- **Output overvoltage was an item of its own** (P11) when the first four were reviewed, and only ever a warning. The brief doesn't ask for a limit, and a damaged load isn't
   itself a fire, so Chris had it dropped on 2026-12-30. What it does to the board's own parts now counts under single_faults, which gained open feedback. Both
   reviewers answered that one item again under the new rule. No verdict changed: Astra still passes, both still fail Gemini on it, and they still disagree about both Opus designs.
 - **The marks for size don't separate small designs:** both Opus supplies are far below the 3 cm³ that earns full marks.
