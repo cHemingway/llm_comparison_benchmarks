@@ -11,7 +11,7 @@
 const PUBLISHED = { repo: "cHemingway/llm_comparison_benchmarks", ref: "dev", job: "benchmarks/circuitgen/results/jobs/circuitgen-merged" };
 const POINTS = { yes: 1, partial: 0.5, no: 0 };  // as in pcb_checks/scoring.py
 const ORDER = ["no", "partial", "yes", "n/a", "unclear"];
-const DOCUMENTS = { "schematic.pdf": "Schematic", "pcb.pdf": "PCB", "readme.md": "README", "bom.csv": "BOM", "netlist.csv": "Netlist" };
+const DOCUMENTS = { "schematic.pdf": "Schematic", "pcb.pdf": "Fabrication", "readme.md": "README", "bom.csv": "BOM", "netlist.csv": "Netlist" };
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -166,13 +166,13 @@ async function solid(path = models()[0]) {
 function tabs() {
   const found = [{ id: "scoring", label: "Scoring" }];
   if (index.trials.length > 1) found.push({ id: "compare", label: "Compare boards" });
-  if (output("gerbers.zip")) found.push({ id: "board", label: "Board" });
+  const documents = Object.entries(DOCUMENTS).map(([name, label]) => ({ id: name.split(".")[0], label, path: output(name) })).filter((d) => d.path);
+  // The ids are in links that people have shared, so they stay when a label changes: board is PCB, and pcb is Fabrication.
+  if (output("gerbers.zip")) found.push({ id: "board", label: "PCB" });
+  found.push(...documents.filter((d) => d.id === "schematic"));
   if (models().length) found.push({ id: "3d", label: "3D" });
   found.push({ id: "brief", label: "Brief", path: trial.has.includes("brief.md") ? "brief.md" : null });
-  for (const [name, label] of Object.entries(DOCUMENTS)) {
-    const path = output(name);
-    if (path) found.push({ id: name.split(".")[0], label, path });
-  }
+  found.push(...documents.filter((d) => d.id !== "schematic"));
   if (trial.outputs.length) found.push({ id: "files", label: "Files" });
   if (trial.has.includes("trajectory.md")) found.push({ id: "transcript", label: "Transcript", path: "trajectory.md" });
   return found;
@@ -380,8 +380,21 @@ async function scored(of) {
   ]);
 }
 
-// Text with each part, pin and net it names as a button that shows it on the board.
+// Reviewers cite datasheets as markdown links. The rest of what they write is plain text, so only links are read, and only to the web.
+const LINK = /\[([^[\]]+)\]\((https?:\/\/(?:[^\s()]|\([^\s()]*\))+)\)/g;
+
+// Text with its links, and each part, pin and net it names as a button that shows it on the board, if there is one.
 function linked(text, on, chip) {
+  const pieces = [];
+  let end = 0;
+  for (const match of text.matchAll(LINK)) {
+    pieces.push(...named(text.slice(end, match.index), on, chip), outside(match[2], match[1]));
+    end = match.index + match[0].length;
+  }
+  return [...pieces, ...named(text.slice(end), on, chip)];
+}
+
+function named(text, on, chip) {
   if (!on) return [text];
   return on.find(text, chip).map((piece) => (typeof piece === "string" ? piece
     : el("button", { type: "button", class: "link", title: "Show on the board", onclick: () => point(piece.net ? { net: piece.net } : { pads: piece.pads }) }, piece.text)));
@@ -390,7 +403,7 @@ function linked(text, on, chip) {
 // A button that marks everything a text names, the pins that its rule is about, and the nets and places that its check recorded.
 function pointer(text, on, chip, { show = [], marks } = {}) {
   if (!on) return null;
-  const pieces = on.find(text, chip), pads = [...new Set([...on.pins(show), ...pieces.flatMap((piece) => piece.pads || [])])];
+  const pieces = on.find(text.replace(LINK, "$1"), chip), pads = [...new Set([...on.pins(show), ...pieces.flatMap((piece) => piece.pads || [])])];
   const small = (net) => (on.nets.get(net)?.length || 99) <= 25;  // the tracks of a supply or ground would cover the board
   const nets = [...new Set(marks?.nets.length ? marks.nets : pieces.map((piece) => piece.net).filter((net) => net && small(net)))], places = marks?.at || [];
   if (!pads.length && !nets.length && !places.length) return null;
@@ -566,7 +579,7 @@ function compareRow(check, answers, boards, width) {
     if (open && !why.firstChild) {
       why.append(el("td", { colspan: width }, ruleText(check), ...groups.flatMap((group) => group.map(({ board, answer }) => el("div", { class: "reason" },
         answerText(answer), el("button", { type: "button", class: "link", title: "Open this board at this check", onclick: () => openBoard(board.trial, answer) }, board.label),
-        el("p", {}, answer.evidence || "No details were recorded.", answer.basis ? el("span", { class: "note" }, ` (${answer.basis})`) : null))))));
+        el("p", {}, ...linked(answer.evidence || "No details were recorded."), answer.basis ? el("span", { class: "note" }, ` (${answer.basis})`) : null))))));
     }
     why.hidden = !open;
     button.setAttribute("aria-expanded", String(open));
