@@ -1,0 +1,33 @@
+{
+  "safety": {
+    "items": [],
+    "left": {
+      "fuse": "needs a datasheet or a judgement",
+      "fuse_survives": "needs a datasheet or a judgement",
+      "surge_clamp": "needs a datasheet or a judgement",
+      "surge_survival": "needs a datasheet or a judgement",
+      "voltage_ratings": "needs a datasheet or a judgement",
+      "mains_capacitors": "needs a datasheet or a judgement",
+      "board_spacing": "the script finds enough space, if voltages.csv is right. closest: +5V to SW 0.75 mm on the top near (39.7, 9.1), needs 0.65 for 353 V; +5V to CFB 1.02 mm on the top near (36.7, 13.2), needs 0.66 for 359 V; BP to HV_BUS 1.15 mm on the top near (25.8, 6.8), needs 0.65 for 354 V; D1_A to HV_C1 1.50 mm on the top near (18.2, 5.4), needs 0.85 for 438 V",
+      "body_spacing": "the script finds enough space, if bodies.csv is right. closest: C3 and copper on the top (CFB to +5V) 1.03 mm, needs 0.50; L2 and copper on the top (SW to N) 1.25 mm, needs 0.50; D2 and L2 (N to SW) 1.33 mm, needs 0.50; C2 and D3 (N to CFB) 1.53 mm, needs 0.50",
+      "stacking": "needs a datasheet or a judgement",
+      "single_faults": "needs a datasheet or a judgement",
+      "temperatures": "needs a datasheet or a judgement"
+    },
+    "marks": {}
+  },
+  "function": {
+    "items": [],
+    "left": {
+      "output_polarity": "0 V and N are one piece of copper, N, with a wire hole each. voltages.csv gives +5V as 4.5 to 5.5 V: is it positive in the circuit?",
+      "delivers_current": "needs a datasheet or a judgement",
+      "output_voltage": "needs a datasheet or a judgement",
+      "converter_circuit": "needs a datasheet or a judgement",
+      "emissions": "needs a datasheet or a judgement",
+      "capacitor_life": "needs a datasheet or a judgement",
+      "markings": "needs a datasheet or a judgement",
+      "calculations": "needs a datasheet or a judgement"
+    },
+    "marks": {}
+  }
+}

@@ -1,0 +1,124 @@
+{
+  "labels": [
+    "FAILS SAFETY",
+    "DOESN'T MEET THE BRIEF"
+  ],
+  "score": 0.47,
+  "needs": [],
+  "safety": {
+    "passes": false,
+    "failed": [
+      "voltage_ratings",
+      "single_faults"
+    ]
+  },
+  "function": {
+    "passes": false,
+    "failed": [
+      "converter_circuit"
+    ]
+  },
+  "size": {
+    "size_cm3": 13.951,
+    "box_mm": [
+      50.1,
+      22.1,
+      12.6
+    ],
+    "board_mm": [
+      50.0,
+      22.0
+    ],
+    "not_in_bodies": [],
+    "step_cm3": 13.86,
+    "step_mm": [
+      50.0,
+      22.0,
+      12.6
+    ],
+    "mark": 0.0
+  },
+  "cost": {
+    "unit_usd": 2.83,
+    "marks": null,
+    "missing": [],
+    "library_unknown": [
+      "C49242465"
+    ],
+    "bare_board_usd": 0.27,
+    "assembly_usd": 1.02,
+    "parts_usd": 1.54,
+    "assembly_type": "economic",
+    "different_parts": 20,
+    "basic_parts": 8,
+    "width_mm": 50,
+    "height_mm": 22,
+    "layers": 2,
+    "smallest_plated_hole_mm": 0.35,
+    "small_hole_fee": 0.0,
+    "assembly_for_50": {
+      "setup and stencil": 9.71,
+      "loading parts": 36.84,
+      "joints": 4.08,
+      "hand soldering": 0.0,
+      "x-ray and placement check": 0.45
+    },
+    "parts": {
+      "C567600 LNK3204D-TL": 0.5191,
+      "C53446704 JVL450V2R2M6X10": 0.1784,
+      "C5563723 MURS160": 0.1116,
+      "C55020788 FPS2512F47R0TS": 0.106,
+      "C223235 CBC3225T102KR": 0.0915,
+      "C55096165 CKNR8040Z-681MC": 0.0834,
+      "C136380 JFC2410-1100TS": 0.082,
+      "C49242465 JFC2410-0200FS": 0.0801,
+      "C2959789 WLRSV3225-471K": 0.0739,
+      "C45783 CL21A226MAQNNNE": 0.0461,
+      "C7469110 M20A": 0.0432,
+      "C19077525 SMAJ6.0A": 0.0388,
+      "C2887276 RVT100UF16V67RV0016": 0.0307,
+      "C15850 CL21A106KAYNNNE": 0.0194,
+      "C77501 1206B103K631CT": 0.0161,
+      "C15849 CL10A105KB8NNNC": 0.0088,
+      "C17513 0805W8F1001T5E": 0.0028,
+      "C13167 0603WAF2701T5E": 0.0016,
+      "C23018 0603WAF3901T5E": 0.0015,
+      "C23162 0603WAF4701T5E": 0.0014
+    },
+    "formed_by_hand": 0,
+    "with_hand_forming_usd": 2.83,
+    "mark": 0.62
+  },
+  "efficiency": {
+    "no_load_mw": 45.485,
+    "efficiency_20ma": 0.497,
+    "efficiency_50ma": 0.575,
+    "mark": 0.79,
+    "by": {
+      "claude": {
+        "no_load_mw": 39.839,
+        "efficiency_20ma": 0.511,
+        "efficiency_50ma": 0.583,
+        "marks": {
+          "no_load_mw": 1.0,
+          "efficiency_20ma": 0.778,
+          "efficiency_50ma": 0.666
+        },
+        "mark": 0.815
+      },
+      "codex": {
+        "no_load_mw": 51.131,
+        "efficiency_20ma": 0.483,
+        "efficiency_50ma": 0.566,
+        "marks": {
+          "no_load_mw": 0.969,
+          "efficiency_20ma": 0.709,
+          "efficiency_50ma": 0.618
+        },
+        "mark": 0.765
+      }
+    },
+    "from": "the mean of the reviewers' values"
+  },
+  "settled": {}
+}

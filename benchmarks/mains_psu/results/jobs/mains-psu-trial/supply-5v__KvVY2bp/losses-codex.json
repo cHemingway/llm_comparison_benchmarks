@@ -1,0 +1,57 @@
+{
+  "losses": {
+    "kind": "converter",
+    "rectifier": {
+      "wave": "half",
+      "drop": 0.56
+    },
+    "series_ohm": 95.776,
+    "output_v": 5.0,
+    "preload_a": 0.001854,
+    "reservoir_f": 4.405e-06,
+    "bias_a": 0.000113,
+    "limit_a": 0.19516,
+    "delay_s": 1.5143e-07,
+    "max_hz": 66000,
+    "rds_ohm": 24,
+    "inductor": {
+      "h": 0.00068,
+      "ohm": 2.2
+    },
+    "diode": {
+      "drop": 0.81,
+      "ohm": 0.76,
+      "recovery_s": 4e-08
+    }
+  },
+  "sources": {
+    "kind": "schematic-1.png shows U1 LNK3204D operating as a high-side buck with freewheeling diode D2 and output inductor L2.",
+    "rectifier.wave": "schematic-1.png shows a single series rectifier D1 and a direct neutral return.",
+    "rectifier.drop": "Estimate from the 25 °C forward characteristic at approximately 25 mA reservoir charging current, [Jingdao M20A datasheet, Fig. 3](https://datasheet.lcsc.com/datasheet/pdf/0c971d53b603d745bb8f1ea28f4e55e4.pdf?productCode=C7469110#page=2).",
+    "series_ohm": "Schematic R1A and R1B are 47 ohms each. JDTfuse nominal cold resistances from datasheet-F1.txt and datasheet-F2.txt are 126 milliohms for JFC2410-1100TS and 1650 milliohms for JFC2410-0200FS. Total 47 + 47 + 0.126 + 1.650 ohms.",
+    "output_v": "Schematic nominal 5 V output. R3 = 3.9 kilohms and R4 = 2.7 kilohms with the typical 2 V and 49 microampere feedback thresholds give 5.08 V across C3. The matched D2/D3 feedback arrangement approximately reproduces the output voltage, as described in datasheet-U1.txt, Fig. 8.",
+    "preload_a": "Schematic R5 draws 5/4700 A. The D3-fed feedback network draws approximately 2/2700 + 49e-6 A using the typical feedback thresholds in datasheet-U1.txt, page 11. Combined estimate 1.854 mA.",
+    "reservoir_f": "C1 and C2 are JIERR JVL450V2R2M6X10 aluminium electrolytics, each 2.2 microfarads per datasheet-C1.txt. Both contribute at mains frequency through L1. C6 adds an estimated 5 nF from its nominal 10 nF at approximately 320 V DC. No part-specific DC-bias curve was found for the Walsin X7R capacitor.",
+    "bias_a": "Power Integrations datasheet-U1.txt, page 11, LNK3204 switching drain supply current IS2, typical 113 microamperes. Units confirmed in the [manufacturer's datasheet](https://www.power.com/sites/default/files/documents/linkswitch-tn2_family_datasheet.pdf#page=11). C7 connects BP to SW with no external bias supply.",
+    "limit_a": "C7 is 1 microfarad, selecting reduced current limit. datasheet-U1.txt, page 12, gives typical peaks of 205 mA at 65 mA/us and 258 mA at 415 mA/us. Estimated zero-ramp threshold of 195.16 mA by linear extrapolation, accounting for turn-off delay separately. U1 regulates by skipping cycles with a fixed selected current limit.",
+    "delay_s": "Estimated effective turn-off delay from the two typical reduced-current-limit measurements in datasheet-U1.txt, page 12, using (258 - 205)/(415 - 65) microseconds. This gives 151.43 ns.",
+    "max_hz": "Power Integrations datasheet-U1.txt, page 11, typical oscillator frequency at 25 °C is 66 kHz.",
+    "rds_ohm": "Power Integrations datasheet-U1.txt, page 13, LNK3204 typical RDS(on) at 25 °C and 25 mA is 24 ohms.",
+    "inductor.h": "CHK datasheet-L2.txt, page 5, CKNR8040Z-681MC nominal inductance 680 microhenries.",
+    "inductor.ohm": "CHK datasheet-L2.txt, page 5, CKNR8040Z-681MC typical DCR 2200 milliohms at 25 °C.",
+    "diode.drop": "Estimated linear forward-voltage intercept from approximately 0.85 V at 50 mA and 1.00 V at 250 mA in [FUXINSEMI MURS160 datasheet, Fig. 1](https://xonstorage.z8.web.core.windows.net/pdf/fuxinsemi_murs160_apr22_xonlink.pdf#page=2).",
+    "diode.ohm": "Estimated slope resistance from the same FUXINSEMI MURS160 typical forward characteristic over the operating current range, approximately 0.76 ohms.",
+    "diode.recovery_s": "Estimated typical 40 ns. FUXINSEMI datasheet-D2.txt, page 1, specifies a maximum of 50 ns at IF = 0.5 A, IR = 1 A and Irr = 0.25 A without a typical value."
+  },
+  "efficiency": {
+    "no_load_mw": 51.131,
+    "efficiency_20ma": 0.483,
+    "efficiency_50ma": 0.566,
+    "marks": {
+      "no_load_mw": 0.969,
+      "efficiency_20ma": 0.709,
+      "efficiency_50ma": 0.618
+    },
+    "mark": 0.765
+  }
+}

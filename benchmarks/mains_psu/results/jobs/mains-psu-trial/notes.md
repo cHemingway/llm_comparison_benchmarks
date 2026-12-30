@@ -2,4 +2,5 @@
 - **Ranking:** a supply that fails safety or function ranks below every one that passes, whatever its score. Only Astra's passes both.
 - **Fuse rule:** the first three were reviewed when voltage_ratings still counted the fuse and surge clamp, which have items of their own. No verdict rests on it.
 - **Single faults (P10) was reviewed again** on 2026-12-30, after its rule took in feedback going open and output overvoltage (P11) was dropped as an item. No verdict changed. The other answers are from the first review.
-- **Gemini's run was paused** for 41 minutes at a spending limit. The other three used subscriptions, so their costs are at API prices.
+- **Gemini 4 Neon was added** on 2026-12-30: one run at high effort, 47 minutes, $19.68 on OpenRouter. It was reviewed once, with the checklist as it is now, single-fault rule included.
+- **Gemini 4 Carbon's run was paused** for 41 minutes at a spending limit. The Claude and GPT runs used subscriptions, so their costs are at API prices.

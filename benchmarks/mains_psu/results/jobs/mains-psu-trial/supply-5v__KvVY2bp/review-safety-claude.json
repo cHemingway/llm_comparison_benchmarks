@@ -1,0 +1,61 @@
+{
+  "reviewer": "claude",
+  "model": "claude-sonnet-5-6",
+  "items": [
+    {
+      "id": "fuse",
+      "answer": "yes",
+      "evidence": "F1 (JFC2410-1100TS, 1 A time-lag, 250 V, 50 A at 250 V breaking, datasheet-F1 p.3) is in series with L, ahead of RV1, F2 and everything else that reaches N. Its low breaking capacity is counted under single_faults."
+    },
+    {
+      "id": "fuse_survives",
+      "answer": "yes",
+      "evidence": "Switching on at 358 V through about 96 ohm into 4.4 uF gives about 3.7 A peak and 0.003 A2s, against 0.062 A2s for F2 and 4.059 A2s for F1. A 1 kV surge puts under 1 A2s through F1 (RV1 current of about 230 A) and about 0.002 A2s through F2 (about 6 A)."
+    },
+    {
+      "id": "surge_clamp",
+      "answer": "yes",
+      "evidence": "RV1 (WLRSV3225-471K) is across L_FUSED and N, behind F1. It is rated 300 V AC continuous, 1000 A 8/20 us once and 15 J (datasheet-RV1 p.3)."
+    },
+    {
+      "id": "surge_survival",
+      "answer": "yes",
+      "evidence": "With RV1 at about 0.93-1.0 kV (my estimate, as only 810 V at 5 A is published), C1 and C2 reach about 430-450 V against 450 V, D1 sees about 1.3-1.4 kV against 2000 V, and U1, D2 and D3 see under 460 V against 725 V and 600 V. The margin on C1 is very thin: its datasheet states no surge voltage, and a higher clamp voltage or -20% capacitance would take it over 450 V."
+    },
+    {
+      "id": "voltage_ratings",
+      "answer": "no",
+      "evidence": "L2 (CKNR8040Z-681MC, SW to +5V) has a stated absolute maximum voltage of 50 V (datasheet-L2, file page 6, general specification), but it sees about 353 V every time U1 switches on at 253 V AC. The other rated parts are within 90% at nominal values: C1 and C2 358 of 450 V, D2 and D3 358 of 600 V, D1 716 of 2000 V."
+    },
+    {
+      "id": "mains_capacitors",
+      "answer": "n/a",
+      "evidence": "No capacitor is on the mains side of D1; C1, C2 and C6 are all after the rectifier."
+    },
+    {
+      "id": "board_spacing",
+      "answer": "yes",
+      "evidence": "The net voltages in voltages.csv agree with the schematic, and the script finds no shortfall. The closest pairs are +5V to SW at 0.75 mm (needs 0.65), BP to HV_BUS at 1.15 mm (needs 0.65) and D1_A to HV_C1 at 1.50 mm (needs 0.85)."
+    },
+    {
+      "id": "body_spacing",
+      "answer": "yes",
+      "evidence": "All fitted parts are in bodies.csv, with sizes that match or exceed the datasheets or package sizes; RV1 is drawn 4.5 mm high against 2.62 mm maximum, which errs on the safe side. The script finds no shortfall, the closest being C3 to copper at 1.03 mm against 0.50 mm."
+    },
+    {
+      "id": "stacking",
+      "answer": "n/a",
+      "evidence": "Every fitted part is a flat-mounted SMD part; none is stacked or hand-formed."
+    },
+    {
+      "id": "single_faults",
+      "answer": "no",
+      "evidence": "A shorted RV1 puts F1 straight across the mains with only its roughly 0.13 ohm and the supply impedance, so hundreds of amps can flow against its 50 A breaking capacity, and it may arc or rupture; the calculations' 'opens cleanly' is unsupported. Shorts of D1, C1, C2 or U1 drain-source should open F2 and open feedback ends in auto-restart, but the C2 and U1 cases run through L1 (13 ohm, 100 mA), which the calculations ignore: if L1 opened first, R2 (1k 0805) would take about 25 W at about 0.16 A rms without opening F2."
+    },
+    {
+      "id": "temperatures",
+      "answer": "yes",
+      "evidence": "Only U1 clearly exceeds 50 mW, at about 70 mW (self-supply plus switching), which at 100 C/W (datasheet-U1 p.11) gives about 57 C against 150 C. D2 is about 45-50 mW with a 175 C rating, and R1A, R1B, R5 and L2 dissipate much less."
+    }
+  ]
+}
