@@ -282,18 +282,27 @@ def finish(results: Path, checklists: dict, reviewers: dict[str, str]) -> tuple[
 
 
 def review(output: Path, results: Path, checklists: dict, system: str, read: Callable, answer: Callable, reviewers: dict[str, str] = REVIEWERS,
-           redo: bool = False, only_prepare: bool = False) -> tuple[dict, list[str]]:
+           redo: bool = False, only_prepare: bool = False, only: set[str] = frozenset()) -> tuple[dict, list[str]]:
     """Check a board, ask whoever hasn't answered yet, and score it. A board that is already reviewed is only scored
-    again, from the script's answers at the time. read makes a Design of the output folder, and answer settles what a script can."""
+    again, from the script's answers at the time. read makes a Design of the output folder, and answer settles what a script can.
+    only: items to ask about again on a board that is already reviewed, such as after a rule changed. Every other answer is kept."""
     results.mkdir(parents=True, exist_ok=True)
-    jobs = [(k, r) for k in checklists for r in reviewers if redo or not (results / f"review-{k}-{r}.json").is_file()]
+    if unknown := set(only) - {i["id"] for c in checklists.values() for i in c["items"]}:
+        raise ValueError(f"no such item: {', '.join(sorted(unknown))}")
+    if only and (absent := [n for n in ("script.json", *(f"review-{k}-{r}.json" for k in checklists for r in reviewers)) if not (results / n).is_file()]):
+        raise ValueError(f"not reviewed in full yet: no {', '.join(absent)}")
+    jobs = [(k, r) for k in checklists for r in reviewers if (redo and not only) or any(i["id"] in only for i in checklists[k]["items"]) or not (results / f"review-{k}-{r}.json").is_file()]
     if not jobs and not only_prepare and (results / "script.json").is_file():
         return finish(results, checklists, reviewers)
 
     design = read(output)
     script = answer(design)
-    (results / "script.json").write_text(json.dumps(script, indent=2), encoding="utf-8")
-    save_marks(results, script)
+    if only:  # the script's part of the review stays as it was
+        for part in script.values():
+            part["left"] = {i: why for i, why in part["left"].items() if i in only}
+    else:
+        (results / "script.json").write_text(json.dumps(script, indent=2), encoding="utf-8")
+        save_marks(results, script)
     folder = (results / "review-files").resolve()
     prepare(output, design, {k: v for s in script.values() for k, v in s["left"].items()}, folder)
     if only_prepare:
@@ -311,6 +320,9 @@ def review(output: Path, results: Path, checklists: dict, system: str, read: Cal
             items = read_reply(reply, list(left))
         except Exception as exc:  # one failure shouldn't stop the others
             return f"{kind}, {reviewer}: NOT REVIEWED, {type(exc).__name__}: {exc}"
+        if only:
+            answers = {a["id"]: a for a in (*json.loads(target.read_text(encoding="utf-8"))["items"], *items)}
+            items = [answers[i["id"]] for i in checklists[kind]["items"] if i["id"] in answers]
         target.write_text(json.dumps({"reviewer": reviewer, "model": reviewers[reviewer], "items": items}, indent=2, ensure_ascii=False), encoding="utf-8")
         return f"{kind}, {reviewer}: done"
 

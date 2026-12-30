@@ -188,8 +188,8 @@ The designs, briefs, transcripts and every review answer are in [results/](resul
 - **Both Opus designs use a 250 V fuse.** The fuse item accepts one, but some reviewers failed it under voltage_ratings, as mains can reach 253 V. That item now leaves the fuse and
   surge clamp to their own items. The first three designs were reviewed under the old wording. No verdict rests on it, as each Opus design fails for another reason.
 - **Output overvoltage was an item of its own** (P11) when these four were reviewed, and only ever a warning. The brief doesn't ask for a limit, and a damaged load isn't
-  itself a fire, so Chris had it dropped on 2026-12-30. What it does to the board's own parts now counts under single_faults, which gained open feedback. The four haven't been
-  reviewed again.
+  itself a fire, so Chris had it dropped on 2026-12-30. What it does to the board's own parts now counts under single_faults, which gained open feedback. Both
+  reviewers answered that one item again under the new rule. No verdict changed: Astra still passes, both still fail Gemini on it, and they still disagree about both Opus designs.
 - **The marks for size don't separate small designs:** both Opus supplies are far below the 3 cm³ that earns full marks.
 
 ## Running it

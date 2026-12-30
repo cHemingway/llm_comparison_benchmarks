@@ -50,12 +50,7 @@
     {
       "id": "single_faults",
       "answer": "no",
-      "evidence": "A C1 short draws approximately 5.3 A RMS half-wave through R1, dissipating approximately 950 W, and F1's typical 0.583 A²s melting integral alone corresponds to 19.2 J in R1. The [TE SMW3 pulse curve, p. 5](https://datasheet.ersaelectronics.com/static/datasheets/te-connectivity/te-connectivity-smw3300rft.pdf) permits roughly 400 W at 10 ms, and its five-second overload test gives no general 75 J pulse allowance. An RV1 short also bypasses R1 entirely, with no demonstrated prospective fault-current limit within F1's 50 A breaking capacity (Reomax p. 6)."
-    },
-    {
-      "id": "output_overvoltage",
-      "answer": "no",
-      "evidence": "With feedback open, U1 can sustain approximately 150–160 mA around the 500 ns runaway-control threshold, giving D4 approximately 1.05–1.18 W at no load and an estimated 155–168 °C junction at 50 °C ambient using 100 °C/W, exceeding its 150 °C limit (U1 pp. 8–9 and 16, D4 pp. 1–2). A switch short releases approximately 0.60 J from C1/C2 through inductors rated for only 0.50 A saturation, before F1 can interrupt subsequent mains current. D4's specified maximum clamp is 10.3 V at 58.3 A, and neither the saturated-inductor discharge nor the complete fuse-clearing pulse is shown to remain within its 10 V protection requirement."
+      "evidence": "Either shorted rectifier leaves a 1,000 V diode blocking approximately 716 V (D1 datasheet p.1), but shorted RV1 bypasses R1 and exceeds F1's 50 A breaking capacity whenever mains loop impedance is below 4.6 Ω at 230 V (F1 p.6). A C1 short at 253 V produces approximately 5.34 A RMS half-wave current, depositing 18.8 J in R1 in the first 10 ms against F1's typical 0.583 A²s melting integral (F1 pp.4–5), exceeding the [TE SMW3 pulse curve](https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=1773242&DocType=Data+Sheet&PartCntxt=6-1879021-1) p.5. With R3 open and no load, U1's 210 mA typical peak limit and 500 ns runaway threshold permit approximately 158 mA average through L2 at 320 V bus (U1 pp.8,16), giving D4 approximately 1.1 W at 7 V and an estimated junction temperature of 160 °C at 50 °C ambient, above its 150 °C maximum using 100 °C/W (D4 pp.1–2), without sufficient input current to open F1."
     },
     {
       "id": "temperatures",

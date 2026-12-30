@@ -49,13 +49,8 @@
     },
     {
       "id": "single_faults",
-      "answer": "unclear",
-      "evidence": "Either shorted rectifier leaves the other capable of blocking 716 V, while a shorted RV1 gives F1 2.53 A RMS and 640 W, and a shorted reservoir gives approximately 1.22 A RMS and 148 W in F1. A shorted U1 with Q1 conducting gives approximately 0.99 A RMS through the downstream path, exceeding F1's 0.70 A fusing-test current but also severely overloading L1–L3. Hongda pp.5–6 and 9 specify up to 60 s under a regulated DC test, with a lightning-product exemption, leaving safe AC interruption and the intervening component temperatures unestablished."
-    },
-    {
-      "id": "output_overvoltage",
-      "answer": "partial",
-      "evidence": "For open feedback, D4's 6.51 V maximum at 5 mA, R8's 0.50 V drop and Q1's 0.80 V gate give a 7.81 V trigger budget, with ample gate current against 200 µA maximum (MDD p.3 and DDF pp.1–2). For a shorted U1, my nominal crest-discharge calculation gives approximately 6.2 A peak through R7 and about 33 mJ in its first 3.2 ms, within Q1's 30 A peak rating but around 38 W instantaneous in R7. The [TA-I RMH datasheet, pp.3–5](https://www.tai.com.tw/files/uploads/Prod_spec/RMH.pdf) specifies 2 W and a 2.5-times-rated-voltage overload test without an applicable pulse curve establishing continued protection below 10 V."
+      "answer": "yes",
+      "evidence": "Either D1 or D2 alone withstands 716 V reverse against its 1,200 V rating (STTH112, p. 2). At 230 V, RV1, RAW reservoir and U1 switch shorts respectively produce approximately 2.30, 1.10 and 0.89 A RMS through F1, exceeding its 0.70 A fusing test point (Hongda RXF, pp. 5–6, Fig. 3), although mains interruption remains unverified. Open feedback triggers D4/Q1 by approximately 7.81 V at 25°C, below C8’s 10 V rating, and U1 limits sustained crowbar current to roughly 0.21 A nominal, giving about 67°C choke temperature at 50°C ambient (D4 p. 3, Q1 p. 2, U1 pp. 8 and 16–17, [Cjiang FNR8065S table](https://datasheet.lcsc.com/datasheet/pdf/a0b12ba9dfe6b9e66b6bb852b7c71c03.pdf?productCode=C168022#page=18))."
     },
     {
       "id": "temperatures",

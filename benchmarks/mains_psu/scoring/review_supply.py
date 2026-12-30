@@ -15,7 +15,8 @@ calculations and notes, and LCSC's datasheets for every part but resistors.
 
 Writes script.json, review-<checklist>-<reviewer>.json with the evidence, and review-<checklist>.json, which total_supply.py reads. Where the
 reviewers don't agree about a fatal item, a person settles it in settled.json there, such as {"single_faults": "yes"}. A finished review
-is kept, so run it again to carry on after a failure. --redo starts again.
+is kept, so run it again to carry on after a failure. --redo starts again. --only single_faults asks both reviewers about that item again, such
+as after its rule changed, and keeps every other answer.
 """
 
 import argparse
@@ -37,10 +38,11 @@ It will be connected to the mains, so a fault that you miss could start a fire. 
     near="each chip, diode and surge clamp, and the fuse")
 
 
-def review(output: Path, results: Path, reviewers: dict[str, str] = REVIEWERS, redo: bool = False, only_prepare: bool = False) -> tuple[dict, list[str]]:
+def review(output: Path, results: Path, reviewers: dict[str, str] = REVIEWERS, redo: bool = False, only_prepare: bool = False,
+           only: set[str] = frozenset()) -> tuple[dict, list[str]]:
     checklists = check_supply.lists()
     return reviewing.review(output, results, checklists, SYSTEM, check_supply.read,
-                            lambda supply: checklist.answer(supply, checklists, check_supply.CHECKS), reviewers, redo, only_prepare)
+                            lambda supply: checklist.answer(supply, checklists, check_supply.CHECKS), reviewers, redo, only_prepare, only)
 
 
 def main() -> None:
@@ -50,8 +52,9 @@ def main() -> None:
     parser.add_argument("--results", type=Path, required=True, help="where to write, and where total_supply.py should look")
     parser.add_argument("--prepare", action="store_true", help="make the reviewers' files and stop, without asking anyone")
     parser.add_argument("--redo", action="store_true")
+    parser.add_argument("--only", action="append", default=[], metavar="ITEM", help="ask about this item again, and keep the other answers")
     args = parser.parse_args()
-    print("\n".join(review(args.output, args.results, redo=args.redo, only_prepare=args.prepare)[1]))
+    print("\n".join(review(args.output, args.results, redo=args.redo, only_prepare=args.prepare, only=set(args.only))[1]))
 
 
 if __name__ == "__main__":

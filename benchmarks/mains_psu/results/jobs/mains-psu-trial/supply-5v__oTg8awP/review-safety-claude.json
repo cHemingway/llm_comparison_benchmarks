@@ -50,12 +50,7 @@
     {
       "id": "single_faults",
       "answer": "no",
-      "evidence": "A shorted RV1 puts F1 directly across the mains with no series impedance, so prospective current (hundreds of amps or more; the design itself says over 100 A) exceeds F1's 50 A breaking capacity and F1 may arc or rupture instead of opening safely. A single diode short is blocked by the other diode, and shorts of C1, C2 or U1 draw about 4-5 A rms through R1 and open F1."
-    },
-    {
-      "id": "output_overvoltage",
-      "answer": "partial",
-      "evidence": "With U1 shorted, D4 holds the output at about 10 V or less while F1 opens. With feedback open, D4 holds about 7-7.5 V but F1 never opens and D4 must carry about 0.17-0.19 A (1.2-1.4 W) indefinitely; at 100 °C/W (datasheet p.1) that is about 170-190 °C at 50 °C ambient, over its 150 °C limit (the design assumes only 0.65 W)."
+      "evidence": "RV1 short puts mains across F1 with only its 0.274 Ω and the tracks in series (about 330 A if the supply adds 0.4 Ω, my assumption), far above F1's 50 A breaking capacity (F1 datasheet p.4, p.6), so safe clearing is not assured. With feedback open (U2, U3, R3 or R4 open), U1's 170–260 mA current limit (p.8; TI Table 7 shows about 0.2 A output) drives D4 at about 7 V × 0.2 A = 1.4 W, or about 190 °C at 50 °C ambient (100 °C/W, 150 °C maximum), while the calculations claim 0.65 W and F1 never opens. D1, D2, R1 or L1 short looks harmless in steady running, and C1, C2, C7 or U1 short draws about 4–5 A rms through R1, which should open F1 (its I²t is 0.583 A²s, not the claimed 0.986)."
     },
     {
       "id": "temperatures",

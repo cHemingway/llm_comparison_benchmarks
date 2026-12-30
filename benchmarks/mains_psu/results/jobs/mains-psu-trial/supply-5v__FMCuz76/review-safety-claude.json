@@ -49,13 +49,8 @@
     },
     {
       "id": "single_faults",
-      "answer": "yes",
-      "evidence": "A short of D1 or D2 leaves the other diode rectifying. An RV1 short (about 2.5 A), a C1-C5 short (about 1.0-1.2 A RMS) or a U1 short with Q1 firing (about 1 A RMS) all drive F1 (0.1 A rated) past 7 times rated current, where it must open within 60 s (datasheet p.6). There is no dropper capacitor."
-    },
-    {
-      "id": "output_overvoltage",
-      "answer": "yes",
-      "evidence": "With open feedback or a shorted U1, D4 (6.2 V) through R8/R9 fires Q1 at about 7-7.4 V, and R7 (1 Ω, 2 W) with Q1 (4 A, 30 A surge) holds V5 below 10 V. With U1 shorted the roughly 1 A RMS also opens F1."
+      "answer": "partial",
+      "evidence": "F1 (100 Ω, rated 0.10 A; Hongda p.6 gives ≤60 s at 7×) should open for a shorted U1 (Q1 fires, about 0.8 A rms at 230 V and 0.71 A worst case at 207 V, a narrow margin), C1–C5 (about 0.9–1.1 A) or RV1 (2.3 A), and one shorted D1 or D2 is blocked by the other; there is no dropper capacitor. With feedback open, D4/Q1 crowbars V5 but U1 keeps driving it, and the calculations leave that sustained temperature as 'check'; I estimate about 0.2 A, with U1, D3, L2, L3 and Q1 each at roughly 0.3 W or less, so it looks harmless."
     },
     {
       "id": "temperatures",
