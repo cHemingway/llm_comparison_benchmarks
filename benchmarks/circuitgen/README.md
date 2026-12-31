@@ -50,9 +50,8 @@ The scripts, checklists and price list named below are in `scoring/`.
   - The rules for layout say what earns a yes, a partial and a no. A person set them after looking at the first six
     boards, so they weren't fixed in advance. The reviewer gets track lengths, via counts and capacitor
     distances measured from the Gerbers.
-  - A script answers five guide items: decoupling placement, crystal circuit, crystal layout, USB resistors and USB protection. It uses the same checks in
-    `pcb_checks` as the AoA benchmark, with this benchmark's limits from `checklist-guide.json`. It also fails USB routing when the socket is
-    over 50 mm away. In the interface review it answers whether the D-sub mates: a jackscrew has to fit through the board on each side.
+  - A script answers the items that the design files can settle. Some of its checks are shared with the other benchmarks, in `pcb_checks`, and some are
+    specific to this board, in `review_design.py`. The limits are this benchmark's own, in the checklists.
     `review_design.py jobs/<name> --rescore` puts its answers, and a person's from `settled.json`, into finished reviews without calling a model.
   - The asking, pictures, scoring and `settled.json` are shared with the other benchmarks, in `pcb_checks/review.py`. What differs here: a reference
     document in place of datasheets, and no web. `--reviewer codex=<model>` or `claude=<model>` changes a reviewer, and `--settle` takes a person's answer.

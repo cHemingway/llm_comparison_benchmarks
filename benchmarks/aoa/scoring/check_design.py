@@ -6,8 +6,7 @@
 
     uv run benchmarks/aoa/scoring/check_design.py <output folder> [--json answers.json] [--skip wifi_link,vna_link]
 
-This file has the checks about the antennas, their switches and the VNA. Those for the radio chip, USB and the ESP32-C3 are in
-pcb_checks, where other benchmarks can use them.
+Some of the checks are shared between the benchmarks, in pcb_checks, and some are specific to this board, in this file.
 
 It reads netlist.csv, bom.csv, design.json, gerbers.zip and, if there is one, array.json. The limits come from the
 checklists, so changing a number there changes both the rule that reviewers read and the check made here. An item that

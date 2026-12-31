@@ -10,17 +10,16 @@
     uv run benchmarks/circuitgen/scoring/review_design.py jobs/<name> --settle <trial>/<item>=yes
     uv run benchmarks/circuitgen/scoring/review_design.py jobs/<name> --rescore  # redo only what the script settles, with no model
 
-There are two reviews: "guide" checks the RP2354A circuit against "Hardware design with RP2350", and
-"interface" checks the multimeter side against section 9 of the Solartron manual. The reviewer sees the
-schematic, tables of what connects to what, and for the guide pictures of the copper. It never sees the
-model, agent, tools or README. Each checklist item needs evidence. Items that the design files settle, on decoupling, the crystal,
-USB and the D-sub, are answered by the checks in pcb_checks instead, and the reviewers aren't asked about them.
+There are two reviews: "guide" checks the microcontroller's circuit against its maker's design guide, and "interface" checks the
+multimeter side against the multimeter's manual. Each checklist item needs evidence. The reviewers never see the model, agent, tools or
+README, or each other's answers.
 
-Neither reviewer sees the other's answers. An item on which one says yes and the other no is listed for a person to settle, with --settle.
-Each trial's folder (or the output folder) gets the same files as in the AoA benchmark: script.json, review-<review>-<reviewer>.json,
-the finished review-<review>.json, rules-<review>.json and settled.json. summarise.py shows the scores. A finished answer is kept, so run
-it again to carry on after a failure. The first nine boards were reviewed by Claude alone, and have only the finished file. --rescore works
-on those too, and there settled.json can have an answer to any item. Weights and rules are in checklist-*.json beside this script.
+A script answers what the design files can settle, so that nobody is asked about it. Some of its checks are shared between the benchmarks,
+in pcb_checks, and some are specific to this board, in this file. The checklists beside this script say what is asked, with its limits and weights.
+
+Asking, scoring and saving are shared too, in pcb_checks/review.py. An item that the reviewers disagree on is listed for a person to settle.
+A finished answer is kept, so run it again to carry on after a failure. The first boards were reviewed by Claude alone: they keep those
+reviews, and --rescore works on them too.
 """
 
 import argparse
