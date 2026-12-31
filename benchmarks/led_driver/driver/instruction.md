@@ -22,7 +22,7 @@ KiCad (`kicad-cli`, and `pcbnew` in Python) and ngspice are installed. Use them,
 
 The board replaces an existing one, so it has to fit in the same place and use the same cables:
 
-- **Outline:** a rectangle of 56 x 36 mm. It may be smaller, but not larger, and no part may hang over the edge of that rectangle.
+- **Outline:** a rectangle of 56 x 36 mm. No part may hang over its edge.
 - **Mounting:** four holes for M3 screws, 3.2 mm across, 3 mm from the edges. With the corner of the 56 x 36 mm rectangle at (0, 0), they are at (3, 3), (53, 3), (3, 33) and (53, 33) mm. Around each, keep a circle 6 mm across clear for the screw head, on both sides: no parts, and no copper except ground.
 - **Parts on the top side only.** Only the pins of through-hole parts may stick out below.
 - **Connectors:** these three, with their cables leaving upwards. Mark each pin's function on the board. You choose where they go.

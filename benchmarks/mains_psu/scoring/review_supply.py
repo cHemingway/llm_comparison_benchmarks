@@ -19,7 +19,6 @@ is kept, so run it again to carry on after a failure. --redo starts again. --onl
 as after its rule changed, and keeps every other answer.
 """
 
-import argparse
 import sys
 from pathlib import Path
 
@@ -45,17 +44,5 @@ def review(output: Path, results: Path, reviewers: dict[str, str] = REVIEWERS, r
                             lambda supply: checklist.answer(supply, checklists, check_supply.CHECKS), reviewers, redo, only_prepare, only)
 
 
-def main() -> None:
-    sys.stdout.reconfigure(encoding="utf-8")
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("output", type=Path)
-    parser.add_argument("--results", type=Path, required=True, help="where to write, and where total_supply.py should look")
-    parser.add_argument("--prepare", action="store_true", help="make the reviewers' files and stop, without asking anyone")
-    parser.add_argument("--redo", action="store_true")
-    parser.add_argument("--only", action="append", default=[], metavar="ITEM", help="ask about this item again, and keep the other answers")
-    args = parser.parse_args()
-    print("\n".join(review(args.output, args.results, redo=args.redo, only_prepare=args.prepare, only=set(args.only))[1]))
-
-
 if __name__ == "__main__":
-    main()
+    reviewing.command(__doc__, review)

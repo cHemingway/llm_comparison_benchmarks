@@ -16,7 +16,6 @@ If the two reviewers' efficiencies are too far apart, write a losses.json in the
 to prices.json: commit it with the results.
 """
 
-import argparse
 import json
 import sys
 from pathlib import Path
@@ -27,9 +26,10 @@ import check_supply  # noqa: E402  (puts pcb_checks on the path)
 import read_losses  # noqa: E402
 import review_supply  # noqa: E402
 import total_supply  # noqa: E402
-from pcb_checks.review import model, settle, to_settle  # noqa: E402
+from pcb_checks import job  # noqa: E402
 
 NEEDED = ("bom.csv", "netlist.csv", "voltages.csv", "bodies.csv", "design.json", "gerbers.zip", "schematic.pdf")
+PARTS = ("size", "cost", "efficiency")
 
 
 def failed(why: str) -> dict:
@@ -38,87 +38,27 @@ def failed(why: str) -> dict:
             "size": {"mark": 0.0}, "cost": {"mark": 0.0}, "efficiency": {"mark": 0.0}}
 
 
-def score_trial(trial: Path, prices: dict) -> tuple[dict, list[str]]:
-    """One supply's total.json, and what is still needed before it is final."""
-    output, needs = trial / "artifacts" / "app" / "output", []
-    absent = [f for f in NEEDED if not (output / f).is_file()]
-    try:
-        if not absent:
-            check_supply.read(output)
-        unreadable = ""
-    except Exception as exc:
-        unreadable = f"{type(exc).__name__}: {exc}"
-    if absent or unreadable:
-        result = failed(f"no complete design: {'missing ' + ', '.join(absent) if absent else unreadable}")
-    else:
-        scores, lines = review_supply.review(output, trial)
-        needs = [line for line in lines if "NOT REVIEWED" in line]
-        answered = {k: v for k, v in scores.items() if v}
-        needs += to_settle(trial, answered, check_supply.lists())
-        if not (trial / "losses.json").is_file():
-            needs += read_losses.look_up(trial)
-        result = total_supply.total(output, read_losses.efficiency(trial), trial, prices)
-        result["settled"] = {k: v for s in answered.values() for k, v in s["settled"].items()}
-        needs += [n for n in result["needs"] if not n.startswith(tuple(total_supply.FAILS))]
-    (trial / "total.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
-    return result, needs
+def score_trial(trial: Path, prices: dict) -> job.Scored:
+    return job.score_design(trial, NEEDED, check_supply.read, failed, review_supply.review, check_supply.lists(), read_losses.look_up,
+                            lambda output: total_supply.total(output, read_losses.efficiency(trial), trial, prices))
 
 
-def status(result: dict) -> str:
+def row(_, result: dict) -> tuple[list[str], list[str]]:
     notes = list(result["labels"])
     waiting = [k for k in total_supply.FAILS if result[k]["passes"] is None]
     notes += [f"{' and '.join(waiting)} not settled"] if waiting else []
     notes += [f"{k}: {', '.join(f.split(':')[0] for f in result[k]['failed'])}" for k in total_supply.FAILS if result[k]["failed"]]
     notes += [f"{k} partial: {', '.join(result[k]['partial'])}" for k in total_supply.FAILS if result[k].get("partial")]
-    if result.get("settled"):
-        notes.append("settled by hand: " + ", ".join(f"{k}={v}" for k, v in result["settled"].items()))
-    return "; ".join(notes) or "passes both checks"
+    return [job.show(result["score"]), *(job.show(result[k]["mark"]) for k in PARTS)], notes
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("job", type=Path, help="job folder, or one trial's folder")
-    parser.add_argument("--settle", action="append", default=[], metavar="TRIAL/ITEM=ANSWER")
+    parser = job.parser(__doc__)
     args = parser.parse_args()
-    for stream in (sys.stdout, sys.stderr):  # the evidence has ohm signs, which Windows can't write to a file or pipe
-        stream.reconfigure(encoding="utf-8")
-    # A job has a result.json of its own, so look for the trials first.
-    trials = [p.parent for p in sorted(args.job.glob("*/result.json"))] or ([args.job] if (args.job / "result.json").is_file() else [])
-    if not trials:
-        parser.error(f"no trials in {args.job}")
-    try:
-        settle(trials, args.settle, check_supply.KINDS)
-    except ValueError as exc:
-        parser.error(str(exc))
-
     prices = json.loads(total_supply.PRICES.read_text(encoding="utf-8")) if total_supply.PRICES.is_file() else {}
-    results, needs = [], []
-    for trial in trials:
-        print(f"{trial.name} ...", file=sys.stderr, flush=True)
-        try:
-            result, more = score_trial(trial, prices)
-            results.append(result | {"trial": trial})
-        except Exception as exc:  # one bad trial shouldn't stop the others
-            more = [f"{type(exc).__name__}: {exc}"]
-        needs += [line if line.startswith(("settle ", "    ")) else f"{trial.name}: {line}" for line in more]
-
-    def show(value: float | None) -> str:
-        return "-" if value is None else f"{value:.3f}"
-
-    table = [("trial", "model", "score", "size", "cost", "efficiency", "")]
-    for r in total_supply.rank(results):
-        table.append((r["trial"].name, model(r["trial"]), show(r["score"]), *(show(r[k]["mark"]) for k in ("size", "cost", "efficiency")), status(r)))
-    widths = [max(map(len, column)) for column in zip(*table)]
-    print()
-    for line in table:
-        print("  ".join(f"{text:{width}}" for text, width in zip(line, widths)).rstrip())
-    print("\nMarks are from 0 to 1. A supply that fails safety or function ranks below every one that passes, whatever its score.")
-    if needs:
-        print("\nNot final yet:\n" + "\n".join(needs))
-        if any(line.startswith("settle ") for line in needs):
-            print(f"\nTo settle an item, run this again with your answer: yes, partial, no or n/a\n"
-                  f"    uv run benchmarks/mains_psu/scoring/score_job.py {args.job} --settle <trial>/<item>=<answer>")
-        sys.exit(1)
+    job.run(parser, args, check_supply.KINDS, lambda trial: score_trial(trial, prices), ("score", *PARTS), row,
+            "Marks are from 0 to 1. A supply that fails safety or function ranks below every one that passes, whatever its score.",
+            f"benchmarks/mains_psu/scoring/score_job.py {args.job}", "passes both checks", total_supply.rank)
 
 
 if __name__ == "__main__":

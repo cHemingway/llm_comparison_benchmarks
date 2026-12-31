@@ -4,6 +4,7 @@ They see the board's connections as text, pictures of its copper, its schematic,
 from the top folder, matplotlib, pymupdf, and the claude and codex commands. Files and formats: benchmarks/aoa/scoring/review_design.py.
 """
 
+import argparse
 import json
 import os
 import re
@@ -517,3 +518,16 @@ def to_settle(trial: Path, scores: dict, checklists: dict, reviewers: Iterable[s
                 given = json.loads((trial / f"review-{kind}-{reviewer}.json").read_text(encoding="utf-8"))
                 lines += [f"    {reviewer} says {a['answer']}: {a['evidence']}" for a in given["items"] if a["id"] == item]
     return lines
+
+
+def command(doc: str, review: Callable[..., tuple[dict, list[str]]]) -> None:
+    """The command line of a benchmark's review script. review: takes the output and results folders, redo, only_prepare and only."""
+    sys.stdout.reconfigure(encoding="utf-8")
+    parser = argparse.ArgumentParser(description=doc, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("output", type=Path)
+    parser.add_argument("--results", type=Path, required=True, help="where to write, and where the total is worked out from")
+    parser.add_argument("--prepare", action="store_true", help="make the reviewers' files and stop, without asking anyone")
+    parser.add_argument("--redo", action="store_true")
+    parser.add_argument("--only", action="append", default=[], metavar="ITEM", help="ask about this item again, and keep the other answers")
+    args = parser.parse_args()
+    print("\n".join(review(args.output, args.results, redo=args.redo, only_prepare=args.prepare, only=set(args.only))[1]))

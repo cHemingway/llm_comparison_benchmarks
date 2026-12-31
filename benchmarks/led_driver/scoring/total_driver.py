@@ -9,10 +9,9 @@ from pathlib import Path
 import check_driver  # first, as it puts pcb_checks on the path
 import buck_losses
 from check_driver import LIMITS
-from pcb_checks import checklist, cost, lookup
+from pcb_checks import checklist, cost, lookup, scoring
 from pcb_checks import review as reviewing
 from pcb_checks.files import read_csv
-from pcb_checks.scoring import weighted_mean
 from review_driver import REVIEWERS
 
 PRICES = Path(__file__).resolve().parent / "prices.json"
@@ -33,8 +32,7 @@ Finish with JSON only: {{"losses": {{...}}, "sources": {{"<field>": "<where the 
 
 
 def mark(name: str, value: float) -> float:
-    full, none = LIMITS["marks"][name]
-    return round(min(1.0, max(0.0, (value - none) / (full - none))), 3)
+    return scoring.mark(LIMITS["marks"][name], value)
 
 
 def efficiency(parts: dict) -> dict:
@@ -71,10 +69,6 @@ def design_review(results: Path) -> dict:
     return {"mark": found["score"], **({"needs": ", ".join(found["settle"])} if found["settle"] else {})}
 
 
-def score(marks: dict[str, float | None]) -> float | None:
-    return None if None in marks.values() else round(weighted_mean([(LIMITS["weights"][k], v) for k, v in marks.items()]), 3)
-
-
 def rank(results: list[dict]) -> list[dict]:
     """Drivers that meet the brief first, whatever the others score."""
     return sorted(results, key=lambda r: (bool(r["function"]["passes"]), r["score"] or 0), reverse=True)
@@ -91,7 +85,7 @@ def total(output: Path, results: Path, prices: dict) -> dict:
 
 def finish(function: dict, parts: dict[str, dict]) -> dict:
     """viewer: what report.py passes on to the web page."""
-    points = score({k: v["mark"] for k, v in parts.items()})
+    points = scoring.combine(LIMITS["weights"], {k: v["mark"] for k, v in parts.items()})
     state = "Partial" if function.get("partial") else {True: "Passes", False: "Fails", None: "Not settled"}[function["passes"]]
     power, each = parts["efficiency"].get("efficiency"), parts["cost"].get("unit_usd")
     figures = [("Meets the brief", state), ("Efficiency at full power", None if power is None else f"{power:.1%}"),

@@ -15,7 +15,6 @@ If the two reviewers' efficiencies are too far apart, write a losses.json in the
 to prices.json: commit it with the results.
 """
 
-import argparse
 import json
 import sys
 from pathlib import Path
@@ -25,37 +24,17 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check_driver  # noqa: E402  (puts pcb_checks on the path)
 import review_driver  # noqa: E402
 import total_driver  # noqa: E402
-from pcb_checks.review import model, settle, to_settle  # noqa: E402
+from pcb_checks import job  # noqa: E402
 
 NEEDED = ("bom.csv", "netlist.csv", "design.json", "gerbers.zip", "schematic.pdf")
 
 
-def score_trial(trial: Path, prices: dict) -> tuple[dict, list[str]]:
-    """One driver's total.json, and what is still needed before it is final."""
-    output, needs = trial / "artifacts" / "app" / "output", []
-    why = f"missing {', '.join(absent)}" if (absent := [f for f in NEEDED if not (output / f).is_file()]) else ""
-    if not why:
-        try:
-            check_driver.read(output)
-        except Exception as exc:
-            why = f"{type(exc).__name__}: {exc}"
-    if why:
-        result = total_driver.failed(f"no complete design: {why}")
-    else:
-        scores, lines = review_driver.review(output, trial)
-        needs = [line for line in lines if "NOT REVIEWED" in line]
-        answered = {k: v for k, v in scores.items() if v}
-        needs += to_settle(trial, answered, check_driver.lists())
-        if not (trial / "losses.json").is_file():
-            needs += total_driver.look_up(trial)
-        result = total_driver.total(output, trial, prices)
-        result["settled"] = {k: v for s in answered.values() for k, v in s["settled"].items()}
-        needs += [n for n in result["needs"] if not n.startswith(check_driver.KINDS)]
-    (trial / "total.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
-    return result, needs
+def score_trial(trial: Path, prices: dict) -> job.Scored:
+    return job.score_design(trial, NEEDED, check_driver.read, total_driver.failed, review_driver.review, check_driver.lists(), total_driver.look_up,
+                            lambda output: total_driver.total(output, trial, prices))
 
 
-def status(result: dict) -> str:
+def row(_, result: dict) -> tuple[list[str], list[str]]:
     function, notes = result["function"], []
     if function["failed"]:
         notes.append(f"{total_driver.FAILS}: {', '.join(f.split(':')[0] for f in function['failed'])}")
@@ -63,55 +42,16 @@ def status(result: dict) -> str:
         notes.append("function not settled")
     if function.get("partial"):
         notes.append(f"partial: {', '.join(function['partial'])}")
-    if result.get("settled"):
-        notes.append("settled by hand: " + ", ".join(f"{k}={v}" for k, v in result["settled"].items()))
-    return "; ".join(notes) or "meets the brief"
+    return [job.show(result["score"]), *(job.show(result[k]["mark"]) for k in total_driver.NAMES)], notes
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("job", type=Path, help="job folder, or one trial's folder")
-    parser.add_argument("--settle", action="append", default=[], metavar="TRIAL/ITEM=ANSWER")
+    parser = job.parser(__doc__)
     args = parser.parse_args()
-    for stream in (sys.stdout, sys.stderr):  # the evidence has ohm signs, which Windows can't write to a file or pipe
-        stream.reconfigure(encoding="utf-8")
-    # A job has a result.json of its own, so look for the trials first.
-    trials = [p.parent for p in sorted(args.job.glob("*/result.json"))] or ([args.job] if (args.job / "result.json").is_file() else [])
-    if not trials:
-        parser.error(f"no trials in {args.job}")
-    try:
-        settle(trials, args.settle, check_driver.KINDS)
-    except ValueError as exc:
-        parser.error(str(exc))
-
     prices = json.loads(total_driver.PRICES.read_text(encoding="utf-8"))
-    results, needs = [], []
-    for trial in trials:
-        print(f"{trial.name} ...", file=sys.stderr, flush=True)
-        try:
-            result, more = score_trial(trial, prices)
-            results.append(result | {"trial": trial})
-        except Exception as exc:  # one bad trial shouldn't stop the others
-            more = [f"{type(exc).__name__}: {exc}"]
-        needs += [line if line.startswith(("settle ", "    ")) else f"{trial.name}: {line}" for line in more]
-
-    def show(value: float | None) -> str:
-        return "-" if value is None else f"{value:.3f}"
-
-    table = [("trial", "model", "score", *total_driver.NAMES, "")]
-    for r in total_driver.rank(results):
-        table.append((r["trial"].name, model(r["trial"]), show(r["score"]), *(show(r[k]["mark"]) for k in total_driver.NAMES), status(r)))
-    widths = [max(map(len, column)) for column in zip(*table)]
-    print()
-    for line in table:
-        print("  ".join(f"{text:{width}}" for text, width in zip(line, widths)).rstrip())
-    print("\nMarks are from 0 to 1. A driver that doesn't meet the brief ranks below every one that does, whatever its score.")
-    if needs:
-        print("\nNot final yet:\n" + "\n".join(needs))
-        if any(line.startswith("settle ") for line in needs):
-            print(f"\nTo settle an item, run this again with your answer: yes, partial, no or n/a\n"
-                  f"    uv run benchmarks/led_driver/scoring/score_job.py {args.job} --settle <trial>/<item>=<answer>")
-        sys.exit(1)
+    job.run(parser, args, check_driver.KINDS, lambda trial: score_trial(trial, prices), ("score", *total_driver.NAMES), row,
+            "Marks are from 0 to 1. A driver that doesn't meet the brief ranks below every one that does, whatever its score.",
+            f"benchmarks/led_driver/scoring/score_job.py {args.job}", "meets the brief", total_driver.rank)
 
 
 if __name__ == "__main__":

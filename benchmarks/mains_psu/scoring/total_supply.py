@@ -22,18 +22,16 @@ sys.path.insert(0, str(HERE))
 import check_supply  # noqa: E402  (puts pcb_checks on the path)
 import losses  # noqa: E402
 from check_supply import LIMITS  # noqa: E402
-from pcb_checks import checklist, cost  # noqa: E402
+from pcb_checks import checklist, cost, scoring  # noqa: E402
 from pcb_checks import review as reviewing  # noqa: E402
 from pcb_checks.files import read_csv  # noqa: E402
-from pcb_checks.scoring import weighted_mean  # noqa: E402
 
 PRICES = HERE / "prices.json"
 FAILS = {"safety": "FAILS SAFETY", "function": "DOESN'T MEET THE BRIEF"}
 
 
 def mark(name: str, value: float) -> float:
-    full, none = LIMITS["marks"][name]
-    return round(min(1.0, max(0.0, (value - none) / (full - none))), 3)
+    return scoring.mark(LIMITS["marks"][name], value)
 
 
 def efficiency(parts: dict) -> dict:
@@ -66,9 +64,7 @@ def verdict(kind: str, script: dict, results: Path) -> dict:
 
 def score(size: float | None, cost_mark: float | None, efficiency_mark: float | None) -> float | None:
     marks = {"size": None if size is None else mark("size_cm3", size), "cost": cost_mark, "efficiency": efficiency_mark}
-    if None in marks.values():
-        return None
-    return round(weighted_mean([(LIMITS["weights"][k], v) for k, v in marks.items()]), 3)
+    return scoring.combine(LIMITS["weights"], marks)
 
 
 def rank(results: list[dict]) -> list[dict]:
