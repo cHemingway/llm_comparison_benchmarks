@@ -248,6 +248,11 @@ const Gerber = (() => {
   function drill(text) {
     const tools = new Map(), holes = [];
     let scale = 1, tool, header = true;
+    let at, down = false;  // a routed slot: G00 goes to its start, M15 lowers the tool, G01 cuts, and M16 or M17 raises it
+    const millimetres = (v) => {
+      if (!v.includes(".")) throw new Error("drill coordinates without a decimal point aren't supported");
+      return Number(v) * scale;
+    };
     for (const raw of text.split(/\r?\n/)) {
       const line = raw.trim();
       if (!line || line.startsWith(";")) continue;
@@ -259,12 +264,23 @@ const Gerber = (() => {
       if (/^T\d+$/.test(line)) { tool = tools.get(Number(line.slice(1))); continue; }
       const hit = /^X([-+\d.]+)Y([-+\d.]+)(?:G85X([-+\d.]+)Y([-+\d.]+))?$/.exec(line);
       if (hit) {
-        const values = hit.slice(1).filter((v) => v !== undefined);
-        if (!values.every((v) => v.includes("."))) throw new Error("drill coordinates without a decimal point aren't supported");
-        const [x, y, x1 = x, y1 = y] = values.map((v) => Number(v) * scale);
+        const [x, y, x1 = x, y1 = y] = hit.slice(1).filter((v) => v !== undefined).map(millimetres);
         if (!tool) throw new Error("a hole has no drill size");
         holes.push({ x, y, x1, y1, d: tool });
-      } else if (!/^(M48|M30|G90|G05|FMAT|T0?0?$)/.test(line)) throw new Error(`the drill command ${line.slice(0, 40)} isn't supported`);
+        continue;
+      }
+      const move = /^G0?([01])(?=[XY])(?:X([-+\d.]+))?(?:Y([-+\d.]+))?$/.exec(line);
+      if (move) {
+        const from = at;
+        at = { x: move[2] ? millimetres(move[2]) : from?.x, y: move[3] ? millimetres(move[3]) : from?.y };
+        if (at.x === undefined || at.y === undefined) throw new Error("a routed slot has no start");
+        if (move[1] === "0" || !down) continue;
+        if (!from) throw new Error("a routed slot has no start");
+        if (!tool) throw new Error("a slot has no drill size");
+        holes.push({ x: from.x, y: from.y, x1: at.x, y1: at.y, d: tool });
+      } else if (line === "M15") down = true;
+      else if (line === "M16" || line === "M17") down = false;
+      else if (!/^(M48|M30|G90|G05|FMAT|T0?0?$)/.test(line)) throw new Error(`the drill command ${line.slice(0, 40)} isn't supported`);
     }
     const plated = !/TYPE=NPTH|NonPlated/i.test(text);
     return { holes, plated };

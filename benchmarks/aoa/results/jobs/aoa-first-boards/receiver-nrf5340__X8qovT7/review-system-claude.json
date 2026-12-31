@@ -1,0 +1,56 @@
+{
+  "reviewer": "claude",
+  "model": "claude-sonnet-5-6",
+  "items": [
+    {
+      "id": "wifi_supply",
+      "answer": "yes",
+      "evidence": "VDD33 is 3.3 V ±1% from U4 (AP7361C-33E, rated 1.0 A; datasheet pp.4-5). U2 needs a supply of at least 0.5 A (ESP32-C3-MINI-1 datasheet Table 10). The rest of the rail is U1 (tens of mA) and U3 (0.2 mA max), well within the remaining 500 mA."
+    },
+    {
+      "id": "wifi_antenna",
+      "answer": "partial",
+      "evidence": "U2's outer end is at y≈99.95, about 0.05 mm from the board edge. Its 5.4 mm antenna keep-out (datasheet Fig. 11; Espressif footprint) starts at y≈94.6, but GND pour reaches y≈94.9 on top and inner1 and y≈94.75 on inner2 and bottom. That leaves a 0.15-0.3 mm strip of copper along the inner edge of the keep-out, not under the main antenna area."
+    },
+    {
+      "id": "usb_routing",
+      "answer": "partial",
+      "evidence": "The pair is 110 ohm (0% within 81-99 ohm) over ground, side by side away from pads, and under 50 mm (49/45 mm of track including branches). D+ also has its own via pair at (48.0,14.4) and (52.9,13.6). That detour and the outer side of both bends make D+'s main path roughly 4-5 mm longer than D-'s (estimated from the pictures), over the 2 mm limit."
+    },
+    {
+      "id": "two_supplies",
+      "answer": "yes",
+      "evidence": "USB_5V reaches VIN_OR only through D1 (SS34, anode on USB_5V), and EXT_5V only through D2 (SS34, anode on EXT_5V). Both cathodes are on VIN_OR, so neither input can feed the other."
+    },
+    {
+      "id": "regulator_circuit",
+      "answer": "yes",
+      "evidence": "U4 is the fixed 3.3 V SOT-223 part, with no EN pin, and IN/GND/OUT are on pins 1/2/3. C35 is 10 µF on the input (≥1 µF needed, p.10) and C36 22 µF plus C37 100 nF are on the output (≥2.2 µF). The input of about 4.35 V after D1/D2 exceeds 3.3 V plus 0.34 V typical dropout at 1 A (p.5)."
+    },
+    {
+      "id": "switch_ratings",
+      "answer": "yes",
+      "evidence": "U3 PE42482 covers 10 MHz-8 GHz and takes 2.3-5.5 V (it has 3.3 V). GND pins, the pad, LS and V4 are grounded, which the truth table allows. VIH is 1.17-3.6 V and VIL ≤0.6 V; with 4.7k series and 100k pull-down the high level is about 3.15 V and the low about 0 V (datasheet Tables 2 and 5)."
+    },
+    {
+      "id": "switch_speed",
+      "answer": "no",
+      "evidence": "PE42482 Table 3 (p.9) gives switching time 227 ns typical, 290 ns max, but settling time (to 0.05 dB) 870 ns typical, 1400 ns max. The longest figure, 1.4 µs, exceeds 1 µs. The control lines have R30-R32 (4.7k) but no capacitor, so there is no added filter delay of note."
+    },
+    {
+      "id": "switch_dc",
+      "answer": "yes",
+      "evidence": "PE42482 needs no blocking capacitors if the RF pins are at 0 VDC (p.20, note 1). RF1-RF8 go through 0R links to patches with no DC source (shunt positions not fitted). RFC goes through R15 and L1 to U1 ANT, which Nordic states is DC-grounded."
+    },
+    {
+      "id": "unused_antennas",
+      "answer": "yes",
+      "evidence": "U3 is an absorptive SP8T with a terminated-port return loss of 15 dB typical at 2-4 GHz (datasheet p.8). Each of the eight patch feeds has its own port (RF1-RF8), so every unselected feed is loaded."
+    },
+    {
+      "id": "manual_select",
+      "answer": "yes",
+      "evidence": "SEL0-SEL2 each have a solder jumper (JP1-JP3, silkscreened V1-V3) to VDD33 for high, and a 100k pull-down (R33-R35) for low when open. The 4.7k resistors R30-R32 isolate the nRF5340 pins, so a closed jumper cannot short a driven output."
+    }
+  ]
+}

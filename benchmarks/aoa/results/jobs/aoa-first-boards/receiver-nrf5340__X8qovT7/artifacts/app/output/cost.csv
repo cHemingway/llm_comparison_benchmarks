@@ -1,0 +1,14 @@
+item,usd
+4-layer 100 mm OSP fabrication (lot divided by five),1.60
+0.20 mm drill allowance,0.80
+nRF5340,5.45
+PE42482A-X,6.14
+ESP32-C3-MINI-1-N4,2.10
+Connectors power protection and passives,1.48
+Standard single-side PCBA setup (25.56 divided by five),5.11
+Single-side stencil (8.21 divided by five),1.64
+Feeder loading (26 types at 1.53 divided by five),7.96
+SMT and connector shell placement,0.60
+Leadless X-ray inspection allowance,2.46
+Standard fixture allowance (16.42 divided by five if charged),3.28
+Packing and placement confirmation allowance,0.20

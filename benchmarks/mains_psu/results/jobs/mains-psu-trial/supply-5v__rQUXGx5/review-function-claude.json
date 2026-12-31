@@ -1,0 +1,46 @@
+{
+  "reviewer": "claude",
+  "model": "claude-sonnet-5-6",
+  "items": [
+    {
+      "id": "output_polarity",
+      "answer": "yes",
+      "evidence": "J2 and J4 are joined by unbroken N copper (top trace to the via at 11.9, 9.5, bottom trace to the via at 42.3, 6.1, then C4.2 and J4). D4 has its anode on N and cathode on SW, and L1 feeds +5V, so +5V is positive relative to neutral."
+    },
+    {
+      "id": "delivers_current",
+      "answer": "yes",
+      "evidence": "With the least reduced current limit (180 mA, U1 p.12; 161 mA derated by the design) and L1 at 0.8 mH, ripple current of at most 0.14 A still leaves about 90 mA average. At 207 V AC with C1 at 3.76 uF (-20%), the reservoir stays near 280 V at about 0.4 to 0.55 W input, far above the 70 V U1 needs."
+    },
+    {
+      "id": "output_voltage",
+      "answer": "yes",
+      "evidence": "U3 (2.475 to 2.525 V plus drift, p.4) with 1% R7/R8 gives about 4.85 to 5.15 V, and U3 and U2 stop switching outright at no load. My estimate of ripple with worst current limit, L1 +20% and C4 derated to about 141 to 176 uF is 0.19 V or less, so the output stays within about 4.7 to 5.35 V; the loop delay behind this is an estimate, not a measurement."
+    },
+    {
+      "id": "converter_circuit",
+      "answer": "partial",
+      "evidence": "C3 (1 uF, 25 V X7R), L1 (1 mH; Isat at least 0.40 A against 0.289 A maximum limit) and D4 (ES1M, 70 ns, within 75 ns for mostly discontinuous operation) meet the U1 datasheet. It also asks for a 1 to 2 mA minimum load with optocoupler feedback (p.6), but the R7/R8 divider (0.25 mA) plus the R6 and LED current give well under 1 mA."
+    },
+    {
+      "id": "emissions",
+      "answer": "partial",
+      "evidence": "C1, R3 (8.2 ohm) and C2 form a filter and the C2-U1-D4 loop is compact, but no calculation compares emissions with the EN 55014-1 limits; page 6 only quotes about 21 dB of division from an assumed 15 ohm. C1's series catalogue allows about 29 ohm at 100 kHz for 4.7 uF at 500 V (p.81), so the margin near 150 kHz is doubtful."
+    },
+    {
+      "id": "capacitor_life",
+      "answer": "yes",
+      "evidence": "C1's LK series is rated 8000 h at 105 C (catalogue p.75, which stops at 500 V), about 360,000 h at 50 C, with line and switching ripple of roughly 15 mA or less, far below its rating. C4 is a polymer part rated 1000 h at 125 C, well over 1,000,000 h at 50 C, and neither has a significant heat source beside it."
+    },
+    {
+      "id": "markings",
+      "answer": "partial",
+      "evidence": "L, N, +5V and 0V are printed at the four holes, and the silkscreen says '230 V~ LIVE'. Nothing on the board warns that the output is not isolated."
+    },
+    {
+      "id": "calculations",
+      "answer": "partial",
+      "evidence": "The values match the BOM and the results I checked (reservoir droop, current capacity, ripple sum, fuse I2t, fault currents, temperatures, losses) are right. There is no real emissions calculation, only a divider figure based on an assumed 15 ohm; the brief itself is not in the files, so coverage was judged against the usual topics."
+    }
+  ]
+}

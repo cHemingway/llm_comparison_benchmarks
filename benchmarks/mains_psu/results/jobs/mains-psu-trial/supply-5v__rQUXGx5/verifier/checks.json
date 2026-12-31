@@ -1,0 +1,34 @@
+{
+  "all files present": {
+    "passed": true,
+    "detail": ""
+  },
+  "tables have their columns": {
+    "passed": true,
+    "detail": ""
+  },
+  "design.json names real nets and parts": {
+    "passed": true,
+    "detail": ""
+  },
+  "gerbers readable": {
+    "passed": true,
+    "detail": "copper layers ['bottom', 'top'], 33 plated holes"
+  },
+  "copper matches netlist": {
+    "passed": true,
+    "detail": "65 pads; 0 not on copper []; open []; shorted []"
+  },
+  "every net has a voltage": {
+    "passed": true,
+    "detail": "wrong []; no voltage for []"
+  },
+  "every part has a body": {
+    "passed": true,
+    "detail": "wrong []; parts with no body []"
+  },
+  "four wire holes": {
+    "passed": true,
+    "detail": "plated holes of 1 mm: {'line': 2, 'neutral': 3, 'output': 1}"
+  }
+}
