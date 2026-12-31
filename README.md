@@ -178,7 +178,10 @@ you share it.
 ## TODO
 - Add an easier benchmark, a constant current (5A @ ~6V) DC/DC (12V in) PWM dimmable LED driver.
 - Flatten out more inconsistencies, e.g. the "some models had a slightly different brief" in the multimeter task.
-- Properly review the layouts/schematics myself and check all the working. I'm relying a lot on pitting 2 models against each other in reviewing currently.
+- Clean up some Claude leftovers, e.g. why does retry_multimeter.py live in the root folder?
+- See if we can still run benchmarks with just the Harbour bench.yaml file (and python)
+- Properly review the layouts/schematics myself and check all the working. I'm relying a lot on pitting 2 models against each other in reviewing currently, but if they both miss something I won't know.
+- Check for citations in checklist.json scoring
 - Once the scoring is all figured out and the prompt is known clear, re-run each top contended 3 times so I can be [_Adding Error Bars to Evals, Miller 2024_](https://arxiv.org/html/2411.00640v1) (which I also need to read)
 - Write a blog post.
 
