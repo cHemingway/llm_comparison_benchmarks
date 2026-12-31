@@ -10,6 +10,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import urllib.request
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
@@ -205,6 +206,20 @@ def prepare(output: Path, design: Design, notes: dict[str, str], folder: Path) -
             page.get_pixmap(matrix=pymupdf.Matrix(scale, scale)).save(folder / f"schematic-{number}.png")
 
 
+def codex_tokens(events: str) -> dict:
+    """The tokens in the events that codex exec --json prints. in counts the cached ones too, and out the reasoning."""
+    total = {}
+    for line in events.splitlines():
+        try:
+            event = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(event, dict) and event.get("type") == "turn.completed":
+            for ours, theirs in {"in": "input_tokens", "cached": "cached_input_tokens", "out": "output_tokens"}.items():
+                total[ours] = total.get(ours, 0) + ((event.get("usage") or {}).get(theirs) or 0)
+    return total
+
+
 def ask_codex(model: str, prompt: str, folder: Path) -> str:
     """Ask through the codex CLI and its ChatGPT login, in a sandbox that can't write or reach the network. Web searches
     are made by OpenAI's servers. The user's own settings are left out, as they can add tool servers."""
@@ -214,12 +229,14 @@ def ask_codex(model: str, prompt: str, folder: Path) -> str:
     env = {k: v for k, v in os.environ.items() if k not in ("OPENAI_API_KEY", "CODEX_API_KEY", "OPENAI_BASE_URL")}
     # Windows needs its sandbox named, or codex refuses every command, even to read the datasheets.
     sandbox = ["-c", 'windows.sandbox="elevated"'] if sys.platform == "win32" else []
+    started = time.monotonic()
     with tempfile.TemporaryDirectory() as name:
         last = Path(name) / "reply.txt"
-        done = subprocess.run([codex, "exec", "--skip-git-repo-check", "--ephemeral", "--ignore-user-config", "--sandbox", "read-only", *sandbox,
+        done = subprocess.run([codex, "exec", "--json", "--skip-git-repo-check", "--ephemeral", "--ignore-user-config", "--sandbox", "read-only", *sandbox,
                                "--cd", str(folder), "--model", model,
                                "-c", 'approval_policy="never"', "-c", 'model_reasoning_effort="high"', "-c", 'web_search="live"', "--output-last-message", str(last), "-"],
                               input=prompt, capture_output=True, text=True, encoding="utf-8", env=env, timeout=TIMEOUT)
+        stages.save_usage(folder, model, codex_tokens(done.stdout), None, time.monotonic() - started)
         if done.returncode or not last.is_file():
             raise RuntimeError(f"codex failed: {stages.redact((done.stderr or done.stdout).strip()[-400:])}")
         return last.read_text(encoding="utf-8")

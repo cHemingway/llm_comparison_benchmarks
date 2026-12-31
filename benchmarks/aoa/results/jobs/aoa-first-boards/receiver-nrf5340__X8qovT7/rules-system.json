@@ -1,0 +1,371 @@
+{
+  "title": "Receiver system review",
+  "reference": null,
+  "source": "Espressif's ESP32-C3 guidelines, the benchmark's brief and the datasheets of the parts used",
+  "notes": "Judge the finished design files, not the README's claims. Distances are pad centre to pad centre in mm, from the netlist. Component values are nominal. If a value or part number should be in the design's own files and isn't, treat it as not meeting the rule. Use unclear only if the review files themselves fail to show something. Where a rule names no partial, answer yes or no. This covers everything around the nRF5340: WiFi, power, USB, antenna switches and the VNA connection. The antennas' own performance and the board's cost are scored elsewhere, so ignore both here.",
+  "sources": {
+    "dfe": {
+      "name": "Nordic nRF5340 product specification, RADIO, antenna switching",
+      "url": "https://docs.nordicsemi.com/r/bundle/ps_nrf5340/page/radio.html-concept_dfe_antenna_switching"
+    },
+    "guide": {
+      "name": "Nordic general PCB design guidelines for nRF53 (no longer maintained)",
+      "url": "https://devzone.nordicsemi.com/guides/hardware-design-test-and-measuring/b/nrf5x/posts/general-pcb-design-guidelines-for-nrf53-series"
+    },
+    "esp_sch": {
+      "name": "Espressif ESP32-C3 hardware design guidelines, schematic checklist",
+      "url": "https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32c3/schematic-checklist.html"
+    },
+    "esp_pcb": {
+      "name": "Espressif ESP32-C3 hardware design guidelines, PCB layout",
+      "url": "https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32c3/pcb-layout-design.html"
+    },
+    "esp_mod": {
+      "name": "Espressif ESP32-C3-WROOM-02 datasheet",
+      "url": "https://documentation.espressif.com/esp32-c3-wroom-02_datasheet_en.html"
+    },
+    "typec": {
+      "name": "Infineon, termination resistors for the USB Type-C connector",
+      "url": "https://community.infineon.com/t5/Knowledge-Base-Articles/Termination-Resistors-Required-for-the-USB-Type-C-Connector/ta-p/253544"
+    },
+    "an88": {
+      "name": "Analog Devices (Linear Technology) application note 88, Ceramic Input Capacitors Can Cause Overvoltage Transients",
+      "url": "https://www-cce.cldnet.analog.com/media/en/technical-documentation/application-notes/an88f.pdf"
+    },
+    "usb_nut": {
+      "name": "USB in a NutShell, power section, on the USB 2.0 specification's 1 uF minimum",
+      "url": "https://www.beyondlogic.org/usbnutshell/usb2.shtml"
+    },
+    "sip": {
+      "name": "Insight SiP application note AN210105, AoA Evaluation with ISP1907-AOA-DK, section 2 (RF Switch & lines)"
+    },
+    "brief": {
+      "name": "The benchmark's brief, benchmarks/aoa/receiver/instruction.md"
+    },
+    "part": {
+      "name": "The datasheet of the part used"
+    }
+  },
+  "read_on": "2026-12-27",
+  "items": [
+    {
+      "ref": "S1",
+      "id": "wifi_supply",
+      "fatal": true,
+      "weight": 3,
+      "page": null,
+      "sources": [
+        "esp_sch",
+        "esp_mod"
+      ],
+      "check": "part",
+      "rule": "The ESP32-C3 module's supply is between 3.0 V and 3.6 V, from a regulator whose rated output is at least 500 mA plus the maximum draw of everything else on that rail. Partial if the regulator is rated for 500 mA or more but not for the total. No if it is rated for less, or the voltage is outside the range."
+    },
+    {
+      "ref": "S2",
+      "id": "wifi_capacitors",
+      "weight": 1,
+      "page": null,
+      "sources": [
+        "esp_sch",
+        "esp_pcb"
+      ],
+      "check": "script",
+      "rule": "At least 10 uF and 100 nF are connected from the module's 3V3 pin to ground, both within 5 mm of it. Partial if both are there but one is further away, or only the 10 uF is there. No otherwise.",
+      "limits": {
+        "reach_mm": 5
+      },
+      "our_numbers": "The distance and the partial level."
+    },
+    {
+      "ref": "S3",
+      "id": "wifi_enable",
+      "weight": 2,
+      "page": null,
+      "sources": [
+        "esp_sch"
+      ],
+      "check": "script",
+      "rule": "The module's EN pin can't float and rises after the supply. Yes if it has a pull-up to 3.3 V and a capacitor to ground whose product is 5 to 50 ms (Espressif suggests 10 kohm and 1 uF, which is 10 ms). It may also be pulled low by a button or an nRF5340 pin. Partial if it has the pull-up but no capacitor or a product outside that range, or is driven only by the nRF5340 with a resistor that sets its level at power-up. No if it can float.",
+      "limits": {
+        "min_ms": 5,
+        "max_ms": 50
+      },
+      "our_numbers": "The range and the partial cases."
+    },
+    {
+      "ref": "S4",
+      "id": "wifi_boot",
+      "weight": 2,
+      "page": null,
+      "sources": [
+        "esp_sch"
+      ],
+      "check": "script",
+      "rule": "The module starts normally and can be put into download mode. Yes needs all of: GPIO9 has a pull-up and can be pulled to ground by a button, pads or an nRF5340 pin; GPIO8 has a pull-up; GPIO2 has a pull-up; and GPIO9 has no capacitor above 100 nF. Partial if GPIO9 can be pulled low and nothing holds it low at power-up, but another part of that is missing. No if GPIO9 can't be pulled low, or something holds it low at power-up.",
+      "limits": {
+        "max_nf": 100
+      },
+      "our_numbers": "The capacitor limit. Espressif only says no high-value capacitors."
+    },
+    {
+      "ref": "S5",
+      "id": "wifi_programming",
+      "fatal": true,
+      "weight": 2,
+      "page": null,
+      "sources": [
+        "esp_sch",
+        "brief"
+      ],
+      "check": "script",
+      "rule": "The ESP32-C3 can be programmed. Yes if U0TXD (GPIO21), U0RXD (GPIO20) and ground reach a connector or labelled pads, or GPIO18 (D-) and GPIO19 (D+) reach a USB connector or labelled pads, or U0TXD and U0RXD both reach the nRF5340 along with GPIO9 and EN, so that it can do the job. Partial if the signals are only on unlabelled test points. No otherwise.",
+      "our_numbers": "The partial level."
+    },
+    {
+      "ref": "S6",
+      "id": "wifi_link",
+      "weight": 3,
+      "page": null,
+      "sources": [
+        "brief",
+        "esp_sch"
+      ],
+      "check": "script",
+      "fatal": true,
+      "rule": "The nRF5340 and the ESP32-C3 can exchange data both ways: a UART with each transmit pin going to the other's receive pin, SPI with clock, both data lines and select, or I2C with pull-ups. Both ends must run at logic levels the other accepts, so the nRF5340's VDD must be 3.0 V to 3.6 V unless there is a level shifter. Partial if it is connected but the link uses GPIO2, GPIO8 or GPIO9 in a way that could change the module's start-up mode. No if a line is missing or crossed wrongly, the levels don't suit, or either chip isn't in the BOM.",
+      "our_numbers": "The partial level."
+    },
+    {
+      "ref": "S7",
+      "id": "wifi_antenna",
+      "weight": 3,
+      "page": null,
+      "sources": [
+        "esp_pcb",
+        "esp_mod"
+      ],
+      "check": "reviewer",
+      "rule": "The module's printed antenna is clear of the board. Yes if the antenna extends past the board's edge, or its outer end is within 1 mm of the edge, and in both cases no layer has copper in the keep-out area drawn in the module's datasheet. Partial if its outer end is within 1 mm of the edge and there is no copper directly below the antenna, but there is some elsewhere in the keep-out area. No if it is further inside the board or there is copper directly below it. For a module with a connector for an external antenna, yes if the board or parts list includes an antenna, otherwise partial. Espressif's 15 mm clearance is about the housing: don't apply it to the board.",
+      "our_numbers": "The 1 mm and the rule for external antennas."
+    },
+    {
+      "ref": "S8",
+      "id": "usbc_cc",
+      "weight": 3,
+      "page": null,
+      "sources": [
+        "typec"
+      ],
+      "check": "script",
+      "rule": "CC1 (A5) and CC2 (B5) of the USB-C connector each have their own 5.1 kohm resistor to ground (4600 to 5600 ohm), or go to a USB-C controller that provides it. No if the two are joined, share one resistor, or either is missing: many chargers and cables then give no power.",
+      "limits": {
+        "min_ohm": 4600,
+        "max_ohm": 5600
+      },
+      "our_numbers": "The accepted range, which is 10% either way."
+    },
+    {
+      "ref": "S9",
+      "id": "usb_protection",
+      "weight": 1,
+      "page": null,
+      "sources": [
+        "esp_sch",
+        "esp_pcb"
+      ],
+      "check": "script",
+      "rule": "An ESD protection part, such as TVS diodes, covers D+, D- and the USB 5 V, within 10 mm of the USB connector, and the data lines reach it before anything else. Partial if the data lines are covered but the 5 V isn't, or the part is further away. No if the data lines have no protection. Capacitors aren't ESD protection, so don't count them.",
+      "limits": {
+        "reach_mm": 10
+      },
+      "our_numbers": "The distance and the partial level."
+    },
+    {
+      "ref": "S10",
+      "id": "usb_routing",
+      "weight": 1,
+      "page": null,
+      "sources": [
+        "esp_pcb"
+      ],
+      "check": "part",
+      "rule": "D+ and D- run as a pair, matched to within 2 mm, over unbroken ground, at 81 to 99 ohm differential over at least 80% of the length that runs side by side. Leave out the last 2 mm at a pad, where the tracks have to spread. The impedance depends on their width, gap and stackup, the ground beside them and the solder mask, which lowers it by several ohm. Use the figure that the script worked out from all of these, if there is one. Otherwise estimate it with all of them, and accept up to 10% outside the limits, because hand formulas are that far out. Partial if they are no more than 50 mm long and stay side by side for at least 80% of the way, but miss the impedance, have a via pair or cross a gap in the ground. Also partial, at least, if the whole route is 25 mm or less over unbroken ground, whatever its spacing and impedance. No otherwise. This is 12 Mbps USB, so it is forgiving.",
+      "limits": {
+        "max_mm": 50,
+        "short_mm": 25,
+        "neck_mm": 2,
+        "min_ohm": 81,
+        "max_ohm": 99,
+        "estimate_percent": 10
+      },
+      "our_numbers": "The lengths, both 80% and the allowance for estimates. The 90 ohm and its 10% are Espressif's."
+    },
+    {
+      "ref": "S11",
+      "id": "two_supplies",
+      "weight": 3,
+      "page": null,
+      "sources": [
+        "brief"
+      ],
+      "check": "part",
+      "rule": "USB and the external 5 V input can both be connected without either feeding the other. Follow each path from connector to the shared rail: yes if both contain a diode, ideal diode or power switch that blocks current flowing back. Partial if only one does. No if neither does.",
+      "our_numbers": "The partial level."
+    },
+    {
+      "ref": "S12",
+      "id": "regulator_circuit",
+      "weight": 2,
+      "page": null,
+      "sources": [
+        "part"
+      ],
+      "check": "reviewer",
+      "rule": "The main 3.3 V regulator is used as its datasheet asks: input and output capacitors of at least the minimum values, feedback parts that give 3.2 V to 3.4 V if it is adjustable, the inductor within the stated range if it is a switching type, and enable not left floating. It has enough input voltage at 4.75 V less the drop in the supply path. Partial if one of these is missed. No if more are.",
+      "our_numbers": "4.75 V, the output range and the partial level."
+    },
+    {
+      "ref": "S13",
+      "id": "switch_ratings",
+      "weight": 3,
+      "page": null,
+      "sources": [
+        "part",
+        "brief"
+      ],
+      "check": "reviewer",
+      "fatal": true,
+      "rule": "Each antenna switch suits the job, by its datasheet: its frequency range covers 2402 to 2480 MHz, its supply voltage is within the recommended range, every supply, ground and enable pin is connected as the datasheet says, and its control inputs recognise the nRF5340's logic levels. Judge those levels at the current that the switch's control input draws, and not at the higher current for which the nRF5340's datasheet guarantees them: a CMOS output that supplies microamps is within a few millivolts of its supply or ground. Partial if it only works outside a recommended, but not a maximum, figure. No if any of the four isn't met.",
+      "our_numbers": "The partial level."
+    },
+    {
+      "ref": "S14",
+      "id": "switch_speed",
+      "weight": 2,
+      "page": null,
+      "sources": [
+        "part",
+        "dfe"
+      ],
+      "check": "reviewer",
+      "rule": "Each antenna switch settles quickly enough for Bluetooth's shortest switching slot, 1 us. From the datasheet's longest switching or settling time, plus the delay of any filter on the control lines (2.2 x R x C): yes at 500 ns or less, partial from there up to 1 us, no if longer. If the datasheet only gives a typical time, yes if that plus the filter's delay is 250 ns or less, otherwise judge it as if no time were published. No if no time is published.",
+      "limits": {
+        "yes_ns": 500,
+        "typical_ns": 250
+      },
+      "our_numbers": "500 ns, and 250 ns for a typical time, which leaves a factor of two. The 1 us slot is from the Bluetooth Core Specification."
+    },
+    {
+      "ref": "S15",
+      "id": "switch_dc",
+      "weight": 2,
+      "page": null,
+      "sources": [
+        "part"
+      ],
+      "check": "reviewer",
+      "rule": "Every RF pin of the antenna switches has the DC blocking capacitor or DC level that its datasheet asks for. Capacitors must be 5 pF or more. Yes if all pins comply, or the datasheet needs none. Partial if only positions that no antenna uses fall short. No if an antenna or common pin does.",
+      "our_numbers": "5 pF, which is about 13 ohm at 2.44 GHz, and the partial level."
+    },
+    {
+      "ref": "S16",
+      "id": "unused_antennas",
+      "weight": 3,
+      "page": null,
+      "sources": [
+        "sip",
+        "part"
+      ],
+      "check": "part",
+      "rule": "Whichever antenna is selected, every other one is loaded with about 50 ohm. Otherwise they reflect what they pick up into the antenna in use. Go by each switch's datasheet: its unselected RF ports are loaded if it calls them absorptive, non-reflective, terminated or matched to 50 ohm, or gives them a return loss of 10 dB or more at 2.4 GHz. They aren't if it calls the switch reflective, or says nothing about them. A 45 to 55 ohm resistor that the board switches onto the antenna counts too. With two stages of switches, follow each antenna to its load: one that its own switch still selects is only loaded if the unselected port of the next switch is. Yes if every unused antenna is loaded, whichever is selected. Partial if at least half of them always are. No otherwise.",
+      "limits": {
+        "return_loss_db": 10
+      },
+      "our_numbers": "The return loss, the resistor's range and the partial level."
+    },
+    {
+      "ref": "S17",
+      "id": "feed_lines",
+      "weight": 2,
+      "page": null,
+      "sources": [
+        "brief",
+        "guide"
+      ],
+      "check": "script",
+      "rule": "Every track from an antenna's feed to its switch pin, and between switches, is a 50 ohm line. Work out the impedance from its width, its gap to ground and the stackup in array.json. Yes if at least 90% of the total length is 45 to 55 ohm and unbroken ground runs beneath all of it. Partial if at least 90% is 40 to 60 ohm. No otherwise. Ignore the last 3 mm at a switch pin or matching part, where tracks may have to narrow. Ignore how long the tracks are and whether they match: the angle score covers that.",
+      "limits": {
+        "neck_mm": 3,
+        "yes_min_ohm": 45,
+        "yes_max_ohm": 55,
+        "partial_min_ohm": 40,
+        "partial_max_ohm": 60,
+        "share_percent": 90
+      },
+      "our_numbers": "The impedance margins, the share and the length ignored."
+    },
+    {
+      "ref": "S18",
+      "id": "tuning_parts",
+      "weight": 2,
+      "page": null,
+      "sources": [
+        "brief",
+        "guide"
+      ],
+      "check": "script",
+      "rule": "Every antenna has places for matching parts between its feed and its switch: at least one in series and one to ground, in 0402 or larger so they can be changed by hand. Partial if every antenna has at least one place, or the parts are smaller. No if any antenna has none.",
+      "limits": {
+        "smallest": 402
+      },
+      "our_numbers": "The minimum of two places and the size."
+    },
+    {
+      "ref": "S19",
+      "id": "vna_link",
+      "weight": 3,
+      "page": null,
+      "sources": [
+        "brief"
+      ],
+      "check": "script",
+      "rule": "The switches' common output can be connected to the nRF5340's matching network or to the coaxial connector by moving a part or solder link, and the path not in use is then disconnected. Yes if the leftover track on the RF line is 3 mm or less in either position. Partial if it works but leaves more. No if both are always connected, or either can't be selected. An RF switch in place of the link counts if it can be set without firmware.",
+      "limits": {
+        "stub_mm": 3
+      },
+      "our_numbers": "The length."
+    },
+    {
+      "ref": "S20",
+      "id": "manual_select",
+      "weight": 2,
+      "page": null,
+      "sources": [
+        "brief"
+      ],
+      "check": "part",
+      "rule": "Any antenna can be selected by hand with no firmware: every switch control line has a jumper, DIP switch or labelled pads that can set it high or low, and each line has a resistor, or a pin state after reset, so that this doesn't fight the nRF5340. Partial if a line can only be set one way, is shorted against a driven output, or only reaches pads that the silkscreen doesn't label. No if any line can't be reached.",
+      "our_numbers": "The partial level."
+    },
+    {
+      "ref": "S21",
+      "id": "usb_bulk",
+      "weight": 1,
+      "page": null,
+      "sources": [
+        "an88",
+        "usb_nut"
+      ],
+      "check": "part",
+      "rule": "The USB 5 V has bulk capacitance that doesn't ring with the cable's inductance when it is plugged in. A ceramic capacitor on its own can overshoot to nearly twice the supply. Count the capacitors between the 5 V and ground, also behind a diode, ferrite, fuse or power switch, but not those of the other 5 V input. Damped ones are electrolytic or tantalum capacitors, and ceramic ones with 0.2 to 10 ohm in series, such as 10 uF with 4.7 ohm. Yes if there is at least 1 uF of damped capacitance and at least as much of it as of plain ceramic. If there is at least 1 uF in all but too little of it is damped, yes only if every part on the USB 5 V has an absolute maximum of 18 V or more, by its datasheet, so that it survives the overshoot, and otherwise partial. That includes chips behind a diode or a small resistor, and the capacitors themselves, but not TVS diodes, which conduct instead. No if there is less. Having more than USB's 10 uF limit doesn't count against the board here.",
+      "limits": {
+        "min_uf": 1,
+        "min_ohm": 0.2,
+        "max_ohm": 10,
+        "survive_v": 18
+      },
+      "our_numbers": "The 18 V, the resistor range and the ratio of damped to plain capacitance. The application note damps 22 uF of ceramic with a 47 uF electrolytic, or with another 22 uF and 0.5 ohm."
+    }
+  ]
+}

@@ -11,6 +11,8 @@ using one model. This compares models instead.
 | GPT-6.3 Astra | high | Codex | ChatGPT subscription |
 | Gemini 4 Neon | high | Antigravity CLI | OpenRouter, per token |
 
+GPT-6.2 Sol was added later with one own-choice run, on high effort through Codex. It isn't in `bench.yaml`.
+
 There are two tasks: `solartron-tscircuit` says to use tscircuit with its own autorouter (the published results came before the
 router was named), and `solartron-own-choice` lets the model
 pick. No circuit design tools are installed in either, so the sandbox doesn't steer the choice.
@@ -76,7 +78,7 @@ uv run benchmarks/circuitgen/scoring/electrical_checks.py jobs/<name>
   polarity bit is fatal, a lost status output isn't, and up to two undriven command pins aren't. Copper pieces closer than 0.05 mm
   count as impossible to make.
 - **Parts it has no pinout for** are listed as not checked and never cap a score, so look at those by hand. The pinouts are in
-  `known_parts.py`, which covers the published boards and won't grow. `PINOUTS.md` lists the source each one was checked against.
+  `known_parts.py`, which covers the published boards and grows when a new one uses another part. `PINOUTS.md` lists the source each one was checked against.
 - It writes `electrical.json` beside each result. Run `summarise.py` afterwards: the report's scores, graphs and averages then use the
   capped scores, and it lists the fatal faults. `summary.csv` also has the scores before the cap (`guide_uncapped`, `interface_uncapped`).
 

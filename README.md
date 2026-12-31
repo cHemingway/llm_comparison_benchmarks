@@ -25,10 +25,11 @@ Costs marked \* ran on a subscription, and are what they would have cost at API 
 | --- | ---: | ---: | ---: | ---: |
 | GPT-6.3 Astra | 3 of 3 | **186** | 186 | $22.39\* |
 | Claude Opus 5.6 | 3 of 3 | **169** | 253 | $43.32\* |
+| GPT-6.2 Sol | 3 of 3 | **148** | 175 | $11.55\* |
 | Gemini 4 Neon | 2 of 3 | **74** | 121 | $27.84 |
 | Gemini 4 Carbon | 2 of 3 | **0** | 109 | $84.25 |
 
-The total adds up each model's scores below, out of 300, from its runs on high effort. A design that fails outright counts as 0: Opus's and
+The total adds up each model's scores below, out of 300, from its runs on high effort. A design that fails outright counts as 0: Opus's, Sol's and
 Gemini 4 Neon's mains supplies, and both of Gemini 4 Carbon's designs. Neither Gemini model ran every benchmark, so their totals and costs can't be
 compared directly with the others.
 
@@ -40,9 +41,10 @@ A USB interface, built around an RP2354A, that plugs into a Solartron 7075 multi
 | --- | ---: | ---: | ---: |
 | Claude Opus 5.6 (high) | **91%** | 44 min | $10.54\* |
 | GPT-6.3 Astra (high) | **88%** | 19 min | $5.69\* |
+| GPT-6.2 Sol (high) | **87%** | 26 min | $4.19\* |
 | Gemini 4 Neon (high) | **74%** | 45 min | $8.16 |
 
-These are the boards made with each model's own choice of tools. Astra had a clearer brief than the other two.
+These are the boards made with each model's own choice of tools. Astra and Sol had a clearer brief than the other two.
 [Viewer](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&ref=dev&job=benchmarks/circuitgen/results/jobs/circuitgen-merged) ·
 [Full results](benchmarks/circuitgen/results/README.md), with the tscircuit boards and two older models ·
 [About this benchmark](benchmarks/circuitgen/README.md)
@@ -57,10 +59,11 @@ review and 20% unit cost.
 | Claude Opus 5.6 (high) | **78%** | 2.7° | $34.71 | 86 min | $19.54\* |
 | GPT-6.3 Astra (extra high) | **76%** | 4.0° | $35.39 | 35 min | $15.58\* |
 | GPT-6.3 Astra (high) | **72%** | 3.7° | $42.92 | 22 min | $7.09\* |
+| GPT-6.2 Sol (high) | **61%** | 4.8° | $43.19 | 30 min | $4.62\* |
 | Gemini 4 Carbon (high) | **0%** | 3.7° | $35.33 | 267 min | $50.56 |
 
 Gemini's board scores 0 because the nRF5340's radio supply pin isn't connected to its supply, so its Bluetooth wouldn't work. Without that fault it would get 72%.
-Gemini had a later version of the brief.
+Gemini and Sol had later versions of the brief.
 [Viewer](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&ref=dev&job=benchmarks/aoa/results/jobs/aoa-first-boards) ·
 [Full results](benchmarks/aoa/results/README.md) ·
 [About this benchmark](benchmarks/aoa/README.md)
@@ -75,6 +78,7 @@ and a design that fails either ranks below every one that passes.
 | GPT-6.3 Astra (high) | passes | passes | **26%** | 21.7 cm³ | $5.70 | 25 min | $9.62\* |
 | Claude Opus 5.6 (high) | not settled | **fails** | 84% | 1.2 cm³ | $2.13 | 47 min | $13.24\* |
 | Gemini 4 Neon (high) | **fails** | **fails** | 47% | 14.0 cm³ | $2.83 | 47 min | $19.68 |
+| GPT-6.2 Sol (high) | passes | **fails** | 27% | 37.0 cm³ | $12.91 | 29 min | $2.74\* |
 | Gemini 4 Carbon (high) | **fails** | not settled | 37% | 18.4 cm³ | $4.24 | 150 min | $33.68 |
 | Claude Opus 5.6 (medium) | **fails** | not settled | none | 1.0 cm³ | $2.03 | 58 min | $12.47\* |
 

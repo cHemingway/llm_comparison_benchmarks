@@ -1,0 +1,299 @@
+{
+  "model": "claude-sonnet-5-6 and gpt-6.3-astra",
+  "title": "Receiver system review",
+  "source": "Espressif's ESP32-C3 guidelines, the benchmark's brief and the datasheets of the parts used",
+  "runs": [
+    {
+      "model": "claude-sonnet-5-6",
+      "score": 0.902,
+      "items": [
+        {
+          "id": "wifi_supply",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "VDD33 is 3.3 V ±1% from U4 (AP7361C-33E, rated 1.0 A; datasheet pp.4-5). U2 needs a supply of at least 0.5 A (ESP32-C3-MINI-1 datasheet Table 10). The rest of the rail is U1 (tens of mA) and U3 (0.2 mA max), well within the remaining 500 mA."
+        },
+        {
+          "id": "wifi_capacitors",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "nearest 10 uF is 2.9 mm away, nearest 100 nF to 1 uF is 1.6 mm",
+          "by": "script"
+        },
+        {
+          "id": "wifi_enable",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "10000 ohm and 1 uF, 10 ms",
+          "by": "script"
+        },
+        {
+          "id": "wifi_boot",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "GPIO9, GPIO8 and GPIO2 are pulled up, and GPIO9 can be pulled low",
+          "by": "script"
+        },
+        {
+          "id": "wifi_programming",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "U0TXD and U0RXD reach a connector",
+          "by": "script"
+        },
+        {
+          "id": "wifi_link",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "joined by IO4, IO5; supplies None V and None V",
+          "by": "script"
+        },
+        {
+          "id": "wifi_antenna",
+          "weight": 3,
+          "answer": "partial",
+          "evidence": "U2's outer end is at y≈99.95, about 0.05 mm from the board edge. Its 5.4 mm antenna keep-out (datasheet Fig. 11; Espressif footprint) starts at y≈94.6, but GND pour reaches y≈94.9 on top and inner1 and y≈94.75 on inner2 and bottom. That leaves a 0.15-0.3 mm strip of copper along the inner edge of the keep-out, not under the main antenna area."
+        },
+        {
+          "id": "usbc_cc",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "to ground: 5100.0 and 5100.0 ohm",
+          "by": "script"
+        },
+        {
+          "id": "usb_protection",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "U5, 2.6 mm away",
+          "by": "script"
+        },
+        {
+          "id": "usb_routing",
+          "weight": 1,
+          "answer": "partial",
+          "evidence": "The pair is 110 ohm (0% within 81-99 ohm) over ground, side by side away from pads, and under 50 mm (49/45 mm of track including branches). D+ also has its own via pair at (48.0,14.4) and (52.9,13.6). That detour and the outer side of both bends make D+'s main path roughly 4-5 mm longer than D-'s (estimated from the pictures), over the 2 mm limit."
+        },
+        {
+          "id": "two_supplies",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "USB_5V reaches VIN_OR only through D1 (SS34, anode on USB_5V), and EXT_5V only through D2 (SS34, anode on EXT_5V). Both cathodes are on VIN_OR, so neither input can feed the other."
+        },
+        {
+          "id": "regulator_circuit",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "U4 is the fixed 3.3 V SOT-223 part, with no EN pin, and IN/GND/OUT are on pins 1/2/3. C35 is 10 µF on the input (≥1 µF needed, p.10) and C36 22 µF plus C37 100 nF are on the output (≥2.2 µF). The input of about 4.35 V after D1/D2 exceeds 3.3 V plus 0.34 V typical dropout at 1 A (p.5)."
+        },
+        {
+          "id": "switch_ratings",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "U3 PE42482 covers 10 MHz-8 GHz and takes 2.3-5.5 V (it has 3.3 V). GND pins, the pad, LS and V4 are grounded, which the truth table allows. VIH is 1.17-3.6 V and VIL ≤0.6 V; with 4.7k series and 100k pull-down the high level is about 3.15 V and the low about 0 V (datasheet Tables 2 and 5)."
+        },
+        {
+          "id": "switch_speed",
+          "weight": 2,
+          "answer": "no",
+          "evidence": "PE42482 Table 3 (p.9) gives switching time 227 ns typical, 290 ns max, but settling time (to 0.05 dB) 870 ns typical, 1400 ns max. The longest figure, 1.4 µs, exceeds 1 µs. The control lines have R30-R32 (4.7k) but no capacitor, so there is no added filter delay of note."
+        },
+        {
+          "id": "switch_dc",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "PE42482 needs no blocking capacitors if the RF pins are at 0 VDC (p.20, note 1). RF1-RF8 go through 0R links to patches with no DC source (shunt positions not fitted). RFC goes through R15 and L1 to U1 ANT, which Nordic states is DC-grounded."
+        },
+        {
+          "id": "unused_antennas",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "U3 is an absorptive SP8T with a terminated-port return loss of 15 dB typical at 2-4 GHz (datasheet p.8). Each of the eight patch feeds has its own port (RF1-RF8), so every unselected feed is loaded."
+        },
+        {
+          "id": "feed_lines",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "307 mm, middle value 48 ohm, 97% within the limits, 0.0 mm without ground below",
+          "by": "script"
+        },
+        {
+          "id": "tuning_parts",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "all 8 have a series part and one to ground",
+          "by": "script"
+        },
+        {
+          "id": "vna_link",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "R15 or R16 chooses the path; the stub is 2.2 mm",
+          "by": "script"
+        },
+        {
+          "id": "manual_select",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "SEL0-SEL2 each have a solder jumper (JP1-JP3, silkscreened V1-V3) to VDD33 for high, and a 100k pull-down (R33-R35) for low when open. The 4.7k resistors R30-R32 isolate the nRF5340 pins, so a closed jumper cannot short a driven output."
+        },
+        {
+          "id": "usb_bulk",
+          "weight": 1,
+          "answer": "partial",
+          "evidence": "14.8 uF on the USB 5 V: 4.7 uF damped (C17) and 10.1 uF of plain ceramic. The nRF5340's VBUS pin, on VBUS_NRF, is only rated for 5.5 V",
+          "by": "script"
+        }
+      ]
+    },
+    {
+      "model": "gpt-6.3-astra",
+      "score": 0.87,
+      "items": [
+        {
+          "id": "wifi_supply",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "U4 AP7361C-33E-13 supplies 3.3 V at a rated 1 A (U4 datasheet pp. 4, 13), meeting U2's 3.0–3.6 V and 500 mA requirement (U2 Table 10, p. 20). The remaining 500 mA comfortably covers U3's 0.2 mA maximum (Table 2, p. 3), resistor loads and U1, whose [Nordic compounded current table](https://docs.nordicsemi.com/r/bundle/ps_nrf5340/page/chapters/current_consumption/doc/current_consumption.html) gives 21.5 mA typical for both CPUs and radio operating with LDOs, although no aggregate maximum is published."
+        },
+        {
+          "id": "wifi_capacitors",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "nearest 10 uF is 2.9 mm away, nearest 100 nF to 1 uF is 1.6 mm",
+          "by": "script"
+        },
+        {
+          "id": "wifi_enable",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "10000 ohm and 1 uF, 10 ms",
+          "by": "script"
+        },
+        {
+          "id": "wifi_boot",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "GPIO9, GPIO8 and GPIO2 are pulled up, and GPIO9 can be pulled low",
+          "by": "script"
+        },
+        {
+          "id": "wifi_programming",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "U0TXD and U0RXD reach a connector",
+          "by": "script"
+        },
+        {
+          "id": "wifi_link",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "joined by IO4, IO5; supplies None V and None V",
+          "by": "script"
+        },
+        {
+          "id": "wifi_antenna",
+          "weight": 3,
+          "answer": "no",
+          "evidence": "U2's antenna ends at approximately y=100.0 mm, flush with the board edge, and its 5.4 mm antenna area starts at y=94.6 mm (U2 Figures 8 and 11, pp. 33 and 35, corroborated by [Espressif's footprint](https://raw.githubusercontent.com/espressif/kicad-libraries/main/footprints/Espressif.pretty/ESP32-C3-MINI-1.kicad_mod)). Top and inner2 copper extend to approximately y=94.9 mm, overlapping directly beneath the antenna by 0.3 mm, while inner3 and bottom also extend slightly into that area."
+        },
+        {
+          "id": "usbc_cc",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "to ground: 5100.0 and 5100.0 ohm",
+          "by": "script"
+        },
+        {
+          "id": "usb_protection",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "U5, 2.6 mm away",
+          "by": "script"
+        },
+        {
+          "id": "usb_routing",
+          "weight": 1,
+          "answer": "partial",
+          "evidence": "J1–U5–U1 tracks total 49 mm for D+ and 45 mm for D− including branches, a 4 mm difference. All 32 mm of the measured run is paired over continuous ground, but its calculated differential impedance is 110 Ω with 0% within 81–99 Ω. The connector breakout also uses vias and inner3 copper, but both tracks satisfy the 50 mm partial-credit limit."
+        },
+        {
+          "id": "two_supplies",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "J1 USB_5V enters D1 pin 2 and J2 EXT_5V enters D2 pin 2, with both SS34 cathodes on VIN_OR at pin 1. Each diode blocks reverse feeding into its source and is rated for 40 V reverse voltage ([MDD datasheet, p. 1](https://datasheet.lcsc.com/datasheet/pdf/dfa1ff67dea875d0135103ba9ada713a.pdf?productCode=C8678)). R1 and U5 remain on the USB side of D1."
+        },
+        {
+          "id": "regulator_circuit",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "U4 is the fixed 3.3 V SOT223 version with IN/GND/OUT correctly connected to pins 1/2/3 and no enable pin (U4 datasheet pp. 2, 11, 13). C35 is 10 µF and C36 is 22 µF, exceeding the respective 1 µF and 2.2 µF minimums on p. 10. At 4.75 V input, subtracting the SS34's 0.55 V maximum drop at 3 A ([MDD p. 1](https://datasheet.lcsc.com/datasheet/pdf/dfa1ff67dea875d0135103ba9ada713a.pdf?productCode=C8678)) leaves 4.20 V, providing 900 mV headroom against U4's 340 mV typical dropout at 1 A (p. 5)."
+        },
+        {
+          "id": "switch_ratings",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "U3 PE42482 covers 10 MHz–8 GHz and accepts 2.3–5.5 V, with logic high at 1.17–3.6 V and low at −0.3–0.6 V (Tables 2–3, pp. 3–4). Pin 8 receives 3.3 V, all grounds and the exposed pad are grounded, LS and V4 are grounded, and NC pin 20 is open as permitted (Tables 5 and 8, pp. 10 and 20). With 5 µA control current, R30–R32 at 4.7 kΩ and R33–R35 at 100 kΩ give approximately 3.13 V high and at most 0.024 V low from U1's lightly loaded GPIOs."
+        },
+        {
+          "id": "switch_speed",
+          "weight": 2,
+          "answer": "no",
+          "evidence": "U3 Table 3, p. 9 specifies 290 ns maximum switching time but 1,400 ns maximum settling time to within 0.05 dB, exceeding the 1 µs slot even without an external filter capacitor. Page 9 also specifies a maximum switching frequency of 25 kHz."
+        },
+        {
+          "id": "switch_dc",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "U3 Table 8 note 1, p. 20 permits operation without blocking capacitors when all nine RF pins are at 0 V DC. RF1–RF8 connect through unbiased 0 Ω links R21–R28 to passive feeds, and RFC connects through R15 and L1 to U1 ANT, which is DC-grounded through the internal balun according to [Nordic's engineering explanation](https://devzone.nordicsemi.com/f/nordic-q-a/72971/ac-coupling-needed-in-series-with-saw-filter/300974). R16 is unfitted, isolating J3."
+        },
+        {
+          "id": "unused_antennas",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "U3 is an absorptive SP8T with internal 50 Ω terminations (p. 1, Figure 1). Table 3, p. 8 gives terminated-port return losses of 15–16 dB in the 2–4 GHz band for all eight ports, so all seven unselected feeds are loaded for every selection."
+        },
+        {
+          "id": "feed_lines",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "307 mm, middle value 48 ohm, 97% within the limits, 0.0 mm without ground below",
+          "by": "script"
+        },
+        {
+          "id": "tuning_parts",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "all 8 have a series part and one to ground",
+          "by": "script"
+        },
+        {
+          "id": "vna_link",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "R15 or R16 chooses the path; the stub is 2.2 mm",
+          "by": "script"
+        },
+        {
+          "id": "manual_select",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "Silkscreen-labelled JP1–JP3 independently connect SEL0–SEL2 to 3.3 V when bridged, while R33–R35 provide 100 kΩ pull-downs when open. R30–R32 provide 4.7 kΩ series isolation from U1, whose [GPIO PIN_CNF reset value](https://docs.nordicsemi.com/r/bundle/ps_nrf5340/page/gpio.html) configures inputs with no pulls. Grounded LS and V4 allow all eight selection combinations through V1–V3 (U3 Table 5, p. 10)."
+        },
+        {
+          "id": "usb_bulk",
+          "weight": 1,
+          "answer": "partial",
+          "evidence": "14.8 uF on the USB 5 V: 4.7 uF damped (C17) and 10.1 uF of plain ceramic. The nRF5340's VBUS pin, on VBUS_NRF, is only rated for 5.5 V",
+          "by": "script"
+        }
+      ]
+    }
+  ],
+  "score": 0.886,
+  "fatal": [],
+  "settle": {},
+  "final": true,
+  "agreement": 0.9,
+  "settled": {}
+}

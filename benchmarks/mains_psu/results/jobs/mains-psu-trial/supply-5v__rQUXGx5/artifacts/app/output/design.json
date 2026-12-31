@@ -1,0 +1,9 @@
+{
+  "topology": "Half-wave rectified non-isolated high-side buck with optocoupler feedback and output crowbar",
+  "line": "L",
+  "neutral": "N",
+  "output": "+5V",
+  "fuse": "F1",
+  "thickness_mm": 1.6,
+  "tools": ["KiCad 10.0.9", "pcbnew 10.0.9", "Python 3.12.3", "CadQuery 2.8.0", "ReportLab 5.2.0", "Shapely 2.2.0", "ngspice 42"]
+}

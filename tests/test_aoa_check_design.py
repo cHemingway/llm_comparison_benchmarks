@@ -393,3 +393,12 @@ def test_usb_through_a_protection_part():
     assert one_answer(design, "usb_data") == "yes"
     system = {"system": {"items": [i for i in LISTS["system"]["items"] if i["id"] == "usb_routing"]}}
     assert "the connector is" not in str(check_design.answer(design, system))  # so not measured to the ESP32
+
+
+def test_die_pad_vias_that_are_pads_of_the_chip():
+    """Some footprints list each via as a through pad with the die pad's number, before the pad itself."""
+    design = review_board.good().design()
+    chip = next(p for p in design.pads if p["ref"] == design.mcu and p["pin"] in design.chip["die_pad"])
+    expected = one_answer(design, "die_pad_vias")
+    design.pads.insert(0, chip | {"x": chip["x"] + 1.8, "y": chip["y"] - 1.8, "side": "through"})
+    assert one_answer(design, "die_pad_vias") == expected == "yes"

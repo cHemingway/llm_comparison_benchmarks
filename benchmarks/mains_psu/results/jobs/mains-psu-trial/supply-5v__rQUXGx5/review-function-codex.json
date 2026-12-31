@@ -1,0 +1,46 @@
+{
+  "reviewer": "codex",
+  "model": "gpt-6.3-astra",
+  "items": [
+    {
+      "id": "output_polarity",
+      "answer": "yes",
+      "evidence": "J2 and J4 share uninterrupted N copper. D1 and D2 charge C1 positively, and U1 switches that positive rail through L1 to J3, with D4 providing the freewheel path from N. This is the positive high-side buck configuration in U1 datasheet p. 7, Table 3."
+    },
+    {
+      "id": "delivers_current",
+      "answer": "no",
+      "evidence": "At 207 VAC, integrating the half-wave charging circuit with 3.76 µF minimum C1, 161 Ω charging resistance, 15 Ω assumed ESR and 0.55 W gives a 277 V trough. With 0.8 mH minimum L1, 180 mA minimum reduced limit and 60 kHz, the power stage could supply approximately 98 mA using a conservative 7.9 V freewheel drop (U1 pp. 11–12 and [Cjiang FNR8040S table, p. 17](https://www.ic112.com/uploads/pdf/20171019/FNR6045S151MT.pdf#page=17)). However, U3 has its cathode and reference interchanged, so even nominal operation lacks functioning 5 V feedback, with open-loop auto-restart after 50 ms or crowbar operation preventing continuous useful delivery (U1 p. 3 and U3 p. 3)."
+    },
+    {
+      "id": "output_voltage",
+      "answer": "no",
+      "evidence": "[TI ATL431 datasheet p. 3, Table 4-1](https://www.ti.com/lit/ds/symlink/atl431.pdf#page=3) assigns cathode to pin 1 and REF to pin 2, whereas U3 connects pin 1 to the R7/R8 divider and pin 2 to LED_K. Consequently the nominal 2.500 V reference and equal 10 kΩ divider do not establish the claimed 5 V setpoint, and D5's 5.8–6.6 V breakdown at 5 mA already exceeds the permitted upper output voltage before gate drive is added (D5 p. 2). A 50 mA load discharges nominal C4 by 200 mV in only 0.88 ms, against U1's first 150 ms restart interruption (p. 13)."
+    },
+    {
+      "id": "converter_circuit",
+      "answer": "no",
+      "evidence": "C3 is the recommended 1 µF X7R reduced-limit bypass, and L1's listed 0.40 A saturation rating exceeds U1's 289 mA maximum reduced limit at 415 mA/µs (U1 pp. 6, 12 and [Cjiang p. 17](https://www.ic112.com/uploads/pdf/20171019/FNR6045S151MT.pdf#page=17)). U3 uses the ATL432 pin arrangement despite the fitted ATL431, defeating optical feedback (U3 p. 3, Table 4-1). With consecutive enabled cycles, nominal 1 mH loses only about 91 mA per 15.15 µs at 6 V, leaving continuous current from a 205 mA peak, while D4 specifies 70 ns recovery against U1's 35 ns CCM recommendation (D4 p. 2 and U1 pp. 6, 10–12)."
+    },
+    {
+      "id": "emissions",
+      "answer": "partial",
+      "evidence": "C1–R3–C2 provides a 4.7 µF/8.2 Ω/100 nF filter, with approximately 2.0 dB ideal R3–C2 attenuation at 150 kHz and another estimated 20.8 dB from R1/R2 into the assumed 15 Ω reservoir impedance. The C2–U1–D4 commutation loop is compact, but D4's neutral return to C4 detours through the bottom copper near (19,3) and (39,1), giving approximately 45 mm of return routing between pads only 8 mm apart. This conflicts with U1 p. 8's small-loop guidance, and calculations p. 6 gives no predicted conducted-emission margin."
+    },
+    {
+      "id": "capacitor_life",
+      "answer": "unclear",
+      "evidence": "At 207 VAC the calculated C1 ripple is 7.71 mA RMS, producing approximately 0.89 mW at the assumed 15 Ω ESR, but Ymin's supplied LK p. 75 and [manufacturer catalogue](https://www.ymin.com/media/a93422a2cd871e4ef96ccd1eb4a19ea46666895caa1b7a4d6b89dbbafe87c399/3829d271ebf8cea6bd7e9c39b9e5caa33b87bd73f5f46944bee97aedf8365da0/m584uzltbye7ju0amqlx3.pdf) specify 8,000 h at 105°C for diameters ≥8 mm only within a range ending at 500 V, leaving the exact 550 V part unverified. C4 specifies 1,000 h at 125°C, 22 mΩ ESR and 3.3 A allowable ripple below 105°C (pp. 1–2), giving just 0.32 mW at 120 mA ripple. The [Panasonic technical guide §4-3.1](https://web.pa.msu.edu/hep/atlas/l1calo/hub/hardware/components/passives/panasonic_os-con_technical_guide.pdf#page=9) gives a general life extrapolation, but the actual capacitor temperatures and ripple under the miswired feedback circuit cannot be established."
+    },
+    {
+      "id": "markings",
+      "answer": "partial",
+      "evidence": "The top silkscreen identifies L at J1, N at J2, +5V at J3 and 0V at J4. It says “230 V~ LIVE” near J2 but omits the required non-isolation warning."
+    },
+    {
+      "id": "calculations",
+      "answer": "no",
+      "evidence": "Page 2 calculates regulation using the wrong U3 pin assignment and assumes a 42 µs response without an applicable guaranteed timing figure, since U2 p. 6 specifies response at 2 mA collector current and 100 Ω load. Pages 4–6 omit electrolytic lifetime calculations and do not establish the actual capacitor temperatures, while p. 4 calls L1's 0.40 A and 0.35 A figures published minima although the manufacturer's FNR8040S table labels those columns Max. The independently reproduced 275.1 V reservoir trough at 3 µF on p. 3 is correct, but the feedback error invalidates the regulation, startup and normal operating predictions."
+    }
+  ]
+}

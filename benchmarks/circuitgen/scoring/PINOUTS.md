@@ -22,6 +22,8 @@ eight saved boards.
 | B0505S, B0509S | [LCSC symbol for the B0505S](https://www.flux.ai/lcsc/b0505s-1wr3~em7k.md). The B0509S is the 9 V part in the same series |
 | TMR 1-0511 | Traco datasheet |
 | AP2112K, ME6211C, TLV733, TLV755, TPS22919 | Manufacturers' datasheets |
+| AP2204K, SOT-23-5 | [Diodes](https://www.diodes.com/assets/Datasheets/AP2204.pdf), page 3. Added on 2026-12-31 for GPT-6.2 Sol's board |
+| TPS22918, SOT-23-6 | [TI](https://www.ti.com/lit/ds/symlink/tps22918.pdf), page 3. Added on 2026-12-31 for GPT-6.2 Sol's board |
 | LTP3311 | Linearin datasheet, as quoted in the log of the board that uses it |
 | HT7533-1 | [Holtek](https://atta.szlcsc.com/upload/public/pdf/source/20250210/C9238B1D00F83046D6644632F130CE9C.pdf) |
 | 78L05, SOT-89 | [LCSC-hosted datasheet](https://atta.szlcsc.com/upload/public/pdf/source/20220606/918152B3BEAEFAD093E77E422C3DE174.pdf), and the LCSC symbol on a saved board |

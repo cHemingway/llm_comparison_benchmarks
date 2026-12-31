@@ -8,6 +8,9 @@ circuitgen/solartron-own-choice,solartron-own-choice__HJy9Hzi,antigravity-cli,op
 circuitgen/solartron-own-choice,solartron-own-choice__MRFEh3n,claude-code,anthropic/claude-opus-5-6,schematic & research,"1-24, 26-29, 31-40, 61-62, 79-80, 86-88",1007.8,5896699,5600969,83550,5.156682,False,87
 circuitgen/solartron-own-choice,solartron-own-choice__MRFEh3n,claude-code,anthropic/claude-opus-5-6,pcb,"25, 30, 41-60, 63-78, 81-84, 89-90",1582.0,6249333,6045611,92619,4.690974,False,55
 circuitgen/solartron-own-choice,solartron-own-choice__MRFEh3n,claude-code,anthropic/claude-opus-5-6,other,"85, 91-93",52.1,691289,678841,5783,0.35098,False,4
+circuitgen/solartron-own-choice,solartron-own-choice__PmSmCKd,codex,openai/gpt-6.2-sol,schematic & research,"1-25, 28-37, 68-72, 85, 87-91, 95",396.6,3913755,3762270,20264,0.881837,False,34
+circuitgen/solartron-own-choice,solartron-own-choice__PmSmCKd,codex,openai/gpt-6.2-sol,pcb,"26-27, 38-67, 73-84, 86, 92-94, 96-121, 124-157",1166.4,16754327,16601574,43033,3.119009,False,75
+circuitgen/solartron-own-choice,solartron-own-choice__PmSmCKd,codex,openai/gpt-6.2-sol,other,"122-123, 158-159",12.1,899681,896817,2652,0.190261,False,2
 circuitgen/solartron-own-choice,solartron-own-choice__FaXfk7h,codex,openai/gpt-6.3-astra,schematic & research,"1-32, 34-35, 62-70, 74-76, 79-88, 92-102, 104",638.1,4373506,4285256,17777,3.131182,False,53
 circuitgen/solartron-own-choice,solartron-own-choice__FaXfk7h,codex,openai/gpt-6.3-astra,pcb,"33, 36-61, 71-73, 77-78, 89-91",387.2,2831087,2782182,16698,2.172033,False,32
 circuitgen/solartron-own-choice,solartron-own-choice__FaXfk7h,codex,openai/gpt-6.3-astra,other,"103, 105-106",104.2,438163,435308,4701,0.385003,False,2
