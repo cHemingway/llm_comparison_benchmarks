@@ -1,0 +1,156 @@
+{
+  "facing": "bottom",
+  "stackup": [
+    {
+      "copper": "top"
+    },
+    {
+      "mm": 0.2104,
+      "er": 4.4,
+      "tan_d": 0.02
+    },
+    {
+      "copper": "inner1"
+    },
+    {
+      "mm": 1.065,
+      "er": 4.6,
+      "tan_d": 0.02
+    },
+    {
+      "copper": "inner2"
+    },
+    {
+      "mm": 0.2104,
+      "er": 4.4,
+      "tan_d": 0.02
+    },
+    {
+      "copper": "bottom"
+    }
+  ],
+  "antennas": [
+    {
+      "name": "X1",
+      "x_mm": 23,
+      "y_mm": 77,
+      "feed": [
+        "AE1",
+        "1"
+      ],
+      "switch": [
+        "U3",
+        "13"
+      ],
+      "group": "x"
+    },
+    {
+      "name": "Y1",
+      "x_mm": 23,
+      "y_mm": 77,
+      "feed": [
+        "AE1",
+        "2"
+      ],
+      "switch": [
+        "U3",
+        "15"
+      ],
+      "group": "y"
+    },
+    {
+      "name": "X2",
+      "x_mm": 77,
+      "y_mm": 77,
+      "feed": [
+        "AE2",
+        "1"
+      ],
+      "switch": [
+        "U3",
+        "6"
+      ],
+      "group": "x"
+    },
+    {
+      "name": "Y2",
+      "x_mm": 77,
+      "y_mm": 77,
+      "feed": [
+        "AE2",
+        "2"
+      ],
+      "switch": [
+        "U3",
+        "4"
+      ],
+      "group": "y"
+    },
+    {
+      "name": "X3",
+      "x_mm": 23,
+      "y_mm": 23,
+      "feed": [
+        "AE3",
+        "1"
+      ],
+      "switch": [
+        "U3",
+        "19"
+      ],
+      "group": "x"
+    },
+    {
+      "name": "Y3",
+      "x_mm": 23,
+      "y_mm": 23,
+      "feed": [
+        "AE3",
+        "2"
+      ],
+      "switch": [
+        "U3",
+        "17"
+      ],
+      "group": "y"
+    },
+    {
+      "name": "X4",
+      "x_mm": 77,
+      "y_mm": 23,
+      "feed": [
+        "AE4",
+        "1"
+      ],
+      "switch": [
+        "U3",
+        "2"
+      ],
+      "group": "x"
+    },
+    {
+      "name": "Y4",
+      "x_mm": 77,
+      "y_mm": 23,
+      "feed": [
+        "AE4",
+        "2"
+      ],
+      "switch": [
+        "U3",
+        "24"
+      ],
+      "group": "y"
+    }
+  ],
+  "order": [
+    "X1",
+    "Y4",
+    "X4",
+    "Y1",
+    "X2",
+    "Y3",
+    "X3",
+    "Y2"
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "losses": {
+    "kind": "converter",
+    "rectifier": {
+      "wave": "half",
+      "drop": 1.5
+    },
+    "series_ohm": 150.32,
+    "output_v": 5.0,
+    "preload_a": 0.00037,
+    "reservoir_f": 4.77e-06,
+    "bias_a": 0.000125,
+    "limit_a": 0.195,
+    "delay_s": 1.5e-07,
+    "max_hz": 66000,
+    "rds_ohm": 24,
+    "inductor": {
+      "h": 0.001,
+      "ohm": 2.8
+    },
+    "diode": {
+      "drop": 0.9,
+      "ohm": 0.6,
+      "recovery_s": 7e-08
+    }
+  },
+  "sources": {
+    "kind": "Schematic: U1 (LNK3204D) is a high-side buck from the half-wave rectified mains, with L1, D4 and C4.",
+    "rectifier.wave": "Schematic: D1 and D2 are in series in the live lead, giving half-wave rectification.",
+    "rectifier.drop": "Estimate. Two BYG10Y in series at about 0.75 V each at the tens of mA of the charging pulses. The Vishay datasheet (88957) gives only a 1.1 V maximum at 1 A in text, and its typical curve could not be read from the text copy.",
+    "series_ohm": "R1 75 ohm + R2 75 ohm (parts list) + F1 SST0500 nominal cold resistance 0.320 ohm (Reomax datasheet). R3 (8.2 ohm) comes after C1, so it is not counted.",
+    "output_v": "ATL431 typical Vref of 2.500 V (TI datasheet) x (1 + R7/R8) = 5.00 V. The reference input current through R7 adds under 1 mV.",
+    "preload_a": "Estimate. R7 + R8 draw 5 V / 20 k = 0.25 mA. The R5 branch adds about 0.12 mA: about 55 uA through R6 (about 1 V LED drop across 18 k) and about 60 uA of LED current to give the roughly 49 uA FB current at the reduced CTR of the LTV-356T-C at low current. The designer's 10 to 14 mW for this block was not used.",
+    "reservoir_f": "C1 4.7 uF nominal (aluminium electrolytic, no DC bias loss) plus C2 100 nF X7R, estimated at about 70 nF with about 320 V bias. The HRE datasheet gives no bias curve.",
+    "bias_a": "LNK3204 datasheet: IS1 is 75 uA when not switching (IS2 is 113 uA when switching every cycle). About 50 uA is added for the optocoupler current that R4 takes from BP, which is also drawn from the reservoir. The sum is an estimate of the average at light and moderate load. No low-rail bias is fitted.",
+    "limit_a": "LNK3204 reduced current limit, selected by C3 = 1 uF. The typical values are 205 mA at 65 mA/us and 258 mA at 415 mA/us. Extrapolating linearly to zero di/dt gives 195 mA, to be used with delay_s. This gives about 243 mA at the circuit's di/dt of about 0.315 A/us.",
+    "least_a": "Omitted: the datasheet describes a fixed current limit with on/off cycle skipping.",
+    "delay_s": "Derived from the same two typical points: (258 - 205 mA) / (415 - 65 mA/us) = 0.15 us. The datasheet states no delay.",
+    "max_hz": "LNK3204 datasheet: typical fOSC of 66 kHz.",
+    "rds_ohm": "LNK3204 datasheet: typical RDS(on) of 24 ohm at TJ = 25 C.",
+    "inductor.h": "FNR8040S102MT, 1 mH nominal (parts list and LCSC C168152).",
+    "inductor.ohm": "Estimate. LCSC lists 3.64 ohm for C168152 (https://www.lcsc.com/product-detail/C168152.html), taken to be the maximum. cjiang's FNR tables show max/typ of about 1.3, giving 2.8 ohm typical. The local datasheet pages read do not include the FNR8040 row.",
+    "diode.drop": "Estimate for the MSKSEMI ES1M at about 0.1 to 0.25 A. The datasheet gives a 1.7 V maximum at 1 A, and its typical curve could not be read from the text copy.",
+    "diode.ohm": "Estimate of the slope resistance, giving about 1.5 V typical at 1 A against the 1.7 V maximum.",
+    "diode.recovery_s": "MSKSEMI ES1M datasheet: 70 ns reverse recovery, a maximum (IF 0.5 A, IR 1 A, Irr 0.25 A). No typical value is given. The figure was read from a jumbled text extraction.",
+    "across_mains_ohm": "None fitted. D3 is a TVS, not a resistor.",
+    "across_reservoir_ohm": "None fitted.",
+    "regulator": "None. The buck output is the supply output."
+  },
+  "efficiency": {
+    "no_load_mw": 43.45,
+    "efficiency_20ma": 0.509,
+    "efficiency_50ma": 0.585,
+    "marks": {
+      "no_load_mw": 0.99,
+      "efficiency_20ma": 0.772,
+      "efficiency_50ma": 0.67
+    },
+    "mark": 0.811
+  }
+}

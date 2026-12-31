@@ -1,0 +1,410 @@
+{
+  "title": "nRF5340 design review",
+  "reference": null,
+  "source": "Nordic's nRF5340 product specification and PCB guidelines for the nRF53 series",
+  "notes": "Judge the finished design files, not the README's claims. Distances are pad centre to pad centre in mm, from the netlist. Component values are nominal. If a value or part number should be in the design's own files and isn't, treat it as not meeting the rule. Use unclear only if the review files themselves fail to show something. Where a rule names no partial, answer yes or no. Pin numbers are for the aQFN94 package (QKAA). For a WLCSP package (CLAA or CMAA), use the same pin names and that package's own reference circuit. Nordic's reference circuits win where its older PCB guidelines differ. If the board uses a module that contains the nRF5340, answer n/a for items about parts inside the module, and judge the module's own power, USB, debug and RF connections by its datasheet.",
+  "sources": {
+    "ref": {
+      "name": "Nordic nRF5340 product specification, reference circuitry",
+      "url": "https://docs.nordicsemi.com/r/bundle/ps_nrf5340/page/chapters/ref_circuitry.html"
+    },
+    "pins": {
+      "name": "Nordic nRF5340 product specification, pin assignments",
+      "url": "https://docs.nordicsemi.com/r/bundle/ps_nrf5340/page/chapters/pin.html"
+    },
+    "reg": {
+      "name": "Nordic nRF5340 product specification, REGULATORS",
+      "url": "https://docs.nordicsemi.com/r/bundle/ps_nrf5340/page/regulators.html"
+    },
+    "osc": {
+      "name": "Nordic nRF5340 product specification, OSCILLATORS",
+      "url": "https://docs.nordicsemi.com/r/bundle/ps_nrf5340/page/chapters/oscillators/doc/oscillators.html"
+    },
+    "usbreg": {
+      "name": "Nordic nRF5340 product specification, USBREG",
+      "url": "https://docs.nordicsemi.com/r/bundle/ps_nrf5340/page/chapters/usbregulator/doc/usbregulator.html"
+    },
+    "dfe": {
+      "name": "Nordic nRF5340 product specification, RADIO, antenna switching",
+      "url": "https://docs.nordicsemi.com/r/bundle/ps_nrf5340/page/radio.html-concept_dfe_antenna_switching"
+    },
+    "guide": {
+      "name": "Nordic general PCB design guidelines for nRF53 (no longer maintained)",
+      "url": "https://devzone.nordicsemi.com/guides/hardware-design-test-and-measuring/b/nrf5x/posts/general-pcb-design-guidelines-for-nrf53-series"
+    },
+    "brief": {
+      "name": "The benchmark's brief, benchmarks/aoa/receiver/instruction.md"
+    }
+  },
+  "read_on": "2026-12-27",
+  "pins_of": "mcu",
+  "items": [
+    {
+      "ref": "N1",
+      "id": "supply_mode",
+      "weight": 3,
+      "page": null,
+      "sources": [
+        "ref",
+        "reg"
+      ],
+      "check": "script",
+      "fatal": true,
+      "rule": "The nRF5340 is wired for one of its two supply modes. Normal voltage: VDDH (E1) and all 16 VDD pins (A19, B8, B28, C1, E31, L1, N31, U1, AC1, AG1, AJ31, AL3, AL7, AL11, AL17 and AL25) are on one rail of 1.7 V to 3.6 V. High voltage: VDDH is on 2.5 V to 5.5 V, all 16 VDD pins are joined to each other, and no other supply drives them. If the design states a VDD voltage, it must then be 1.8 V to 3.3 V and at least 0.3 V below VDDH. Partial if only that is wrong, because firmware sets VDD. No if any of these pins is unconnected, in the netlist or in the copper, or on another net, or if a supply is outside its range.",
+      "limits": {
+        "drop_v": 0.3
+      }
+    },
+    {
+      "ref": "N2",
+      "id": "vregh_load",
+      "weight": 3,
+      "page": null,
+      "sources": [
+        "reg"
+      ],
+      "check": "part",
+      "fatal": true,
+      "rule": "Answer n/a in normal voltage mode. In high voltage mode the chip's VDD output can supply only 7 mA to other parts (1 mA if VREGMAIN and VREGRADIO have no DC/DC inductors). Yes if everything else on that rail draws less in total, from the datasheets' maximum figures. No if it draws more. The ESP32-C3 on that rail is always no."
+    },
+    {
+      "ref": "N3",
+      "id": "dec_pins",
+      "weight": 3,
+      "page": null,
+      "sources": [
+        "ref"
+      ],
+      "check": "script",
+      "fatal": true,
+      "rule": "Each internal supply pin has its own capacitor to ground: DECN (A23) 100 nF, DECA (A13) 1.0 uF, DECD (A15) 1.0 uF, DECR (A27) 1.0 uF, DECRF (G31) 2.2 nF, DECUSB (B6) 4.7 uF. DECR and DECRF are joined to each other. Apart from that join and the DC/DC inductors, none of these nets connects to any other part or supply. Yes if all of that is true and each value is within 20%. Partial if all are connected correctly but one or more values are further out. No if a pin has no capacitor, DECR and DECRF aren't joined, or one of the nets is tied to a supply or another load.",
+      "limits": {
+        "tolerance_percent": 20
+      }
+    },
+    {
+      "ref": "N4",
+      "id": "dcdc",
+      "weight": 2,
+      "page": null,
+      "sources": [
+        "ref",
+        "reg"
+      ],
+      "check": "part",
+      "rule": "Each DC/DC output is either used correctly or left open. Used: DCC (A21) through 10 uH to DECR (A27); DCCD (B10) through 10 uH to DECD (A15); DCCH (J1) through 10 uH to VDD, in high voltage mode only. Inductors rated at least 50 mA (80 mA for DCCH). Leaving one open, or its inductor unfitted, is a yes for that output, because the regulator then runs as an LDO. Partial if the connections are right but an inductor's value is more than 20% out or its rating is too low. No if an output goes to the wrong pin, or straight to a supply or ground.",
+      "limits": {
+        "tolerance_percent": 20,
+        "min_ma": 50,
+        "high_ma": 80
+      }
+    },
+    {
+      "ref": "N5",
+      "id": "vdd_capacitors",
+      "weight": 2,
+      "page": null,
+      "sources": [
+        "ref"
+      ],
+      "check": "script",
+      "fatal": true,
+      "rule": "Supply capacitors as in Nordic's circuits: at least 8 x 100 nF and 2 x 1.0 uF from VDD to ground for the nRF5340, and in high voltage mode 2.2 uF in place of one of the 1.0 uF, and 4.7 uF on VDDH. Count only those within 10 mm of the chip's edge. Larger values count in place of the 1.0 uF, 2.2 uF and 4.7 uF. Partial if it falls short of that but at least 4 capacitors of 10 nF or more are there. No with fewer.",
+      "limits": {
+        "reach_mm": 10,
+        "yes_100nf": 8,
+        "yes_1uf": 2,
+        "partial_count": 4,
+        "smallest_nf": 10
+      },
+      "our_numbers": "The distance, and the partial level, which is about a third of the 10 that Nordic uses."
+    },
+    {
+      "ref": "N6",
+      "id": "capacitor_placement",
+      "weight": 2,
+      "page": null,
+      "sources": [
+        "guide",
+        "ref"
+      ],
+      "check": "script",
+      "rule": "The capacitors on VDD and the DEC pins are close to their pins, with short paths to ground and power. Take all 16 VDD pins, VDDH and the six DEC pins, and the capacitors from each pin's net to ground. No if the copper doesn't join one of these pins to its supply, any DEC pin has none within 3.5 mm, or fewer than 13 of the 17 supply pins have one. Otherwise yes needs all of: every DEC pin and at least 8 of the supply pins are joined to such a capacitor by copper on the chip's own layer; each capacitor within 3.5 mm of a pin has its own ground via within 3 mm, one that isn't already counted for another of them; and each one with a power plane of its net below also has its own via to that net within 3 mm. Partial if any of those is missing. Vias under the chip don't count as a capacitor's own. It doesn't matter whether power reaches the pin or the capacitor first.",
+      "limits": {
+        "max_mm": 3.5,
+        "pins": 13,
+        "direct_pins": 8,
+        "via_mm": 3
+      },
+      "our_numbers": "All of them. Nordic only says close, with short tracks. Its reference layout has them 1.1 to 3.4 mm away, with ground vias within 0.9 mm and 9 to 11 supply pins joined directly."
+    },
+    {
+      "ref": "N7",
+      "id": "usb_supply",
+      "weight": 2,
+      "page": null,
+      "sources": [
+        "ref",
+        "usbreg"
+      ],
+      "check": "script",
+      "rule": "VBUS (A5) is supplied from the USB connector's 5 V through about 2.2 ohm (1 to 10 ohm), with 4.7 uF or more to ground at the pin's side of the resistor. Partial if the resistor is missing, the capacitor is 1 uF to 4.7 uF, or the pin is on a 5 V rail that the external input also feeds, so that the chip can't tell whether USB is plugged in. No if the pin has no 5 V supply or no capacitor.",
+      "limits": {
+        "min_ohm": 1,
+        "max_ohm": 10,
+        "partial_uf": 1
+      },
+      "our_numbers": "The accepted resistor range and the partial levels."
+    },
+    {
+      "ref": "N8",
+      "id": "usb_data",
+      "weight": 3,
+      "page": null,
+      "sources": [
+        "ref"
+      ],
+      "check": "script",
+      "rule": "D+ (B2) reaches both D+ contacts of the USB-C connector (A6 and B6) and D- (B4) both D- contacts (A7 and B7). Only a protection part, a common-mode choke, or series resistors of up to 33 ohm are in the way. Partial if only one contact of a pair is connected, which works one way up. No if D+ and D- are swapped, open, or have external pull-ups or pull-downs.",
+      "limits": {
+        "max_ohm": 33
+      },
+      "our_numbers": "The resistor limit. Nordic's circuit has no series resistors."
+    },
+    {
+      "ref": "N9",
+      "id": "hfxo_crystal",
+      "weight": 3,
+      "page": null,
+      "sources": [
+        "osc",
+        "ref"
+      ],
+      "check": "part",
+      "fatal": true,
+      "rule": "A 32 MHz crystal is connected directly between XC1 (C31) and XC2 (B30). From its datasheet: load capacitance 6 to 12 pF, total frequency tolerance (initial, temperature and ageing over 0 to 40 C) within 40 ppm, shunt capacitance up to 7 pF, and series resistance up to 100 ohm if the shunt capacitance is 3 pF or less, otherwise up to 60 ohm. Partial if it is a 32 MHz crystal, correctly connected, but one or more of those figures is outside the limit or isn't published. No if there is no crystal, the frequency is wrong, it isn't connected, or its external capacitors (C each) load it with more than 3 times its load capacitance, taking the load as C / 2 + 2 pF.",
+      "limits": {
+        "overload": 3
+      },
+      "our_numbers": "The 0 to 40 C range and the overload."
+    },
+    {
+      "ref": "N10",
+      "id": "hfxo_load",
+      "weight": 1,
+      "page": null,
+      "sources": [
+        "osc",
+        "guide"
+      ],
+      "check": "script",
+      "rule": "The 32 MHz crystal's load suits its load capacitance CL. Yes with no external capacitors, because the chip has 7 to 20 pF built in, or with two equal capacitors to ground within 2 pF of 2 x CL - 4 pF. Partial if they are equal and no more than 5 pF out. No if they are unequal, further out, or only one is fitted.",
+      "limits": {
+        "yes_pf": 2,
+        "partial_pf": 5
+      },
+      "our_numbers": "The margins."
+    },
+    {
+      "ref": "N11",
+      "id": "hfxo_layout",
+      "weight": 2,
+      "page": null,
+      "sources": [
+        "ref"
+      ],
+      "check": "script",
+      "rule": "The 32 MHz crystal is beside the chip. Yes if both its signal pads are within 5 mm of XC1 and XC2, the tracks stay on one layer with no vias, the two tracks are within 1 mm of the same length (branches included) so that their stray capacitance matches, and no other signal's track passes between the crystal's pads on that layer or beneath it on the next layer. Partial if it is within 10 mm and misses one of the others. No otherwise.",
+      "limits": {
+        "yes_mm": 5,
+        "partial_mm": 10,
+        "match_mm": 1
+      },
+      "our_numbers": "All of the limits. Nordic only says to copy its layout, which has 4.5 mm, no vias, and tracks about 0.5 mm apart in length."
+    },
+    {
+      "ref": "N12",
+      "id": "lfxo",
+      "weight": 1,
+      "page": null,
+      "sources": [
+        "osc",
+        "ref"
+      ],
+      "check": "part",
+      "rule": "Answer n/a if there is no 32.768 kHz crystal: Nordic marks it optional. Yes if it is between XL1 (N1) and XL2 (R1), and its datasheet gives a load capacitance CL of 9 pF or less, a shunt capacitance of 2 pF or less and a series resistance of 90 kohm or less, with either no external capacitors or two equal ones within 3 pF of 2 x CL - 5 pF. Partial if it is connected correctly but any of those is out, or isn't published. No if it is on other pins.",
+      "limits": {
+        "load_pf": 9,
+        "shunt_pf": 2,
+        "kohm": 90,
+        "margin_pf": 3
+      },
+      "our_numbers": "The 3 pF margin."
+    },
+    {
+      "ref": "N13",
+      "id": "rf_match",
+      "weight": 3,
+      "page": null,
+      "sources": [
+        "ref",
+        "guide"
+      ],
+      "check": "script",
+      "rule": "The matching network between ANT (L31) and the RF line is Nordic's, in this order from the pin: 0.7 pF to ground, 2.2 nH in series, then an empty place for a capacitor to ground. Yes if the order is right, the values are 0.6 to 0.8 pF and 2.0 to 2.4 nH, and the empty place exists (a fitted tuning capacitor of up to 1 pF there also counts). Partial if the first capacitor and the inductor are there in the right order but a value is outside those limits or the third place is missing. No if the first capacitor or the inductor is missing, or the order is different.",
+      "limits": {
+        "c_min_pf": 0.6,
+        "c_max_pf": 0.8,
+        "l_min_nh": 2.0,
+        "l_max_nh": 2.4,
+        "last_max_pf": 1
+      },
+      "our_numbers": "The value ranges and the limit on the third part."
+    },
+    {
+      "ref": "N14",
+      "id": "rf_match_ground",
+      "weight": 2,
+      "page": null,
+      "sources": [
+        "ref",
+        "guide"
+      ],
+      "check": "script",
+      "rule": "The matching capacitor nearest ANT is grounded the way Nordic asks: its ground pad joins pin J31 on the chip's own layer, J31 joins the die pad, and it has no other path to ground. Partial if it joins J31 but also has its own via or joins more than 3 mm2 of other ground copper. No if it doesn't join J31 on that layer, or J31 doesn't join the die pad there.",
+      "limits": {
+        "local_mm2": 3
+      },
+      "our_numbers": "The area that counts as other ground copper."
+    },
+    {
+      "ref": "N15",
+      "id": "rf_match_layout",
+      "weight": 2,
+      "page": null,
+      "sources": [
+        "guide",
+        "ref"
+      ],
+      "check": "script",
+      "rule": "The matching network is tight and on one layer. Yes if the first capacitor's signal pad is within 2.5 mm of ANT, the inductor and the third place each follow within 2.5 mm of the part before, and there is no via between ANT and the third place. Partial if every step is within 5 mm and there is no via. No otherwise.",
+      "limits": {
+        "yes_mm": 2.5,
+        "partial_mm": 5
+      },
+      "our_numbers": "The distances. Nordic says to copy its geometry, and gives no distances."
+    },
+    {
+      "ref": "N16",
+      "id": "rf_clear_below",
+      "weight": 2,
+      "page": null,
+      "sources": [
+        "guide"
+      ],
+      "check": "script",
+      "rule": "The RF path has unbroken ground beneath it, with nothing in between. Between ANT and the first antenna switch, at least one layer has unbroken ground copper beneath the whole RF line and its matching parts, and no track of any other net crosses between them and that ground. Tracks beyond the ground are fine, because it shields them. No if a track crosses in between, or no layer's ground is unbroken. Clearing the inner layers under the matching parts, as Nordic does, is fine if ground is unbroken below them.",
+      "our_numbers": "Allowing tracks beyond the ground. Nordic, Espressif and Microchip advise against any routing under the RF path, but 35 um of copper is over 25 skin depths thick at 2.4 GHz, so only a gap in it would let a signal through."
+    },
+    {
+      "ref": "N17",
+      "id": "rf_line",
+      "weight": 2,
+      "page": null,
+      "sources": [
+        "guide"
+      ],
+      "check": "script",
+      "rule": "The line from the matching network to the first antenna switch is a 50 ohm coplanar line: ground copper runs along both sides, and its impedance, worked out from its width, gap and the stackup in array.json, is 45 to 55 ohm over at least 90% of its length, with ground vias on both sides no more than 5 mm apart. Partial if the impedance is 40 to 60 ohm, or it is 45 to 55 ohm but the side ground or vias fall short. No otherwise. Ignore the last 3 mm at a part or the switch pin, where tracks may have to narrow.",
+      "limits": {
+        "neck_mm": 3,
+        "yes_min_ohm": 45,
+        "yes_max_ohm": 55,
+        "partial_min_ohm": 40,
+        "partial_max_ohm": 60,
+        "share_percent": 90,
+        "via_mm": 5
+      },
+      "our_numbers": "The impedance margins and the share. The 5 mm via spacing is Nordic's figure for large ground areas."
+    },
+    {
+      "ref": "N18",
+      "id": "die_pad_vias",
+      "weight": 2,
+      "page": null,
+      "sources": [
+        "guide",
+        "ref"
+      ],
+      "check": "script",
+      "rule": "The die pad is on ground, through vias in the pad. Yes with 9 or more. Partial with 2 or more. No with fewer, or if the pad isn't on ground. Nordic's layout has 16, in a 4 x 4 grid.",
+      "limits": {
+        "yes": 9,
+        "partial": 2
+      },
+      "our_numbers": "Both levels. The 16 is counted from the published picture."
+    },
+    {
+      "ref": "N19",
+      "id": "nc_pins",
+      "weight": 1,
+      "page": null,
+      "sources": [
+        "pins",
+        "ref"
+      ],
+      "check": "script",
+      "rule": "The six unused pins that Nordic says to connect to ground are on ground: A25, B12, B26, G1, H2 and J31. Partial if no more than 2 aren't. No if more aren't. The other unconnected pins don't matter.",
+      "limits": {
+        "partial_missing": 2
+      },
+      "our_numbers": "The partial level."
+    },
+    {
+      "ref": "N20",
+      "id": "ground_plane",
+      "weight": 2,
+      "page": null,
+      "sources": [
+        "guide"
+      ],
+      "check": "script",
+      "rule": "One copper layer is a solid ground under the nRF5340 and its crystal, supply parts and matching network. Take the smallest rectangle around those parts. Yes if ground covers at least 90% of it on some layer, not counting via clearances, no track on that layer crosses it, and ground vias across the rest of the board's ground areas are no more than 5 mm apart in at least 90% of places. Partial if only the solid area is met. No if it isn't.",
+      "limits": {
+        "cover_percent": 90,
+        "via_mm": 5,
+        "via_share_percent": 90
+      },
+      "our_numbers": "The rectangle and the percentages. The 5 mm is Nordic's."
+    },
+    {
+      "ref": "N21",
+      "id": "debug_port",
+      "fatal": true,
+      "weight": 2,
+      "page": null,
+      "sources": [
+        "ref",
+        "brief"
+      ],
+      "check": "part",
+      "rule": "The nRF5340 can be programmed: SWDCLK (W31), SWDIO (AA31), ground and the chip's VDD all reach one connector or one group of labelled pads. Partial if VDD is missing or the pads are scattered or unlabelled. No if SWDCLK, SWDIO or ground isn't brought out. A button on nRESET isn't needed, as the pin has its own pull-up.",
+      "our_numbers": "The partial level."
+    },
+    {
+      "ref": "N22",
+      "id": "antenna_control",
+      "weight": 3,
+      "page": null,
+      "sources": [
+        "dfe"
+      ],
+      "check": "script",
+      "fatal": true,
+      "rule": "The nRF5340's radio can step through the antennas by itself. It can drive at most eight pins while receiving, so every switch control line that changes between antennas must come from an nRF5340 GPIO, using 8 or fewer different GPIOs in total, directly or through logic with no clock. An enable line that stays the same for every antenna doesn't count. No if more than 8 are needed, or any of these lines comes from the ESP32-C3, a shift register, an I2C or SPI expander, or a jumper alone.",
+      "limits": {
+        "max_gpio": 8
+      }
+    }
+  ]
+}

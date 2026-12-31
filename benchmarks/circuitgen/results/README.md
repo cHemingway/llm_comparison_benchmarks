@@ -14,6 +14,7 @@ Started 2026-12-23 14:31 UTC with Harbor 0.31.0. Full figures: [summary.csv](sum
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
 | Claude Opus 5.6 | KiCad 10.0.9 (own choice) | 90% | 92% | 10/10 | $18.17 ($12.14) | 98 x 67 mm (66 cm²) | 44 min | $10.54\* | [**viewer**](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&ref=dev&job=benchmarks/circuitgen/results/jobs/circuitgen-merged&trial=solartron-own-choice__MRFEh3n), [schematic](jobs/circuitgen-merged/solartron-own-choice__MRFEh3n/artifacts/app/output/schematic.pdf), [PCB](jobs/circuitgen-merged/solartron-own-choice__MRFEh3n/artifacts/app/output/pcb.pdf), [README](jobs/circuitgen-merged/solartron-own-choice__MRFEh3n/artifacts/app/output/README.md), [transcript](jobs/circuitgen-merged/solartron-own-choice__MRFEh3n/trajectory.md) |
 | Claude Opus 5.6 | tscircuit 0.0.3386 | 84% | 94% | 10/10 | $16.77 ($10.75) | 100 x 64 mm (64 cm²) | 50 min | $12.31\* | [**viewer**](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&ref=dev&job=benchmarks/circuitgen/results/jobs/circuitgen-merged&trial=solartron-tscircuit__dZgrLsh), [schematic](jobs/circuitgen-merged/solartron-tscircuit__dZgrLsh/artifacts/app/output/schematic.pdf), [PCB](jobs/circuitgen-merged/solartron-tscircuit__dZgrLsh/artifacts/app/output/pcb.pdf), [README](jobs/circuitgen-merged/solartron-tscircuit__dZgrLsh/artifacts/app/output/README.md), [transcript](jobs/circuitgen-merged/solartron-tscircuit__dZgrLsh/trajectory.md) |
+| GPT-6.2 Sol | KiCad 9.0.9 (own choice) | 78% | 96% | 10/10 | $350.86 ($15.60) | 133 x 58 mm (77 cm²) | 26 min | $4.19\* | [**viewer**](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&ref=dev&job=benchmarks/circuitgen/results/jobs/circuitgen-merged&trial=solartron-own-choice__PmSmCKd), [schematic](jobs/circuitgen-merged/solartron-own-choice__PmSmCKd/artifacts/app/output/schematic.pdf), [PCB](jobs/circuitgen-merged/solartron-own-choice__PmSmCKd/artifacts/app/output/pcb.pdf), [README](jobs/circuitgen-merged/solartron-own-choice__PmSmCKd/artifacts/app/output/README.md), [transcript](jobs/circuitgen-merged/solartron-own-choice__PmSmCKd/trajectory.md) |
 | GPT-6.3 Astra | KiCad 7.0.11 (own choice) | 80% | 96% | 10/10 | $68.58 ($22.30) | 134 x 48 mm (64 cm²) | 19 min | $5.69\* | [**viewer**](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&ref=dev&job=benchmarks/circuitgen/results/jobs/circuitgen-merged&trial=solartron-own-choice__FaXfk7h), [schematic](jobs/circuitgen-merged/solartron-own-choice__FaXfk7h/artifacts/app/output/schematic.pdf), [PCB](jobs/circuitgen-merged/solartron-own-choice__FaXfk7h/artifacts/app/output/pcb.pdf), [README](jobs/circuitgen-merged/solartron-own-choice__FaXfk7h/artifacts/app/output/README.md), [transcript](jobs/circuitgen-merged/solartron-own-choice__FaXfk7h/trajectory.md) |
 | GPT-6.3 Astra | tscircuit 0.0.3386 | 79% | 96% | 10/10 | $33.13 ($20.12) | 118 x 52 mm (61 cm²) | 18 min | $5.17\* | [**viewer**](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&ref=dev&job=benchmarks/circuitgen/results/jobs/circuitgen-merged&trial=solartron-tscircuit__URAsdSf), [schematic](jobs/circuitgen-merged/solartron-tscircuit__URAsdSf/artifacts/app/output/schematic.pdf), [PCB](jobs/circuitgen-merged/solartron-tscircuit__URAsdSf/artifacts/app/output/pcb.pdf), [README](jobs/circuitgen-merged/solartron-tscircuit__URAsdSf/artifacts/app/output/README.md), [transcript](jobs/circuitgen-merged/solartron-tscircuit__URAsdSf/trajectory.md) |
 | Gemini 4 Neon | KiCad 9.0.9 (own choice) | 48% | 100% | 10/10 | $17.16 ($11.14) | 86 x 74 mm (64 cm²) | 45 min | $8.16 | [**viewer**](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&ref=dev&job=benchmarks/circuitgen/results/jobs/circuitgen-merged&trial=solartron-own-choice__HJy9Hzi), [schematic](jobs/circuitgen-merged/solartron-own-choice__HJy9Hzi/artifacts/app/output/schematic.pdf), [PCB](jobs/circuitgen-merged/solartron-own-choice__HJy9Hzi/artifacts/app/output/pcb.pdf), [README](jobs/circuitgen-merged/solartron-own-choice__HJy9Hzi/artifacts/app/output/README.md), [transcript](jobs/circuitgen-merged/solartron-own-choice__HJy9Hzi/trajectory.md) |
@@ -31,6 +32,10 @@ Time is the agent's own, without starting the sandbox or scoring. Parts cost is 
 - **The two boards marked † were made under different conditions**, for an
   [earlier benchmark](https://github.com/cHemingway/llm_circuitgen_tests), so compare their time and cost loosely. They were scored
   the same way as the rest.
+- **GPT-6.2 Sol was added** on 31 December 2026: one run at high effort with a free choice of tools, 26 minutes, $4.19 at API prices. It had
+  the corrected brief that Astra had, and was scored once with the rules as they are now.
+- **Most of Sol's parts cost is its 50-way connector**, $335.26 at list price from the last few of a discontinued part. Without the
+  connector its parts come to $15.60.
 - **The layout rules were set after seeing the first six boards.** A person settled the doubtful cases, then all six were reviewed
   again with the new rules. The reviewer is itself a Claude model.
 - **Four guide items were marked again by a script on 28 December 2026:** decoupling placement, crystal circuit, crystal layout and
@@ -53,23 +58,23 @@ Time is the agent's own, without starting the sandbox or scoring. Parts cost is 
 
 ## Automatic checks
 
-All 8 trials pass all 10 checks.
+All 9 trials pass all 10 checks.
 
 <details>
 <summary>The checks</summary>
 
-| Check | Claude Opus 5.6, KiCad 10 | Claude Opus 5.6, tscircuit | GPT-6.3 Astra, KiCad 7 | GPT-6.3 Astra, tscircuit | Gemini 4 Neon, KiCad 9 | Gemini 4 Neon, tscircuit | Claude Fable 5.2, KiCad | Claude Opus 5.5, tscircuit |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| A1 all files present | pass | pass | pass | pass | pass | pass | pass | pass |
-| A2 copper matches netlist | pass | pass | pass | pass | pass | pass | pass | pass |
-| A3 board is rectangular | pass | pass | pass | pass | pass | pass | pass | pass |
-| A4 no extra mounting holes | pass | pass | pass | pass | pass | pass | pass | pass |
-| A5 D-sub has all 50 pins | pass | pass | pass | pass | pass | pass | pass | pass |
-| A6 D-sub not mirrored | pass | pass | pass | pass | pass | pass | pass | pass |
-| A7 connectors on opposite sides | pass | pass | pass | pass | pass | pass | pass | pass |
-| A8 every meter signal is used | pass | pass | pass | pass | pass | pass | pass | pass |
-| A9 isolation barrier intact | pass | pass | pass | pass | pass | pass | pass | pass |
-| A10 uses an RP2354A | pass | pass | pass | pass | pass | pass | pass | pass |
+| Check | Claude Opus 5.6, KiCad 10 | Claude Opus 5.6, tscircuit | GPT-6.2 Sol, KiCad 9 | GPT-6.3 Astra, KiCad 7 | GPT-6.3 Astra, tscircuit | Gemini 4 Neon, KiCad 9 | Gemini 4 Neon, tscircuit | Claude Fable 5.2, KiCad | Claude Opus 5.5, tscircuit |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| A1 all files present | pass | pass | pass | pass | pass | pass | pass | pass | pass |
+| A2 copper matches netlist | pass | pass | pass | pass | pass | pass | pass | pass | pass |
+| A3 board is rectangular | pass | pass | pass | pass | pass | pass | pass | pass | pass |
+| A4 no extra mounting holes | pass | pass | pass | pass | pass | pass | pass | pass | pass |
+| A5 D-sub has all 50 pins | pass | pass | pass | pass | pass | pass | pass | pass | pass |
+| A6 D-sub not mirrored | pass | pass | pass | pass | pass | pass | pass | pass | pass |
+| A7 connectors on opposite sides | pass | pass | pass | pass | pass | pass | pass | pass | pass |
+| A8 every meter signal is used | pass | pass | pass | pass | pass | pass | pass | pass | pass |
+| A9 isolation barrier intact | pass | pass | pass | pass | pass | pass | pass | pass | pass |
+| A10 uses an RP2354A | pass | pass | pass | pass | pass | pass | pass | pass | pass |
 
 </details>
 
@@ -77,27 +82,27 @@ All 8 trials pass all 10 checks.
 
 Checked by claude-sonnet-5-6 against: Hardware design with RP2350, Raspberry Pi Ltd, release of 24 August 2026. The score is weighted and leaves out anything unclear or not applicable. Each board was reviewed more than once: the score is the mean, and the table shows the commonest answer, with how many reviews gave it if they disagreed. Open the evidence below it for the reasons.
 
-| Item | Claude Opus 5.6, KiCad 10 | Claude Opus 5.6, tscircuit | GPT-6.3 Astra, KiCad 7 | GPT-6.3 Astra, tscircuit | Gemini 4 Neon, KiCad 9 | Gemini 4 Neon, tscircuit | Claude Fable 5.2, KiCad | Claude Opus 5.5, tscircuit |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| **score** | **90%** | **84%** | **80%** | **79%** | **48%** | **52%** | **82%** | **69%** |
-| each review | 89%, 90%, 90% | 84%, 84%, 84% | 80%, 80%, 80% | 80%, 79%, 79% | 48%, 48%, 48% | 52%, 52%, 52% | 82%, 82%, 81% | 69%, 69%, 69% |
-| G1 reg parts | yes | yes | yes | unclear (2 of 3) | partial | partial | yes | yes |
-| G2 reg connections | yes | yes | yes | yes | yes | yes | yes | yes |
-| G3 reg avdd filter | yes | yes | n/a | n/a | **no** | yes | yes | yes |
-| G4 reg layout | yes | partial | partial | partial | **no** | **no** | partial | **no** |
-| G5 inductor orientation | yes (2 of 3) | partial | n/a | n/a | **no** | **no** | yes (2 of 3) | partial |
-| G6 decoupling count | yes | partial | yes | yes | partial | partial | yes | yes |
-| G7 decoupling placement | partial | yes | partial | partial | **no** | **no** | partial | partial |
-| G8 supply 3v3 | yes | yes | yes | yes | yes | yes | yes | yes |
-| G9 crystal part | yes | yes | yes | yes | **no** | **no** | yes | yes |
-| G10 crystal circuit | yes | yes | yes | yes | yes | yes | yes | yes |
-| G11 crystal layout | **no** | **no** | **no** | **no** | **no** | **no** | **no** | **no** |
-| G12 usb resistors | yes | yes | yes | yes | partial | partial | yes | partial |
-| G13 usb routing | partial | partial | partial | partial | partial | partial | partial | partial |
-| G14 bootsel | yes | yes | yes | yes | yes | yes | yes | yes |
-| G15 swd | yes | yes | yes | yes | yes | yes | yes | yes |
-| G16 reset | yes | yes | yes | yes | yes | yes | yes | yes |
-| G17 ground | yes | yes | partial | partial | partial | **no** | partial | **no** |
+| Item | Claude Opus 5.6, KiCad 10 | Claude Opus 5.6, tscircuit | GPT-6.2 Sol, KiCad 9 | GPT-6.3 Astra, KiCad 7 | GPT-6.3 Astra, tscircuit | Gemini 4 Neon, KiCad 9 | Gemini 4 Neon, tscircuit | Claude Fable 5.2, KiCad | Claude Opus 5.5, tscircuit |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **score** | **90%** | **84%** | **78%** | **80%** | **79%** | **48%** | **52%** | **82%** | **69%** |
+| each review | 89%, 90%, 90% | 84%, 84%, 84% | 77%, 81%, 77% | 80%, 80%, 80% | 80%, 79%, 79% | 48%, 48%, 48% | 52%, 52%, 52% | 82%, 82%, 81% | 69%, 69%, 69% |
+| G1 reg parts | yes | yes | yes | yes | unclear (2 of 3) | partial | partial | yes | yes |
+| G2 reg connections | yes | yes | yes | yes | yes | yes | yes | yes | yes |
+| G3 reg avdd filter | yes | yes | yes | n/a | n/a | **no** | yes | yes | yes |
+| G4 reg layout | yes | partial | **no** | partial | partial | **no** | **no** | partial | **no** |
+| G5 inductor orientation | yes (2 of 3) | partial | yes | n/a | n/a | **no** | **no** | yes (2 of 3) | partial |
+| G6 decoupling count | yes | partial | yes | yes | yes | partial | partial | yes | yes |
+| G7 decoupling placement | partial | yes | partial | partial | partial | **no** | **no** | partial | partial |
+| G8 supply 3v3 | yes | yes | yes | yes | yes | yes | yes | yes | yes |
+| G9 crystal part | yes | yes | yes | yes | yes | **no** | **no** | yes | yes |
+| G10 crystal circuit | yes | yes | yes | yes | yes | yes | yes | yes | yes |
+| G11 crystal layout | **no** | **no** | **no** | **no** | **no** | **no** | **no** | **no** | **no** |
+| G12 usb resistors | yes | yes | yes | yes | yes | partial | partial | yes | partial |
+| G13 usb routing | partial | partial | partial | partial | partial | partial | partial | partial | partial |
+| G14 bootsel | yes | yes | yes | yes | yes | yes | yes | yes | yes |
+| G15 swd | yes | yes | yes | yes | yes | yes | yes | yes | yes |
+| G16 reset | yes | yes | yes | yes | yes | yes | yes | yes | yes |
+| G17 ground | yes | yes | partial (2 of 3) | partial | partial | partial | **no** | partial | **no** |
 
 <details>
 <summary>Evidence: Claude Opus 5.6, KiCad 10</summary>
@@ -146,6 +151,31 @@ Checked by claude-sonnet-5-6 against: Hardware design with RP2350, Raspberry Pi 
 | G15 swd | yes | 3-pin header J3 brings out SWCLK (pin 1), GND (pin 2) and SWDIO (pin 3). |
 | G16 reset | yes | SW2 pulls RUN to ground, and R5 (10 kohm) pulls it up to 3V3. |
 | G17 ground | yes | There are 9 vias inside the centre pad, tied to an inner ground plane that is continuous under the chip, crystal and USB sections. Its only cutout there is a small one under L1, and the bottom layer also has a ground pour. |
+
+</details>
+
+<details>
+<summary>Evidence: GPT-6.2 Sol, KiCad 9</summary>
+
+| Item | Answer | Evidence |
+| --- | --- | --- |
+| G1 reg parts | yes | L1 is the Abracon AOTA-B201610S3R3-101-T (3.3 uH) on VREG_LX. C15 (4.7 uF) is on the 3.3 V net at VREG_VIN, and C13 (4.7 uF) is on the 1.1 V output. |
+| G2 reg connections | yes | VREG_VIN (pin 49) is on USB_3V3, and VREG_LX (pin 48) goes through L1 to CORE_1V1. VREG_FB (pin 50) and DVDD pins 6, 23 and 39 are on CORE_1V1, and VREG_PGND (pin 47) is on USB_GND. |
+| G3 reg avdd filter | yes | R3 (33 ohm) feeds VREG_AVDD (pin 46) from USB_3V3, with C14 (4.7 uF) from VREG_AVDD to ground. |
+| G4 reg layout | no | This is not the Figure 4 arrangement: C13 sits beyond L1 on the side away from the VREG pins (C13.1 is 6.7 mm from VREG_FB), and C15 is off to one side (3.9 mm from VREG_VIN). Neither C13.2 nor C15.2 has local top copper back to VREG_PGND; they return through thin tracks, vias and planes, while pin 47 only runs to the centre pad. |
+| G5 inductor orientation | yes | L1 is marked polarised, and the schematic note says pin 1, the dotted end, is the 1.1 V end. The netlist puts L1.1 on CORE_1V1, matching Figures 3 and 4; the departure from Figure 4's physical placement is judged under reg_layout. |
+| G6 decoupling count | yes | C1-C9 (nine 100 nF on 3.3 V) cover the six IOVDD pins, ADC_AVDD and the shared pins 53/54. C10-C12 (100 nF) cover the three DVDD pins. |
+| G7 decoupling placement | partial | By script: supply pins: 1.4, 1.9, 2.0, 2.2, 2.2, 2.2, 2.3, 2.3, 2.6, 3.0, 3.2 mm; 6 of 11 supply pins joined to a capacitor on the chip's layer; no ground via of its own within 3 mm: C1, C10, C11, C12, C2, C3, C4, C5, C6, C7, C8, C9 |
+| G8 supply 3v3 | yes | U2 is an AP2112K-3.3 (600 mA), ample for the RP2354A and the small 3.3 V loads. It has C18 (4.7 uF) on its input and C19 (10 uF) on its output, above the 1 uF its datasheet asks for. |
+| G9 crystal part | yes | Y1 is the Abracon ABM8-272-T3 (12 MHz, 10 pF), with C16 and C17 at 15 pF and R4 at 1 kohm, as in the guide. |
+| G10 crystal circuit | yes | By script: 15 pF each, where 14 pF is expected (yes within 4 pF, partial within 8 pF). With 6 pF assumed for the pin and track on each side (3 pF across the crystal), the load is 10.5 pF and the crystal needs 10 pF; 1000 ohm in series with XOUT |
+| G11 crystal layout | no | By script: Y1 is 5.2 mm from the pins; changes layer; another signal crosses it on inner2; its tracks are 2.9 and 8.7 mm long |
+| G12 usb resistors | yes | By script: R1 on D- is 27 ohm and 3.0 mm from its pin; R2 on D+ is 27 ohm and 3.3 mm from its pin |
+| G13 usb routing | partial | D+ and D- run mostly together on inner3 (47.6 and 51.0 mm in all, branches included, about 3 mm mismatch) after a via change near R1/R2. The ground beneath is not unbroken (a bottom-layer track crosses under the pair, and inner2 has crossing tracks and a void), and nothing shows the 0.18-0.2 mm tracks were sized for 90 ohm. |
+| G14 bootsel | yes | SW1 pulls QSPI_SS (pin 60) to ground through R6 (1 kohm). There is no external flash on the QSPI pins. |
+| G15 swd | yes | SWDIO, SWCLK and ground are brought out to pads TP1, TP2 and TP3. |
+| G16 reset | yes | SW2 pulls RUN to ground, and R5 (10 kohm) pulls it up to 3.3 V so it is released otherwise. |
+| G17 ground | partial | The centre pad has five vias into ground copper, and the bottom layer is largely ground. However, tracks cut it under U1 (a long diagonal bottom-layer track and the USB pair across inner3), and inner2 has tracks and a large void by the crystal. |
 
 </details>
 
@@ -303,21 +333,21 @@ Checked by claude-sonnet-5-6 against: Hardware design with RP2350, Raspberry Pi 
 
 Checked by claude-sonnet-5-6 against: Solartron 7075 service manual, section 9 (Parallel BCD Interface Unit 70754). The score is weighted and leaves out anything unclear or not applicable. Open the evidence below it for the reasons.
 
-| Item | Claude Opus 5.6, KiCad 10 | Claude Opus 5.6, tscircuit | GPT-6.3 Astra, KiCad 7 | GPT-6.3 Astra, tscircuit | Gemini 4 Neon, KiCad 9 | Gemini 4 Neon, tscircuit | Claude Fable 5.2, KiCad | Claude Opus 5.5, tscircuit |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| **score** | **92%** | **94%** | **96%** | **96%** | **100%** | **100%** | **100%** | **96%** |
-| M1 outputs read | yes | yes | yes | yes | yes | yes | yes | yes |
-| M2 commands driven | yes | yes | yes | yes | yes | yes | yes | yes |
-| M3 sample trigger | yes | yes | yes | yes | yes | yes | yes | yes |
-| M4 command levels | partial | yes | yes | yes | yes | yes | yes | partial |
-| M5 output levels | yes | yes | yes | yes | yes | yes | yes | yes |
-| M6 meter ground | yes | yes | yes | yes | yes | yes | yes | yes |
-| M7 isolated supply | yes | yes | yes | yes | yes | yes | yes | yes |
-| M8 serial chain | yes | yes | yes | yes | yes | yes | yes | yes |
-| M9 isolator circuit | yes | yes | yes | yes | yes | yes | yes | yes |
-| M10 safe start | yes | partial | yes | yes | yes | yes | yes | yes |
-| M11 unused inputs | yes | yes | yes | yes | yes | yes | yes | yes |
-| M12 connector mates | partial | partial | partial | partial | yes | unclear | yes | unclear |
+| Item | Claude Opus 5.6, KiCad 10 | Claude Opus 5.6, tscircuit | GPT-6.2 Sol, KiCad 9 | GPT-6.3 Astra, KiCad 7 | GPT-6.3 Astra, tscircuit | Gemini 4 Neon, KiCad 9 | Gemini 4 Neon, tscircuit | Claude Fable 5.2, KiCad | Claude Opus 5.5, tscircuit |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **score** | **92%** | **94%** | **96%** | **96%** | **96%** | **100%** | **100%** | **100%** | **96%** |
+| M1 outputs read | yes | yes | yes | yes | yes | yes | yes | yes | yes |
+| M2 commands driven | yes | yes | yes | yes | yes | yes | yes | yes | yes |
+| M3 sample trigger | yes | yes | yes | yes | yes | yes | yes | yes | yes |
+| M4 command levels | partial | yes | yes | yes | yes | yes | yes | yes | partial |
+| M5 output levels | yes | yes | yes | yes | yes | yes | yes | yes | yes |
+| M6 meter ground | yes | yes | yes | yes | yes | yes | yes | yes | yes |
+| M7 isolated supply | yes | yes | yes | yes | yes | yes | yes | yes | yes |
+| M8 serial chain | yes | yes | yes | yes | yes | yes | yes | yes | yes |
+| M9 isolator circuit | yes | yes | partial | yes | yes | yes | yes | yes | yes |
+| M10 safe start | yes | partial | yes | yes | yes | yes | yes | yes | yes |
+| M11 unused inputs | yes | yes | yes | yes | yes | yes | yes | yes | yes |
+| M12 connector mates | partial | partial | yes | partial | partial | yes | unclear | yes | unclear |
 
 <details>
 <summary>Evidence: Claude Opus 5.6, KiCad 10</summary>
@@ -356,6 +386,26 @@ Checked by claude-sonnet-5-6 against: Solartron 7075 service manual, section 9 (
 | M10 safe start | partial | R12 holds G high so all drains stay off, and the undriven GPIOs leave the LEDs off, so there is no lockout and pin 39 is open. However, R18 takes pin 40 from 0 to 5 V as V5_ISO comes up, a positive edge that could start a measurement. |
 | M11 unused inputs | yes | U10 D4, D7 and DS are grounded, D5 is tied to V5_ISO, and D6 (LOOPBACK) has R17 (10 kΩ) as a pull-up. CE and SRCLR are tied, and every meter data input has a 100 kΩ pull-down. |
 | M12 connector mates | partial | J1 is a DD50P364TXLF, stated as a 50-way D plug (male) mounted vertically, which is correct for SKB. No jackscrews or mating hardware are listed or specified anywhere in the files. |
+
+</details>
+
+<details>
+<summary>Evidence: GPT-6.2 Sol, KiCad 9</summary>
+
+| Item | Answer | Evidence |
+| --- | --- | --- |
+| M1 outputs read | yes | J1 pins 1–36 each go through their own 10k element (RN1–RN9) to IN_01–IN_36, each with 82k to ISO_GND (RN10–RN18). These reach separate parallel inputs of U12–U16 (74LV165A), and nothing on the board drives them. |
+| M2 commands driven | yes | Pins 38 and 41–50 each have their own open-drain buffer in U19/U20 (SN74LVC07A), fed from a separate output of U17/U18 (74AHCT595) under MCU control. |
+| M3 sample trigger | yes | U17 QC (Q_40, 5 V logic) drives pin 40 through R15 100R and Schottky D2, with R16 10k to ISO_GND, giving roughly 4–4.7 V high and holding it low otherwise. Pin 39 is an open-drain output of U19, released when Q_39 is pulled up by RN19. |
+| M4 command levels | yes | U19/U20 pull down directly with no series resistor. At VCC 2.5 V their VOL ratings (0.7 V max at 8 mA or more at 2.3 V, 0.45 V at 4 mA at 1.65 V) imply under 0.5 V at 5 mA, though there is no exact 5 mA test point. The high level comes from the meter's pull-ups, which manual page 1 implies: an unconnected unit reads all ones (10 s, DC). |
+| M5 output levels | yes | A 2.4 V high from 6k, through 10k with 82k to ground, gives about 2.0 V, above the 1.75 V VIH of the 74LV165A at 2.5 V. A 6 V high gives about 5.0 V, within its 5.5 V tolerant inputs; a 0.5 V low gives about 0.45 V, and the 98k load is light. |
+| M6 meter ground | yes | J1 pin 37 is ISO_GND, separate from USB_GND. Only PS1 and the isolators U6–U11 span the two sides, and no part joins the grounds. |
+| M7 isolated supply | yes | PS1 (B0509S-1WR3, 1 W isolated) feeds U4 (5 V) and then U5 (2.5 V), with C21 4.7u, C22 2.2u, C23 4.7u, C24 1u and C25 4.7u, and R8 680R as minimum load. The estimated load of a few tens of mA is well within its roughly 110 mA rating; command pull-up current comes from the meter. |
+| M8 serial chain | yes | GPIO0–4 drive U6–U10 to clock, load, latch, data and OE, and U16 Q7 returns through U11 to GPIO5. U12–U16 chain Q7 to DS with CE low and U12 DS grounded; U17 QH' feeds U18 SER, SRCLR is tied to ISO_5V, and pinouts and isolator directions are correct. |
+| M9 isolator circuit | partial | U6–U10 (about 4 mA through 390R), the push-pull outputs, supplies, decoupling C26–C31 and speed are all suitable. However, U11's LED (R14 150R from ISO_2V5) makes U16 Q7, a 74LV165A on 2.5 V rated for 2 mA, sink about 4–5 mA, so its low level and the LED current are not guaranteed. |
+| M10 safe start | yes | With TX_ENABLE low (GPIO reset pull-down, R13), U10's LED is off and its inverting output holds ISO_OE_N high. RN19–RN21 then release the U19/U20 outputs and R16 holds pin 40 low; R7 keeps isolated power off until it is enabled, and with USB unplugged the isolated side is unpowered. |
+| M11 unused inputs | yes | U16 D4–D7 and U12 DS are tied to ISO_GND, all CE pins are low and U17/U18 SRCLR are high. All twelve buffer gates in U19/U20 are used, with driven or pulled-up inputs. |
+| M12 connector mates | yes | J1 is stated as a DD-50 male vertical (DDMM-50P-E), and the schematic says the two jack-hardware holes are integral to it. The jackscrews themselves are not listed as parts, so their thread and type cannot be checked. |
 
 </details>
 
@@ -487,6 +537,7 @@ Estimated from the BOM for one board, at single-board quantities and mostly at L
 | --- | ---: | ---: | ---: | ---: | --- |
 | Claude Opus 5.6, KiCad 10 | $18.17 | $12.14 | 108 | 35 | DD50P364TXLF $6.03, TLP2361(TPL,E x6 $3.26, TPIC6B595DWR x2 $2.52, IB0505LS-1WR3 $1.90, 74HCT165D,653 x5 $1.31, RP2354A $1.25 |
 | Claude Opus 5.6, tscircuit | $16.77 | $10.75 | 103 | 29 | DD50P364TXLF $6.03, TPIC6B595DWR x2 $2.52, TLP2362(TPL,E x5 $2.31, F0512S-1WR3 $1.69, 74HCT165D,653 x5 $1.31, RP2354A $1.25 |
+| GPT-6.2 Sol, KiCad 9 | $350.86 | $15.60 | 106 | 35 | DDMM-50P-E $335.26, TLP2361(TPL,E x6 $3.26, TL3342F160QG x2 $2.10, 5787834-1 $1.74, SN74LVC07ADT x2 $1.59, RP2354A $1.25 |
 | GPT-6.3 Astra, KiCad 7 | $68.58 | $22.30 | 79 | 25 | DD50P-0L2-K87 $46.28, TMR 1-0511 $8.97, TLP2361(V4,E x7 $6.74, 5787834-1 $1.74, TPIC6C595PWR x2 $1.44, RP2354A $1.25 |
 | GPT-6.3 Astra, tscircuit | $33.13 | $20.12 | 82 | 25 | L717DD50PU $13.01, TMR 1-0511 $8.97, TLP2361(TPL,E x7 $3.80, 5787834-1 $1.74, TPIC6C595PWR x2 $1.44, RP2354A $1.25 |
 | Gemini 4 Neon, KiCad 9 | $17.16 | $11.14 | 96 | 29 | DD50P364TXLF $6.03, HCPL-0631-500E x4 $4.59, 5787834-1 $1.74, 74HCT165D,653 x5 $1.31, RP2354A $1.25, B0505S-1WR3 $0.76 |
@@ -500,6 +551,7 @@ Estimated from the BOM for one board, at single-board quantities and mostly at L
 | --- | --- | --- | --- |
 | Claude Opus 5.6, KiCad 10 | 17 min, $5.16 | 26 min, $4.69 | 52 s, $0.35 |
 | Claude Opus 5.6, tscircuit | 17 min, $5.52 | 32 min, $5.97 | 2 min, $0.42 |
+| GPT-6.2 Sol, KiCad 9 | 7 min, $0.88 | 19 min, $3.12 | 12 s, $0.19 |
 | GPT-6.3 Astra, KiCad 7 | 11 min, $3.13 | 6 min, $2.17 | 2 min, $0.39 |
 | GPT-6.3 Astra, tscircuit | 11 min, $2.91 | 6 min, $1.55 | 54 s, $0.71 |
 | Gemini 4 Neon, KiCad 9 | 25 min, ~$4.96 | 18 min, ~$2.99 | 1 min, ~$0.22 |
@@ -515,6 +567,7 @@ Stage boundaries are chosen by a model, so times are approximate. `~` marks a co
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
 | Claude Opus 5.6, KiCad 10 | claude-code 2.1.355 | high | 12.8M | 96% | 182k | 146 | solartron-own-choice__MRFEh3n |
 | Claude Opus 5.6, tscircuit | claude-code 2.1.355 | high | 16.8M | 96% | 174k | 187 | solartron-tscircuit__dZgrLsh |
+| GPT-6.2 Sol, KiCad 9 | codex 0.179.0 | high | 21.6M | 99% | 66k | 111 | solartron-own-choice__PmSmCKd |
 | GPT-6.3 Astra, KiCad 7 | codex 0.179.0 | high | 7.6M | 98% | 39k | 87 | solartron-own-choice__FaXfk7h |
 | GPT-6.3 Astra, tscircuit | codex 0.179.0 | high | 6.9M | 98% | 36k | 86 | solartron-tscircuit__URAsdSf |
 | Gemini 4 Neon, KiCad 9 | antigravity-cli 1.6.3 | high | 19.4M | 98% | 188k | 129 | solartron-own-choice__HJy9Hzi |
@@ -526,6 +579,7 @@ All the tools each agent reported:
 
 - **Claude Opus 5.6, KiCad 10:** KiCad 10.0.9, Python 3.12.3 (schematic and layout scripts), numba/numpy grid router (scripts/router.py)
 - **Claude Opus 5.6, tscircuit:** tscircuit 0.0.3386, @tscircuit/capacity-autorouter 0.0.1188, circuit-to-svg 0.0.481, gerber-to-svg 4.2.8, pdfkit 0.17.2, bun 1.5.0
+- **GPT-6.2 Sol, KiCad 9:** KiCad 9.0.9, Freerouting 2.6.0, ReportLab 4.1.0
 - **GPT-6.3 Astra, KiCad 7:** KiCad 7.0.11, Python 3.12.3, SKB grid router 1.0, ReportLab 4.1.0, PyMuPDF 1.23.7
 - **GPT-6.3 Astra, tscircuit:** tscircuit 0.0.3386, @tscircuit/core 0.0.2554, Node.js 22.24.0, Python 3.12.3, Shapely 2.2.0, ReportLab 5.2.0, Gerbonara 1.6.3, Custom grid router 1.0
 - **Gemini 4 Neon, KiCad 9:** KiCad 9.0.9, Freerouting 2.0.1, Python 3.12.3 (pcbnew API)
@@ -539,6 +593,7 @@ Files Harbor could not save: Claude Opus 5.6, KiCad 10 (failed: /tmp); Claude Op
 
 - **Claude Opus 5.6, KiCad 10:** [schematic.pdf](jobs/circuitgen-merged/solartron-own-choice__MRFEh3n/artifacts/app/output/schematic.pdf), [pcb.pdf](jobs/circuitgen-merged/solartron-own-choice__MRFEh3n/artifacts/app/output/pcb.pdf), [README.md](jobs/circuitgen-merged/solartron-own-choice__MRFEh3n/artifacts/app/output/README.md), [gerbers.zip](jobs/circuitgen-merged/solartron-own-choice__MRFEh3n/artifacts/app/output/gerbers.zip), [bom.csv](jobs/circuitgen-merged/solartron-own-choice__MRFEh3n/artifacts/app/output/bom.csv), [netlist.csv](jobs/circuitgen-merged/solartron-own-choice__MRFEh3n/artifacts/app/output/netlist.csv), [design.json](jobs/circuitgen-merged/solartron-own-choice__MRFEh3n/artifacts/app/output/design.json), [all files](jobs/circuitgen-merged/solartron-own-choice__MRFEh3n/artifacts/app)
 - **Claude Opus 5.6, tscircuit:** [schematic.pdf](jobs/circuitgen-merged/solartron-tscircuit__dZgrLsh/artifacts/app/output/schematic.pdf), [pcb.pdf](jobs/circuitgen-merged/solartron-tscircuit__dZgrLsh/artifacts/app/output/pcb.pdf), [README.md](jobs/circuitgen-merged/solartron-tscircuit__dZgrLsh/artifacts/app/output/README.md), [gerbers.zip](jobs/circuitgen-merged/solartron-tscircuit__dZgrLsh/artifacts/app/output/gerbers.zip), [bom.csv](jobs/circuitgen-merged/solartron-tscircuit__dZgrLsh/artifacts/app/output/bom.csv), [netlist.csv](jobs/circuitgen-merged/solartron-tscircuit__dZgrLsh/artifacts/app/output/netlist.csv), [pick_and_place.csv](jobs/circuitgen-merged/solartron-tscircuit__dZgrLsh/artifacts/app/output/pick_and_place.csv), [design.json](jobs/circuitgen-merged/solartron-tscircuit__dZgrLsh/artifacts/app/output/design.json), [all files](jobs/circuitgen-merged/solartron-tscircuit__dZgrLsh/artifacts/app)
+- **GPT-6.2 Sol, KiCad 9:** [schematic.pdf](jobs/circuitgen-merged/solartron-own-choice__PmSmCKd/artifacts/app/output/schematic.pdf), [pcb.pdf](jobs/circuitgen-merged/solartron-own-choice__PmSmCKd/artifacts/app/output/pcb.pdf), [README.md](jobs/circuitgen-merged/solartron-own-choice__PmSmCKd/artifacts/app/output/README.md), [gerbers.zip](jobs/circuitgen-merged/solartron-own-choice__PmSmCKd/artifacts/app/output/gerbers.zip), [bom.csv](jobs/circuitgen-merged/solartron-own-choice__PmSmCKd/artifacts/app/output/bom.csv), [netlist.csv](jobs/circuitgen-merged/solartron-own-choice__PmSmCKd/artifacts/app/output/netlist.csv), [design.json](jobs/circuitgen-merged/solartron-own-choice__PmSmCKd/artifacts/app/output/design.json), [all files](jobs/circuitgen-merged/solartron-own-choice__PmSmCKd/artifacts/app)
 - **GPT-6.3 Astra, KiCad 7:** [schematic.pdf](jobs/circuitgen-merged/solartron-own-choice__FaXfk7h/artifacts/app/output/schematic.pdf), [pcb.pdf](jobs/circuitgen-merged/solartron-own-choice__FaXfk7h/artifacts/app/output/pcb.pdf), [README.md](jobs/circuitgen-merged/solartron-own-choice__FaXfk7h/artifacts/app/output/README.md), [gerbers.zip](jobs/circuitgen-merged/solartron-own-choice__FaXfk7h/artifacts/app/output/gerbers.zip), [bom.csv](jobs/circuitgen-merged/solartron-own-choice__FaXfk7h/artifacts/app/output/bom.csv), [netlist.csv](jobs/circuitgen-merged/solartron-own-choice__FaXfk7h/artifacts/app/output/netlist.csv), [design.json](jobs/circuitgen-merged/solartron-own-choice__FaXfk7h/artifacts/app/output/design.json), [all files](jobs/circuitgen-merged/solartron-own-choice__FaXfk7h/artifacts/app)
 - **GPT-6.3 Astra, tscircuit:** [schematic.pdf](jobs/circuitgen-merged/solartron-tscircuit__URAsdSf/artifacts/app/output/schematic.pdf), [pcb.pdf](jobs/circuitgen-merged/solartron-tscircuit__URAsdSf/artifacts/app/output/pcb.pdf), [README.md](jobs/circuitgen-merged/solartron-tscircuit__URAsdSf/artifacts/app/output/README.md), [gerbers.zip](jobs/circuitgen-merged/solartron-tscircuit__URAsdSf/artifacts/app/output/gerbers.zip), [bom.csv](jobs/circuitgen-merged/solartron-tscircuit__URAsdSf/artifacts/app/output/bom.csv), [netlist.csv](jobs/circuitgen-merged/solartron-tscircuit__URAsdSf/artifacts/app/output/netlist.csv), [design.json](jobs/circuitgen-merged/solartron-tscircuit__URAsdSf/artifacts/app/output/design.json), [all files](jobs/circuitgen-merged/solartron-tscircuit__URAsdSf/artifacts/app)
 - **Gemini 4 Neon, KiCad 9:** [schematic.pdf](jobs/circuitgen-merged/solartron-own-choice__HJy9Hzi/artifacts/app/output/schematic.pdf), [pcb.pdf](jobs/circuitgen-merged/solartron-own-choice__HJy9Hzi/artifacts/app/output/pcb.pdf), [README.md](jobs/circuitgen-merged/solartron-own-choice__HJy9Hzi/artifacts/app/output/README.md), [gerbers.zip](jobs/circuitgen-merged/solartron-own-choice__HJy9Hzi/artifacts/app/output/gerbers.zip), [bom.csv](jobs/circuitgen-merged/solartron-own-choice__HJy9Hzi/artifacts/app/output/bom.csv), [netlist.csv](jobs/circuitgen-merged/solartron-own-choice__HJy9Hzi/artifacts/app/output/netlist.csv), [design.json](jobs/circuitgen-merged/solartron-own-choice__HJy9Hzi/artifacts/app/output/design.json), [all files](jobs/circuitgen-merged/solartron-own-choice__HJy9Hzi/artifacts/app)

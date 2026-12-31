@@ -4,6 +4,10 @@
 - **The two boards marked † were made under different conditions**, for an
   [earlier benchmark](https://github.com/cHemingway/llm_circuitgen_tests), so compare their time and cost loosely. They were scored
   the same way as the rest.
+- **GPT-6.2 Sol was added** on 31 December 2026: one run at high effort with a free choice of tools, 26 minutes, $4.19 at API prices. It had
+  the corrected brief that Astra had, and was scored once with the rules as they are now.
+- **Most of Sol's parts cost is its 50-way connector**, $335.26 at list price from the last few of a discontinued part. Without the
+  connector its parts come to $15.60.
 - **The layout rules were set after seeing the first six boards.** A person settled the doubtful cases, then all six were reviewed
   again with the new rules. The reviewer is itself a Claude model.
 - **Four guide items were marked again by a script on 28 December 2026:** decoupling placement, crystal circuit, crystal layout and
