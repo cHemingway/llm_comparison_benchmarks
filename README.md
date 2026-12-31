@@ -1,11 +1,21 @@
 # LLM engineering benchmarks
 
-How well do frontier LLMs handle long engineering jobs? Each model gets a brief, a sandbox and no help, and works for anything from
-20 minutes to over 4 hours until it has a finished design. The tasks so far are electronic: whole circuit boards, from the brief to Gerbers. Mechanical
-engineering tasks are planned.
+How well do frontier LLMs handle "end to end" electronic engineering projects? 
 
-**[Open the results viewer](https://chemingway.github.io/llm_comparison_benchmarks/viewer/)** to see each model's brief, schematic and board
-beside its marks. It opens on the multimeter interface, and the links below open the other two.
+This repository benchmarks a number of example electronic engineering projects I have previously attempted myself so have a reasonable idea of what good looks like. For a number of them they are manufacturer reference designs as well that are pretty close. Each benchmark is a short prompt/spec (few hundred words) and doesn't constrain part choice very much, added to some shared boilerplate text saying they can't ask for help and how outputs should be presented so they can be scored automatically.
+
+Scoring is based on a combination of performance metrics (e.g. efficiency, size), cost, automatic tests, and LLM review (generally with 2 separate models) against a checklist. The checklists come from manufacturer guidance and are also iterated manually a bit. Generally every model can pass a DRC check, so the checks are intended to be "realistically" hard, the kind of things a fellow engineer would find in design review rather than the equivalent of typos.
+
+In most benchmarks (TODO: All) agents get an install of KiCad, though they don't have to use it, and some don't e.g. Astra likes to draw schematics its own way.
+Therefore the judging is tool independent, scoring looks at the Netlist/Gerbers/BOM and a rationale document, not EDA files. A schematic is required but it's just for human judgement/understanding.  I've [previously looked](https://github.com/cHemingway/llm_circuitgen_tests) at working out which tools help LLMs best in circuit design but it's a very fast moving field, so now I leave it up to the models.
+
+Tooling is using [Harbor](https://www.harborframework.com/) to ensure jobs are isolated from each other and any extra tools, and to allow me to easily measure API cost. You can easily re-run a benchmark yourself with just the Harbor file. There's a little JS viewer page as well to view the outputs and results for each model, with linking from scoring. Rules are encoded in some JSON format Claude came up with, that can link back to sources.
+
+Cost is from LCSC, as (understandably) Digikey etc block bot traffic, so it's probably relatively accurate but not absolute.
+
+In the future, I might add mechanical design to this. There's some basic elements of this in "make a case" for the AoA simulation, but I am not a professional mechanical engineer so I wouldn't trust my scoring as much.
+
+**Warning: Some LLM text below**.
 
 ![3D renders of the multimeter interface boards designed by Claude Opus 5.6, GPT-6.3 Astra and Gemini 4 Neon](benchmarks/circuitgen/results/board-renders.png)
 
@@ -16,6 +26,8 @@ beside its marks. It opens on the multimeter interface, and the links below open
 No model wins all three benchmarks. Opus 5.6 scored highest on two, but on the mains supply only GPT-6.3 Astra's design passed both the safety and
 function checks. Most entries are a single run, so small gaps mean little. Everything was scored from the design files, by scripts, simulation and
 AI reviewers. No board has been built.
+
+Gemini generally does worse, both in features and cost.
 
 Costs marked \* ran on a subscription, and are what they would have cost at API prices.
 
@@ -35,7 +47,7 @@ compared directly with the others.
 
 ### Multimeter interface
 
-A USB interface, built around an RP2354A, that plugs into a Solartron 7075 multimeter. The score is the average of two design reviews.
+An opto-isolated USB interface for the Solartron 7075 multimeter's parallel control port, using the RP2354A. A mix of some digital logic, power supply, non trivial layout (an isolation gap) and if they know to follow the RP2350 design checklist or not.
 
 | Model | Score | Time | Run cost |
 | --- | ---: | ---: | ---: |
@@ -44,15 +56,18 @@ A USB interface, built around an RP2354A, that plugs into a Solartron 7075 multi
 | GPT-6.2 Sol (high) | **86%** | 26 min | $4.19\* |
 | Gemini 4 Neon (high) | **73%** | 45 min | $8.16 |
 
-These are the boards made with each model's own choice of tools. Astra and Sol had a clearer brief than the other two.
+These are the boards made with each model's own choice of tools. Astra and Sol had a slightly clearer brief than the other two. 
+(The 7075 has two different parallel control interfaces depending on what option card is fitted, so some models had to choose which one, while Astra/Sol just got told which interface)
 [Viewer](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&ref=dev&job=benchmarks/circuitgen/results/jobs/circuitgen-merged) ·
 [Full results](benchmarks/circuitgen/results/README.md), with the tscircuit boards and two older models ·
 [About this benchmark](benchmarks/circuitgen/README.md)
 
 ### Bluetooth direction finder
 
-A Bluetooth angle-of-arrival receiver around the nRF5340, with an antenna array, WiFi and a case. The score is 40% simulated angle error, 40% design
+A Bluetooth angle-of-arrival receiver based on the nRF5340, including designing a patch antenna array, adding WiFi (though the stereotypical ESP32 module) and a case for 3D printing. The score is 30% simulated angle error, 10% of a hidden "good antenna behaviour" benchmark (in a separate private repo), 40% design
 review and 20% unit cost.
+
+This is an interesting mix of RF and embedded, though my RF isn't quite good enough to be certain that the simulations are actually accurate, Claude did compare the simulations against Insight SiP's [ISP1907-AOA-DK](https://insightsip.com/fichiers_insightsip/pdf/ble/ISP1907/isp_ble_AN210105.pdf) and get similar results.
 
 | Model | Score | Mean angle error | Cost per board | Time | Run cost |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -70,8 +85,9 @@ Gemini and Sol had later versions of the brief.
 
 ### Mains power supply
 
-A tiny non-isolated supply, from 230 V AC to 5 V at 50 mA. The score is a third each for size, cost and efficiency. Safety and function are pass or fail,
-and a design that fails either ranks below every one that passes.
+A tiny non-isolated supply, from 230 V AC to 5 V at 50 mA. 
+
+The score is 33% each for size, cost and efficiency. Safety and function are pass or fail on the whole result.
 
 | Model | Safety | Function | Score | Size | Unit cost | Time | Run cost |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
@@ -158,6 +174,17 @@ The real benchmarks take hours. Each has its own image, scoring and commands:
 
 Sandboxes have internet access and hold the credential of the agent running in them, so only run tasks you trust. Look through `jobs/` for secrets before
 you share it.
+
+## TODO
+- Add an easier benchmark, a constant current (5A @ ~6V) DC/DC (12V in) PWM dimmable LED driver.
+- Flatten out more inconsistencies, e.g. the "some models had a slightly different brief" in the multimeter task.
+- Clean up some Claude leftovers, e.g. why does retry_multimeter.py live in the root folder?
+- See if we can still run benchmarks with just the Harbor bench.yaml file (and python)
+- Properly review the layouts/schematics myself and check all the working. I'm relying a lot on pitting 2 models against each other in reviewing currently, but if they both miss something I won't know.
+- Check for citations in checklist.json scoring
+- Make the multimeter benchmark have the same environment (e.g. KiCad is already installed) as Mains PSU.
+- Once the scoring is all figured out and the prompt is known clear, re-run each top contender 3 times so I can add error bars, as in [_Adding Error Bars to Evals, Miller 2024_](https://arxiv.org/html/2411.00640v1) (which I also need to read)
+- Write a blog post.
 
 ## Licence and credits
 
