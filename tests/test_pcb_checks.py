@@ -26,6 +26,7 @@ ADDED = ("import math\n", """    poly = primitive.to_arc_poly()
     points = list(poly.approx""")
 COPIES = sorted(ROOT.glob("benchmarks/*/*/tests/copper.py"))
 SCRIPTS = ["benchmarks/aoa/scoring/check_design.py", "benchmarks/aoa/scoring/cost.py", "benchmarks/aoa/scoring/review_design.py", "benchmarks/aoa/scoring/review_score.py", "benchmarks/aoa/scoring/score_job.py", "benchmarks/circuitgen/scoring/board_facts.py", "benchmarks/circuitgen/scoring/electrical_checks.py", "benchmarks/circuitgen/scoring/review_design.py",
+           "benchmarks/led_driver/scoring/check_driver.py", "benchmarks/led_driver/scoring/buck_losses.py", "benchmarks/led_driver/scoring/review_driver.py", "benchmarks/led_driver/scoring/score_job.py", "benchmarks/led_driver/fixtures/convert_kicad.py",
            "benchmarks/mains_psu/scoring/check_supply.py", "benchmarks/mains_psu/scoring/losses.py", "benchmarks/mains_psu/scoring/review_supply.py", "benchmarks/mains_psu/scoring/score_job.py", "benchmarks/mains_psu/scoring/total_supply.py"]
 
 

@@ -19,6 +19,7 @@ Checks, which take their limits from the benchmark
 Scoring
 - checklist.py: answers a checklist by script, and scores the answers. scoring.py: points and weighted scores.
 - review.py: two vendors' reviewers answer the rest. rp2350_facts.py: what they are told about an RP2350.
+- lookup.py: they look up the values that a loss model needs, too.
 - cost.py: parts, bare board and assembly, from the BOM.
 
 What only tests and the documentation's pictures need is in tests/boards.

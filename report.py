@@ -487,8 +487,10 @@ def file_section(rows: list[dict]) -> list[str]:
 
 
 def overall_result(folder: Path) -> dict | None:
-    """A trial's total and what it was measured at, for viewer/, from the total.json that the AoA and mains benchmarks write."""
+    """A trial's total and what it was measured at, for viewer/, from the total.json that its benchmark wrote, if it writes one."""
     found = load(folder / "total.json")
+    if "viewer" in found:  # the benchmark has made it already
+        return found["viewer"]
     if "labels" in found:
         return supply_result(found)
     if "without_failing" not in found:

@@ -6,6 +6,7 @@ from the top folder, matplotlib, pymupdf, and the claude and codex commands. Fil
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -28,6 +29,7 @@ from .scoring import NO_POINTS, POINTS, weighted_mean
 REVIEWERS = {"claude": "claude-sonnet-5-6", "codex": "gpt-6.3-astra"}
 SETTLED = "settled.json"  # a person's answers: {"switch_speed": "yes"}, or {"switch_speed": {"answer": "yes", "evidence": "..."}} to give the reason
 PRICES = {"gpt-6.2-sol": (2.0, 0.1, 10.0), "gpt-6.3-astra": (8.0, 0.4, 40.0)}  # US dollars per million tokens, fresh, cached and out: developers.openai.com/api/docs/pricing
+MAKERS = re.compile(r"claude|anthropic|openai|codex|chatgpt|\bgpt|gemini|\bopus\b|\bsonnet\b|\bastra\b", re.IGNORECASE)
 TIMEOUT = 1800  # seconds for one review
 
 # intro: who the reviewer is and what the board is. near: what the close-up pictures show.
@@ -156,6 +158,28 @@ def datasheets(design: Design, folder: Path) -> str:
             print(f"no datasheet for {name} ({code}): {type(exc).__name__}: {exc}")
             lines.append(f"- {name}: LCSC sells {code} as {sold_as}. Its datasheet couldn't be downloaded, so look for it on the web")
     return "\n".join(lines) + "\n"
+
+
+def anonymous(text: str) -> str:
+    """Without the lines that name a model or its maker, so that reviewers can't tell whose design it is."""
+    return "\n".join(line for line in text.splitlines() if not MAKERS.search(line))
+
+
+def designers_notes(output: Path, folder: Path) -> list[str]:
+    """Save the design's calculations.pdf and README.md for the reviewers. Returns lines that say where they are."""
+    import pymupdf
+
+    if (path := output / "calculations.pdf").is_file():
+        with pymupdf.open(path) as document:
+            lines = ["", f"The design calculations are in {save_pdf(document, 'calculations', folder)}."]
+        if (text := folder / "calculations.txt").is_file():
+            text.write_text(anonymous(text.read_text(encoding="utf-8")), encoding="utf-8")
+    else:
+        lines = ["", "There is no calculations.pdf."]
+    if (path := output / "README.md").is_file():
+        (folder / "notes.txt").write_text(anonymous(path.read_text(encoding="utf-8", errors="replace")), encoding="utf-8")
+        lines.append("The designer's notes, with how to assemble it, are in notes.txt.")
+    return lines
 
 
 def draw(design: Design, silk: dict[str, list], folder: Path) -> None:
@@ -337,6 +361,23 @@ def finish(results: Path, checklists: dict, reviewers: dict[str, str]) -> tuple[
             lines.append(f"  {'  ' if same else '! '}{given[0]['id']}")
             lines += [f"      {reviewer:7}{a['answer']:8}{a['evidence']}" for reviewer, a in zip(reviewers, given)]
     return scores, lines
+
+
+def verdict(kind: str, checklist: dict, script: dict, results: Path) -> dict:
+    """Whether a design passes a checklist whose fatal items decide it, or None if reviewers still have to answer. The script's answers alone can fail
+    a design but never pass one. A pass lists the fatal items that everyone called partial, if any."""
+    sunk = {i["id"] for i in checklist["items"] if i.get("fatal")}
+    failed = [f"{i['id']}: {i['evidence']}" for i in script["items"] if i["answer"] == "no" and i["id"] in sunk]
+    path = results / f"review-{kind}.json"
+    found = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None
+    if found:
+        failed += [n for n in found["fatal"] if not any(f.startswith(f"{n}:") for f in failed)]
+    unsettled = "a review" if found is None else ", ".join(found["settle"])
+    if unsettled and not failed:
+        return {"passes": None, "failed": [], "needs": unsettled}
+    answers = [{a["id"]: a["answer"] for a in run["items"]} for run in (found or {}).get("runs", [])]
+    partial = [] if failed else sorted(i for i in sunk if answers and all(a.get(i) == "partial" for a in answers))
+    return {"passes": not failed, "failed": failed, **({"partial": partial} if partial else {})}
 
 
 def answered(results: Path, kind: str) -> bool:

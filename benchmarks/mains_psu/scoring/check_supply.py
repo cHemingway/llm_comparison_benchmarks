@@ -29,7 +29,6 @@ from pcb_checks.layout import board_size  # noqa: E402
 KINDS = ("safety", "function")
 LIMITS = json.loads((HERE / "limits.json").read_text(encoding="utf-8"))
 CLAMP = re.compile(r"varistor|\bMOV\b|\bTVS\b|transient|\bSM[A-DF]J?\d|P[46]SM|P[46]KE|1\.5(KE|SMC)|\b5KP", re.IGNORECASE)
-MAKERS = re.compile(r"claude|anthropic|openai|codex|chatgpt|\bgpt|gemini|\bopus\b|\bsonnet\b|\bastra\b", re.IGNORECASE)
 JOINED = "closer than the limit, but a small resistor joins the nets, so work out the voltage across it"
 CLAMP_REFS = ("RV", "MOV", "VR", "VDR", "TVS")
 
@@ -76,19 +75,9 @@ class Supply(design.Design):
         lines += [f"- {s.ref}: {'box' if s.axis is None else 'cylinder along ' + 'xyz'[s.axis]} at {', '.join(f'{v:g}' for v in s.low)}, "
                   f"{' x '.join(f'{v:g}' for v in s.size)}, {'metal on ' + s.net if s.metal else 'insulating'}" for s in self.bodies]
         self.draw_bodies(folder)
-        if (path := self.output / "calculations.pdf").is_file():
-            import pymupdf
+        from pcb_checks.review import designers_notes  # here, as only a review needs what it imports
 
-            from pcb_checks.review import save_pdf
-            with pymupdf.open(path) as document:
-                lines += ["", f"The design calculations are in {save_pdf(document, 'calculations', folder)}."]
-            if (text := folder / "calculations.txt").is_file():
-                text.write_text(anonymous(text.read_text(encoding="utf-8")), encoding="utf-8")
-        else:
-            lines += ["", "There is no calculations.pdf."]
-        if (path := self.output / "README.md").is_file():
-            (folder / "notes.txt").write_text(anonymous(path.read_text(encoding="utf-8", errors="replace")), encoding="utf-8")
-            lines.append("The designer's notes, with how to assemble it, are in notes.txt.")
+        lines += designers_notes(self.output, folder)
         return "\n".join(lines) + "\n"
 
     def draw_bodies(self, folder: Path) -> None:
@@ -109,10 +98,6 @@ class Supply(design.Design):
             axes.set(aspect="equal", title=f"bodies {title} (mm). Metal is filled")
         figure.savefig(folder / "bodies.png", bbox_inches="tight")
         pyplot.close(figure)
-
-
-def anonymous(text: str) -> str:
-    return "\n".join(line for line in text.splitlines() if not MAKERS.search(line))
 
 
 def rms(a: tuple, b: tuple) -> float:

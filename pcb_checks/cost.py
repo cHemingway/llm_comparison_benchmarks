@@ -21,6 +21,8 @@ FEES = json.loads((Path(__file__).resolve().parent / "fabrication.json").read_te
 LCSC = "https://wmsc.lcsc.com/ftps/wm/product/detail?productCode="
 STOCK = "https://jlcsearch.tscircuit.com/components/list.json?full=true&search="
 
+HIDDEN_JOINTS = re.compile(r"QFN|DFN|BGA|LGA|\b[A-Z]*SON\b", re.IGNORECASE)
+
 
 def fetch(url: str) -> dict:
     request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
@@ -114,6 +116,11 @@ def bare_board(archive: Path, boards: int) -> tuple[float, dict]:
     extra = next((step["adds"] for step in quoted["small_holes"] if hole < step["below_mm"]), 0.0)
     return cost + extra, {"width_mm": width, "height_mm": height, "layers": layers,
                           "smallest_plated_hole_mm": round(hole, 3), "small_hole_fee": extra}
+
+
+def hidden_joints(rows: list[dict]) -> bool:
+    """Whether a BOM has a package that JLCPCB charges to X-ray."""
+    return any(HIDDEN_JOINTS.search(" ".join(row.values())) for row in rows)
 
 
 def xray_fee(boards: int) -> float:
