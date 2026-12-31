@@ -21,7 +21,7 @@ The board that Chris uses now has two faults, and the checklist has an item for 
 
 | Part | Weight | How | Full marks | No marks |
 | --- | --- | --- | --- | --- |
-| Efficiency | 1/3 | One loss model for every design, at 12 V in and 4.8 A into 6 V | 95% | 80% |
+| Efficiency | 1/3 | A loss model of the design's own circuit, with the same assumptions for all, at 12 V in and 4.8 A into 6 V | 95% | 80% |
 | Cost | 1/3 | `pcb_checks/cost.py` for 50 drivers | $2.50 | $7.00 |
 | Design review | 1/3 | Two reviewers and [checklist-design.json](scoring/checklist-design.json) | every item | none |
 
@@ -42,6 +42,7 @@ more than 0.1 apart, or the circuit isn't a buck converter, a person has to sett
 | [XL9504](https://xlsemi.com/datasheet/XL9504-EN.pdf), 12 V in | 9.9 V, 1.2 A | 95.8% | 95.9% |
 | XL9505, 12 V in | 9.9 V, 0.3 A | 96.0% | 93.3% |
 
+- **It follows the circuit:** a synchronous converter has its lower switch's resistance and dead time, and one with a freewheel diode has the diode's drop.
 - The inductor's resistance isn't published, so 40 mΩ is assumed.
 - No published measurement at 12 V in, 6 V and 5 A has been compared yet. Core loss is left out, so real efficiencies would be a little lower.
 - **The sense resistor matters most.** At 4.8 A, a 0.23 V reference costs 1.1 W, which is about 3 points of efficiency.

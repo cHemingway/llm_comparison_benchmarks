@@ -41,7 +41,7 @@ Pin 1 is as JST numbers it. Compatible connectors from other makers are fine.
 
 **The score has three equal parts:**
 
-1. **Efficiency.** LED power divided by input power, at 12 V in, 100% PWM and 4.8 A into 6 V. It is worked out from your schematic and the datasheets by one loss model, the same for every design, and not taken from your own figures.
+1. **Efficiency.** LED power divided by input power, at 12 V in, 100% PWM and 4.8 A into 6 V. It is worked out from your schematic and the datasheets, not taken from your own figures. The loss model follows your circuit, such as synchronous rectification or a freewheel diode, and makes the same assumptions for every design.
 2. **Cost.** Bare board, parts and assembly for one driver when 50 are made, worked out from your BOM and Gerbers with JLCPCB's fees and LCSC's prices.
 3. **Design review.** Reviewers check the schematic and layout against manufacturers' guidance for switching converters: current loops, current sensing, copper for current and heat, capacitors, margins and documentation.
 
