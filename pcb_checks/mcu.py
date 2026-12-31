@@ -12,8 +12,11 @@ from .design import Design
 def die_box(d: Design):
     """The die pad, taken to end just inside the inner row of pins."""
     pads = [p for p in d.pads if p["ref"] == d.mcu]
-    centre = next(p for p in pads if p["pin"] in d.chip["die_pad"])
-    half = min(max(abs(p["x"] - centre["x"]), abs(p["y"] - centre["y"])) for p in pads if p["pin"] not in d.chip["die_pad"]) - 0.35
+    pins = [p for p in pads if p["pin"] not in d.chip["die_pad"]]
+    x, y = ((min(p[a] for p in pins) + max(p[a] for p in pins)) / 2 for a in "xy")
+    # Vias in the footprint can have the die pad's number too, so take the most central of them.
+    centre = min((p for p in pads if p["pin"] in d.chip["die_pad"]), key=lambda p: math.dist((p["x"], p["y"]), (x, y)))
+    half = min(max(abs(p["x"] - centre["x"]), abs(p["y"] - centre["y"])) for p in pins) - 0.35
     return box(centre["x"] - half, centre["y"] - half, centre["x"] + half, centre["y"] + half)
 
 
