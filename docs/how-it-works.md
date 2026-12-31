@@ -101,16 +101,17 @@ it opens the circuit benchmark's results.
 
 - `&ref=<branch>` shows another branch's results. Results in another repository come from its `main` unless the link has a `ref`.
 - Older links to `/viewer/` with `&ref=dev` go on to `/dev/viewer/`.
+- Links to `benchmarks/circuitgen/results/jobs/circuitgen-merged`, the multimeter results' folder until 31 December 2026, open its new one.
 - `.github/workflows/pages.yml` publishes both. It needs Settings > Pages > Source set to GitHub Actions, and `main` and `dev` allowed to
   deploy in Settings > Environments > github-pages.
 - On `dev`, link to `/dev/viewer/`. After a merge into `main` the workflow runs `viewer_links.py`, which points `main`'s links at `/viewer/`, and
   then merges `main` back into `dev` with `dev`'s links, so that the next merge doesn't conflict.
 
 - `summarise.py` writes `viewer.json` in the job, which lists what there is to show, and each trial's `brief.md`, taken from its transcript.
-- `rules-<kind>.json` is the checklist as it was when `review-<kind>.json` was scored. `benchmarks/circuitgen/scoring/review_design.py` writes both, and
+- `rules-<kind>.json` is the checklist as it was when `review-<kind>.json` was scored. `benchmarks/multimeter_interface/scoring/review_design.py` writes both, and
   so does the AoA one. `review-<kind>.json` has the same format in each: `runs`, with every answer, its weight and its evidence.
 - `review-usage.jsonl` in a trial has the tokens and time of each question to a reviewer, for AoA and the mains supply, whether or not it gave a usable answer.
-  Circuitgen's has only the questions that got one. The nine boards that Claude reviewed alone have the same under `usage` in `review-<kind>.json`. `in` counts cached tokens too. It also has the cost at API prices, for Claude and for the OpenAI models listed in `pcb_checks/review.py`.
+  The multimeter interface's has only the questions that got one. The nine boards that Claude reviewed alone have the same under `usage` in `review-<kind>.json`. `in` counts cached tokens too. It also has the cost at API prices, for Claude and for the OpenAI models listed in `pcb_checks/review.py`.
 - The PCB tab (`&show=board` in a link) draws `gerbers.zip`, with the parts, pins and nets of `netlist.csv` on top.
   Names in a review's evidence are links to them, and its markdown links to web pages work.
   A net is followed through the Gerbers' own copper and plated holes, so a break or a short shows up whatever the netlist says.
@@ -131,7 +132,7 @@ it opens the circuit benchmark's results.
 - `marks.json` says which nets each scripted check is about, and the places that fail: "Show on board" highlights those tracks and puts a numbered
   mark at each place. The review scripts write it from what a check passes to `d.about(net)` and `d.mark(text, layer, (x, y))` in `pcb_checks`,
   so call these in a new check. To add it to a finished review, with no model and no change to the answers, use `check_design.py <output> --marks <trial>`
-  for AoA, or `review_design.py jobs/<name> --marks` for circuitgen, then `summarise.py`.
+  for AoA, or `review_design.py jobs/<name> --marks` for the multimeter interface, then `summarise.py`.
 - Two optional checklist fields help it: an item's `show` lists pins to mark besides those in the evidence, such as `mcu.21`, and `pins_of`
   says whose pins "VREG_AVDD (pin 46)" means. `mcu`, `dsub` and `usb` are the parts named in `design.json`.
 - LaTeX maths in a README, brief or transcript is drawn: `$...$`, `$$...$$`, `\(...\)` and `\[...\]`. `maths.js` has the rules that keep prices and shell
@@ -153,7 +154,7 @@ then added up from the trajectory. The result is added to `summary.md` and `stag
   `claude` login). `--stage-model` takes another `claude-code/<model>`, or an OpenRouter model ID. The
   cost shown is at API prices and is not included in trial costs.
 - **To compare trials, fix the stages:** `--stage-names "research,schematic,pcb"`, or a `.json` file of
-  `{"name": "what it covers"}` such as `benchmarks/circuitgen/scoring/stages.json`. Only those names are then used. Without
+  `{"name": "what it covers"}` such as `benchmarks/multimeter_interface/scoring/stages.json`. Only those names are then used. Without
   it, the model makes up names, and only tries to reuse earlier ones.
 - Results are saved in each trial's `stages.json` and reused; `--redo` analyses again.
 - Times are approximate. A `~` cost means the agent reported only a total, shared out by token count.
@@ -292,11 +293,11 @@ also has that job's files and summary. Home folder paths are replaced with `~`, 
 a credential or email address. Read the output before publishing it.
 
 ```powershell
-uv run export_benchmark.py --config benchmarks/circuitgen/bench.yaml --out ../circuitgen-benchmark
+uv run export_benchmark.py --config benchmarks/multimeter_interface/bench.yaml --out ../multimeter_interface-benchmark
 ```
 
 ```powershell
-uv run export_benchmark.py --config benchmarks/circuitgen/bench.yaml --job jobs/<name> --out ../circuitgen-results
+uv run export_benchmark.py --config benchmarks/multimeter_interface/bench.yaml --job jobs/<name> --out ../multimeter_interface-results
 ```
 
 If the config's folder holds a task template and a CSV, the tasks are made from them first. With `--job`
