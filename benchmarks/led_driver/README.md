@@ -25,14 +25,14 @@ They also reviewed a second board, a hysteretic buck with an external MOSFET, an
 | Part | Weight | How | Full marks | No marks |
 | --- | --- | --- | --- | --- |
 | Efficiency | 1/3 | A loss model of the design's own circuit, with the same assumptions for all, at 12 V in and 4.8 A into 6 V | 95% | 80% |
-| Cost | 1/3 | `pcb_checks/cost.py` for 50 drivers | $3.00 | $8.00 |
+| Cost | 1/3 | `pcb_checks/cost.py` for 50 drivers | $3.00 | $10.00 |
 | Design review | 1/3 | Two reviewers and [checklist-design.json](scoring/checklist-design.json) | every item | none |
 
 Marks run in a straight line between the two ends. Weights and marks are in [limits.json](scoring/limits.json). Size isn't scored, because the mounting holes
 fix it.
 
 The cost marks are set around the board that Chris uses now. The same script prices it at $4.42 each for 50 (31 December 2026): $3.20 of parts, $0.87 of assembly
-and $0.35 for the bare board. That would earn 0.72. Full marks need about a third less, and none are given from about 80% more.
+and $0.35 for the bare board. That would earn 0.80. Full marks need about a third less, and none are given from a little over twice as much.
 
 The checklists take their rules from TI's application notes and LED driver datasheets, and each item's `our_numbers` says which limits are the benchmark's own.
 In the viewer, B1 to B12 are the function check and E1 to E13 the design review.
