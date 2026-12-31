@@ -264,7 +264,7 @@
     },
     {
       "trial": "earlier-opus-5.5-tscircuit",
-      "label": "Claude Opus 5.5, tscircuit",
+      "label": "Claude Opus 5.5 (Extra high), tscircuit",
       "model": "Claude Opus 5.5",
       "tools": "tscircuit 0.0.2745",
       "effort": "extra",

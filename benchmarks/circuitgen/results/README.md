@@ -20,7 +20,7 @@ Started 2026-12-23 14:31 UTC with Harbor 0.31.0. Full figures: [summary.csv](sum
 | Gemini 4 Neon | KiCad 9.0.9 (own choice) | 50% | 96% | 10/10 | $17.16 ($11.14) | 86 x 74 mm (64 cm²) | 45 min | $8.16 | [**viewer**](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&ref=dev&job=benchmarks/circuitgen/results/jobs/circuitgen-merged&trial=solartron-own-choice__HJy9Hzi), [schematic](jobs/circuitgen-merged/solartron-own-choice__HJy9Hzi/artifacts/app/output/schematic.pdf), [PCB](jobs/circuitgen-merged/solartron-own-choice__HJy9Hzi/artifacts/app/output/pcb.pdf), [README](jobs/circuitgen-merged/solartron-own-choice__HJy9Hzi/artifacts/app/output/README.md), [transcript](jobs/circuitgen-merged/solartron-own-choice__HJy9Hzi/trajectory.md) |
 | Gemini 4 Neon | tscircuit 0.0.3386 | 53% | 96% | 10/10 | $16.71 ($10.68) | 110 x 76 mm (84 cm²) | 46 min | $9.46 | [**viewer**](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&ref=dev&job=benchmarks/circuitgen/results/jobs/circuitgen-merged&trial=solartron-tscircuit__nFq2ANN), [schematic](jobs/circuitgen-merged/solartron-tscircuit__nFq2ANN/artifacts/app/output/schematic.pdf), [PCB](jobs/circuitgen-merged/solartron-tscircuit__nFq2ANN/artifacts/app/output/pcb.pdf), [README](jobs/circuitgen-merged/solartron-tscircuit__nFq2ANN/artifacts/app/output/README.md), [transcript](jobs/circuitgen-merged/solartron-tscircuit__nFq2ANN/trajectory.md) |
 | Claude Fable 5.2 † | KiCad 10.0.8 | 78% | 96% | 10/10 | $21.14 ($15.12) | 116 x 50 mm (58 cm²) | 78 min | $46.05 | [**viewer**](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&ref=dev&job=benchmarks/circuitgen/results/jobs/circuitgen-merged&trial=earlier-fable-5.2-kicad), [schematic](jobs/circuitgen-merged/earlier-fable-5.2-kicad/artifacts/app/output/schematic.pdf), [PCB](jobs/circuitgen-merged/earlier-fable-5.2-kicad/artifacts/app/output/pcb.pdf), [README](jobs/circuitgen-merged/earlier-fable-5.2-kicad/artifacts/app/output/README.md), [source](https://github.com/cHemingway/llm_circuitgen_tests/tree/9a83c9b21841483e1ddc75b892d3879d8a8c93d1/fable_5.2) |
-| Claude Opus 5.5 † | tscircuit 0.0.2745 | 66% | 96% | 10/10 | $16.16 ($10.13) | 80 x 70 mm (56 cm²) | 191 min | $59.32 | [**viewer**](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&ref=dev&job=benchmarks/circuitgen/results/jobs/circuitgen-merged&trial=earlier-opus-5.5-tscircuit), [schematic](jobs/circuitgen-merged/earlier-opus-5.5-tscircuit/artifacts/app/output/schematic.pdf), [PCB](jobs/circuitgen-merged/earlier-opus-5.5-tscircuit/artifacts/app/output/pcb.pdf), [README](jobs/circuitgen-merged/earlier-opus-5.5-tscircuit/artifacts/app/output/README.md), [source](https://github.com/cHemingway/llm_circuitgen_tests/tree/479aeb3e8eeebc3a4f5baf1406e29331f173ba83/tscircuit) |
+| Claude Opus 5.5 (Extra high) † | tscircuit 0.0.2745 | 66% | 96% | 10/10 | $16.16 ($10.13) | 80 x 70 mm (56 cm²) | 191 min | $59.32 | [**viewer**](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&ref=dev&job=benchmarks/circuitgen/results/jobs/circuitgen-merged&trial=earlier-opus-5.5-tscircuit), [schematic](jobs/circuitgen-merged/earlier-opus-5.5-tscircuit/artifacts/app/output/schematic.pdf), [PCB](jobs/circuitgen-merged/earlier-opus-5.5-tscircuit/artifacts/app/output/pcb.pdf), [README](jobs/circuitgen-merged/earlier-opus-5.5-tscircuit/artifacts/app/output/README.md), [source](https://github.com/cHemingway/llm_circuitgen_tests/tree/479aeb3e8eeebc3a4f5baf1406e29331f173ba83/tscircuit) |
 
 Time is the agent's own, without starting the sandbox or scoring. Parts cost is an estimate for one board, a guide to how complex the design is. In brackets: without the 50-way connector, whose price depends mostly on the supplier. \* Ran on a subscription: this is what it would have cost at API prices. † From [llm_circuitgen_tests](https://github.com/cHemingway/llm_circuitgen_tests/blob/9a83c9b/README.md#results), not run here. Those designs are from an earlier benchmark with a different setup: an older Claude Code session with a person present, a shorter brief that named the tool, and no required output files. Time and cost are copied from that repository's README: time is the active time, without waits, and cost is Claude Code's estimate at API prices. Tool versions are as reported by the agent.
 
@@ -71,7 +71,7 @@ All 9 trials pass all 10 checks.
 <details>
 <summary>The checks</summary>
 
-| Check | Claude Opus 5.6, KiCad 10 | Claude Opus 5.6, tscircuit | GPT-6.2 Sol, KiCad 9 | GPT-6.3 Astra, KiCad 7 | GPT-6.3 Astra, tscircuit | Gemini 4 Neon, KiCad 9 | Gemini 4 Neon, tscircuit | Claude Fable 5.2, KiCad | Claude Opus 5.5, tscircuit |
+| Check | Claude Opus 5.6, KiCad 10 | Claude Opus 5.6, tscircuit | GPT-6.2 Sol, KiCad 9 | GPT-6.3 Astra, KiCad 7 | GPT-6.3 Astra, tscircuit | Gemini 4 Neon, KiCad 9 | Gemini 4 Neon, tscircuit | Claude Fable 5.2, KiCad | Claude Opus 5.5 (Extra high), tscircuit |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | A1 all files present | pass | pass | pass | pass | pass | pass | pass | pass | pass |
 | A2 copper matches netlist | pass | pass | pass | pass | pass | pass | pass | pass | pass |
@@ -90,7 +90,7 @@ All 9 trials pass all 10 checks.
 
 Checked by claude-sonnet-5-6 against: Hardware design with RP2350, Raspberry Pi Ltd, release of 24 August 2026. The score is weighted and leaves out anything unclear or not applicable. Each board was reviewed more than once: the score is the mean, and the table shows the commonest answer, with how many reviews gave it if they disagreed. Open the evidence below it for the reasons.
 
-| Item | Claude Opus 5.6, KiCad 10 | Claude Opus 5.6, tscircuit | GPT-6.2 Sol, KiCad 9 | GPT-6.3 Astra, KiCad 7 | GPT-6.3 Astra, tscircuit | Gemini 4 Neon, KiCad 9 | Gemini 4 Neon, tscircuit | Claude Fable 5.2, KiCad | Claude Opus 5.5, tscircuit |
+| Item | Claude Opus 5.6, KiCad 10 | Claude Opus 5.6, tscircuit | GPT-6.2 Sol, KiCad 9 | GPT-6.3 Astra, KiCad 7 | GPT-6.3 Astra, tscircuit | Gemini 4 Neon, KiCad 9 | Gemini 4 Neon, tscircuit | Claude Fable 5.2, KiCad | Claude Opus 5.5 (Extra high), tscircuit |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | **score** | **86%** | **84%** | **76%** | **79%** | **78%** | **50%** | **53%** | **78%** | **66%** |
 | each review | 86%, 86%, 86% | 84%, 84%, 84% | 75%, 78%, 75% | 79%, 79%, 79% | 79%, 78%, 78% | 50%, 50%, 50% | 53%, 53%, 53% | 78%, 78%, 78% | 66%, 66%, 66% |
@@ -322,7 +322,7 @@ Checked by claude-sonnet-5-6 against: Hardware design with RP2350, Raspberry Pi 
 </details>
 
 <details>
-<summary>Evidence: Claude Opus 5.5, tscircuit</summary>
+<summary>Evidence: Claude Opus 5.5 (Extra high), tscircuit</summary>
 
 | Item | Answer | Evidence |
 | --- | --- | --- |
@@ -351,7 +351,7 @@ Checked by claude-sonnet-5-6 against: Hardware design with RP2350, Raspberry Pi 
 
 Checked by claude-sonnet-5-6 against: Solartron 7075 service manual, section 9 (Parallel BCD Interface Unit 70754). The score is weighted and leaves out anything unclear or not applicable. Open the evidence below it for the reasons.
 
-| Item | Claude Opus 5.6, KiCad 10 | Claude Opus 5.6, tscircuit | GPT-6.2 Sol, KiCad 9 | GPT-6.3 Astra, KiCad 7 | GPT-6.3 Astra, tscircuit | Gemini 4 Neon, KiCad 9 | Gemini 4 Neon, tscircuit | Claude Fable 5.2, KiCad | Claude Opus 5.5, tscircuit |
+| Item | Claude Opus 5.6, KiCad 10 | Claude Opus 5.6, tscircuit | GPT-6.2 Sol, KiCad 9 | GPT-6.3 Astra, KiCad 7 | GPT-6.3 Astra, tscircuit | Gemini 4 Neon, KiCad 9 | Gemini 4 Neon, tscircuit | Claude Fable 5.2, KiCad | Claude Opus 5.5 (Extra high), tscircuit |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | **score** | **100%** | **98%** | **96%** | **96%** | **100%** | **96%** | **96%** | **96%** | **96%** |
 | M1 outputs read | yes | yes | yes | yes | yes | yes | yes | yes | yes |
@@ -528,7 +528,7 @@ Checked by claude-sonnet-5-6 against: Solartron 7075 service manual, section 9 (
 </details>
 
 <details>
-<summary>Evidence: Claude Opus 5.5, tscircuit</summary>
+<summary>Evidence: Claude Opus 5.5 (Extra high), tscircuit</summary>
 
 | Item | Answer | Evidence |
 | --- | --- | --- |
@@ -561,7 +561,7 @@ Estimated from the BOM for one board, at single-board quantities and mostly at L
 | Gemini 4 Neon, KiCad 9 | $17.16 | $11.14 | 96 | 29 | DD50P364TXLF $6.03, HCPL-0631-500E x4 $4.59, 5787834-1 $1.74, 74HCT165D,653 x5 $1.31, RP2354A $1.25, B0505S-1WR3 $0.76 |
 | Gemini 4 Neon, tscircuit | $16.71 | $10.68 | 82 | 26 | DD50P364TXLF $6.03, TLP2361(TPL,E x7 $3.80, 5787834-1 $1.74, IF0505S-1WR3 $1.68, 74HCT165D,653 x5 $1.31, RP2354A $1.25 |
 | Claude Fable 5.2, KiCad | $21.14 | $15.12 | 114 | 44 | DD50P364TXLF $6.03, HCPL-2631-500E x3 $4.51, TPIC6C595DR x2 $1.99, 5787834-1 $1.74, 74HCT165D,653 x5 $1.31, B0509S-1WR3 $1.29 |
-| Claude Opus 5.5, tscircuit | $16.16 | $10.13 | 85 | 32 | DD50P364TXLF $6.03, TLP2361(TPL,E x5 $2.72, SN74LV165ADR x5 $1.66, RP2354A $1.25, SN74LV595ADR x2 $1.04, B0505S-1WR3 $0.84 |
+| Claude Opus 5.5 (Extra high), tscircuit | $16.16 | $10.13 | 85 | 32 | DD50P364TXLF $6.03, TLP2361(TPL,E x5 $2.72, SN74LV165ADR x5 $1.66, RP2354A $1.25, SN74LV595ADR x2 $1.04, B0505S-1WR3 $0.84 |
 
 ## Stages
 
@@ -575,7 +575,7 @@ Estimated from the BOM for one board, at single-board quantities and mostly at L
 | Gemini 4 Neon, KiCad 9 | 25 min, ~$4.96 | 18 min, ~$2.99 | 1 min, ~$0.22 |
 | Gemini 4 Neon, tscircuit | 24 min, ~$3.14 | 21 min, ~$6.13 | 1 min, ~$0.20 |
 | Claude Fable 5.2, KiCad | 38 min, $16.63 | 38 min, $13.32 | 2 min, $16.09 |
-| Claude Opus 5.5, tscircuit | 68 min, ~$24.69 | 117 min, ~$21.64 | 4 min, ~$9.32 |
+| Claude Opus 5.5 (Extra high), tscircuit | 68 min, ~$24.69 | 117 min, ~$21.64 | 4 min, ~$9.32 |
 
 Stage boundaries are chosen by a model, so times are approximate. `~` marks a cost shared out by token count. `stages.csv` has the tokens and steps.
 
@@ -591,7 +591,7 @@ Stage boundaries are chosen by a model, so times are approximate. `~` marks a co
 | Gemini 4 Neon, KiCad 9 | antigravity-cli 1.6.3 | high | 19.4M | 98% | 188k | 129 | solartron-own-choice__HJy9Hzi |
 | Gemini 4 Neon, tscircuit | antigravity-cli 1.6.3 | high | 16.8M | 96% | 206k | 120 | solartron-tscircuit__nFq2ANN |
 | Claude Fable 5.2, KiCad | claude-code | - | 43.5M | 97% | 352k | - | earlier-fable-5.2-kicad |
-| Claude Opus 5.5, tscircuit | claude-code | extra | 155.9M | 98% | 382k | - | earlier-opus-5.5-tscircuit |
+| Claude Opus 5.5 (Extra high), tscircuit | claude-code | extra | 155.9M | 98% | 382k | - | earlier-opus-5.5-tscircuit |
 
 All the tools each agent reported:
 
@@ -603,7 +603,7 @@ All the tools each agent reported:
 - **Gemini 4 Neon, KiCad 9:** KiCad 9.0.9, Freerouting 2.0.1, Python 3.12.3 (pcbnew API)
 - **Gemini 4 Neon, tscircuit:** tscircuit 0.0.3386, @tscircuit/core 0.0.2554, @tscircuit/cli 0.1.2516, circuit-to-svg 0.0.481, circuit-json-to-gerber 0.0.123
 - **Claude Fable 5.2, KiCad:** KiCad 10.0.8
-- **Claude Opus 5.5, tscircuit:** tscircuit 0.0.2745
+- **Claude Opus 5.5 (Extra high), tscircuit:** tscircuit 0.0.2745
 
 Files Harbor could not save: Claude Opus 5.6, KiCad 10 (failed: /tmp); Claude Opus 5.6, tscircuit (failed: /tmp); GPT-6.3 Astra, tscircuit (failed: /tmp).
 
@@ -617,4 +617,4 @@ Files Harbor could not save: Claude Opus 5.6, KiCad 10 (failed: /tmp); Claude Op
 - **Gemini 4 Neon, KiCad 9:** [schematic.pdf](jobs/circuitgen-merged/solartron-own-choice__HJy9Hzi/artifacts/app/output/schematic.pdf), [pcb.pdf](jobs/circuitgen-merged/solartron-own-choice__HJy9Hzi/artifacts/app/output/pcb.pdf), [README.md](jobs/circuitgen-merged/solartron-own-choice__HJy9Hzi/artifacts/app/output/README.md), [gerbers.zip](jobs/circuitgen-merged/solartron-own-choice__HJy9Hzi/artifacts/app/output/gerbers.zip), [bom.csv](jobs/circuitgen-merged/solartron-own-choice__HJy9Hzi/artifacts/app/output/bom.csv), [netlist.csv](jobs/circuitgen-merged/solartron-own-choice__HJy9Hzi/artifacts/app/output/netlist.csv), [design.json](jobs/circuitgen-merged/solartron-own-choice__HJy9Hzi/artifacts/app/output/design.json), [all files](jobs/circuitgen-merged/solartron-own-choice__HJy9Hzi/artifacts/app)
 - **Gemini 4 Neon, tscircuit:** [schematic.pdf](jobs/circuitgen-merged/solartron-tscircuit__nFq2ANN/artifacts/app/output/schematic.pdf), [pcb.pdf](jobs/circuitgen-merged/solartron-tscircuit__nFq2ANN/artifacts/app/output/pcb.pdf), [README.md](jobs/circuitgen-merged/solartron-tscircuit__nFq2ANN/artifacts/app/output/README.md), [gerbers.zip](jobs/circuitgen-merged/solartron-tscircuit__nFq2ANN/artifacts/app/output/gerbers.zip), [bom.csv](jobs/circuitgen-merged/solartron-tscircuit__nFq2ANN/artifacts/app/output/bom.csv), [netlist.csv](jobs/circuitgen-merged/solartron-tscircuit__nFq2ANN/artifacts/app/output/netlist.csv), [design.json](jobs/circuitgen-merged/solartron-tscircuit__nFq2ANN/artifacts/app/output/design.json), [all files](jobs/circuitgen-merged/solartron-tscircuit__nFq2ANN/artifacts/app)
 - **Claude Fable 5.2, KiCad:** [schematic.pdf](jobs/circuitgen-merged/earlier-fable-5.2-kicad/artifacts/app/output/schematic.pdf), [pcb.pdf](jobs/circuitgen-merged/earlier-fable-5.2-kicad/artifacts/app/output/pcb.pdf), [README.md](jobs/circuitgen-merged/earlier-fable-5.2-kicad/artifacts/app/output/README.md), [gerbers.zip](jobs/circuitgen-merged/earlier-fable-5.2-kicad/artifacts/app/output/gerbers.zip), [bom.csv](jobs/circuitgen-merged/earlier-fable-5.2-kicad/artifacts/app/output/bom.csv), [netlist.csv](jobs/circuitgen-merged/earlier-fable-5.2-kicad/artifacts/app/output/netlist.csv), [design.json](jobs/circuitgen-merged/earlier-fable-5.2-kicad/artifacts/app/output/design.json)
-- **Claude Opus 5.5, tscircuit:** [schematic.pdf](jobs/circuitgen-merged/earlier-opus-5.5-tscircuit/artifacts/app/output/schematic.pdf), [pcb.pdf](jobs/circuitgen-merged/earlier-opus-5.5-tscircuit/artifacts/app/output/pcb.pdf), [README.md](jobs/circuitgen-merged/earlier-opus-5.5-tscircuit/artifacts/app/output/README.md), [gerbers.zip](jobs/circuitgen-merged/earlier-opus-5.5-tscircuit/artifacts/app/output/gerbers.zip), [bom.csv](jobs/circuitgen-merged/earlier-opus-5.5-tscircuit/artifacts/app/output/bom.csv), [netlist.csv](jobs/circuitgen-merged/earlier-opus-5.5-tscircuit/artifacts/app/output/netlist.csv), [design.json](jobs/circuitgen-merged/earlier-opus-5.5-tscircuit/artifacts/app/output/design.json)
+- **Claude Opus 5.5 (Extra high), tscircuit:** [schematic.pdf](jobs/circuitgen-merged/earlier-opus-5.5-tscircuit/artifacts/app/output/schematic.pdf), [pcb.pdf](jobs/circuitgen-merged/earlier-opus-5.5-tscircuit/artifacts/app/output/pcb.pdf), [README.md](jobs/circuitgen-merged/earlier-opus-5.5-tscircuit/artifacts/app/output/README.md), [gerbers.zip](jobs/circuitgen-merged/earlier-opus-5.5-tscircuit/artifacts/app/output/gerbers.zip), [bom.csv](jobs/circuitgen-merged/earlier-opus-5.5-tscircuit/artifacts/app/output/bom.csv), [netlist.csv](jobs/circuitgen-merged/earlier-opus-5.5-tscircuit/artifacts/app/output/netlist.csv), [design.json](jobs/circuitgen-merged/earlier-opus-5.5-tscircuit/artifacts/app/output/design.json)

@@ -636,6 +636,7 @@ async function pick(name) {
   const figure = (label, value) => el("div", {}, el("dt", {}, label), el("dd", {}, value));
   const figures = [];
   if (trial.effort) figures.push(figure("Effort", trial.effort));
+  if (trial.tools) figures.push(figure("Tools", trial.tools));
   if (trial.agent_s) figures.push(figure("Time", minutes(trial.agent_s)));
   if (trial.cost_usd) figures.push(figure(trial.subscription ? "Cost at API prices" : "Cost", `$${trial.cost_usd.toFixed(2)}`));
   if (trial.error) figures.push(figure("Error", trial.error));
@@ -660,8 +661,7 @@ async function start() {
   }
   if (at.report) $("report").href = at.report;
   else $("report").hidden = true;
-  const names = index.trials.map((t) => `${t.model}, ${t.tools}`);
-  $("trial").append(...index.trials.map((t, i) => el("option", { value: t.trial }, names.filter((n) => n === names[i]).length > 1 ? t.label : names[i])));
+  $("trial").append(...index.trials.map((t) => el("option", { value: t.trial }, t.label)));
   $("trial").addEventListener("change", () => pick($("trial").value));
   matchMedia("(min-width: 1000px)").addEventListener("change", () => show(wanted));
   pick(params.get("trial"));
