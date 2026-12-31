@@ -1,0 +1,30 @@
+{
+  "all files present": {
+    "passed": true,
+    "detail": ""
+  },
+  "design files readable": {
+    "passed": true,
+    "detail": ""
+  },
+  "copper matches netlist": {
+    "passed": true,
+    "detail": "337 pads; 0 not on copper []; open []; shorted []"
+  },
+  "fits 160 x 160 mm": {
+    "passed": true,
+    "detail": "158.1 x 158.1 mm, fills 100% of its bounding box"
+  },
+  "uses an nRF5340": {
+    "passed": true,
+    "detail": "U1: u1 nrf5340qkaa nrf5340qkaar c3015611 nordic_aqfn941ep_7x7mm_p0.4mm"
+  },
+  "uses an ESP32-C3": {
+    "passed": true,
+    "detail": "U2: u2 esp32c3wroom02 esp32c3wroom02n4 c2934560 esp32c3wroom02_jlc"
+  },
+  "every antenna has its own switch pin": {
+    "passed": true,
+    "detail": "not on a listed switch: []; not in both lists: []; 6 antennas"
+  }
+}
