@@ -7,9 +7,9 @@
 
 losses.json holds typical datasheet values at 25 C for the parts in the design's BOM, entered by whoever scores it. SI units:
 - "kind": "buck", the only one that the model covers
-- "high_ohm": on-resistance of the switch from the input
-- "low_ohm": on-resistance of the lower switch, or "diode": {"drop": V at 5 A} for a freewheel diode instead
-- "hz": switching frequency at 12 V in and 6 V out
+- "high_ohm": on-resistance of the switch that conducts while the inductor charges, whether it is on the input's side or the ground's
+- "low_ohm": on-resistance of the switch that conducts for the rest of the cycle, or "diode": {"drop": V at 5 A} for a freewheel diode instead
+- "hz": switching frequency at 12 V in and 6 V out. A hysteretic converter has no fixed one: work it out from its hysteresis, delays and inductor
 - "inductor": {"h", "ohm"}. For several in parallel, what they make together
 - "sense_ohm": the resistor that the LED current passes through to be measured, 0 if there is none
 - "input_ohm": everything else in series with the input, such as a fuse, a reverse polarity MOSFET or a filter's inductor
@@ -44,8 +44,8 @@ def power(d: dict, volts: float = LOAD["input_v"], led: float = LOAD["led_v"], a
     ripple = (after + below) * (1 - duty) / (coil["h"] * hz)
     square = amps ** 2 + ripple ** 2 / 12
     lost = {
-        "upper switch": duty * square * d["high_ohm"],
-        "lower switch or diode": (1 - duty) * (square * d["low_ohm"] if sync else amps * d["diode"]["drop"]),
+        "main switch": duty * square * d["high_ohm"],
+        "second switch or diode": (1 - duty) * (square * d["low_ohm"] if sync else amps * d["diode"]["drop"]),
         "switching": entering * amps * ASSUMED["switching_s"] * hz / 2,
         "dead time": ASSUMED["body_drop"] * amps * ASSUMED["dead_s"] * hz if sync else 0.0,
         "gates": d["gate_c"] * volts * hz,
