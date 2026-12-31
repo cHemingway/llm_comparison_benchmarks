@@ -145,3 +145,37 @@ h2 { font-size: 18px; margin: 0; }
 }
 
 .solid .bar .box { padding: 0; font-weight: 600; }
+
+.graphs { --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600; --s5: #ee7fac; --s6: #008a17; --s7: #6a4ce2; --s8: #ec4647;
+  --bin0: #cce3fd; --bin1: #9dc8f7; --bin2: #519ced; --bin3: #2370cd; --bin4: #0f4a96; --bin5: #082a5a; max-width: 860px; }
+@media (prefers-color-scheme: dark) {
+  .graphs { --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263;
+    --bin0: #0e3d7e; --bin1: #1757ac; --bin2: #2370cd; --bin3: #519ced; --bin4: #9dc8f7; --bin5: #e3f0fe; }
+}
+.graphs.side { max-width: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 0 32px; }
+.graphs figure { margin: 0 0 28px; min-width: 0; }
+.graphs h2 { font-size: 16px; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 6px 0; font-size: 13px; }
+.legend span { display: flex; align-items: center; gap: 6px; }
+.graphs .key { display: inline-block; flex: none; width: 16px; height: 0; border: 0; border-top: 2px solid var(--key); border-radius: 0; vertical-align: middle; }
+.graphs .key.band, .graphs .key[class*="bin"] { height: 12px; border: 0; background: var(--key); }
+.graphs .s1 { --key: var(--s1); } .graphs .s2 { --key: var(--s2); } .graphs .s3 { --key: var(--s3); } .graphs .s4 { --key: var(--s4); }
+.graphs .s5 { --key: var(--s5); } .graphs .s6 { --key: var(--s6); } .graphs .s7 { --key: var(--s7); } .graphs .s8 { --key: var(--s8); }
+.graphs .band { --key: color-mix(in srgb, var(--s1) 16%, transparent); }
+.graphs .bin0 { --key: var(--bin0); } .graphs .bin1 { --key: var(--bin1); } .graphs .bin2 { --key: var(--bin2); }
+.graphs .bin3 { --key: var(--bin3); } .graphs .bin4 { --key: var(--bin4); } .graphs .bin5 { --key: var(--bin5); }
+.plot { position: relative; min-height: 260px; }
+.graphs svg { display: block; }
+.graphs text { fill: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.graphs .grid { stroke: var(--line); } .graphs .axis { stroke: var(--muted); }
+.graphs .beyond { fill: var(--page); }
+.graphs .cross { stroke: var(--muted); }
+.graphs path.line { fill: none; stroke: var(--key); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.graphs path.band { fill: var(--key); }
+.graphs .cell { fill: var(--key); stroke: var(--panel); stroke-width: 0.5; }
+.graphs .cell:hover { stroke: var(--ink); stroke-width: 2; }
+.graphs .ring { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 6 4; pointer-events: none; }
+.map { max-width: 440px; }
+.tip { position: absolute; top: 12px; z-index: 1; pointer-events: none; padding: 6px 10px; font-size: 13px; background: var(--panel); border: 1px solid var(--line); border-radius: 4px; }
+.graphs table { font-variant-numeric: tabular-nums; }
+.tip .key { margin-right: 6px; }

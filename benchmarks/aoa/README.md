@@ -217,6 +217,13 @@ The hidden test is run separately, and leaves its marks in each trial's `hidden.
 Add `--angles <folder>` if the angle error was scored again. `cost.py`, `review_design.py` and `total.py` also work on
 their own.
 
+For the viewer's graphs of error and gain against angle, which change no score, run this for each trial and then
+`summarise.py`. It takes under a minute, from the simulation that the scorer saved:
+
+```powershell
+uv run benchmarks/aoa/scoring/angle_detail.py jobs/<name>/<trial>
+```
+
 The reviewers are Claude and Codex, through their own command line tools and logins, so they use subscriptions and no API
 credit. They answer only what `check_design.py` leaves.
 
