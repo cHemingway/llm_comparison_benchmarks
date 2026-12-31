@@ -3,12 +3,14 @@
 // ?job=<folder>&trial=<name>                              files on this web server, for testing
 // ?repo=<owner>/<name>&ref=<branch>&job=<folder>&trial=   files in a public GitHub repository
 //
-// ref is main if left out, and with no job the page shows the published one. &show=<tab>&check=<ID> opens a tab and a check.
+// This repository's results come from main at /viewer/ and from dev at /dev/viewer/, unless ref says otherwise. For another repository,
+// ref is main if left out. With no job the page shows the published one. &show=<tab>&check=<ID> opens a tab and a check.
 // The job folder needs viewer.json, which summarise.py writes. Everything loaded is treated as untrusted: text goes in as text, and
 // markdown is cleaned by DOMPurify.
 "use strict";
 
-const PUBLISHED = { repo: "cHemingway/llm_comparison_benchmarks", ref: "dev", job: "benchmarks/circuitgen/results/jobs/circuitgen-merged" };
+const BRANCH = location.pathname.includes("/dev/viewer/") ? "dev" : "main";  // whose viewer this is
+const PUBLISHED = { repo: "cHemingway/llm_comparison_benchmarks", job: "benchmarks/circuitgen/results/jobs/circuitgen-merged" };
 const POINTS = { yes: 1, partial: 0.5, no: 0 };  // as in pcb_checks/scoring.py
 const ORDER = ["no", "partial", "yes", "n/a", "unclear"];
 const DOCUMENTS = { "schematic.pdf": "Schematic", "pcb.pdf": "Fabrication", "readme.md": "README", "bom.csv": "BOM", "netlist.csv": "Netlist" };
@@ -31,7 +33,7 @@ function source() {
     if (base.origin !== location.origin) throw new Error("job must be a folder on this web server, or a folder in a repo");
     return { raw: base.href, page: base.href, report: null };
   }
-  const ref = given.ref || "main", job = given.job.replace(/^\/+|\/+$/g, "");
+  const ref = given.ref || (given.repo === PUBLISHED.repo ? BRANCH : "main"), job = given.job.replace(/^\/+|\/+$/g, "");
   if (!/^[\w.-]+\/[\w.-]+$/.test(given.repo) || !/^[\w./-]+$/.test(ref) || `${given.repo}/${ref}/${job}`.split("/").includes("..")) {
     throw new Error("the link has an invalid repo, ref or job");
   }
@@ -650,8 +652,15 @@ async function pick(name) {
   show(wanted);
 }
 
+// A link from when there was one viewer has ref=dev in it: dev's results need dev's viewer.
+const moved = location.hostname.endsWith(".github.io") && BRANCH === "main" && params.get("repo") === PUBLISHED.repo && params.get("ref") === "dev";
+
 let at;
 async function start() {
+  if (moved) {
+    location.replace(location.href.replace("/viewer/", "/dev/viewer/"));
+    return;
+  }
   try {
     at = source();
     index = await json(`${at.raw}viewer.json`);

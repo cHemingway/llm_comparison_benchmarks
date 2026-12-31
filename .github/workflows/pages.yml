@@ -1,0 +1,77 @@
+# Publishes main's viewer at /viewer/ and dev's at /dev/viewer/. See "Two viewers" in docs/how-it-works.md.
+name: Publish the viewers
+
+on:
+  push:
+    branches: [main, dev]
+  workflow_dispatch:
+
+concurrency:
+  group: pages
+
+permissions:
+  contents: read
+
+jobs:
+  links:
+    name: Point main's links at its own viewer
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GIT_LFS_SKIP_SMUDGE: 1  # no LFS file changes here
+      GIT_LFS_SKIP_PUSH: 1
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python3 viewer_links.py main
+          git diff --quiet || git commit -am "Point the viewer links at main's viewer"
+          git push origin HEAD:main
+      # Then main goes back into dev, with dev's links. Without this, the next merge into main would conflict on every link that changed.
+      # The commit that the two are compared with gets dev's links too, so only real differences count. A real conflict stops here.
+      - run: |
+          cp viewer_links.py "$RUNNER_TEMP"
+          with_dev_links() {
+            git switch -q --detach "$1"
+            python3 "$RUNNER_TEMP/viewer_links.py" dev >&2
+            git diff --quiet || git commit -qam "Point the viewer links at dev's viewer"
+            git rev-parse HEAD
+          }
+          git fetch origin dev
+          dev=$(git rev-parse origin/dev)
+          base=$(with_dev_links "$(git merge-base "$dev" main)")
+          back=$(with_dev_links main)
+          tree=$(git merge-tree --write-tree --merge-base="$base" "$dev" "$back") || { echo "$tree"; exit 1; }
+          git push origin "$(git commit-tree "$tree" -p "$dev" -p "$back" -m "Merge main back into dev, with dev's viewer links"):refs/heads/dev"
+
+  publish:
+    needs: links
+    if: ${{ !cancelled() }}  # links is skipped on dev, and if it fails the pages can still be published
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with: { ref: main, path: main, sparse-checkout: "viewer\n.github" }
+      - uses: actions/checkout@v7
+        with: { ref: dev, path: dev, sparse-checkout: viewer }
+      - run: |
+          mkdir -p site/dev
+          cp -r dev/viewer site/dev/viewer
+          # Until main has this workflow, its viewer is from before there were two, so dev's page shows main's results.
+          if [ -f main/.github/workflows/pages.yml ]; then cp -r main/viewer site/viewer; else cp -r dev/viewer site/viewer; fi
+      - uses: actions/upload-pages-artifact@v5
+        with: { path: site }
+      - id: deploy
+        uses: actions/deploy-pages@v5
