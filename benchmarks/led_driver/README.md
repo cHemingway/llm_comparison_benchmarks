@@ -18,6 +18,7 @@ The board that Chris uses now has two faults, and the checklist has an item for 
   about 0.3 A with tolerances.
 
 In a trial on that board, Claude Sonnet and GPT-6.2 Sol both answered no to both items.
+They also reviewed a second board, a hysteretic buck with an external MOSFET, and worked out its ripple and frequency correctly.
 
 ## Score
 
