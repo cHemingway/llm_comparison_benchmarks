@@ -2,21 +2,25 @@
 # requires-python = ">=3.11"
 # dependencies = ["gerbonara==1.6.3", "shapely==2.1.2", "matplotlib", "pymupdf"]
 # ///
-"""Have an agent review each finished board against Raspberry Pi's guide and the multimeter's manual.
+"""Have Claude and Sol each review every finished board against Raspberry Pi's guide and the multimeter's manual.
 
     uv run benchmarks/circuitgen/scoring/review_design.py jobs/<name>            # every trial in a job
-    uv run benchmarks/circuitgen/scoring/review_design.py path/to/output --runs 2
+    uv run benchmarks/circuitgen/scoring/review_design.py path/to/output
     uv run benchmarks/circuitgen/scoring/review_design.py jobs/<name> --only interface
+    uv run benchmarks/circuitgen/scoring/review_design.py jobs/<name> --settle <trial>/<item>=yes
     uv run benchmarks/circuitgen/scoring/review_design.py jobs/<name> --rescore  # redo only what the script settles, with no model
 
 There are two reviews: "guide" checks the RP2354A circuit against "Hardware design with RP2350", and
 "interface" checks the multimeter side against section 9 of the Solartron manual. The reviewer sees the
 schematic, tables of what connects to what, and for the guide pictures of the copper. It never sees the
 model, agent, tools or README. Each checklist item needs evidence. Items that the design files settle, on decoupling, the crystal,
-USB and the D-sub, are answered by the checks in pcb_checks instead, and the reviewer isn't asked about them. Writes review-guide.json and
-review-interface.json next to the trial's result (or in the output folder), with the rules they were scored on in rules-*.json,
-and summarise.py shows the scores. For --rescore, a person's answers can be in settled.json there:
-{"inductor_orientation": {"answer": "no", "evidence": "..."}}. Weights and rules are in checklist-*.json beside this script.
+USB and the D-sub, are answered by the checks in pcb_checks instead, and the reviewers aren't asked about them.
+
+Neither reviewer sees the other's answers. An item on which one says yes and the other no is listed for a person to settle, with --settle.
+Each trial's folder (or the output folder) gets the same files as in the AoA benchmark: script.json, review-<review>-<reviewer>.json,
+the finished review-<review>.json, rules-<review>.json and settled.json. summarise.py shows the scores. A finished answer is kept, so run
+it again to carry on after a failure. The first nine boards were reviewed by Claude alone, and have only the finished file. --rescore works
+on those too, and there settled.json can have an answer to any item. Weights and rules are in checklist-*.json beside this script.
 """
 
 import argparse
@@ -48,6 +52,7 @@ from pcb_checks.rp2350 import CHECKS as GUIDE_CHECKS, RP2350_PINS  # noqa: E402
 from pcb_checks.rp2350_facts import MAX_NEIGHBOURS, facts, measurements, part_names  # noqa: E402
 
 REVIEWS = ("guide", "interface")
+REVIEWERS = {"claude": "claude-sonnet-5-6", "codex": "gpt-6.2-sol"}  # each found a fault or two that the other missed on copies with known faults
 AT_ONCE = BoundedSemaphore(6)  # reviewers running together, over all boards
 SYSTEM = """You are an experienced electronics engineer checking a finished board: an RP2354A USB interface
 that plugs into a Solartron 7075 multimeter. You check it against a reference document. Be strict and
@@ -175,11 +180,9 @@ def scored(rules: dict, reviews: list[dict], script: list[dict], person: dict[st
             "runs": [{"score": r["score"], "unclear": sum(i["answer"] == "unclear" for i in r["items"]), "items": r["items"]} for r in runs]}
 
 
-def review(output: Path, kind: str, model: str, runs: int) -> dict:
-    """Ask a model for some reviews of a board: Claude through the claude CLI, or any other through codex."""
-    rules, reviewer = checklist.load(HERE / f"checklist-{kind}.json"), "claude" if model.startswith("claude") else "codex"
-    script, measured = by_script(output, kind, rules)
-    left = [i for i in rules["items"] if i["id"] not in {s["id"] for s in script}]
+def ask(output: Path, kind: str, model: str, runs: int, rules: dict, script: list[dict], measured: dict[str, str]) -> tuple[list[dict], list[dict]]:
+    """A model's answers to the items that the script left, once for each run, and what each question used."""
+    reviewer, left = "claude" if model.startswith("claude") else "codex", [i for i in rules["items"] if i["id"] not in {s["id"] for s in script}]
     listed = "\n".join(f"- {i['id']}{' (reference.pdf page ' + str(i['page']) + ')' if i['page'] else ''}: {i['rule']}"
                        + (f" Measured: {measured[i['id']]}." if i["id"] in measured else "") for i in left)
     with tempfile.TemporaryDirectory() as name:
@@ -198,9 +201,65 @@ def review(output: Path, kind: str, model: str, runs: int) -> dict:
         with ThreadPoolExecutor(runs) as pool:
             reviews = list(pool.map(once, range(runs)))
         log = Path(name) / stages.USAGE
-        usage = [json.loads(line) for line in log.read_text(encoding="utf-8").splitlines()] if log.is_file() else []
+        return reviews, [json.loads(line) for line in log.read_text(encoding="utf-8").splitlines()] if log.is_file() else []
+
+
+def review(output: Path, kind: str, model: str, runs: int) -> dict:
+    """Some reviews of a board by one model, and the mean of their scores. This is how the first nine boards were reviewed, and how copies
+    with known faults are."""
+    rules = checklist.load(HERE / f"checklist-{kind}.json")
+    script, measured = by_script(output, kind, rules)
+    reviews, usage = ask(output, kind, model, runs, rules, script, measured)
     return {"model": model, "title": rules["title"], "source": rules["source"], "cost_usd": sum(u.get("cost_usd") or 0.0 for u in usage),
             **scored(rules, reviews, script, {}), "usage": usage}
+
+
+def answered(folder: Path, kind: str) -> bool:
+    """Whether a finished or started review has a file for each reviewer. The first nine boards' have only the finished one."""
+    return any((folder / f"review-{kind}-{r}.json").is_file() for r in REVIEWERS)
+
+
+def save_script(folder: Path, output: Path, checklists: dict[str, dict]) -> dict[str, dict]:
+    """Settle what the script can, and save it beside what it settled for any other checklist."""
+    board, path = read_board(output), folder / "script.json"
+    script = {kind: checklist.answer(board, {kind: rules}, CHECKS[kind])[kind] for kind, rules in checklists.items()}
+    saved = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+    path.write_text(json.dumps(saved | script, indent=2), encoding="utf-8")
+    save_marks(folder, output)
+    return script
+
+
+def compare(folder: Path, output: Path, kinds: tuple[str, ...], reviewers: dict[str, str], redo: bool = False, rescore: bool = False) -> tuple[dict, list[str]]:
+    """Have every reviewer that hasn't yet review a board once, and score their answers together. Returns what pcb_checks.review.finish does.
+    rescore: ask nobody, and score the saved answers with what the script says now."""
+    checklists = {k: checklist.load(HERE / f"checklist-{k}.json") for k in kinds}
+    jobs = [] if rescore else [(k, r) for k in kinds for r in reviewers if redo or not (folder / f"review-{k}-{r}.json").is_file()]
+    path = folder / "script.json"
+    before = path.read_text(encoding="utf-8") if path.is_file() else None
+    script = save_script(folder, output, checklists) if jobs or rescore else {}
+
+    def one(job: tuple[str, str]) -> tuple[str, list[dict]]:
+        kind, reviewer = job
+        measured = {name: why for name, why in script[kind]["left"].items() if name in CHECKS[kind]}
+        try:
+            reviews, usage = ask(output, kind, reviewers[reviewer], 1, checklists[kind], script[kind]["items"], measured)
+        except Exception as exc:  # one failure shouldn't stop the others
+            return f"{kind}, {reviewer}: NOT REVIEWED, {type(exc).__name__}: {exc}", []
+        (folder / f"review-{kind}-{reviewer}.json").write_text(json.dumps(reviews[0], indent=2, ensure_ascii=False), encoding="utf-8")
+        return f"{kind}, {reviewer}: done", usage
+
+    with ThreadPoolExecutor(4) as pool:
+        told = list(pool.map(one, jobs))
+    if used := [json.dumps(entry) + "\n" for _, usage in told for entry in usage]:
+        with (folder / stages.USAGE).open("a", encoding="utf-8", newline="\n") as file:
+            file.writelines(used)
+    try:
+        scores, lines = reviewing.finish(folder, checklists, reviewers)
+    except ValueError:  # such as an item that the script leaves now and no reviewer was asked
+        if rescore and before is not None:
+            path.write_text(before, encoding="utf-8")
+        raise
+    return scores, [line for line, _ in told] + lines
 
 
 def for_codex(folder: Path) -> str:
@@ -226,13 +285,18 @@ def rescore(output: Path, kind: str, saved: dict, person: dict[str, dict]) -> di
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("path", type=Path, help="job folder, or one output folder")
-    parser.add_argument("--model", default="claude-sonnet-5-6", help="a Claude model, run through the claude CLI, or an OpenAI one, run through codex")
-    parser.add_argument("--runs", type=int, default=1, help="reviews per board; the score is their mean")
+    parser.add_argument("--reviewer", action="append", metavar="NAME=MODEL", help="claude=<model> or codex=<model>, once for each; the default is "
+                        + " and ".join(f"{k}={v}" for k, v in REVIEWERS.items()))
     parser.add_argument("--only", choices=REVIEWS, help="do one of the two reviews")
     parser.add_argument("--redo", action="store_true", help="review again even if it has been done")
+    parser.add_argument("--settle", action="append", default=[], metavar="TRIAL/ITEM=ANSWER", help="your answer to an item that the reviewers disagreed on")
     parser.add_argument("--marks", action="store_true", help="only write marks.json, which the viewer draws on the board: no model, and no score changes")
     parser.add_argument("--rescore", action="store_true", help="put the script's answers, and a person's from settled.json, into finished reviews, without a model")
     args = parser.parse_args()
+    sys.stdout.reconfigure(encoding="utf-8")  # the evidence has ohm signs, which Windows can't write to a file or pipe
+    reviewers = dict(r.split("=", 1) for r in args.reviewer) if args.reviewer else REVIEWERS
+    if unknown := set(reviewers) - set(REVIEWERS):
+        parser.error(f"unknown reviewer {', '.join(sorted(unknown))}")
 
     if (args.path / "design.json").is_file():
         boards = {args.path: args.path}
@@ -246,44 +310,49 @@ def main() -> None:
         for folder, output in boards.items():
             save_marks(folder, output)
         return
+    kinds = (args.only,) if args.only else REVIEWS
+    try:
+        reviewing.settle(list(boards), args.settle, kinds)
+    except ValueError as exc:
+        parser.error(str(exc))
 
-    def one(job: tuple[Path, Path, str]) -> str:
-        folder, output, kind = job
+    def rescored(folder: Path, output: Path, kind: str) -> str:
+        """Put what the script and a person say now into a review by one model."""
         target, label = folder / f"review-{kind}.json", f"{folder.name} {kind}"
-        if args.rescore:
-            if not target.is_file():
-                return f"{label}: not reviewed yet"
-            saved = json.loads(target.read_text(encoding="utf-8"))
-            try:
-                result = rescore(output, kind, saved, reviewing.read_settled(folder))
-            except Exception as exc:  # leave this board's review as it was
-                return f"{label}: NOT RESCORED, {type(exc).__name__}: {exc}"
-            target.write_text(json.dumps(result, indent=2), encoding="utf-8")
-            reviewing.save_rules(folder, kind, checklist.load(HERE / f"checklist-{kind}.json"))
-            if kind == "guide":
-                save_marks(folder, output)
-            was, now = ({i["id"]: i for i in r["runs"][0]["items"]} for r in (saved, result))
-            changed = [f"  {name:22} {was.get(name, {}).get('answer', 'new')} -> {i['answer']}: {i['evidence']}" for name, i in now.items() if was.get(name, {}).get("answer") != i["answer"]]
-            return "\n".join([f"{label}: {saved['score']:.1%} -> {result['score']:.1%}", *changed])
-        if target.is_file() and not args.redo:
-            return f"{label}: already reviewed (use --redo)"
-        try:
-            result = review(output, kind, args.model, args.runs)
-        except Exception as exc:  # an unusable board shouldn't stop the others
-            return f"{label}: NOT REVIEWED, {type(exc).__name__}: {exc}"
+        if not target.is_file():
+            return f"{label}: not reviewed yet"
+        saved = json.loads(target.read_text(encoding="utf-8"))
+        result = rescore(output, kind, saved, reviewing.read_settled(folder))
         target.write_text(json.dumps(result, indent=2), encoding="utf-8")
         reviewing.save_rules(folder, kind, checklist.load(HERE / f"checklist-{kind}.json"))
         if kind == "guide":
             save_marks(folder, output)
-        lines = [f"{label}: {result['score']:.0%} (runs {[r['score'] for r in result['runs']]}, "
-                 f"${result['cost_usd']:.2f} at API prices)"]
-        lines += [f"  {i['answer']:8} {i['id']:22} {i['evidence']}" for i in result["runs"][0]["items"]]
+        was, now = ({i["id"]: i for i in r["runs"][0]["items"]} for r in (saved, result))
+        changed = [f"  {name:22} {was.get(name, {}).get('answer', 'new')} -> {i['answer']}: {i['evidence']}" for name, i in now.items() if was.get(name, {}).get("answer") != i["answer"]]
+        return "\n".join([f"{label}: {saved['score']:.1%} -> {result['score']:.1%}", *changed])
+
+    def one(job: tuple[Path, Path]) -> str:
+        folder, output = job
+        # A review by one model has no file for each reviewer. It is kept, and only --redo replaces it with one by both.
+        older = [k for k in kinds if (folder / f"review-{k}.json").is_file() and not answered(folder, k) and not args.redo]
+        by_both = tuple(k for k in kinds if k not in older and (not args.rescore or answered(folder, k)))
+        lines = [f"{folder.name}:"]
+        try:
+            lines += [rescored(folder, output, k) if args.rescore else f"{k}: already reviewed (use --redo)" for k in older]
+            if by_both:
+                scores, told = compare(folder, output, by_both, reviewers, args.redo, args.rescore)
+                scores = {k: v for k, v in scores.items() if v}
+                lines += told + reviewing.to_settle(folder, scores, {k: checklist.load(HERE / f"checklist-{k}.json") for k in scores}, reviewers)
+        except Exception as exc:  # an unusable board shouldn't stop the others
+            lines.append(f"NOT {'RESCORED' if args.rescore else 'REVIEWED'}, {type(exc).__name__}: {exc}")
         return "\n".join(lines)
 
-    jobs = [(folder, output, kind) for folder, output in boards.items() for kind in ([args.only] if args.only else REVIEWS)]
     with ThreadPoolExecutor(6) as pool:
-        for text in pool.map(one, jobs):
-            print(text)
+        told = list(pool.map(one, boards.items()))
+    print("\n\n".join(told))
+    if any("\nsettle " in text for text in told):
+        print(f"\nTo settle an item, run this again with your answer: yes, partial, no or n/a\n"
+              f"    uv run benchmarks/circuitgen/scoring/review_design.py {args.path} --settle <trial>/<item>=<answer>")
 
 
 if __name__ == "__main__":

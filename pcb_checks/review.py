@@ -409,7 +409,7 @@ def settle(trials: list[Path], answers: list[str], kinds: tuple[str, ...]) -> No
             path = names[name] / f"review-{kind}.json"
             if path.is_file():
                 found = json.loads(path.read_text(encoding="utf-8"))
-                open_items |= {*found["settle"], *found.get("settled", {})}
+                open_items |= {*found.get("settle", {}), *found.get("settled", {})}
         if item not in open_items:
             raise ValueError(f"{text}: that item doesn't need settling")
         checked.append((names[name] / SETTLED, item, answer))
@@ -425,14 +425,14 @@ def model(trial: Path) -> str:
     return " ".join(filter(None, (name, (agent.get("kwargs") or {}).get("reasoning_effort"))))
 
 
-def to_settle(trial: Path, scores: dict, checklists: dict) -> list[str]:
+def to_settle(trial: Path, scores: dict, checklists: dict, reviewers: Iterable[str] = tuple(REVIEWERS)) -> list[str]:
     """What a person has to settle on a trial, with the rule and what each reviewer said."""
     lines = []
     for kind, found in scores.items():
         rules = {i["id"]: i["rule"] for i in checklists[kind]["items"]}
         for item in found["settle"]:
             lines += [f"settle {trial.name}/{item}:", f"    the rule: {rules[item]}"]
-            for reviewer in REVIEWERS:
+            for reviewer in reviewers:
                 given = json.loads((trial / f"review-{kind}-{reviewer}.json").read_text(encoding="utf-8"))
                 lines += [f"    {reviewer} says {a['answer']}: {a['evidence']}" for a in given["items"] if a["id"] == item]
     return lines

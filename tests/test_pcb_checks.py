@@ -254,6 +254,67 @@ def test_either_vendors_model_can_review_the_multimeter(model, reviewer, circuit
     assert [i["answer"] for i in found["runs"][0]["items"]].count("no") == 1 and found["score"] < 1
 
 
+@pytest.fixture
+def two_reviewers(circuitgen_review, monkeypatch, tmp_path):
+    """A trial with a script that settles the first item of each review, and reviewers who disagree on the last guide item."""
+    given, asked = {"claude": "yes", "codex": "no"}, []
+
+    def ask(output, kind, model, runs, rules, script, measured):
+        reviewer = "claude" if model.startswith("claude") else "codex"
+        asked.append((kind, reviewer))
+        if given[reviewer] == "fail":
+            raise RuntimeError("limit reached")
+        left = [i["id"] for i in rules["items"][1:]]
+        items = [{"id": i, "answer": given[reviewer] if kind == "guide" and i == left[-1] else "yes", "evidence": "seen"} for i in left]
+        return [{"reviewer": reviewer, "model": model, "items": items}], [{"model": model}]
+
+    def answer(board, checklists, checks):
+        return {k: {"items": [{"id": c["items"][0]["id"], "answer": "yes", "evidence": "measured"}], "left": {}, "marks": {}} for k, c in checklists.items()}
+
+    monkeypatch.setattr(circuitgen_review, "ask", ask)
+    monkeypatch.setattr(circuitgen_review, "read_board", lambda output: None)
+    monkeypatch.setattr(circuitgen_review.checklist, "answer", answer)
+    trial = tmp_path / "job/a"
+    trial.mkdir(parents=True)
+    (trial / "result.json").write_text("{}")
+
+    def run(*options):
+        monkeypatch.setattr(sys, "argv", ["review_design.py", str(trial.parent), *options])
+        circuitgen_review.main()
+        return {k: json.loads(f.read_text(encoding="utf-8")) for k in circuitgen_review.REVIEWS if (f := trial / f"review-{k}.json").is_file()}
+
+    return run, trial, given, asked
+
+
+def test_both_reviewers_answer_and_a_person_settles_what_they_disagree_on(two_reviewers, capsys):
+    run, trial, _, asked = two_reviewers
+    found = run()
+    [item] = found["guide"]["settle"]
+    assert sorted(asked) == [("guide", "claude"), ("guide", "codex"), ("interface", "claude"), ("interface", "codex")]
+    assert found["interface"]["final"] and not found["guide"]["final"] and found["guide"]["score"] < 1
+    assert f"settle a/{item}:" in capsys.readouterr().out and len((trial / "review-usage.jsonl").read_text().splitlines()) == 4
+    found = run("--settle", f"a/{item}=yes")
+    assert found["guide"]["final"] and found["guide"]["score"] == 1 and found["guide"]["settled"] == {item: "yes"} and len(asked) == 4
+    assert run("--rescore") == found and len(asked) == 4
+
+
+def test_a_failed_reviewer_is_asked_again_and_the_other_is_not(two_reviewers, capsys):
+    run, _, given, asked = two_reviewers
+    given["codex"] = "fail"
+    assert run("--only", "guide") == {} and "guide, codex: NOT REVIEWED" in capsys.readouterr().out
+    assert run("--only", "guide", "--rescore") == {} and len(asked) == 2  # which never asks anyone
+    given["codex"] = "yes"
+    assert run("--only", "guide")["guide"]["final"] and asked[2:] == [("guide", "codex")]
+
+
+def test_a_review_by_claude_alone_is_kept_until_redone(two_reviewers, capsys):
+    run, trial, _, asked = two_reviewers
+    for kind in ("guide", "interface"):
+        (trial / f"review-{kind}.json").write_text('{"score": 0.5, "runs": []}')
+    assert run()["guide"] == {"score": 0.5, "runs": []} and not asked and "already reviewed" in capsys.readouterr().out
+    assert len(run("--redo")["guide"]["runs"]) == 2
+
+
 def test_the_rf_checks_work_on_another_makers_radio():
     s = made.Spec()
     s.roles, s.chips = {"mcu": "U1"}, {"RADIO1": {"vdd": ("1",), "pins": {"RF_OUT": "2"}}}

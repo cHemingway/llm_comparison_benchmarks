@@ -230,7 +230,7 @@ def main() -> None:
     commands = [f"docker build -t {tag} {folder}" for tag, folder in images]
     commands.append(f"harbor run -c {args.config.name}")
     # The benchmark's own scripts that work on a finished job.
-    steps = [("scoring/review_design.py", " --runs 3"), ("scoring/electrical_checks.py", ""), ("scoring/board_facts.py", "")]
+    steps = [("scoring/review_design.py", ""), ("scoring/electrical_checks.py", ""), ("scoring/board_facts.py", "")]
     if support and (support / "scoring/score_job.py").is_file():  # it runs the others
         steps = [("scoring/score_job.py", "")]
     for name, options in steps:

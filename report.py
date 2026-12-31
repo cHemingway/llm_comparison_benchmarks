@@ -406,7 +406,7 @@ def review_section(job: Path, rows: list[dict], kind: str, title_of: str) -> lis
     lines += [[title(name)] + [shown(found.get(name)) for found in answers]
               for name in dict.fromkeys(name for found in answers for name in found)]
     parts = [f"## {title_of}: {reviewed[0][1]['title']}",
-             f"Checked by {reviewed[0][1]['model']} against: {reviewed[0][1]['source']}. The score is weighted and leaves out "
+             f"Checked by {' or '.join(dict.fromkeys(v['model'] for _, v in reviewed))} against: {reviewed[0][1]['source']}. The score is weighted and leaves out "
              "anything unclear or not applicable. " + ("Each board was reviewed more than once: the score is the mean, and the table "
              "shows the commonest answer, with how many reviews gave it if they disagreed. " if repeated else "")
              + "Open the evidence below it for the reasons.",
