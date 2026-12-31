@@ -4,7 +4,7 @@
   "marks": {
     "note": "[full marks, no marks], with a straight line between",
     "efficiency": [0.95, 0.80],
-    "cost_usd": [2.5, 7.0]
+    "cost_usd": [3.0, 8.0]
   },
   "load": {"input_v": 12.0, "led_v": 6.0, "led_a": 4.8},
   "efficiency_agreement": 0.1,
