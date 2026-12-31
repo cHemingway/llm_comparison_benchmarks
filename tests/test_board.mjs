@@ -38,6 +38,12 @@ test("what can't be drawn is an error", () => {
   assert.throws(() => Gerber.drill("M48\nMETRIC\nT1C0.3\n%\nT1\nX100Y200\n"), /decimal point/);
 });
 
+test("slots that are routed, as KiCad can write them", () => {
+  const { holes } = Gerber.drill("M48\nMETRIC\nT1C0.6\n%\nG90\nG05\nT1\nX1.0Y1.0\nG00X45.68Y8.18\nM15\nG01X45.68Y7.08\nG01X46.0Y7.08\nM16\nG05\nX2.0Y2.0\nM30\n");
+  assert.deepEqual(Array.from(holes, (h) => [h.x, h.y, h.x1, h.y1, h.d]), [[1, 1, 1, 1, 0.6], [45.68, 8.18, 45.68, 7.08, 0.6], [45.68, 7.08, 46, 7.08, 0.6], [2, 2, 2, 2, 0.6]]);
+  assert.throws(() => Gerber.drill("M48\nMETRIC\nT1C0.6\n%\nT1\nG00X1.0Y1.0\nM15\nG02X2.0Y2.0A1.0\n"), /isn't supported/);
+});
+
 test("drill files in inches, with slots and unplated holes", () => {
   const { holes, plated } = Gerber.drill("M48\nINCH\n;TYPE=NPTH\nT1C0.1\n%\nT1\nX1.0Y2.0\nX0.0Y0.0G85X1.0Y0.0\nM30\n");
   assert.equal(plated, false);
