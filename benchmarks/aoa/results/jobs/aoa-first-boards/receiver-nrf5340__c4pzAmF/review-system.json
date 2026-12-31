@@ -65,7 +65,7 @@
           "id": "usb_protection",
           "weight": 1,
           "answer": "yes",
-          "evidence": "D1, 2.7 mm away",
+          "evidence": "D1 on D+ is 3.0 mm from the connector, in line; D1 on D- is 2.7 mm from the connector, in line",
           "by": "script"
         },
         {
@@ -209,7 +209,7 @@
           "id": "usb_protection",
           "weight": 1,
           "answer": "yes",
-          "evidence": "D1, 2.7 mm away",
+          "evidence": "D1 on D+ is 3.0 mm from the connector, in line; D1 on D- is 2.7 mm from the connector, in line",
           "by": "script"
         },
         {

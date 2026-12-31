@@ -128,4 +128,5 @@ def usb_resistors(d, lim):
 CHECKS = {
     "decoupling_placement": decoupling_placement, "crystal_circuit": crystal_circuit,
     "crystal_layout": lambda d, lim: crystal.layout(d, lim, "XIN", "XOUT"), "usb_resistors": usb_resistors, "usb_routing": usb.routing,
+    "usb_protection": usb.protection,
 }

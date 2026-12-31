@@ -156,10 +156,10 @@ boards, reviews and transcripts are in [results/](results/README.md), or
 
 | | Claude Opus 5.6 (high) | gpt-6.3-astra (extra high) | gpt-6.3-astra (high) | Gemini 4 Carbon (high) | GPT-6.2 Sol (high) |
 | --- | --- | --- | --- | --- | --- |
-| **Total** | **0.782** | **0.757** | **0.718** | **0** (0.717 without the fatal fault) | **0.607** |
+| **Total** | **0.780** | **0.757** | **0.718** | **0** (0.717 without the fatal fault) | **0.607** |
 | Mean angle error, degrees | 2.7 | 4.0 | 3.7 | 3.7 | 4.7 |
 | Angle marks (40%) | 0.929 | 0.803 | 0.833 | 0.829 | 0.627 |
-| Design review marks (40%) | 0.851 | 0.934 | 0.961 | 0.807 | 0.892 |
+| Design review marks (40%) | 0.846 | 0.934 | 0.961 | 0.807 | 0.892 |
 | Cost each, 5 boards | $34.71 | $35.39 | $42.92 | $35.33 | $43.19 |
 | Cost marks (20%) | 0.352 | 0.308 | 0 | 0.311 | 0 |
 | Antennas, all working | 8 | 8 | 4 | 6 | 8 |
@@ -173,6 +173,8 @@ boards, reviews and transcripts are in [results/](results/README.md), or
 - Only the high Astra board loads its unused antennas (`unused_antennas`). The pilots were reviewed for this on 29 December.
 - The rules changed after the pilots' boards had been seen: `usb_protection` no longer asks for capacitance, `usb_bulk` is new, `die_pad_vias` asks for 9
   vias and not 16, and `ground_plane` no longer counts connector pads as tracks.
+- Since 31 December `usb_protection` also asks for the ESD part to be close to the connector along the tracks and in line with them, and a script
+  answers it alone. All five boards were marked again for it. Only Opus's changed, from yes to partial (7.6 mm away), which took its total from 0.782 to 0.780.
 
 - Sol worked from the current brief, with its 10% hidden test. This total leaves that out.
 - Sol's netlist gives the two feeds of each patch their own names, although the patch joins them. That fails the check that copper matches the netlist, and

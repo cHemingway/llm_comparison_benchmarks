@@ -139,6 +139,13 @@
     "USB_M"
    ],
    "at": []
+  },
+  "usb_protection": {
+   "nets": [
+    "USB_P",
+    "USB_M"
+   ],
+   "at": []
   }
  }
 }

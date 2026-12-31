@@ -99,6 +99,13 @@
     "USB_DM"
    ],
    "at": []
+  },
+  "usb_protection": {
+   "nets": [
+    "DP",
+    "DM"
+   ],
+   "at": []
   }
  }
 }

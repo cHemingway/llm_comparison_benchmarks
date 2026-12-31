@@ -411,7 +411,7 @@
       {
         "id": "usb_protection",
         "answer": "yes",
-        "evidence": "D1, 2.7 mm away"
+        "evidence": "D1 on D+ is 3.0 mm from the connector, in line; D1 on D- is 2.7 mm from the connector, in line"
       },
       {
         "id": "feed_lines",

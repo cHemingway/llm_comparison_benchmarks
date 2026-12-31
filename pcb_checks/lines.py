@@ -152,3 +152,80 @@ def judge_line(d: Design, lines: list[tuple], lim: dict, guarded: bool, necks: l
     if good >= share and (guarded or found["bare"] < 0.01 * found["mm"]) and (not guarded or found["guarded"] >= share):
         return "yes", text
     return "partial" if fair >= share else "no", text
+
+
+class Paths:
+    """The ways along these nets' tracks on every layer, through their vias, to measure from pad to pad. joined: pads that a part joins inside it."""
+
+    def __init__(self, d: Design, nets: set[str], joined: list[tuple[dict, dict]] = ()):
+        self.links = collections.defaultdict(dict)
+        self.pads = [p for n in nets for p in d.on.get(n, ())]
+        lines = [t for t in d.board.tracks if math.dist(t[1:3], t[3:5]) > 1e-6
+                 and any(d.copper(n, t[0]).intersects(Point((t[1] + t[3]) / 2, (t[2] + t[4]) / 2)) for n in nets if n in d.on)]
+        shapes = [LineString([t[1:3], t[3:5]]) for t in lines]
+        # A place is where a track ends, or passes a pad or a via. A pad of unknown size reaches a track that ends on it.
+        spots = collections.defaultdict(set)
+        for t in lines:
+            spots[t[0]] |= {(t[1], t[2]), (t[3], t[4])}
+        stacks = [((p["x"], p["y"]), (p["side"],) if p["side"] != "through" else tuple(d.layers()), 0.9, self.key(p)) for p in self.pads]
+        stacks += [((x, y), tuple(d.layers()), size / 2 + 0.15, None) for x, y, size in d.board.holes]
+        for (x, y), layers, reach, key in stacks:
+            near = []
+            for t, shape in zip(lines, shapes):
+                if t[0] in layers and (away := shape.distance(Point(x, y))) < t[5] / 2 + 0.05:
+                    at = shape.interpolate(shape.project(Point(x, y)))
+                    spots[t[0]].add((at.x, at.y))
+                    near.append((t[0], at.x, at.y))
+                elif t[0] in layers and away < reach:
+                    near += [(t[0], *e) for e in (t[1:3], t[3:5]) if math.dist(e, (x, y)) < reach]
+            middle = key or ("via", x, y)
+            for place in near:
+                self.link(middle, self.place(*place), math.dist(place[1:], (x, y)) if key else 0.0)
+        for t, shape in zip(lines, shapes):
+            on_it = sorted((s for s in spots[t[0]] if shape.distance(Point(s)) < t[5] / 2), key=lambda s: shape.project(Point(s)))
+            for a, b in zip(on_it, on_it[1:]):
+                self.link(self.place(t[0], *a), self.place(t[0], *b), math.dist(a, b))
+        for a, b in joined:
+            self.link(self.key(a), self.key(b), 0.0)
+
+    @staticmethod
+    def place(layer: str, x: float, y: float) -> tuple:
+        return layer, round(x, 2), round(y, 2)
+
+    @staticmethod
+    def key(pad: dict) -> tuple:
+        return "pad", pad["ref"], pad["pin"], pad["x"], pad["y"]
+
+    def link(self, a: tuple, b: tuple, length: float) -> None:
+        if a != b:
+            self.links[a][b] = self.links[b][a] = min(length, self.links[a].get(b, math.inf))
+
+    def reach(self, starts: list[tuple]) -> tuple[dict[tuple, float], dict[tuple, tuple]]:
+        """How far each place is along the tracks from the nearest of these, and the place before it on the way."""
+        far, before, queue = dict.fromkeys(starts, 0.0), {}, [(0.0, s) for s in starts]
+        heapq.heapify(queue)
+        while queue:
+            length, here = heapq.heappop(queue)
+            if length > far[here]:
+                continue
+            for there, step in self.links[here].items():
+                if length + step < far.get(there, math.inf):
+                    far[there], before[there] = length + step, here
+                    heapq.heappush(queue, (length + step, there))
+        return far, before
+
+    def way(self, starts: list[dict], ends: list[dict]) -> tuple[float, list[tuple]] | None:
+        """The shortest way from one of these pads to one of the others: its length and the places on it."""
+        far, before = self.reach([self.key(p) for p in starts])
+        there = min((k for p in ends if (k := self.key(p)) in far), key=far.get, default=None)
+        if there is None:
+            return None
+        places = [there]
+        while places[-1] in before:
+            places.append(before[places[-1]])
+        return far[there], places
+
+    def off(self, places: list[tuple], pads: list[dict]) -> float | None:
+        """How far the nearest of these pads is from a way, along the tracks that branch off it."""
+        far, _ = self.reach(places)
+        return min((far[k] for p in pads if (k := self.key(p)) in far), default=None)

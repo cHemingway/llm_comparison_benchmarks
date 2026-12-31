@@ -79,7 +79,8 @@
           "id": "connector_mates",
           "weight": 2,
           "answer": "yes",
-          "evidence": "J1 is stated as a DD-50 male vertical (DDMM-50P-E), and the schematic says the two jack-hardware holes are integral to it. The jackscrews themselves are not listed as parts, so their thread and type cannot be checked."
+          "evidence": "J1 [J1 DD-50 male vertical DDMM-50P-E Adapter:DD50_ITT_Through] has a hole of 3.2 mm on each side, 61.1 mm apart, for its jackscrews, and is male and vertical",
+          "by": "script"
         }
       ]
     }

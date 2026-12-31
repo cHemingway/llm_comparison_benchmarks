@@ -500,7 +500,7 @@
       {
         "id": "usb_protection",
         "answer": "yes",
-        "evidence": "U5, 2.6 mm away"
+        "evidence": "U5 on D+ is 2.9 mm from the connector, in line; U5 on D- is 2.9 mm from the connector, in line"
       },
       {
         "id": "feed_lines",

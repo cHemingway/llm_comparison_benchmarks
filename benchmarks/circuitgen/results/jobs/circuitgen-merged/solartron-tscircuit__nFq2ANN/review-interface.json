@@ -3,11 +3,11 @@
   "title": "Multimeter interface review",
   "source": "Solartron 7075 service manual, section 9 (Parallel BCD Interface Unit 70754)",
   "cost_usd": 0.44846489999999994,
-  "score": 1.0,
+  "score": 0.962,
   "runs": [
     {
-      "score": 1.0,
-      "unclear": 1,
+      "score": 0.962,
+      "unclear": 0,
       "items": [
         {
           "id": "outputs_read",
@@ -60,8 +60,9 @@
         {
           "id": "isolator_circuit",
           "weight": 2,
-          "answer": "yes",
-          "evidence": "LED current is about 5 mA (330 ohm from 3.3 V GPIO; 680 ohm from U6.7 or V5_ISO through Q1), within the TLP2361 and driver ratings. Its totem-pole outputs need no pull-ups, each output side is powered and has 100 nF (C21-C27), and the 15 Mbd speed is ample."
+          "answer": "partial",
+          "evidence": "U6 (74HCT165) sinks about 5 mA for an LED through 680 ohm from 5 V, and its output voltage is specified at 4 mA. The other LEDs, pull-ups, decoupling and speed are suitable.",
+          "by": "person"
         },
         {
           "id": "safe_start",
@@ -78,8 +79,9 @@
         {
           "id": "connector_mates",
           "weight": 2,
-          "answer": "unclear",
-          "evidence": "J1 is correctly stated as a male, vertical 50-way D-sub (DD50P364TXLF). No jackscrews appear in the parts list or schematic, and the files don't show whether suitable ones come with that part number."
+          "answer": "yes",
+          "evidence": "J1 [J1 DD50P 50-Way D-Sub Male DD50P364TXLF C5402574 DSUB-50_Male_Vertical_P2.76x2.84mm] has a hole of 3.1 mm on each side, 61.1 mm apart, for its jackscrews, and is male and vertical",
+          "by": "script"
         }
       ]
     }

@@ -299,19 +299,25 @@ def test_pair_impedance():
     assert pair(0.2, 0.15, 0.2, 0.21, 4.4) == pytest.approx(94, abs=2.5)
 
 
-def test_usb_pair_is_measured_from_the_tracks():
+def without_usb_tracks():
     spec = review_board.good()
+    spec.lines = [entry for entry in spec.lines if not entry[0].startswith("USB_")]
+    return spec
+
+
+def test_usb_pair_is_measured_from_the_tracks():
+    spec = without_usb_tracks()
     spec.lines += [("USB_P", -8, -15, -8, -25, 0.2, "top"), ("USB_N", -7.5, -15, -7.65, -15, 0.2, "top"), ("USB_N", -7.65, -15, -7.65, -25, 0.2, "top")]
     pair = usb.pair_along(spec.design())
     assert pair["middle"] == pytest.approx(93, abs=3)
     assert pair["beside"] == pytest.approx(10, abs=0.5) and pair["bare"] < 0.5
     spec.lines = [(*line[:5], 0.12, line[6]) if line[0].startswith("USB") else line for line in spec.lines]
     assert usb.pair_along(spec.design())["middle"] > 105
-    assert usb.pair_along(review_board.good().design()) is None
+    assert usb.pair_along(without_usb_tracks().design()) is None
 
 
 def test_ends_of_the_usb_pair_are_left_out():
-    spec = review_board.good()
+    spec = without_usb_tracks()
     # 2 mm apart at the connector, then side by side.
     spec.parts["J1"][2]["A7"][1:] = [-6.0, -15]
     spec.lines += [("USB_P", -8, -15, -8, -25, 0.2, "top"), ("USB_N", -6, -15, -6, -16.5, 0.2, "top"), ("USB_N", -6, -16.5, -7.65, -16.5, 0.2, "top"),
@@ -386,7 +392,7 @@ def test_usb_protection_ignores_capacitance():
 def test_usb_through_a_protection_part():
     """Each line goes in at one pin of a USBLC6 and out at the pin it is joined to inside, on a net of its own."""
     spec = review_board.good()
-    spec.parts["U4"][2] |= {"6": ["CHIP_P", -8, -11], "4": ["CHIP_N", -6, -11]}
+    spec.parts["U4"][2] |= {"6": ["CHIP_N", -8, -11], "4": ["CHIP_P", -6, -11]}
     review_board.net("U1", "B2", "CHIP_P")(spec)
     review_board.net("U1", "B4", "CHIP_N")(spec)
     design = spec.design()

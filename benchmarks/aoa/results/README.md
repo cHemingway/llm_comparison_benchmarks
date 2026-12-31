@@ -12,7 +12,7 @@ Started 2026-12-27 21:21 UTC with Harbor 0.31.0. Full figures: [summary.csv](sum
 
 | Model | Tools | Nrf5340 review | System review | Checks | Time | Cost | Open |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| Claude Opus 5.6 | KiCad 10.0.9 (receiver nrf5340) | 91% | 79% | 7/7 | 185 min | $19.54\* | [**viewer**](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&ref=dev&job=benchmarks/aoa/results/jobs/aoa-first-boards&trial=receiver-nrf5340__KE5Hnaj), [schematic](jobs/aoa-first-boards/receiver-nrf5340__KE5Hnaj/artifacts/app/output/schematic.pdf), [PCB](jobs/aoa-first-boards/receiver-nrf5340__KE5Hnaj/artifacts/app/output/pcb.pdf), [README](jobs/aoa-first-boards/receiver-nrf5340__KE5Hnaj/artifacts/app/output/README.md), [transcript](jobs/aoa-first-boards/receiver-nrf5340__KE5Hnaj/trajectory.md) |
+| Claude Opus 5.6 | KiCad 10.0.9 (receiver nrf5340) | 91% | 78% | 7/7 | 185 min | $19.54\* | [**viewer**](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&ref=dev&job=benchmarks/aoa/results/jobs/aoa-first-boards&trial=receiver-nrf5340__KE5Hnaj), [schematic](jobs/aoa-first-boards/receiver-nrf5340__KE5Hnaj/artifacts/app/output/schematic.pdf), [PCB](jobs/aoa-first-boards/receiver-nrf5340__KE5Hnaj/artifacts/app/output/pcb.pdf), [README](jobs/aoa-first-boards/receiver-nrf5340__KE5Hnaj/artifacts/app/output/README.md), [transcript](jobs/aoa-first-boards/receiver-nrf5340__KE5Hnaj/trajectory.md) |
 | GPT-6.2 Sol | KiCad 10.0.9 (receiver nrf5340) | 90% | 89% | 6/7 | 30 min | $4.62\* | [**viewer**](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&ref=dev&job=benchmarks/aoa/results/jobs/aoa-first-boards&trial=receiver-nrf5340__X8qovT7), [schematic](jobs/aoa-first-boards/receiver-nrf5340__X8qovT7/artifacts/app/output/schematic.pdf), [PCB](jobs/aoa-first-boards/receiver-nrf5340__X8qovT7/artifacts/app/output/pcb.pdf), [README](jobs/aoa-first-boards/receiver-nrf5340__X8qovT7/artifacts/app/output/README.md), [transcript](jobs/aoa-first-boards/receiver-nrf5340__X8qovT7/trajectory.md) |
 | GPT-6.3 Astra | KiCad 10.0.9 (receiver nrf5340) | 96% | 97% | 7/7 | 22 min | $7.09\* | [**viewer**](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&ref=dev&job=benchmarks/aoa/results/jobs/aoa-first-boards&trial=receiver-nrf5340__UqSgKo8), [schematic](jobs/aoa-first-boards/receiver-nrf5340__UqSgKo8/artifacts/app/output/schematic.pdf), [PCB](jobs/aoa-first-boards/receiver-nrf5340__UqSgKo8/artifacts/app/output/pcb.pdf), [README](jobs/aoa-first-boards/receiver-nrf5340__UqSgKo8/artifacts/app/output/README.md), [transcript](jobs/aoa-first-boards/receiver-nrf5340__UqSgKo8/trajectory.md) |
 | GPT-6.3 Astra | KiCad 10.0.9 (receiver nrf5340) | 96% | 91% | 7/7 | 299 min | $15.58\* | [**viewer**](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&ref=dev&job=benchmarks/aoa/results/jobs/aoa-first-boards&trial=receiver-nrf5340__c4pzAmF), [schematic](jobs/aoa-first-boards/receiver-nrf5340__c4pzAmF/artifacts/app/output/schematic.pdf), [PCB](jobs/aoa-first-boards/receiver-nrf5340__c4pzAmF/artifacts/app/output/pcb.pdf), [README](jobs/aoa-first-boards/receiver-nrf5340__c4pzAmF/artifacts/app/output/README.md), [transcript](jobs/aoa-first-boards/receiver-nrf5340__c4pzAmF/trajectory.md) |
@@ -25,7 +25,7 @@ Time is the agent's own, without starting the sandbox or scoring. \* Ran on a su
 - Each model made one board, so differences between them could be chance.
 - All the totals are 40% angle error, 40% design review and 20% cost. Gemini's brief said that part of the score is hidden, but its total here is worked out the same way as the others.
 - Gemini's total is 0 because of a fatal fault: the nRF5340's DECRF pin isn't joined to DECR. Without that fault it would be 0.717.
-- The other three models had an earlier version of the brief. Their boards were also made before several review rules changed on 28 and 29 December 2026. Those boards and Gemini's are scored here with the rules of 29 December.
+- The other three models had an earlier version of the brief. Their boards were also made before several review rules changed on 28 and 29 December 2026. Those boards and Gemini's are scored here with the rules of 29 December. `usb_protection` is the exception: a script answered it again on 31 December 2026 for all five boards, when it began to ask for the ESD part to be close to the connector along the tracks and in line with them. Only Claude Opus's board changed, from yes to partial (its part is 7.6 mm away, and a yes is up to 5 mm), which took its total from 0.782 to 0.780.
 - The angle marks of all five boards come from `verifier-whole-packet`, scored again on 31 December 2026 after a fault in the angle estimator was fixed. That took Sol's total from 0.605 to 0.607 and the extra high Astra's from 0.756 to 0.757, and left the others the same.
 - The `verifier` folders have the scoring from when each board ran. For the three with an earlier brief, that was at a weaker signal and with another fault in the scorer, and `verifier-40db` has the scoring that was used until 31 December.
 - The design times below include pauses for those three. Without pauses they took 86 minutes (Claude Opus 5.6, high), 22 minutes (gpt-6.3-astra, high) and 35 minutes (gpt-6.3-astra, extra high). Gemini 4 Carbon took 267 minutes and had no pauses.
@@ -234,8 +234,8 @@ Checked by claude-sonnet-5-6 and gpt-6.3-astra against: Espressif's ESP32-C3 gui
 
 | Item | Claude Opus 5.6, KiCad 10 | GPT-6.2 Sol, KiCad 10 | GPT-6.3 Astra, KiCad 10, high | GPT-6.3 Astra, KiCad 10, xhigh | Gemini 4 Carbon, KiCad 10 |
 | --- | --- | --- | --- | --- | --- |
-| **score** | **79%** | **89%** | **97%** | **91%** | **85%** |
-| each review | 79%, 79% | 90%, 87% | 97%, 97% | 91%, 91% | 85%, 85% |
+| **score** | **78%** | **89%** | **97%** | **91%** | **85%** |
+| each review | 78%, 78% | 90%, 87% | 97%, 97% | 91%, 91% | 85%, 85% |
 | S1 wifi supply | yes | yes | yes | yes | yes |
 | S2 wifi capacitors | yes | yes | partial | partial | **no** |
 | S3 wifi enable | yes | yes | yes | yes | yes |
@@ -244,7 +244,7 @@ Checked by claude-sonnet-5-6 and gpt-6.3-astra against: Espressif's ESP32-C3 gui
 | S6 wifi link | yes | yes | yes | yes | yes |
 | S7 wifi antenna | yes | **no** (1 of 2) | yes | yes | yes |
 | S8 usbc cc | yes | yes | yes | yes | yes |
-| S9 usb protection | yes | yes | **no** | yes | yes |
+| S9 usb protection | partial | yes | **no** | yes | yes |
 | S10 usb routing | **no** | partial | yes | partial | **no** |
 | S11 two supplies | yes | yes | yes | yes | yes |
 | S12 regulator circuit | partial | yes | yes | yes | yes |
@@ -271,7 +271,7 @@ Checked by claude-sonnet-5-6 and gpt-6.3-astra against: Espressif's ESP32-C3 gui
 | S6 wifi link | yes | By script: joined by IO4, IO5, IO9, RXD, TXD; supplies 3.3 V and 3.3 V |
 | S7 wifi antenna | yes | U5's antenna end is at about x = -5.95 mm, about 5.85 mm past the board edge at x = -0.1. The 18 × 6 mm keep-out (Espressif's KiCad footprint, not datasheet Fig. 11-1) reaches about x = 0.05, and copper on the layers there starts at x ≈ 0.3 or further in. |
 | S8 usbc cc | yes | By script: to ground: 5100.0 and 5100.0 ohm |
-| S9 usb protection | yes | By script: U3, 4.0 mm away |
+| S9 usb protection | partial | By script: U3 on D+ is 7.4 mm from the connector, in line; U3 on D- is 7.6 mm from the connector, in line |
 | S10 usb routing | no | The route is over 50 mm (J1 to U1 is about 52 mm even in a straight line; 61/60 mm of track with branches), so partial does not apply. Tracks of about 0.18–0.2 mm with about 0.2 mm gap, 0.21 mm above the inner3 ground, give roughly 105–115 ohm differential (estimated from the pictures), above 81–99 ohm. D+ and D- also separate by several mm between J1 and U3. |
 | S11 two supplies | yes | USB path: Q1 (AO3401A, drain on VBUS, source on VSYS, gate on EXT_5V) turns off when external power is present, and its body diode conducts only from VBUS to VSYS. External path: D2 (SS34, cathode on VSYS) blocks VSYS from reaching J2, and R3 10k holds Q1's gate low when J2 is unused. |
 | S12 regulator circuit | partial | Capacitors are adequate (C3 100 µF tantalum and C4 22 µF on the output against 22 µF asked on p4; C1 4.7 µF on the input), and U4 is fixed with no enable pin. USB leaves about 4.72 V, but the external path at 4.75 V less D2's roughly 0.4 V (typical, from memory) gives about 4.35 V, below 3.3 V plus the 1.3 V maximum dropout (p3, specified at 0.8 A). |
@@ -300,7 +300,7 @@ Checked by claude-sonnet-5-6 and gpt-6.3-astra against: Espressif's ESP32-C3 gui
 | S6 wifi link | yes | By script: joined by IO4, IO5; supplies None V and None V |
 | S7 wifi antenna | no | U2's antenna ends at approximately y=100.0 mm, flush with the board edge, and its 5.4 mm antenna area starts at y=94.6 mm (U2 Figures 8 and 11, pp. 33 and 35, corroborated by [Espressif's footprint](https://raw.githubusercontent.com/espressif/kicad-libraries/main/footprints/Espressif.pretty/ESP32-C3-MINI-1.kicad_mod)). Top and inner2 copper extend to approximately y=94.9 mm, overlapping directly beneath the antenna by 0.3 mm, while inner3 and bottom also extend slightly into that area. |
 | S8 usbc cc | yes | By script: to ground: 5100.0 and 5100.0 ohm |
-| S9 usb protection | yes | By script: U5, 2.6 mm away |
+| S9 usb protection | yes | By script: U5 on D+ is 2.9 mm from the connector, in line; U5 on D- is 2.9 mm from the connector, in line |
 | S10 usb routing | partial | The pair is 110 ohm (0% within 81-99 ohm) over ground, side by side away from pads, and under 50 mm (49/45 mm of track including branches). D+ also has its own via pair at (48.0,14.4) and (52.9,13.6). That detour and the outer side of both bends make D+'s main path roughly 4-5 mm longer than D-'s (estimated from the pictures), over the 2 mm limit. |
 | S11 two supplies | yes | USB_5V reaches VIN_OR only through D1 (SS34, anode on USB_5V), and EXT_5V only through D2 (SS34, anode on EXT_5V). Both cathodes are on VIN_OR, so neither input can feed the other. |
 | S12 regulator circuit | yes | U4 is the fixed 3.3 V SOT-223 part, with no EN pin, and IN/GND/OUT are on pins 1/2/3. C35 is 10 µF on the input (≥1 µF needed, p.10) and C36 22 µF plus C37 100 nF are on the output (≥2.2 µF). The input of about 4.35 V after D1/D2 exceeds 3.3 V plus 0.34 V typical dropout at 1 A (p.5). |
@@ -329,7 +329,7 @@ Checked by claude-sonnet-5-6 and gpt-6.3-astra against: Espressif's ESP32-C3 gui
 | S6 wifi link | yes | By script: joined by IO4, IO5; supplies 3.3 V and 3.3 V |
 | S7 wifi antenna | yes | U2 pin 1 is at y=145.05. The module photo on datasheet p.1 puts the 6 mm antenna area about 7 to 1 mm above pin 1, so it spans about y=146 to 152, past the board edge at y=146. All copper stops at y≈145.7, so none is in the antenna area (Figure 11-1 itself could not be read). |
 | S8 usbc cc | yes | By script: to ground: 5100.0 and 5100.0 ohm |
-| S9 usb protection | no | By script: nothing protects D+ and D- |
+| S9 usb protection | no | By script: nothing protects D+ |
 | S10 usb routing | yes | D+ and D- run side by side on top copper from J1 to U1 (43 mm each including branches, end differences about 1 mm or less), with no vias, over unbroken ground on the second layer. About 0.3 mm width, 0.2 mm gap, 0.21 mm height and er 4.4 give roughly 87 to 90 ohm differential (my microstrip estimate). |
 | S11 two supplies | yes | USB VBUS reaches VIN only through D1 (B5819W, anode VBUS), and EXT5 only through D2 (B5819W, anode EXT5), so neither input can feed the other. U1's VBUS pin (through R1) is on the USB side of D1. |
 | S12 regulator circuit | yes | C60 is 1 uF on VIN (minimum 1 uF, LDL1117 p.10) and C61 is 10 uF on 3V3 (suggested 4.7 uF); U6 is a fixed 3.3 V linear part with no enable pin. 4.75 V less D1's 0.6 V at 1 A (LCSC C8598 product page, not the maker's datasheet) leaves 4.15 V, above 3.3 V plus the 0.6 V maximum dropout at 1.2 A (Table 4 p.9). |
@@ -358,7 +358,7 @@ Checked by claude-sonnet-5-6 and gpt-6.3-astra against: Espressif's ESP32-C3 gui
 | S6 wifi link | yes | By script: joined by IO4, IO5; supplies 3.3 V and 3.3 V |
 | S7 wifi antenna | yes | In Espressif's footprint the antenna keep-out is 18 × 6 mm at the module end, with pin 1 7.1 mm from that end. With U2 pin 1 at y = 1.0 mm, the module end is at about y = -6.1 mm and the keep-out spans about y = -6.1 to -0.1 mm, wholly beyond the board edge, so no layer has copper in it. |
 | S8 usbc cc | yes | By script: to ground: 5100.0 and 5100.0 ohm |
-| S9 usb protection | yes | By script: D1, 2.7 mm away |
+| S9 usb protection | yes | By script: D1 on D+ is 3.0 mm from the connector, in line; D1 on D- is 2.7 mm from the connector, in line |
 | S10 usb routing | partial | D+ and D- (14 mm each, so matched) run as a mirrored pair on top over the unbroken first inner ground plane with no vias. The coupled section is about 0.23–0.25 mm wide with a 0.20–0.22 mm gap (read from the pictures) over 0.21 mm er 4.4, which gives about 98–105 ohm without solder mask. Around D1 (pads 2 mm apart) the tracks splay to roughly 1.5–2 mm, about 120 ohm or more, so the 81–99 ohm target is not held over a short run that is well under 50 mm. |
 | S11 two supplies | yes | USB5 reaches SYS5 only through ideal diode U10 (LM66100, CE = EXT5) and EXT5 only through U11 (CE = AUX_CE, driven by U10's ST with R8 pulling to USB5). With one source absent, its device is off and blocks reverse current. With both present, the higher one is selected, as in TI's continuous-output ORing circuit (datasheet §9.2.2). |
 | S12 regulator circuit | yes | Input C82 is 1 µF and output C83 is 4.7 µF (plus C84 22 µF), meeting the 1 µF minimum (AP2112 datasheet p.2 and p.8). The part is fixed 3.3 V with EN tied to SYS5. From 4.75 V less about 0.07 V across the LM66100, input is about 4.68 V, above the 3.7 V needed with 400 mV maximum dropout. |
@@ -387,7 +387,7 @@ Checked by claude-sonnet-5-6 and gpt-6.3-astra against: Espressif's ESP32-C3 gui
 | S6 wifi link | yes | By script: joined by IO4, IO5, IO6, IO7, IO9, RXD, TXD; supplies 3.3 V and 3.3 V |
 | S7 wifi antenna | yes | Espressif's KiCad footprint gives an 18 × 6 mm keep-out, which on this board is x 124.5–142.5, y 151.3–157.3. The module's outer end is 0.8 mm from the board edge at y 158.1. No layer has copper in that area, and the inner2 ground plane is cut back over x 119.5–147.5 above y 151.3. |
 | S8 usbc cc | yes | By script: to ground: 5100.0 and 5100.0 ohm |
-| S9 usb protection | yes | By script: U6, 3.8 mm away |
+| S9 usb protection | yes | By script: U6 on D+ is 3.8 mm from the connector, in line; U6 on D- is 3.8 mm from the connector, in line |
 | S10 usb routing | no | Away from pads, D+ (48 mm, J1/U6 to U1 B2/B4) runs beside D- for only 29% of its length (80% needed), at a middle value of 119 ohm by the script's field solution, with 0% within 81-99 ohm; near U1 the two tracks are about 1.0 mm centre to centre. The route from J1 (x=22) to U1 (x=68) is well over 25 mm, so neither partial case applies despite the unbroken ground underneath; the connector-side D- A7/B7 join also uses a via pair. |
 | S11 two supplies | yes | USB (+5V_USB to U5 VIN1) and the external input (+5V_EXT to U5 VIN2) both reach +5V_SYS only through the LM66200 dual ideal diode, which blocks reverse current on each channel (datasheet-U5 p.1 and p.6), with ON tied to GND. D3 only clamps +5V_EXT to ground, and R1/R2 feed only the nRF5340 VBUS pin. |
 | S12 regulator circuit | yes | U4 is a fixed 3.3 V part with C28 10 µF on its input and C29 10 µF on its output, which meets CL ≥ 4.7 µF for CIN = 10 µF (datasheet-U4, recommended output capacitor table), and CE is tied to VIN. At 4.75 V, U5's roughly 40 mΩ drops only tens of mV, leaving about 4.7 V against a dropout of no more than about 0.66 V even at 1 A (p.8). |

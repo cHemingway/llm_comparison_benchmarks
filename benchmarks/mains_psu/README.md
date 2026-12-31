@@ -131,7 +131,12 @@ These are functional distances for a clean, dry, closed case, which is pollution
   ([SLUAAR5](https://www.ti.com/lit/wp/sluaar5/sluaar5.pdf), from IEC 60664-1). TI's figure is for pollution degree 2, so it is on the safe side here.
 - **Through air, 1.5 mm from the line ahead of the clamp**, where the full 2500 V of overvoltage category II can appear ([SLUP419](https://www.ti.com/lit/pdf/slup419)).
 - **Along the surface:** IEC 60335-1 table 18, creepage for functional insulation at pollution degree 1. The figures come from
-  [a web page that reproduces the table](https://philipmcgaw.com/creepage-and-clearance/) and haven't been checked against the standard itself.
+  [a web page that reproduces the table](https://philipmcgaw.com/creepage-and-clearance/), and match the standard's 2010 edition with its first amendment.
+
+`single_faults` follows clause 19 of the same edition: which faults to try, when the board's own fuse counts, and that a part may die if it does so
+safely. The benchmark adds that the fault mustn't exceed the fuse's breaking capacity. That rule, `surge_survival`, `body_spacing`, `converter_circuit` and
+`capacitor_life` were reworded on 31 December 2026, where similar designs had got different answers. The published reviews are from before that.
+`mains_capacitors` now has clause 22.5's limit, 34 V one second after the mains is removed, in place of 60 V after two. No published supply has a capacitor there.
 
 Two steady nets joined by a resistor of 1 kΩ or less rise and fall together, so if they are too close the script leaves them to the reviewers. The first trial showed that
 taking their lowest and highest voltages as separate was wrong, and that the script didn't know P6SMB surge clamps.

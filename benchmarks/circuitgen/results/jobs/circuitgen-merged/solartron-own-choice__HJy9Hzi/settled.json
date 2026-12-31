@@ -1,0 +1,10 @@
+{
+  "inductor_orientation": {
+    "answer": "n/a",
+    "evidence": "L1 is a Sunlord SWPA3015S3R3MT, not the guide's inductor. reg_parts judges that choice."
+  },
+  "isolator_circuit": {
+    "answer": "partial",
+    "evidence": "U13 (74HCT165) sinks about 7 mA for an LED, and its output voltage is specified at 4 mA. That is below its absolute maximum of 25 mA. The other LEDs, pull-ups, decoupling and speed are suitable."
+  }
+}

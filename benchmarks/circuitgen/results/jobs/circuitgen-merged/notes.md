@@ -15,6 +15,14 @@
   boards and both Astra boards went from partial to no, which took 1.6 to 1.9 points off their guide review. Their crystals are 6.9 to
   9.8 mm from the chip, and their two tracks differ by 2.3 to 3.5 mm. A partial allows only one miss out of the limits, which include
   5 mm of distance and 1 mm of difference.
+- **Four rules were reworded on 31 December 2026, and USB protection is new**, because similar designs had got different answers. A script measured
+  USB protection and the connector. The other three were marked again by hand from the design files and the saved reviews, without a new review.
+  - *USB protection:* no board gets a yes. The ESD diodes are 8.3 to 16.7 mm from the socket, and a yes is up to 5 mm. Sol's are on a side branch.
+  - *Connector:* holes for the jackscrews are enough, and every board has them.
+  - *Command levels:* a board may rely on the meter's own pull-ups.
+  - *Isolators:* partial if an output drives an LED with more than its specified current. Astra's KiCad board is only just over, at 4.2 mA against 4 mA,
+    and so is Fable's, at 8.5 mA against 8 mA.
+  - *Inductor:* no if nothing shows which end its dot goes. The reviewer hadn't seen the silkscreen, and missed a correct dot on Opus's tscircuit board.
 
 <details>
 <summary>Smaller points</summary>

@@ -1,5 +1,6 @@
 """uv run --with gerbonara==1.6.3 --with shapely==2.1.2 --with pytest pytest tests/test_pcb_checks.py"""
 
+import json
 import math
 import re
 import subprocess
@@ -151,6 +152,60 @@ def test_usb_on_a_type_b_socket_through_a_protection_part():
     swapped = usb_board(plus="2", minus="3")
     swapped.through = d.through
     assert usb.data(swapped, {"max_ohm": 33})[0] == "no"
+
+
+@pytest.mark.parametrize("drop, turn, protection, answer", [
+    (4, None, (0, 0), "yes"), (10, None, (0, 0), "partial"), (20, None, (0, 0), "no"),
+    (2, 3, (0, 0), "partial"), (2, 8, (0, 0), "no"), (4, None, (0, 5), "left")])
+def test_usb_protection_is_close_and_in_line(drop, turn, protection, answer):
+    """drop: from a USB-B socket to the part. turn: the length of a branch to it. protection: where its pads are, off the ends of the tracks."""
+    s = made.Spec()
+    s.roles, s.chips = {"mcu": "U1", "usb": "J1"}, rp2350.CHIP
+    s.add("U1", "RP2354A", {"51": ("DM", 4, 40), "52": ("DP", 0, 40), "61": ("GND", 8, 40)})
+    s.add("J1", "USB-B", {"1": ("5V", -4, 0), "2": ("DM", 4, 0), "3": ("DP", 0, 0), "4": ("GND", 8, 0)})
+    across = turn or 0
+    pads = {name: (x + side * across + protection[0], drop + protection[1]) for name, x, side in (("DP", 0, -1), ("DM", 4, 1))}
+    s.add("U2", "USBLC6-2SC6", {1: ("DP", *pads["DP"]), 3: ("DM", *pads["DM"]), 2: ("GND", 2, drop), 5: ("FUSED", 2, drop + 1)})
+    s.two("F1", "500mA", "5V", "FUSED", -4, 3, 1.0)  # it still covers the 5 V from after the fuse
+    for name, x, side in (("DP", 0, -1), ("DM", 4, 1)):
+        if protection == (0, 0):
+            s.lines += [(name, x, 0, x, 40, 0.2, "top")] + ([(name, x, drop, x + side * turn, drop, 0.2, "top")] if turn else [])
+    limits = next(i["limits"] for i in json.loads((ROOT / "benchmarks/circuitgen/scoring/checklist-guide.json").read_text(encoding="utf-8"))["items"] if i["id"] == "usb_protection")
+    assert usb.protection(s.design(), limits)[0] == answer
+
+
+def test_both_benchmarks_have_the_same_usb_protection_rule():
+    aoa, meter = (next(i for i in json.loads((ROOT / "benchmarks" / path).read_text(encoding="utf-8"))["items"] if i["id"] == "usb_protection")
+                  for path in ("aoa/scoring/checklist-system.json", "circuitgen/scoring/checklist-guide.json"))
+    assert aoa["limits"] == meter["limits"]
+    assert meter["rule"].endswith(aoa["rule"])
+
+
+@pytest.mark.parametrize("text, holes, answer", [
+    ("male vertical DB-25", [(-30.55, 0), (30.55, 0)], "yes"), ("female vertical DB-25", [(-30.55, 0), (30.55, 0)], "no"),
+    ("DB-25", [(-30.55, 0), (30.55, 0)], "left"), ("male vertical DB-25", [], "no"), ("male vertical DB-25", [(-30.55, 0)], "no")])
+def test_connector_mates_needs_only_holes_for_the_jackscrews(text, holes, answer, monkeypatch):
+    monkeypatch.syspath_prepend(str(ROOT / "benchmarks/circuitgen/scoring"))
+    monkeypatch.delitem(sys.modules, "review_design", raising=False)
+    import review_design
+
+    s = made.Spec()
+    s.roles = {"dsub": "J1"}
+    s.add("J1", text, {i + 1: ("GND", 2.77 * (i - 6), -1.42) if i < 13 else ("GND", 2.77 * (i - 18.5), 1.42) for i in range(25)})
+    d = s.design()
+    d.board.npth = [(x, y, 3.1) for x, y in holes]
+    limits = next(i["limits"] for i in json.loads((ROOT / "benchmarks/circuitgen/scoring/checklist-interface.json").read_text(encoding="utf-8"))["items"] if i["id"] == "connector_mates")
+    assert review_design.connector_mates(d, limits)[0] == answer
+
+
+def test_a_persons_answer_is_read_alike_with_or_without_evidence(tmp_path):
+    from pcb_checks import review
+
+    assert review.read_settled(tmp_path) == {}
+    (tmp_path / review.SETTLED).write_text('{"a": "yes", "b": {"answer": "no", "evidence": "measured by hand"}}')
+    settled = review.read_settled(tmp_path)
+    assert review.by_person("a", settled["a"], "one said no") == {"id": "a", "answer": "yes", "evidence": "Settled by a person. one said no", "by": "person"}
+    assert review.by_person("b", settled["b"], "one said yes")["evidence"] == "measured by hand"
 
 
 def test_rescoring_keeps_the_reviewers_other_answers(monkeypatch):

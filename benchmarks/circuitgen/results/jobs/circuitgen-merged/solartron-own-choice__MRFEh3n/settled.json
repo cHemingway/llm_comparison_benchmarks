@@ -1,0 +1,10 @@
+{
+  "inductor_orientation": {
+    "answer": "no",
+    "evidence": "L1 is the specified inductor. The silkscreen in gerbers.zip was drawn, and has no polarity dot by L1. The schematic says that orientation matters and to follow Raspberry Pi's board, without saying which end the dot goes. Pad 1 is on +1V1."
+  },
+  "command_levels": {
+    "answer": "yes",
+    "evidence": "The TPIC6B595 outputs (about 5 ohm, with no series resistor) drop about 30 mV at 5 mA. They only pull low, and the meter pulls its own inputs up."
+  }
+}

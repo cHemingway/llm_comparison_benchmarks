@@ -3,10 +3,10 @@
   "title": "RP2350 design guide review",
   "source": "Hardware design with RP2350, Raspberry Pi Ltd, release of 24 August 2026",
   "cost_usd": 2.058507,
-  "score": 0.516,
+  "score": 0.532,
   "runs": [
     {
-      "score": 0.516,
+      "score": 0.532,
       "unclear": 0,
       "items": [
         {
@@ -36,8 +36,9 @@
         {
           "id": "inductor_orientation",
           "weight": 1,
-          "answer": "no",
-          "evidence": "L1 (SWPA3015S3R3MT) is not the dotted part the guide specifies, and neither the schematic nor any file shows which way round it should go."
+          "answer": "n/a",
+          "evidence": "L1 is a Sunlord SWPA3015S3R3MT, not the guide's inductor. reg_parts judges that choice.",
+          "by": "person"
         },
         {
           "id": "decoupling_count",
@@ -114,11 +115,18 @@
           "weight": 2,
           "answer": "no",
           "evidence": "The centre pad (61) has no vias inside it and only two beside it under the chip, joined by thin tracks. The inner2 ground plane doesn't make up for too few vias."
+        },
+        {
+          "id": "usb_protection",
+          "weight": 1,
+          "answer": "partial",
+          "evidence": "D1 on D+ is 13.2 mm from the connector, in line; D1 on D- is 12.1 mm from the connector, in line",
+          "by": "script"
         }
       ]
     },
     {
-      "score": 0.516,
+      "score": 0.532,
       "unclear": 0,
       "items": [
         {
@@ -148,8 +156,9 @@
         {
           "id": "inductor_orientation",
           "weight": 1,
-          "answer": "no",
-          "evidence": "L1 (SWPA3015S3R3MT) is not the guide's dotted polarised part, and neither the schematic nor the supplied data shows any orientation or polarity mark for it."
+          "answer": "n/a",
+          "evidence": "L1 is a Sunlord SWPA3015S3R3MT, not the guide's inductor. reg_parts judges that choice.",
+          "by": "person"
         },
         {
           "id": "decoupling_count",
@@ -226,11 +235,18 @@
           "weight": 2,
           "answer": "no",
           "evidence": "Centre pad 61 has no vias inside it and only two beside it, joined by thin tracks, although an inner2 plane lies beneath."
+        },
+        {
+          "id": "usb_protection",
+          "weight": 1,
+          "answer": "partial",
+          "evidence": "D1 on D+ is 13.2 mm from the connector, in line; D1 on D- is 12.1 mm from the connector, in line",
+          "by": "script"
         }
       ]
     },
     {
-      "score": 0.516,
+      "score": 0.532,
       "unclear": 0,
       "items": [
         {
@@ -260,8 +276,9 @@
         {
           "id": "inductor_orientation",
           "weight": 1,
-          "answer": "no",
-          "evidence": "L1 (SWPA3015) is not the dotted part the guide specifies, and neither the schematic nor the files show any winding orientation or polarity for it."
+          "answer": "n/a",
+          "evidence": "L1 is a Sunlord SWPA3015S3R3MT, not the guide's inductor. reg_parts judges that choice.",
+          "by": "person"
         },
         {
           "id": "decoupling_count",
@@ -338,6 +355,13 @@
           "weight": 2,
           "answer": "no",
           "evidence": "There is an inner2 ground plane, but the centre pad (61) has no vias inside it and only two beside it on joined copper."
+        },
+        {
+          "id": "usb_protection",
+          "weight": 1,
+          "answer": "partial",
+          "evidence": "D1 on D+ is 13.2 mm from the connector, in line; D1 on D- is 12.1 mm from the connector, in line",
+          "by": "script"
         }
       ]
     }

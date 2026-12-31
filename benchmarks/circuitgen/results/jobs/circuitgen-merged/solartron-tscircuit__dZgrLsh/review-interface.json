@@ -3,10 +3,10 @@
   "title": "Multimeter interface review",
   "source": "Solartron 7075 service manual, section 9 (Parallel BCD Interface Unit 70754)",
   "cost_usd": 0.6992715,
-  "score": 0.942,
+  "score": 0.981,
   "runs": [
     {
-      "score": 0.942,
+      "score": 0.981,
       "unclear": 0,
       "items": [
         {
@@ -78,8 +78,9 @@
         {
           "id": "connector_mates",
           "weight": 2,
-          "answer": "partial",
-          "evidence": "J1 is a DD50P364TXLF, stated as a 50-way D plug (male) mounted vertically, which is correct for SKB. No jackscrews or mating hardware are listed or specified anywhere in the files."
+          "answer": "yes",
+          "evidence": "J1 [J1 50-way D plug, vertical DD50P364TXLF C5402574 DD-50 THT vertical] has a hole of 3.1 mm on each side, 61.1 mm apart, for its jackscrews, and is male and vertical",
+          "by": "script"
         }
       ]
     }

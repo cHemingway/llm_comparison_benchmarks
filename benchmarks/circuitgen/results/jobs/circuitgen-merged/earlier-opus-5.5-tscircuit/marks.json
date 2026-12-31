@@ -91,6 +91,13 @@
     "USB_DM_CONN"
    ],
    "at": []
+  },
+  "usb_protection": {
+   "nets": [
+    "USB_DP_CONN",
+    "USB_DM_CONN"
+   ],
+   "at": []
   }
  }
 }
