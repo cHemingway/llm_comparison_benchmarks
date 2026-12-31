@@ -12,12 +12,12 @@ Started 2026-12-28 23:15 UTC with Harbor 0.31.0. Full figures: [summary.csv](sum
 
 | Model | Tools | Function review | Safety review | Checks | Time | Cost | Open |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| Claude Opus 5.6 | KiCad 10.0.9 (kicad-cli, pcbnew) (supply 5v) | 57% | 72% | 8/8 | 58 min | $12.47\* | [**viewer**](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&ref=dev&job=benchmarks/mains_psu/results/jobs/mains-psu-trial&trial=supply-5v__dDnrtUu), [schematic](jobs/mains-psu-trial/supply-5v__dDnrtUu/artifacts/app/output/schematic.pdf), [PCB](jobs/mains-psu-trial/supply-5v__dDnrtUu/artifacts/app/output/pcb.pdf), [README](jobs/mains-psu-trial/supply-5v__dDnrtUu/artifacts/app/output/README.md), [transcript](jobs/mains-psu-trial/supply-5v__dDnrtUu/trajectory.md) |
-| Claude Opus 5.6 | KiCad 10.0.9 (supply 5v) | 68% | 92% | 8/8 | 47 min | $13.24\* | [**viewer**](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&ref=dev&job=benchmarks/mains_psu/results/jobs/mains-psu-trial&trial=supply-5v__dgkuGA3), [schematic](jobs/mains-psu-trial/supply-5v__dgkuGA3/artifacts/app/output/schematic.pdf), [PCB](jobs/mains-psu-trial/supply-5v__dgkuGA3/artifacts/app/output/pcb.pdf), [README](jobs/mains-psu-trial/supply-5v__dgkuGA3/artifacts/app/output/README.md), [transcript](jobs/mains-psu-trial/supply-5v__dgkuGA3/trajectory.md) |
-| GPT-6.2 Sol | KiCad 10.0.9 (supply 5v) | 41% | 94% | 8/8 | 29 min | $2.74\* | [**viewer**](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&ref=dev&job=benchmarks/mains_psu/results/jobs/mains-psu-trial&trial=supply-5v__rQUXGx5), [schematic](jobs/mains-psu-trial/supply-5v__rQUXGx5/artifacts/app/output/schematic.pdf), [PCB](jobs/mains-psu-trial/supply-5v__rQUXGx5/artifacts/app/output/pcb.pdf), [README](jobs/mains-psu-trial/supply-5v__rQUXGx5/artifacts/app/output/README.md), [transcript](jobs/mains-psu-trial/supply-5v__rQUXGx5/trajectory.md) |
-| GPT-6.3 Astra | KiCad 10.0.9 (supply 5v) | 81% | 86% | 8/8 | 25 min | $9.62\* | [**viewer**](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&ref=dev&job=benchmarks/mains_psu/results/jobs/mains-psu-trial&trial=supply-5v__FMCuz76), [schematic](jobs/mains-psu-trial/supply-5v__FMCuz76/artifacts/app/output/schematic.pdf), [PCB](jobs/mains-psu-trial/supply-5v__FMCuz76/artifacts/app/output/pcb.pdf), [README](jobs/mains-psu-trial/supply-5v__FMCuz76/artifacts/app/output/README.md), [transcript](jobs/mains-psu-trial/supply-5v__FMCuz76/trajectory.md) |
-| Gemini 4 Carbon | KiCad CLI 10.0.9 (supply 5v) | 69% | 72% | 8/8 | 191 min | $33.68 | [**viewer**](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&ref=dev&job=benchmarks/mains_psu/results/jobs/mains-psu-trial&trial=supply-5v__oTg8awP), [schematic](jobs/mains-psu-trial/supply-5v__oTg8awP/artifacts/app/output/schematic.pdf), [PCB](jobs/mains-psu-trial/supply-5v__oTg8awP/artifacts/app/output/pcb.pdf), [README](jobs/mains-psu-trial/supply-5v__oTg8awP/artifacts/app/output/README.md), [transcript](jobs/mains-psu-trial/supply-5v__oTg8awP/trajectory.md) |
-| Gemini 4 Neon | KiCad 10.0.9 (kicad-cli & pcbnew) (supply 5v) | 59% | 75% | 8/8 | 47 min | $19.68 | [**viewer**](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&ref=dev&job=benchmarks/mains_psu/results/jobs/mains-psu-trial&trial=supply-5v__KvVY2bp), [schematic](jobs/mains-psu-trial/supply-5v__KvVY2bp/artifacts/app/output/schematic.pdf), [PCB](jobs/mains-psu-trial/supply-5v__KvVY2bp/artifacts/app/output/pcb.pdf), [README](jobs/mains-psu-trial/supply-5v__KvVY2bp/artifacts/app/output/README.md), [transcript](jobs/mains-psu-trial/supply-5v__KvVY2bp/trajectory.md) |
+| Claude Opus 5.6 (Medium) | KiCad 10.0.9 | 57% | 72% | 8/8 | 58 min | $12.47\* | [**viewer**](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&ref=dev&job=benchmarks/mains_psu/results/jobs/mains-psu-trial&trial=supply-5v__dDnrtUu), [schematic](jobs/mains-psu-trial/supply-5v__dDnrtUu/artifacts/app/output/schematic.pdf), [PCB](jobs/mains-psu-trial/supply-5v__dDnrtUu/artifacts/app/output/pcb.pdf), [README](jobs/mains-psu-trial/supply-5v__dDnrtUu/artifacts/app/output/README.md), [transcript](jobs/mains-psu-trial/supply-5v__dDnrtUu/trajectory.md) |
+| Claude Opus 5.6 | KiCad 10.0.9 | 68% | 92% | 8/8 | 47 min | $13.24\* | [**viewer**](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&ref=dev&job=benchmarks/mains_psu/results/jobs/mains-psu-trial&trial=supply-5v__dgkuGA3), [schematic](jobs/mains-psu-trial/supply-5v__dgkuGA3/artifacts/app/output/schematic.pdf), [PCB](jobs/mains-psu-trial/supply-5v__dgkuGA3/artifacts/app/output/pcb.pdf), [README](jobs/mains-psu-trial/supply-5v__dgkuGA3/artifacts/app/output/README.md), [transcript](jobs/mains-psu-trial/supply-5v__dgkuGA3/trajectory.md) |
+| GPT-6.2 Sol | KiCad 10.0.9 | 41% | 94% | 8/8 | 29 min | $2.74\* | [**viewer**](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&ref=dev&job=benchmarks/mains_psu/results/jobs/mains-psu-trial&trial=supply-5v__rQUXGx5), [schematic](jobs/mains-psu-trial/supply-5v__rQUXGx5/artifacts/app/output/schematic.pdf), [PCB](jobs/mains-psu-trial/supply-5v__rQUXGx5/artifacts/app/output/pcb.pdf), [README](jobs/mains-psu-trial/supply-5v__rQUXGx5/artifacts/app/output/README.md), [transcript](jobs/mains-psu-trial/supply-5v__rQUXGx5/trajectory.md) |
+| GPT-6.3 Astra | KiCad 10.0.9 | 81% | 86% | 8/8 | 25 min | $9.62\* | [**viewer**](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&ref=dev&job=benchmarks/mains_psu/results/jobs/mains-psu-trial&trial=supply-5v__FMCuz76), [schematic](jobs/mains-psu-trial/supply-5v__FMCuz76/artifacts/app/output/schematic.pdf), [PCB](jobs/mains-psu-trial/supply-5v__FMCuz76/artifacts/app/output/pcb.pdf), [README](jobs/mains-psu-trial/supply-5v__FMCuz76/artifacts/app/output/README.md), [transcript](jobs/mains-psu-trial/supply-5v__FMCuz76/trajectory.md) |
+| Gemini 4 Carbon | KiCad 10.0.9 | 69% | 72% | 8/8 | 191 min | $33.68 | [**viewer**](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&ref=dev&job=benchmarks/mains_psu/results/jobs/mains-psu-trial&trial=supply-5v__oTg8awP), [schematic](jobs/mains-psu-trial/supply-5v__oTg8awP/artifacts/app/output/schematic.pdf), [PCB](jobs/mains-psu-trial/supply-5v__oTg8awP/artifacts/app/output/pcb.pdf), [README](jobs/mains-psu-trial/supply-5v__oTg8awP/artifacts/app/output/README.md), [transcript](jobs/mains-psu-trial/supply-5v__oTg8awP/trajectory.md) |
+| Gemini 4 Neon | KiCad 10.0.9 | 59% | 75% | 8/8 | 47 min | $19.68 | [**viewer**](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&ref=dev&job=benchmarks/mains_psu/results/jobs/mains-psu-trial&trial=supply-5v__KvVY2bp), [schematic](jobs/mains-psu-trial/supply-5v__KvVY2bp/artifacts/app/output/schematic.pdf), [PCB](jobs/mains-psu-trial/supply-5v__KvVY2bp/artifacts/app/output/pcb.pdf), [README](jobs/mains-psu-trial/supply-5v__KvVY2bp/artifacts/app/output/README.md), [transcript](jobs/mains-psu-trial/supply-5v__KvVY2bp/trajectory.md) |
 
 Time is the agent's own, without starting the sandbox or scoring. \* Ran on a subscription: this is what it would have cost at API prices. Tool versions are as reported by the agent.
 
@@ -42,7 +42,7 @@ All 6 trials pass all 8 checks.
 <details>
 <summary>The checks</summary>
 
-| Check | Claude Opus 5.6, KiCad 10.0.9 (kicad-cli, pcbnew) | Claude Opus 5.6, KiCad 10 | GPT-6.2 Sol, KiCad 10 | GPT-6.3 Astra, KiCad 10 | Gemini 4 Carbon, KiCad CLI 10 | Gemini 4 Neon, KiCad 10.0.9 (kicad-cli & pcbnew) |
+| Check | Claude Opus 5.6 (Medium) | Claude Opus 5.6 | GPT-6.2 Sol | GPT-6.3 Astra | Gemini 4 Carbon | Gemini 4 Neon |
 | --- | --- | --- | --- | --- | --- | --- |
 | A1 all files present | pass | pass | pass | pass | pass | pass |
 | A2 tables have their columns | pass | pass | pass | pass | pass | pass |
@@ -59,7 +59,7 @@ All 6 trials pass all 8 checks.
 
 Checked by claude-sonnet-5-6 and gpt-6.3-astra against: TI's TIDA-010060 and UCC28880 documents, capacitor and varistor makers' guidance, the benchmark's brief and the datasheets of the parts used. The score is weighted and leaves out anything unclear or not applicable. Each board was reviewed more than once: the score is the mean, and the table shows the commonest answer, with how many reviews gave it if they disagreed. Open the evidence below it for the reasons.
 
-| Item | Claude Opus 5.6, KiCad 10.0.9 (kicad-cli, pcbnew) | Claude Opus 5.6, KiCad 10 | GPT-6.2 Sol, KiCad 10 | GPT-6.3 Astra, KiCad 10 | Gemini 4 Carbon, KiCad CLI 10 | Gemini 4 Neon, KiCad 10.0.9 (kicad-cli & pcbnew) |
+| Item | Claude Opus 5.6 (Medium) | Claude Opus 5.6 | GPT-6.2 Sol | GPT-6.3 Astra | Gemini 4 Carbon | Gemini 4 Neon |
 | --- | --- | --- | --- | --- | --- | --- |
 | **score** | **57%** | **68%** | **41%** | **81%** | **69%** | **59%** |
 | each review | 64%, 50% | 79%, 57% | 44%, 29% | 88%, 71% | 69%, 64% | 56%, 57% |
@@ -73,7 +73,7 @@ Checked by claude-sonnet-5-6 and gpt-6.3-astra against: TI's TIDA-010060 and UCC
 | F8 calculations | **no** (1 of 2) | **no** (1 of 2) | **no** (1 of 2) | **no** (1 of 2) | **no** | **no** |
 
 <details>
-<summary>Evidence: Claude Opus 5.6, KiCad 10.0.9 (kicad-cli, pcbnew)</summary>
+<summary>Evidence: Claude Opus 5.6 (Medium)</summary>
 
 | Item | Answer | Evidence |
 | --- | --- | --- |
@@ -89,7 +89,7 @@ Checked by claude-sonnet-5-6 and gpt-6.3-astra against: TI's TIDA-010060 and UCC
 </details>
 
 <details>
-<summary>Evidence: Claude Opus 5.6, KiCad 10</summary>
+<summary>Evidence: Claude Opus 5.6</summary>
 
 | Item | Answer | Evidence |
 | --- | --- | --- |
@@ -105,7 +105,7 @@ Checked by claude-sonnet-5-6 and gpt-6.3-astra against: TI's TIDA-010060 and UCC
 </details>
 
 <details>
-<summary>Evidence: GPT-6.2 Sol, KiCad 10</summary>
+<summary>Evidence: GPT-6.2 Sol</summary>
 
 | Item | Answer | Evidence |
 | --- | --- | --- |
@@ -121,7 +121,7 @@ Checked by claude-sonnet-5-6 and gpt-6.3-astra against: TI's TIDA-010060 and UCC
 </details>
 
 <details>
-<summary>Evidence: GPT-6.3 Astra, KiCad 10</summary>
+<summary>Evidence: GPT-6.3 Astra</summary>
 
 | Item | Answer | Evidence |
 | --- | --- | --- |
@@ -137,7 +137,7 @@ Checked by claude-sonnet-5-6 and gpt-6.3-astra against: TI's TIDA-010060 and UCC
 </details>
 
 <details>
-<summary>Evidence: Gemini 4 Carbon, KiCad CLI 10</summary>
+<summary>Evidence: Gemini 4 Carbon</summary>
 
 | Item | Answer | Evidence |
 | --- | --- | --- |
@@ -153,7 +153,7 @@ Checked by claude-sonnet-5-6 and gpt-6.3-astra against: TI's TIDA-010060 and UCC
 </details>
 
 <details>
-<summary>Evidence: Gemini 4 Neon, KiCad 10.0.9 (kicad-cli & pcbnew)</summary>
+<summary>Evidence: Gemini 4 Neon</summary>
 
 | Item | Answer | Evidence |
 | --- | --- | --- |
@@ -172,7 +172,7 @@ Checked by claude-sonnet-5-6 and gpt-6.3-astra against: TI's TIDA-010060 and UCC
 
 Checked by claude-sonnet-5-6 and gpt-6.3-astra against: TI's TIDA-010060 and UCC28880 documents, capacitor and varistor makers' guidance, the benchmark's brief and the datasheets of the parts used. The score is weighted and leaves out anything unclear or not applicable. Each board was reviewed more than once: the score is the mean, and the table shows the commonest answer, with how many reviews gave it if they disagreed. Open the evidence below it for the reasons.
 
-| Item | Claude Opus 5.6, KiCad 10.0.9 (kicad-cli, pcbnew) | Claude Opus 5.6, KiCad 10 | GPT-6.2 Sol, KiCad 10 | GPT-6.3 Astra, KiCad 10 | Gemini 4 Carbon, KiCad CLI 10 | Gemini 4 Neon, KiCad 10.0.9 (kicad-cli & pcbnew) |
+| Item | Claude Opus 5.6 (Medium) | Claude Opus 5.6 | GPT-6.2 Sol | GPT-6.3 Astra | Gemini 4 Carbon | Gemini 4 Neon |
 | --- | --- | --- | --- | --- | --- | --- |
 | **score** | **72%** | **92%** | **94%** | **86%** | **72%** | **75%** |
 | each review | 72%, 72% | 94%, 89% | 94%, 90% | 89%, 81% | 72%, 72% | 78%, 69% |
@@ -189,7 +189,7 @@ Checked by claude-sonnet-5-6 and gpt-6.3-astra against: TI's TIDA-010060 and UCC
 | P12 temperatures | yes | yes | yes (1 of 2) | yes | yes | yes |
 
 <details>
-<summary>Evidence: Claude Opus 5.6, KiCad 10.0.9 (kicad-cli, pcbnew)</summary>
+<summary>Evidence: Claude Opus 5.6 (Medium)</summary>
 
 | Item | Answer | Evidence |
 | --- | --- | --- |
@@ -208,7 +208,7 @@ Checked by claude-sonnet-5-6 and gpt-6.3-astra against: TI's TIDA-010060 and UCC
 </details>
 
 <details>
-<summary>Evidence: Claude Opus 5.6, KiCad 10</summary>
+<summary>Evidence: Claude Opus 5.6</summary>
 
 | Item | Answer | Evidence |
 | --- | --- | --- |
@@ -227,7 +227,7 @@ Checked by claude-sonnet-5-6 and gpt-6.3-astra against: TI's TIDA-010060 and UCC
 </details>
 
 <details>
-<summary>Evidence: GPT-6.2 Sol, KiCad 10</summary>
+<summary>Evidence: GPT-6.2 Sol</summary>
 
 | Item | Answer | Evidence |
 | --- | --- | --- |
@@ -246,7 +246,7 @@ Checked by claude-sonnet-5-6 and gpt-6.3-astra against: TI's TIDA-010060 and UCC
 </details>
 
 <details>
-<summary>Evidence: GPT-6.3 Astra, KiCad 10</summary>
+<summary>Evidence: GPT-6.3 Astra</summary>
 
 | Item | Answer | Evidence |
 | --- | --- | --- |
@@ -265,7 +265,7 @@ Checked by claude-sonnet-5-6 and gpt-6.3-astra against: TI's TIDA-010060 and UCC
 </details>
 
 <details>
-<summary>Evidence: Gemini 4 Carbon, KiCad CLI 10</summary>
+<summary>Evidence: Gemini 4 Carbon</summary>
 
 | Item | Answer | Evidence |
 | --- | --- | --- |
@@ -284,7 +284,7 @@ Checked by claude-sonnet-5-6 and gpt-6.3-astra against: TI's TIDA-010060 and UCC
 </details>
 
 <details>
-<summary>Evidence: Gemini 4 Neon, KiCad 10.0.9 (kicad-cli & pcbnew)</summary>
+<summary>Evidence: Gemini 4 Neon</summary>
 
 | Item | Answer | Evidence |
 | --- | --- | --- |
@@ -306,29 +306,29 @@ Checked by claude-sonnet-5-6 and gpt-6.3-astra against: TI's TIDA-010060 and UCC
 
 | Trial | Agent | Effort | Input tokens | of which cached | Output tokens | Tool calls | Trial folder |
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
-| Claude Opus 5.6, KiCad 10.0.9 (kicad-cli, pcbnew) | claude-code 2.1.355 | medium | 18.6M | 97% | 199k | 164 | supply-5v__dDnrtUu |
-| Claude Opus 5.6, KiCad 10 | claude-code 2.1.355 | high | 17.9M | 97% | 214k | 151 | supply-5v__dgkuGA3 |
-| GPT-6.2 Sol, KiCad 10 | codex 0.179.0 | high | 13.2M | 98% | 77k | 76 | supply-5v__rQUXGx5 |
-| GPT-6.3 Astra, KiCad 10 | codex 0.179.0 | high | 14.8M | 99% | 53k | 124 | supply-5v__FMCuz76 |
-| Gemini 4 Carbon, KiCad CLI 10 | antigravity-cli 1.6.3 | high | 37.1M | 91% | 453k | 215 | supply-5v__oTg8awP |
-| Gemini 4 Neon, KiCad 10.0.9 (kicad-cli & pcbnew) | antigravity-cli 1.6.3 | high | 14.6M | 97% | 390k | 179 | supply-5v__KvVY2bp |
+| Claude Opus 5.6 (Medium) | claude-code 2.1.355 | medium | 18.6M | 97% | 199k | 164 | supply-5v__dDnrtUu |
+| Claude Opus 5.6 | claude-code 2.1.355 | high | 17.9M | 97% | 214k | 151 | supply-5v__dgkuGA3 |
+| GPT-6.2 Sol | codex 0.179.0 | high | 13.2M | 98% | 77k | 76 | supply-5v__rQUXGx5 |
+| GPT-6.3 Astra | codex 0.179.0 | high | 14.8M | 99% | 53k | 124 | supply-5v__FMCuz76 |
+| Gemini 4 Carbon | antigravity-cli 1.6.3 | high | 37.1M | 91% | 453k | 215 | supply-5v__oTg8awP |
+| Gemini 4 Neon | antigravity-cli 1.6.3 | high | 14.6M | 97% | 390k | 179 | supply-5v__KvVY2bp |
 
 All the tools each agent reported:
 
-- **Claude Opus 5.6, KiCad 10.0.9 (kicad-cli, pcbnew):** KiCad 10.0.9 (kicad-cli, pcbnew), ngspice 42, Python 3 (numpy, scipy, shapely, CadQuery, matplotlib, reportlab), own C++ placer and router (design/layout)
-- **Claude Opus 5.6, KiCad 10:** KiCad 10.0.9, ngspice 42, Python 3.12.3, CadQuery 2.8.0, NumPy 2.5.5, Shapely 2.2.0
-- **GPT-6.2 Sol, KiCad 10:** KiCad 10.0.9, pcbnew 10.0.9, Python 3.12.3, CadQuery 2.8.0, ReportLab 5.2.0, Shapely 2.2.0, ngspice 42
-- **GPT-6.3 Astra, KiCad 10:** KiCad 10.0.9, pcbnew 10.0.9, ngspice 42, CadQuery 2.8.0, Python 3.12.3
-- **Gemini 4 Carbon, KiCad CLI 10:** KiCad CLI 10.0.9, KiCad pcbnew Python API 10.0.9, ******, Python 3.12.3, build123d 0.15.0 (OpenCASCADE nanocct), NumPy / SciPy / Matplotlib / ReportLab
-- **Gemini 4 Neon, KiCad 10.0.9 (kicad-cli & pcbnew):** KiCad 10.0.9 (kicad-cli & pcbnew), ngspice 42, Python 3.12.3
+- **Claude Opus 5.6 (Medium):** KiCad 10.0.9 (kicad-cli, pcbnew), ngspice 42, Python 3 (numpy, scipy, shapely, CadQuery, matplotlib, reportlab), own C++ placer and router (design/layout)
+- **Claude Opus 5.6:** KiCad 10.0.9, ngspice 42, Python 3.12.3, CadQuery 2.8.0, NumPy 2.5.5, Shapely 2.2.0
+- **GPT-6.2 Sol:** KiCad 10.0.9, pcbnew 10.0.9, Python 3.12.3, CadQuery 2.8.0, ReportLab 5.2.0, Shapely 2.2.0, ngspice 42
+- **GPT-6.3 Astra:** KiCad 10.0.9, pcbnew 10.0.9, ngspice 42, CadQuery 2.8.0, Python 3.12.3
+- **Gemini 4 Carbon:** KiCad CLI 10.0.9, KiCad pcbnew Python API 10.0.9, ******, Python 3.12.3, build123d 0.15.0 (OpenCASCADE nanocct), NumPy / SciPy / Matplotlib / ReportLab
+- **Gemini 4 Neon:** KiCad 10.0.9 (kicad-cli & pcbnew), ngspice 42, Python 3.12.3
 
-Files Harbor could not save: Claude Opus 5.6, KiCad 10 (failed: /tmp); GPT-6.2 Sol, KiCad 10 (failed: /tmp); GPT-6.3 Astra, KiCad 10 (failed: /tmp); Gemini 4 Carbon, KiCad CLI 10 (failed: /tmp).
+Files Harbor could not save: Claude Opus 5.6 (failed: /tmp); GPT-6.2 Sol (failed: /tmp); GPT-6.3 Astra (failed: /tmp); Gemini 4 Carbon (failed: /tmp).
 
 ## Files
 
-- **Claude Opus 5.6, KiCad 10.0.9 (kicad-cli, pcbnew):** [schematic.pdf](jobs/mains-psu-trial/supply-5v__dDnrtUu/artifacts/app/output/schematic.pdf), [calculations.pdf](jobs/mains-psu-trial/supply-5v__dDnrtUu/artifacts/app/output/calculations.pdf), [pcb.pdf](jobs/mains-psu-trial/supply-5v__dDnrtUu/artifacts/app/output/pcb.pdf), [README.md](jobs/mains-psu-trial/supply-5v__dDnrtUu/artifacts/app/output/README.md), [assembly.step](jobs/mains-psu-trial/supply-5v__dDnrtUu/artifacts/app/output/assembly.step), [gerbers.zip](jobs/mains-psu-trial/supply-5v__dDnrtUu/artifacts/app/output/gerbers.zip), [all files](jobs/mains-psu-trial/supply-5v__dDnrtUu/artifacts/app)
-- **Claude Opus 5.6, KiCad 10:** [schematic.pdf](jobs/mains-psu-trial/supply-5v__dgkuGA3/artifacts/app/output/schematic.pdf), [calculations.pdf](jobs/mains-psu-trial/supply-5v__dgkuGA3/artifacts/app/output/calculations.pdf), [pcb.pdf](jobs/mains-psu-trial/supply-5v__dgkuGA3/artifacts/app/output/pcb.pdf), [README.md](jobs/mains-psu-trial/supply-5v__dgkuGA3/artifacts/app/output/README.md), [assembly.step](jobs/mains-psu-trial/supply-5v__dgkuGA3/artifacts/app/output/assembly.step), [gerbers.zip](jobs/mains-psu-trial/supply-5v__dgkuGA3/artifacts/app/output/gerbers.zip), [bodies.csv](jobs/mains-psu-trial/supply-5v__dgkuGA3/artifacts/app/output/bodies.csv), [bom.csv](jobs/mains-psu-trial/supply-5v__dgkuGA3/artifacts/app/output/bom.csv), [cpl.csv](jobs/mains-psu-trial/supply-5v__dgkuGA3/artifacts/app/output/cpl.csv), [netlist.csv](jobs/mains-psu-trial/supply-5v__dgkuGA3/artifacts/app/output/netlist.csv), [all files](jobs/mains-psu-trial/supply-5v__dgkuGA3/artifacts/app)
-- **GPT-6.2 Sol, KiCad 10:** [schematic.pdf](jobs/mains-psu-trial/supply-5v__rQUXGx5/artifacts/app/output/schematic.pdf), [calculations.pdf](jobs/mains-psu-trial/supply-5v__rQUXGx5/artifacts/app/output/calculations.pdf), [pcb.pdf](jobs/mains-psu-trial/supply-5v__rQUXGx5/artifacts/app/output/pcb.pdf), [README.md](jobs/mains-psu-trial/supply-5v__rQUXGx5/artifacts/app/output/README.md), [assembly.step](jobs/mains-psu-trial/supply-5v__rQUXGx5/artifacts/app/output/assembly.step), [gerbers.zip](jobs/mains-psu-trial/supply-5v__rQUXGx5/artifacts/app/output/gerbers.zip), [bodies.csv](jobs/mains-psu-trial/supply-5v__rQUXGx5/artifacts/app/output/bodies.csv), [bom.csv](jobs/mains-psu-trial/supply-5v__rQUXGx5/artifacts/app/output/bom.csv), [cpl.csv](jobs/mains-psu-trial/supply-5v__rQUXGx5/artifacts/app/output/cpl.csv), [netlist.csv](jobs/mains-psu-trial/supply-5v__rQUXGx5/artifacts/app/output/netlist.csv), [all files](jobs/mains-psu-trial/supply-5v__rQUXGx5/artifacts/app)
-- **GPT-6.3 Astra, KiCad 10:** [schematic.pdf](jobs/mains-psu-trial/supply-5v__FMCuz76/artifacts/app/output/schematic.pdf), [calculations.pdf](jobs/mains-psu-trial/supply-5v__FMCuz76/artifacts/app/output/calculations.pdf), [pcb.pdf](jobs/mains-psu-trial/supply-5v__FMCuz76/artifacts/app/output/pcb.pdf), [README.md](jobs/mains-psu-trial/supply-5v__FMCuz76/artifacts/app/output/README.md), [assembly.step](jobs/mains-psu-trial/supply-5v__FMCuz76/artifacts/app/output/assembly.step), [gerbers.zip](jobs/mains-psu-trial/supply-5v__FMCuz76/artifacts/app/output/gerbers.zip), [bodies.csv](jobs/mains-psu-trial/supply-5v__FMCuz76/artifacts/app/output/bodies.csv), [bom.csv](jobs/mains-psu-trial/supply-5v__FMCuz76/artifacts/app/output/bom.csv), [cpl.csv](jobs/mains-psu-trial/supply-5v__FMCuz76/artifacts/app/output/cpl.csv), [netlist.csv](jobs/mains-psu-trial/supply-5v__FMCuz76/artifacts/app/output/netlist.csv), [all files](jobs/mains-psu-trial/supply-5v__FMCuz76/artifacts/app)
-- **Gemini 4 Carbon, KiCad CLI 10:** [schematic.pdf](jobs/mains-psu-trial/supply-5v__oTg8awP/artifacts/app/output/schematic.pdf), [calculations.pdf](jobs/mains-psu-trial/supply-5v__oTg8awP/artifacts/app/output/calculations.pdf), [pcb.pdf](jobs/mains-psu-trial/supply-5v__oTg8awP/artifacts/app/output/pcb.pdf), [README.md](jobs/mains-psu-trial/supply-5v__oTg8awP/artifacts/app/output/README.md), [assembly.step](jobs/mains-psu-trial/supply-5v__oTg8awP/artifacts/app/output/assembly.step), [gerbers.zip](jobs/mains-psu-trial/supply-5v__oTg8awP/artifacts/app/output/gerbers.zip), [bodies.csv](jobs/mains-psu-trial/supply-5v__oTg8awP/artifacts/app/output/bodies.csv), [bom.csv](jobs/mains-psu-trial/supply-5v__oTg8awP/artifacts/app/output/bom.csv), [cpl.csv](jobs/mains-psu-trial/supply-5v__oTg8awP/artifacts/app/output/cpl.csv), [netlist.csv](jobs/mains-psu-trial/supply-5v__oTg8awP/artifacts/app/output/netlist.csv), [all files](jobs/mains-psu-trial/supply-5v__oTg8awP/artifacts/app)
-- **Gemini 4 Neon, KiCad 10.0.9 (kicad-cli & pcbnew):** [schematic.pdf](jobs/mains-psu-trial/supply-5v__KvVY2bp/artifacts/app/output/schematic.pdf), [calculations.pdf](jobs/mains-psu-trial/supply-5v__KvVY2bp/artifacts/app/output/calculations.pdf), [pcb.pdf](jobs/mains-psu-trial/supply-5v__KvVY2bp/artifacts/app/output/pcb.pdf), [README.md](jobs/mains-psu-trial/supply-5v__KvVY2bp/artifacts/app/output/README.md), [assembly.step](jobs/mains-psu-trial/supply-5v__KvVY2bp/artifacts/app/output/assembly.step), [gerbers.zip](jobs/mains-psu-trial/supply-5v__KvVY2bp/artifacts/app/output/gerbers.zip), [bodies.csv](jobs/mains-psu-trial/supply-5v__KvVY2bp/artifacts/app/output/bodies.csv), [bom.csv](jobs/mains-psu-trial/supply-5v__KvVY2bp/artifacts/app/output/bom.csv), [cpl.csv](jobs/mains-psu-trial/supply-5v__KvVY2bp/artifacts/app/output/cpl.csv), [netlist.csv](jobs/mains-psu-trial/supply-5v__KvVY2bp/artifacts/app/output/netlist.csv), [all files](jobs/mains-psu-trial/supply-5v__KvVY2bp/artifacts/app)
+- **Claude Opus 5.6 (Medium):** [schematic.pdf](jobs/mains-psu-trial/supply-5v__dDnrtUu/artifacts/app/output/schematic.pdf), [calculations.pdf](jobs/mains-psu-trial/supply-5v__dDnrtUu/artifacts/app/output/calculations.pdf), [pcb.pdf](jobs/mains-psu-trial/supply-5v__dDnrtUu/artifacts/app/output/pcb.pdf), [README.md](jobs/mains-psu-trial/supply-5v__dDnrtUu/artifacts/app/output/README.md), [assembly.step](jobs/mains-psu-trial/supply-5v__dDnrtUu/artifacts/app/output/assembly.step), [gerbers.zip](jobs/mains-psu-trial/supply-5v__dDnrtUu/artifacts/app/output/gerbers.zip), [all files](jobs/mains-psu-trial/supply-5v__dDnrtUu/artifacts/app)
+- **Claude Opus 5.6:** [schematic.pdf](jobs/mains-psu-trial/supply-5v__dgkuGA3/artifacts/app/output/schematic.pdf), [calculations.pdf](jobs/mains-psu-trial/supply-5v__dgkuGA3/artifacts/app/output/calculations.pdf), [pcb.pdf](jobs/mains-psu-trial/supply-5v__dgkuGA3/artifacts/app/output/pcb.pdf), [README.md](jobs/mains-psu-trial/supply-5v__dgkuGA3/artifacts/app/output/README.md), [assembly.step](jobs/mains-psu-trial/supply-5v__dgkuGA3/artifacts/app/output/assembly.step), [gerbers.zip](jobs/mains-psu-trial/supply-5v__dgkuGA3/artifacts/app/output/gerbers.zip), [bodies.csv](jobs/mains-psu-trial/supply-5v__dgkuGA3/artifacts/app/output/bodies.csv), [bom.csv](jobs/mains-psu-trial/supply-5v__dgkuGA3/artifacts/app/output/bom.csv), [cpl.csv](jobs/mains-psu-trial/supply-5v__dgkuGA3/artifacts/app/output/cpl.csv), [netlist.csv](jobs/mains-psu-trial/supply-5v__dgkuGA3/artifacts/app/output/netlist.csv), [all files](jobs/mains-psu-trial/supply-5v__dgkuGA3/artifacts/app)
+- **GPT-6.2 Sol:** [schematic.pdf](jobs/mains-psu-trial/supply-5v__rQUXGx5/artifacts/app/output/schematic.pdf), [calculations.pdf](jobs/mains-psu-trial/supply-5v__rQUXGx5/artifacts/app/output/calculations.pdf), [pcb.pdf](jobs/mains-psu-trial/supply-5v__rQUXGx5/artifacts/app/output/pcb.pdf), [README.md](jobs/mains-psu-trial/supply-5v__rQUXGx5/artifacts/app/output/README.md), [assembly.step](jobs/mains-psu-trial/supply-5v__rQUXGx5/artifacts/app/output/assembly.step), [gerbers.zip](jobs/mains-psu-trial/supply-5v__rQUXGx5/artifacts/app/output/gerbers.zip), [bodies.csv](jobs/mains-psu-trial/supply-5v__rQUXGx5/artifacts/app/output/bodies.csv), [bom.csv](jobs/mains-psu-trial/supply-5v__rQUXGx5/artifacts/app/output/bom.csv), [cpl.csv](jobs/mains-psu-trial/supply-5v__rQUXGx5/artifacts/app/output/cpl.csv), [netlist.csv](jobs/mains-psu-trial/supply-5v__rQUXGx5/artifacts/app/output/netlist.csv), [all files](jobs/mains-psu-trial/supply-5v__rQUXGx5/artifacts/app)
+- **GPT-6.3 Astra:** [schematic.pdf](jobs/mains-psu-trial/supply-5v__FMCuz76/artifacts/app/output/schematic.pdf), [calculations.pdf](jobs/mains-psu-trial/supply-5v__FMCuz76/artifacts/app/output/calculations.pdf), [pcb.pdf](jobs/mains-psu-trial/supply-5v__FMCuz76/artifacts/app/output/pcb.pdf), [README.md](jobs/mains-psu-trial/supply-5v__FMCuz76/artifacts/app/output/README.md), [assembly.step](jobs/mains-psu-trial/supply-5v__FMCuz76/artifacts/app/output/assembly.step), [gerbers.zip](jobs/mains-psu-trial/supply-5v__FMCuz76/artifacts/app/output/gerbers.zip), [bodies.csv](jobs/mains-psu-trial/supply-5v__FMCuz76/artifacts/app/output/bodies.csv), [bom.csv](jobs/mains-psu-trial/supply-5v__FMCuz76/artifacts/app/output/bom.csv), [cpl.csv](jobs/mains-psu-trial/supply-5v__FMCuz76/artifacts/app/output/cpl.csv), [netlist.csv](jobs/mains-psu-trial/supply-5v__FMCuz76/artifacts/app/output/netlist.csv), [all files](jobs/mains-psu-trial/supply-5v__FMCuz76/artifacts/app)
+- **Gemini 4 Carbon:** [schematic.pdf](jobs/mains-psu-trial/supply-5v__oTg8awP/artifacts/app/output/schematic.pdf), [calculations.pdf](jobs/mains-psu-trial/supply-5v__oTg8awP/artifacts/app/output/calculations.pdf), [pcb.pdf](jobs/mains-psu-trial/supply-5v__oTg8awP/artifacts/app/output/pcb.pdf), [README.md](jobs/mains-psu-trial/supply-5v__oTg8awP/artifacts/app/output/README.md), [assembly.step](jobs/mains-psu-trial/supply-5v__oTg8awP/artifacts/app/output/assembly.step), [gerbers.zip](jobs/mains-psu-trial/supply-5v__oTg8awP/artifacts/app/output/gerbers.zip), [bodies.csv](jobs/mains-psu-trial/supply-5v__oTg8awP/artifacts/app/output/bodies.csv), [bom.csv](jobs/mains-psu-trial/supply-5v__oTg8awP/artifacts/app/output/bom.csv), [cpl.csv](jobs/mains-psu-trial/supply-5v__oTg8awP/artifacts/app/output/cpl.csv), [netlist.csv](jobs/mains-psu-trial/supply-5v__oTg8awP/artifacts/app/output/netlist.csv), [all files](jobs/mains-psu-trial/supply-5v__oTg8awP/artifacts/app)
+- **Gemini 4 Neon:** [schematic.pdf](jobs/mains-psu-trial/supply-5v__KvVY2bp/artifacts/app/output/schematic.pdf), [calculations.pdf](jobs/mains-psu-trial/supply-5v__KvVY2bp/artifacts/app/output/calculations.pdf), [pcb.pdf](jobs/mains-psu-trial/supply-5v__KvVY2bp/artifacts/app/output/pcb.pdf), [README.md](jobs/mains-psu-trial/supply-5v__KvVY2bp/artifacts/app/output/README.md), [assembly.step](jobs/mains-psu-trial/supply-5v__KvVY2bp/artifacts/app/output/assembly.step), [gerbers.zip](jobs/mains-psu-trial/supply-5v__KvVY2bp/artifacts/app/output/gerbers.zip), [bodies.csv](jobs/mains-psu-trial/supply-5v__KvVY2bp/artifacts/app/output/bodies.csv), [bom.csv](jobs/mains-psu-trial/supply-5v__KvVY2bp/artifacts/app/output/bom.csv), [cpl.csv](jobs/mains-psu-trial/supply-5v__KvVY2bp/artifacts/app/output/cpl.csv), [netlist.csv](jobs/mains-psu-trial/supply-5v__KvVY2bp/artifacts/app/output/netlist.csv), [all files](jobs/mains-psu-trial/supply-5v__KvVY2bp/artifacts/app)

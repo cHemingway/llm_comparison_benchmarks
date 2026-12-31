@@ -86,6 +86,15 @@ def model_name(r: dict) -> str:
 
 # What each trial is called
 
+USUAL_EFFORT = "high"  # goes without saying in a label
+EFFORTS = {"xhigh": "Extra high", "extra": "Extra high"}
+
+
+def main_tool(used: list[str]) -> str:
+    """The first tool an agent lists, without the parts of it that it used: "KiCad CLI 10.0.9" and "KiCad 10.0.9 (kicad-cli, pcbnew)" are KiCad 10.0.9."""
+    return re.sub(r"^KiCad CLI\b", "KiCad", re.sub(r"\s*\(.*\)$", "", used[0])) if used else ""
+
+
 def tools(job: Path, r: dict) -> list[str]:
     """What the agent says it used, from its design.json, main tool first."""
     listed = load(job / r["trial"] / "artifacts" / "app" / "output" / "design.json").get("tools")
@@ -94,27 +103,31 @@ def tools(job: Path, r: dict) -> list[str]:
 
 
 def describe(job: Path, rows: list[dict]) -> list[dict]:
-    """rows with names for people: model, task, main tool, and a label that tells the trials apart."""
+    """rows with names for people: model, task, main tool, and a label that tells the trials apart.
+
+    A label is the model, and its effort if that isn't the usual one. The tool is added only if the trials used different ones."""
     short = [(r["task"] or "").split("/")[-1] for r in rows]
     shared = os.path.commonprefix(sorted(set(short))) if len(set(short)) > 1 else ""
     shared = shared[: shared.rfind("-") + 1]
     described = []
     for r, task in zip(rows, short):
         name, used = task.removeprefix(shared).replace("-", " "), tools(job, r)
-        main = used[0] if used else ""
+        main = main_tool(used)
         named = not main or name.lower() in main.lower()
         described.append({**r, "source": load(job / r["trial"] / "source.json"), "name": model_name(r), "used": used, "task_name": name,
-                          "tooling": (main or name) if named else f"{main} ({name})",
+                          "tooling": (main or name) if named or len(set(short)) == 1 else f"{main} ({name})",
                           "tool": re.sub(r"( \d+)[\d.]*$", r"\1", main) if main and not named else name})
     described.sort(key=lambda r: (bool(r["source"]), r["name"], r["task_name"], r["trial"] or ""))
+    varied = len({r["tool"] for r in described}) > 1
+    for r in described:
+        effort = "" if r["effort"] in (None, "", USUAL_EFFORT) else f" ({EFFORTS.get(r['effort'], r['effort'].capitalize())})"
+        r["model_effort"] = r["name"] + effort
+        r["title"] = r["model_effort"] + (f", {r['tool']}" if varied else "")
+        r["point"] = r["tool"] if varied else r["title"]  # its name in a chart whose colours show the model
     for group in combinations(described):
         for number, r in enumerate(group, start=1):
             r["run"], r["of"] = number, len(group)
-            r["label"] = f"{r['name']}, {r['tool']}" + (f", run {number}" if len(group) > 1 else "")
-    labels = [r["label"] for r in described]
-    for r in described:
-        if labels.count(r["label"]) > 1 and r["effort"]:  # the same model and tool at two effort levels
-            r["label"] += f", {r['effort']}"
+            r["label"] = r["title"] + (f", run {number}" if len(group) > 1 else "")
     return described
 
 
@@ -165,7 +178,7 @@ def results(job: Path, rows: list[dict]) -> list[str]:
         found.insert(0, f"[**viewer**]({VIEWER}{quote(job.name)}&trial={quote(r['trial'])})")
         return ", ".join(found + ([f"[source]({r['source']['url']})"] if r["source"] else [])) or "-"
 
-    lines = [[cell(r["name"]) + (f", run {r['run']}" if r["of"] > 1 else "") + (" †" if r["source"] else ""), cell(r["tooling"]), *(review(r, k) for k in reviews), score(r),
+    lines = [[cell(r["model_effort"]) + (f", run {r['run']}" if r["of"] > 1 else "") + (" †" if r["source"] else ""), cell(r["tooling"]), *(review(r, k) for k in reviews), score(r),
               *([f"{money(r['bom_usd'])} ({money(r['bom_without_dsub_usd'])})" if r["bom_usd"] is not None else "-", board_size(r)] if priced else []),
               minutes(r["agent_s"]), money(r["cost_usd"]) + ("\\*" if r["trial"] in subscription and r["cost_usd"] else ""),
               *([cell(r["error"])] if failed else []), links(r)] for r in rows]
@@ -209,7 +222,7 @@ def combination_section(rows: list[dict]) -> list[str]:
         # A run without a score says how often a model fails, so it is counted here even though no mean can include it.
         scored = sum((overall(r, kinds) if kinds else r["reward"]) is not None for r in group)
         short |= scored < len(group)
-        lines.append([cell(group[0]["name"]) + (" †" if group[0]["source"] else ""), cell(group[0]["task_name"]),
+        lines.append([cell(group[0]["model_effort"]) + (" †" if group[0]["source"] else ""), cell(group[0]["task_name"]),
                       str(len(group)) if scored == len(group) else f"{len(group)}, {scored} scored",
                       *([spread([overall(r, kinds) for r in group], percent)] if several else []),
                       *(spread([r[f"{k}_review"] for r in group], percent) for k in kinds),
@@ -237,7 +250,7 @@ def chart(rows: list[dict], key: str, scale: float, axis: str, title: str, path:
     if len(rows) < 2:
         return False
     runs, rows = rows, [{**g[0], "score": statistics.mean(r["score"] for r in g), key: statistics.mean(r[key] for r in g),
-                         "tool": g[0]["tool"] if len(g) == 1 else g[0]["task_name"]} for g in combinations(rows)]
+                         "point": g[0]["point"] if len(g) == 1 or g[0]["point"] == g[0]["title"] else g[0]["task_name"]} for g in combinations(rows)]
     repeated = len(runs) > len(rows)
     measure = "Reward" if not kinds else f"{kinds[0].capitalize()} review" if len(kinds) == 1 else f"Average of {' and '.join(kinds)} reviews"
     import matplotlib
@@ -267,7 +280,7 @@ def chart(rows: list[dict], key: str, scale: float, axis: str, title: str, path:
         ax.plot(x, y, shape[r["task_name"]], markersize=10, zorder=3, clip_on=False, **style)
         same = [p[0] for p in points if p[2]["name"] == r["name"]]
         left = len(same) == 2 and x == min(same) and same[0] != same[1]  # labels point away from each other
-        text = r["tool"] if len(names) <= len(COLOURS) else r["label"]
+        text = r["point"] if len(names) <= len(COLOURS) else r["title"]
         ax.annotate(text, (x, y), (-9 if left else 11 if r["source"] else 9, 0), textcoords="offset points", va="center",
                     ha="right" if left else "left", color=MUTED, fontsize=9, zorder=2,
                     bbox={"facecolor": "white", "edgecolor": "none", "pad": 1})

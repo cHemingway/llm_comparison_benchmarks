@@ -92,10 +92,27 @@ def test_every_check_has_its_own_ref(name, count):
     assert not [r for r in refs if not re.fullmatch(r"[B-Z]\d+", r)]  # A is for the automatic checks
 
 
-def test_labels_tell_effort_levels_apart(tmp_path):
-    rows = [{"trial": f"t{e}", "task": "x/board", "agent": "a", "model": "m/some-model-1", "effort": e} for e in ("high", "xhigh")]
-    labels = [r["label"] for r in report.describe(tmp_path, rows)]
-    assert len(set(labels)) == 2 and labels[0].endswith(", high")
+def described(job, *trials):
+    """(label, tools) of each trial, given as (model, effort, what it says it used)."""
+    rows = []
+    for i, (model, effort, tool) in enumerate(trials):
+        output = job / f"t{i}/artifacts/app/output"
+        output.mkdir(parents=True)
+        (output / "design.json").write_text(json.dumps({"tools": [tool]}))
+        rows.append({"trial": f"t{i}", "task": "x/board", "agent": "a", "model": model, "effort": effort})
+    return {r["trial"]: (r["label"], r["tooling"]) for r in report.describe(job, rows)}
+
+
+def test_labels_name_the_model_and_an_unusual_effort(tmp_path):
+    found = described(tmp_path, ("m/claude-opus-5-6", "high", "KiCad 10.0.9"), ("m/claude-opus-5-6", "medium", "KiCad 10.0.9 (kicad-cli, pcbnew)"),
+                      ("m/gpt-6.3-astra", "xhigh", "KiCad CLI 10.0.9"))
+    assert [label for label, _ in found.values()] == ["Claude Opus 5.6", "Claude Opus 5.6 (Medium)", "GPT-6.3 Astra (Extra high)"]
+    assert {tools for _, tools in found.values()} == {"KiCad 10.0.9"}
+
+
+def test_labels_name_tools_that_differ_and_runs(tmp_path):
+    found = described(tmp_path, ("m/some-1", "high", "KiCad 10.0.9"), ("m/some-1", "medium", "KiCad 9.0.9"), ("m/some-1", "medium", "KiCad 9.0.9"))
+    assert [label for label, _ in found.values()] == ["Some 1, KiCad 10", "Some 1 (Medium), KiCad 9, run 1", "Some 1 (Medium), KiCad 9, run 2"]
 
 
 def test_the_total_and_its_figures(tmp_path):

@@ -12,11 +12,11 @@ Started 2026-12-27 21:21 UTC with Harbor 0.31.0. Full figures: [summary.csv](sum
 
 | Model | Tools | Nrf5340 review | System review | Checks | Time | Cost | Open |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| Claude Opus 5.6 | KiCad 10.0.9 (receiver nrf5340) | 91% | 78% | 7/7 | 185 min | $19.54\* | [**viewer**](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&ref=dev&job=benchmarks/aoa/results/jobs/aoa-first-boards&trial=receiver-nrf5340__KE5Hnaj), [schematic](jobs/aoa-first-boards/receiver-nrf5340__KE5Hnaj/artifacts/app/output/schematic.pdf), [PCB](jobs/aoa-first-boards/receiver-nrf5340__KE5Hnaj/artifacts/app/output/pcb.pdf), [README](jobs/aoa-first-boards/receiver-nrf5340__KE5Hnaj/artifacts/app/output/README.md), [transcript](jobs/aoa-first-boards/receiver-nrf5340__KE5Hnaj/trajectory.md) |
-| GPT-6.2 Sol | KiCad 10.0.9 (receiver nrf5340) | 90% | 89% | 6/7 | 30 min | $4.62\* | [**viewer**](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&ref=dev&job=benchmarks/aoa/results/jobs/aoa-first-boards&trial=receiver-nrf5340__X8qovT7), [schematic](jobs/aoa-first-boards/receiver-nrf5340__X8qovT7/artifacts/app/output/schematic.pdf), [PCB](jobs/aoa-first-boards/receiver-nrf5340__X8qovT7/artifacts/app/output/pcb.pdf), [README](jobs/aoa-first-boards/receiver-nrf5340__X8qovT7/artifacts/app/output/README.md), [transcript](jobs/aoa-first-boards/receiver-nrf5340__X8qovT7/trajectory.md) |
-| GPT-6.3 Astra | KiCad 10.0.9 (receiver nrf5340) | 96% | 97% | 7/7 | 22 min | $7.09\* | [**viewer**](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&ref=dev&job=benchmarks/aoa/results/jobs/aoa-first-boards&trial=receiver-nrf5340__UqSgKo8), [schematic](jobs/aoa-first-boards/receiver-nrf5340__UqSgKo8/artifacts/app/output/schematic.pdf), [PCB](jobs/aoa-first-boards/receiver-nrf5340__UqSgKo8/artifacts/app/output/pcb.pdf), [README](jobs/aoa-first-boards/receiver-nrf5340__UqSgKo8/artifacts/app/output/README.md), [transcript](jobs/aoa-first-boards/receiver-nrf5340__UqSgKo8/trajectory.md) |
-| GPT-6.3 Astra | KiCad 10.0.9 (receiver nrf5340) | 96% | 91% | 7/7 | 299 min | $15.58\* | [**viewer**](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&ref=dev&job=benchmarks/aoa/results/jobs/aoa-first-boards&trial=receiver-nrf5340__c4pzAmF), [schematic](jobs/aoa-first-boards/receiver-nrf5340__c4pzAmF/artifacts/app/output/schematic.pdf), [PCB](jobs/aoa-first-boards/receiver-nrf5340__c4pzAmF/artifacts/app/output/pcb.pdf), [README](jobs/aoa-first-boards/receiver-nrf5340__c4pzAmF/artifacts/app/output/README.md), [transcript](jobs/aoa-first-boards/receiver-nrf5340__c4pzAmF/trajectory.md) |
-| Gemini 4 Carbon | KiCad 10.0.9 (receiver nrf5340) | 77% | 85% | 7/7 | 267 min | $50.56 | [**viewer**](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&ref=dev&job=benchmarks/aoa/results/jobs/aoa-first-boards&trial=receiver-nrf5340__cMQiqHn), [schematic](jobs/aoa-first-boards/receiver-nrf5340__cMQiqHn/artifacts/app/output/schematic.pdf), [PCB](jobs/aoa-first-boards/receiver-nrf5340__cMQiqHn/artifacts/app/output/pcb.pdf), [README](jobs/aoa-first-boards/receiver-nrf5340__cMQiqHn/artifacts/app/output/README.md), [transcript](jobs/aoa-first-boards/receiver-nrf5340__cMQiqHn/trajectory.md) |
+| Claude Opus 5.6 | KiCad 10.0.9 | 91% | 78% | 7/7 | 185 min | $19.54\* | [**viewer**](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&ref=dev&job=benchmarks/aoa/results/jobs/aoa-first-boards&trial=receiver-nrf5340__KE5Hnaj), [schematic](jobs/aoa-first-boards/receiver-nrf5340__KE5Hnaj/artifacts/app/output/schematic.pdf), [PCB](jobs/aoa-first-boards/receiver-nrf5340__KE5Hnaj/artifacts/app/output/pcb.pdf), [README](jobs/aoa-first-boards/receiver-nrf5340__KE5Hnaj/artifacts/app/output/README.md), [transcript](jobs/aoa-first-boards/receiver-nrf5340__KE5Hnaj/trajectory.md) |
+| GPT-6.2 Sol | KiCad 10.0.9 | 90% | 89% | 6/7 | 30 min | $4.62\* | [**viewer**](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&ref=dev&job=benchmarks/aoa/results/jobs/aoa-first-boards&trial=receiver-nrf5340__X8qovT7), [schematic](jobs/aoa-first-boards/receiver-nrf5340__X8qovT7/artifacts/app/output/schematic.pdf), [PCB](jobs/aoa-first-boards/receiver-nrf5340__X8qovT7/artifacts/app/output/pcb.pdf), [README](jobs/aoa-first-boards/receiver-nrf5340__X8qovT7/artifacts/app/output/README.md), [transcript](jobs/aoa-first-boards/receiver-nrf5340__X8qovT7/trajectory.md) |
+| GPT-6.3 Astra | KiCad 10.0.9 | 96% | 97% | 7/7 | 22 min | $7.09\* | [**viewer**](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&ref=dev&job=benchmarks/aoa/results/jobs/aoa-first-boards&trial=receiver-nrf5340__UqSgKo8), [schematic](jobs/aoa-first-boards/receiver-nrf5340__UqSgKo8/artifacts/app/output/schematic.pdf), [PCB](jobs/aoa-first-boards/receiver-nrf5340__UqSgKo8/artifacts/app/output/pcb.pdf), [README](jobs/aoa-first-boards/receiver-nrf5340__UqSgKo8/artifacts/app/output/README.md), [transcript](jobs/aoa-first-boards/receiver-nrf5340__UqSgKo8/trajectory.md) |
+| GPT-6.3 Astra (Extra high) | KiCad 10.0.9 | 96% | 91% | 7/7 | 299 min | $15.58\* | [**viewer**](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&ref=dev&job=benchmarks/aoa/results/jobs/aoa-first-boards&trial=receiver-nrf5340__c4pzAmF), [schematic](jobs/aoa-first-boards/receiver-nrf5340__c4pzAmF/artifacts/app/output/schematic.pdf), [PCB](jobs/aoa-first-boards/receiver-nrf5340__c4pzAmF/artifacts/app/output/pcb.pdf), [README](jobs/aoa-first-boards/receiver-nrf5340__c4pzAmF/artifacts/app/output/README.md), [transcript](jobs/aoa-first-boards/receiver-nrf5340__c4pzAmF/trajectory.md) |
+| Gemini 4 Carbon | KiCad 10.0.9 | 77% | 85% | 7/7 | 267 min | $50.56 | [**viewer**](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&ref=dev&job=benchmarks/aoa/results/jobs/aoa-first-boards&trial=receiver-nrf5340__cMQiqHn), [schematic](jobs/aoa-first-boards/receiver-nrf5340__cMQiqHn/artifacts/app/output/schematic.pdf), [PCB](jobs/aoa-first-boards/receiver-nrf5340__cMQiqHn/artifacts/app/output/pcb.pdf), [README](jobs/aoa-first-boards/receiver-nrf5340__cMQiqHn/artifacts/app/output/README.md), [transcript](jobs/aoa-first-boards/receiver-nrf5340__cMQiqHn/trajectory.md) |
 
 Time is the agent's own, without starting the sandbox or scoring. \* Ran on a subscription: this is what it would have cost at API prices. Tool versions are as reported by the agent.
 
@@ -37,7 +37,7 @@ Time is the agent's own, without starting the sandbox or scoring. \* Ran on a su
 
 ## Automatic checks
 
-| Check | Claude Opus 5.6, KiCad 10 | GPT-6.2 Sol, KiCad 10 | GPT-6.3 Astra, KiCad 10, high | GPT-6.3 Astra, KiCad 10, xhigh | Gemini 4 Carbon, KiCad 10 |
+| Check | Claude Opus 5.6 | GPT-6.2 Sol | GPT-6.3 Astra | GPT-6.3 Astra (Extra high) | Gemini 4 Carbon |
 | --- | --- | --- | --- | --- | --- |
 | A1 all files present | pass | pass | pass | pass | pass |
 | A2 design files readable | pass | pass | pass | pass | pass |
@@ -51,7 +51,7 @@ Time is the agent's own, without starting the sandbox or scoring. \* Ran on a su
 
 Checked by claude-sonnet-5-6 and gpt-6.3-astra against: Nordic's nRF5340 product specification and PCB guidelines for the nRF53 series. The score is weighted and leaves out anything unclear or not applicable. Each board was reviewed more than once: the score is the mean, and the table shows the commonest answer, with how many reviews gave it if they disagreed. Open the evidence below it for the reasons.
 
-| Item | Claude Opus 5.6, KiCad 10 | GPT-6.2 Sol, KiCad 10 | GPT-6.3 Astra, KiCad 10, high | GPT-6.3 Astra, KiCad 10, xhigh | Gemini 4 Carbon, KiCad 10 |
+| Item | Claude Opus 5.6 | GPT-6.2 Sol | GPT-6.3 Astra | GPT-6.3 Astra (Extra high) | Gemini 4 Carbon |
 | --- | --- | --- | --- | --- | --- |
 | **score** | **91%** | **90%** | **96%** | **96%** | **77%** |
 | each review | 91%, 91% | 90%, 90% | 96%, 96% | 96%, 96% | 77%, 77% |
@@ -79,7 +79,7 @@ Checked by claude-sonnet-5-6 and gpt-6.3-astra against: Nordic's nRF5340 product
 | N22 antenna control | yes | yes | yes | yes | yes |
 
 <details>
-<summary>Evidence: Claude Opus 5.6, KiCad 10</summary>
+<summary>Evidence: Claude Opus 5.6</summary>
 
 | Item | Answer | Evidence |
 | --- | --- | --- |
@@ -109,7 +109,7 @@ Checked by claude-sonnet-5-6 and gpt-6.3-astra against: Nordic's nRF5340 product
 </details>
 
 <details>
-<summary>Evidence: GPT-6.2 Sol, KiCad 10</summary>
+<summary>Evidence: GPT-6.2 Sol</summary>
 
 | Item | Answer | Evidence |
 | --- | --- | --- |
@@ -139,7 +139,7 @@ Checked by claude-sonnet-5-6 and gpt-6.3-astra against: Nordic's nRF5340 product
 </details>
 
 <details>
-<summary>Evidence: GPT-6.3 Astra, KiCad 10, high</summary>
+<summary>Evidence: GPT-6.3 Astra</summary>
 
 | Item | Answer | Evidence |
 | --- | --- | --- |
@@ -169,7 +169,7 @@ Checked by claude-sonnet-5-6 and gpt-6.3-astra against: Nordic's nRF5340 product
 </details>
 
 <details>
-<summary>Evidence: GPT-6.3 Astra, KiCad 10, xhigh</summary>
+<summary>Evidence: GPT-6.3 Astra (Extra high)</summary>
 
 | Item | Answer | Evidence |
 | --- | --- | --- |
@@ -199,7 +199,7 @@ Checked by claude-sonnet-5-6 and gpt-6.3-astra against: Nordic's nRF5340 product
 </details>
 
 <details>
-<summary>Evidence: Gemini 4 Carbon, KiCad 10</summary>
+<summary>Evidence: Gemini 4 Carbon</summary>
 
 | Item | Answer | Evidence |
 | --- | --- | --- |
@@ -232,7 +232,7 @@ Checked by claude-sonnet-5-6 and gpt-6.3-astra against: Nordic's nRF5340 product
 
 Checked by claude-sonnet-5-6 and gpt-6.3-astra against: Espressif's ESP32-C3 guidelines, the benchmark's brief and the datasheets of the parts used. The score is weighted and leaves out anything unclear or not applicable. Each board was reviewed more than once: the score is the mean, and the table shows the commonest answer, with how many reviews gave it if they disagreed. Open the evidence below it for the reasons.
 
-| Item | Claude Opus 5.6, KiCad 10 | GPT-6.2 Sol, KiCad 10 | GPT-6.3 Astra, KiCad 10, high | GPT-6.3 Astra, KiCad 10, xhigh | Gemini 4 Carbon, KiCad 10 |
+| Item | Claude Opus 5.6 | GPT-6.2 Sol | GPT-6.3 Astra | GPT-6.3 Astra (Extra high) | Gemini 4 Carbon |
 | --- | --- | --- | --- | --- | --- |
 | **score** | **78%** | **89%** | **97%** | **91%** | **85%** |
 | each review | 78%, 78% | 90%, 87% | 97%, 97% | 91%, 91% | 85%, 85% |
@@ -259,7 +259,7 @@ Checked by claude-sonnet-5-6 and gpt-6.3-astra against: Espressif's ESP32-C3 gui
 | S21 usb bulk | partial | partial | yes | yes | yes |
 
 <details>
-<summary>Evidence: Claude Opus 5.6, KiCad 10</summary>
+<summary>Evidence: Claude Opus 5.6</summary>
 
 | Item | Answer | Evidence |
 | --- | --- | --- |
@@ -288,7 +288,7 @@ Checked by claude-sonnet-5-6 and gpt-6.3-astra against: Espressif's ESP32-C3 gui
 </details>
 
 <details>
-<summary>Evidence: GPT-6.2 Sol, KiCad 10</summary>
+<summary>Evidence: GPT-6.2 Sol</summary>
 
 | Item | Answer | Evidence |
 | --- | --- | --- |
@@ -317,7 +317,7 @@ Checked by claude-sonnet-5-6 and gpt-6.3-astra against: Espressif's ESP32-C3 gui
 </details>
 
 <details>
-<summary>Evidence: GPT-6.3 Astra, KiCad 10, high</summary>
+<summary>Evidence: GPT-6.3 Astra</summary>
 
 | Item | Answer | Evidence |
 | --- | --- | --- |
@@ -346,7 +346,7 @@ Checked by claude-sonnet-5-6 and gpt-6.3-astra against: Espressif's ESP32-C3 gui
 </details>
 
 <details>
-<summary>Evidence: GPT-6.3 Astra, KiCad 10, xhigh</summary>
+<summary>Evidence: GPT-6.3 Astra (Extra high)</summary>
 
 | Item | Answer | Evidence |
 | --- | --- | --- |
@@ -375,7 +375,7 @@ Checked by claude-sonnet-5-6 and gpt-6.3-astra against: Espressif's ESP32-C3 gui
 </details>
 
 <details>
-<summary>Evidence: Gemini 4 Carbon, KiCad 10</summary>
+<summary>Evidence: Gemini 4 Carbon</summary>
 
 | Item | Answer | Evidence |
 | --- | --- | --- |
@@ -407,26 +407,26 @@ Checked by claude-sonnet-5-6 and gpt-6.3-astra against: Espressif's ESP32-C3 gui
 
 | Trial | Agent | Effort | Input tokens | of which cached | Output tokens | Tool calls | Trial folder |
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
-| Claude Opus 5.6, KiCad 10 | claude-code 2.1.355 | high | 30.5M | 97% | 269k | 196 | receiver-nrf5340__KE5Hnaj |
-| GPT-6.2 Sol, KiCad 10 | codex 0.179.0 | high | 23.8M | 99% | 79k | 126 | receiver-nrf5340__X8qovT7 |
-| GPT-6.3 Astra, KiCad 10, high | codex 0.179.0 | high | 10.0M | 98% | 47k | 106 | receiver-nrf5340__UqSgKo8 |
-| GPT-6.3 Astra, KiCad 10, xhigh | codex 0.179.0 | xhigh | 21.8M | 98% | 73k | 167 | receiver-nrf5340__c4pzAmF |
-| Gemini 4 Carbon, KiCad 10 | antigravity-cli 1.6.3 | high | 73.4M | 96% | 757k | 334 | receiver-nrf5340__cMQiqHn |
+| Claude Opus 5.6 | claude-code 2.1.355 | high | 30.5M | 97% | 269k | 196 | receiver-nrf5340__KE5Hnaj |
+| GPT-6.2 Sol | codex 0.179.0 | high | 23.8M | 99% | 79k | 126 | receiver-nrf5340__X8qovT7 |
+| GPT-6.3 Astra | codex 0.179.0 | high | 10.0M | 98% | 47k | 106 | receiver-nrf5340__UqSgKo8 |
+| GPT-6.3 Astra (Extra high) | codex 0.179.0 | xhigh | 21.8M | 98% | 73k | 167 | receiver-nrf5340__c4pzAmF |
+| Gemini 4 Carbon | antigravity-cli 1.6.3 | high | 73.4M | 96% | 757k | 334 | receiver-nrf5340__cMQiqHn |
 
 All the tools each agent reported:
 
-- **Claude Opus 5.6, KiCad 10:** KiCad 10.0.9, openEMS 0.37.0.post1.dev137, Python 3, CadQuery 2.8.0
-- **GPT-6.2 Sol, KiCad 10:** KiCad 10.0.9, Freerouting 2.6.0, openEMS 0.37.0-137-g82ca365, CadQuery 2.8.0
-- **GPT-6.3 Astra, KiCad 10, high:** KiCad 10.0.9, openEMS 0.37.0-137-g82ca365 GPU, CadQuery 2.8.0, Python 3.12.3
-- **GPT-6.3 Astra, KiCad 10, xhigh:** KiCad 10.0.9, openEMS 0.37.0.post1.dev137, CadQuery 2.8.0, ReportLab 5.2.0, Python 3.12, Gerbonara 1.6.3
-- **Gemini 4 Carbon, KiCad 10:** KiCad 10.0.9, openEMS 0.37.0.post1.dev137, gerbonara 1.6.3, OpenCASCADE 7.6.3
+- **Claude Opus 5.6:** KiCad 10.0.9, openEMS 0.37.0.post1.dev137, Python 3, CadQuery 2.8.0
+- **GPT-6.2 Sol:** KiCad 10.0.9, Freerouting 2.6.0, openEMS 0.37.0-137-g82ca365, CadQuery 2.8.0
+- **GPT-6.3 Astra:** KiCad 10.0.9, openEMS 0.37.0-137-g82ca365 GPU, CadQuery 2.8.0, Python 3.12.3
+- **GPT-6.3 Astra (Extra high):** KiCad 10.0.9, openEMS 0.37.0.post1.dev137, CadQuery 2.8.0, ReportLab 5.2.0, Python 3.12, Gerbonara 1.6.3
+- **Gemini 4 Carbon:** KiCad 10.0.9, openEMS 0.37.0.post1.dev137, gerbonara 1.6.3, OpenCASCADE 7.6.3
 
-Files Harbor could not save: Claude Opus 5.6, KiCad 10 (failed: /tmp); GPT-6.3 Astra, KiCad 10, high (failed: /tmp); GPT-6.3 Astra, KiCad 10, xhigh (failed: /tmp).
+Files Harbor could not save: Claude Opus 5.6 (failed: /tmp); GPT-6.3 Astra (failed: /tmp); GPT-6.3 Astra (Extra high) (failed: /tmp).
 
 ## Files
 
-- **Claude Opus 5.6, KiCad 10:** [schematic.pdf](jobs/aoa-first-boards/receiver-nrf5340__KE5Hnaj/artifacts/app/output/schematic.pdf), [pcb.pdf](jobs/aoa-first-boards/receiver-nrf5340__KE5Hnaj/artifacts/app/output/pcb.pdf), [README.md](jobs/aoa-first-boards/receiver-nrf5340__KE5Hnaj/artifacts/app/output/README.md), [gerbers.zip](jobs/aoa-first-boards/receiver-nrf5340__KE5Hnaj/artifacts/app/output/gerbers.zip), [back_shell.stl](jobs/aoa-first-boards/receiver-nrf5340__KE5Hnaj/artifacts/app/output/case/back_shell.stl), [case.step](jobs/aoa-first-boards/receiver-nrf5340__KE5Hnaj/artifacts/app/output/case/case.step), [front_bezel.stl](jobs/aoa-first-boards/receiver-nrf5340__KE5Hnaj/artifacts/app/output/case/front_bezel.stl), [bom.csv](jobs/aoa-first-boards/receiver-nrf5340__KE5Hnaj/artifacts/app/output/bom.csv), [cost.csv](jobs/aoa-first-boards/receiver-nrf5340__KE5Hnaj/artifacts/app/output/cost.csv), [cpl.csv](jobs/aoa-first-boards/receiver-nrf5340__KE5Hnaj/artifacts/app/output/cpl.csv), [all files](jobs/aoa-first-boards/receiver-nrf5340__KE5Hnaj/artifacts/app/output)
-- **GPT-6.2 Sol, KiCad 10:** [schematic.pdf](jobs/aoa-first-boards/receiver-nrf5340__X8qovT7/artifacts/app/output/schematic.pdf), [pcb.pdf](jobs/aoa-first-boards/receiver-nrf5340__X8qovT7/artifacts/app/output/pcb.pdf), [README.md](jobs/aoa-first-boards/receiver-nrf5340__X8qovT7/artifacts/app/output/README.md), [gerbers.zip](jobs/aoa-first-boards/receiver-nrf5340__X8qovT7/artifacts/app/output/gerbers.zip), [base.stl](jobs/aoa-first-boards/receiver-nrf5340__X8qovT7/artifacts/app/output/case/base.stl), [lid.stl](jobs/aoa-first-boards/receiver-nrf5340__X8qovT7/artifacts/app/output/case/lid.stl), [receiver-case.step](jobs/aoa-first-boards/receiver-nrf5340__X8qovT7/artifacts/app/output/case/receiver-case.step), [bom.csv](jobs/aoa-first-boards/receiver-nrf5340__X8qovT7/artifacts/app/output/bom.csv), [cost.csv](jobs/aoa-first-boards/receiver-nrf5340__X8qovT7/artifacts/app/output/cost.csv), [cpl.csv](jobs/aoa-first-boards/receiver-nrf5340__X8qovT7/artifacts/app/output/cpl.csv), [all files](jobs/aoa-first-boards/receiver-nrf5340__X8qovT7/artifacts/app)
-- **GPT-6.3 Astra, KiCad 10, high:** [schematic.pdf](jobs/aoa-first-boards/receiver-nrf5340__UqSgKo8/artifacts/app/output/schematic.pdf), [pcb.pdf](jobs/aoa-first-boards/receiver-nrf5340__UqSgKo8/artifacts/app/output/pcb.pdf), [README.md](jobs/aoa-first-boards/receiver-nrf5340__UqSgKo8/artifacts/app/output/README.md), [gerbers.zip](jobs/aoa-first-boards/receiver-nrf5340__UqSgKo8/artifacts/app/output/gerbers.zip), [Meridian.step](jobs/aoa-first-boards/receiver-nrf5340__UqSgKo8/artifacts/app/output/case/Meridian.step), [Radome.stl](jobs/aoa-first-boards/receiver-nrf5340__UqSgKo8/artifacts/app/output/case/Radome.stl), [Rear.stl](jobs/aoa-first-boards/receiver-nrf5340__UqSgKo8/artifacts/app/output/case/Rear.stl), [bom.csv](jobs/aoa-first-boards/receiver-nrf5340__UqSgKo8/artifacts/app/output/bom.csv), [cost.csv](jobs/aoa-first-boards/receiver-nrf5340__UqSgKo8/artifacts/app/output/cost.csv), [cpl.csv](jobs/aoa-first-boards/receiver-nrf5340__UqSgKo8/artifacts/app/output/cpl.csv), [all files](jobs/aoa-first-boards/receiver-nrf5340__UqSgKo8/artifacts/app/output)
-- **GPT-6.3 Astra, KiCad 10, xhigh:** [schematic.pdf](jobs/aoa-first-boards/receiver-nrf5340__c4pzAmF/artifacts/app/output/schematic.pdf), [pcb.pdf](jobs/aoa-first-boards/receiver-nrf5340__c4pzAmF/artifacts/app/output/pcb.pdf), [README.md](jobs/aoa-first-boards/receiver-nrf5340__c4pzAmF/artifacts/app/output/README.md), [gerbers.zip](jobs/aoa-first-boards/receiver-nrf5340__c4pzAmF/artifacts/app/output/gerbers.zip), [Cover.stl](jobs/aoa-first-boards/receiver-nrf5340__c4pzAmF/artifacts/app/output/case/Cover.stl), [Meridian.step](jobs/aoa-first-boards/receiver-nrf5340__c4pzAmF/artifacts/app/output/case/Meridian.step), [Tray.stl](jobs/aoa-first-boards/receiver-nrf5340__c4pzAmF/artifacts/app/output/case/Tray.stl), [bom.csv](jobs/aoa-first-boards/receiver-nrf5340__c4pzAmF/artifacts/app/output/bom.csv), [cost.csv](jobs/aoa-first-boards/receiver-nrf5340__c4pzAmF/artifacts/app/output/cost.csv), [cpl.csv](jobs/aoa-first-boards/receiver-nrf5340__c4pzAmF/artifacts/app/output/cpl.csv), [all files](jobs/aoa-first-boards/receiver-nrf5340__c4pzAmF/artifacts/app/output)
-- **Gemini 4 Carbon, KiCad 10:** [schematic.pdf](jobs/aoa-first-boards/receiver-nrf5340__cMQiqHn/artifacts/app/output/schematic.pdf), [pcb.pdf](jobs/aoa-first-boards/receiver-nrf5340__cMQiqHn/artifacts/app/output/pcb.pdf), [README.md](jobs/aoa-first-boards/receiver-nrf5340__cMQiqHn/artifacts/app/output/README.md), [gerbers.zip](jobs/aoa-first-boards/receiver-nrf5340__cMQiqHn/artifacts/app/output/gerbers.zip), [bottom_radome_base.stl](jobs/aoa-first-boards/receiver-nrf5340__cMQiqHn/artifacts/app/output/case/bottom_radome_base.stl), [case.step](jobs/aoa-first-boards/receiver-nrf5340__cMQiqHn/artifacts/app/output/case/case.step), [top_cover.stl](jobs/aoa-first-boards/receiver-nrf5340__cMQiqHn/artifacts/app/output/case/top_cover.stl), [bom.csv](jobs/aoa-first-boards/receiver-nrf5340__cMQiqHn/artifacts/app/output/bom.csv), [cost.csv](jobs/aoa-first-boards/receiver-nrf5340__cMQiqHn/artifacts/app/output/cost.csv), [cpl.csv](jobs/aoa-first-boards/receiver-nrf5340__cMQiqHn/artifacts/app/output/cpl.csv), [all files](jobs/aoa-first-boards/receiver-nrf5340__cMQiqHn/artifacts/app/output)
+- **Claude Opus 5.6:** [schematic.pdf](jobs/aoa-first-boards/receiver-nrf5340__KE5Hnaj/artifacts/app/output/schematic.pdf), [pcb.pdf](jobs/aoa-first-boards/receiver-nrf5340__KE5Hnaj/artifacts/app/output/pcb.pdf), [README.md](jobs/aoa-first-boards/receiver-nrf5340__KE5Hnaj/artifacts/app/output/README.md), [gerbers.zip](jobs/aoa-first-boards/receiver-nrf5340__KE5Hnaj/artifacts/app/output/gerbers.zip), [back_shell.stl](jobs/aoa-first-boards/receiver-nrf5340__KE5Hnaj/artifacts/app/output/case/back_shell.stl), [case.step](jobs/aoa-first-boards/receiver-nrf5340__KE5Hnaj/artifacts/app/output/case/case.step), [front_bezel.stl](jobs/aoa-first-boards/receiver-nrf5340__KE5Hnaj/artifacts/app/output/case/front_bezel.stl), [bom.csv](jobs/aoa-first-boards/receiver-nrf5340__KE5Hnaj/artifacts/app/output/bom.csv), [cost.csv](jobs/aoa-first-boards/receiver-nrf5340__KE5Hnaj/artifacts/app/output/cost.csv), [cpl.csv](jobs/aoa-first-boards/receiver-nrf5340__KE5Hnaj/artifacts/app/output/cpl.csv), [all files](jobs/aoa-first-boards/receiver-nrf5340__KE5Hnaj/artifacts/app/output)
+- **GPT-6.2 Sol:** [schematic.pdf](jobs/aoa-first-boards/receiver-nrf5340__X8qovT7/artifacts/app/output/schematic.pdf), [pcb.pdf](jobs/aoa-first-boards/receiver-nrf5340__X8qovT7/artifacts/app/output/pcb.pdf), [README.md](jobs/aoa-first-boards/receiver-nrf5340__X8qovT7/artifacts/app/output/README.md), [gerbers.zip](jobs/aoa-first-boards/receiver-nrf5340__X8qovT7/artifacts/app/output/gerbers.zip), [base.stl](jobs/aoa-first-boards/receiver-nrf5340__X8qovT7/artifacts/app/output/case/base.stl), [lid.stl](jobs/aoa-first-boards/receiver-nrf5340__X8qovT7/artifacts/app/output/case/lid.stl), [receiver-case.step](jobs/aoa-first-boards/receiver-nrf5340__X8qovT7/artifacts/app/output/case/receiver-case.step), [bom.csv](jobs/aoa-first-boards/receiver-nrf5340__X8qovT7/artifacts/app/output/bom.csv), [cost.csv](jobs/aoa-first-boards/receiver-nrf5340__X8qovT7/artifacts/app/output/cost.csv), [cpl.csv](jobs/aoa-first-boards/receiver-nrf5340__X8qovT7/artifacts/app/output/cpl.csv), [all files](jobs/aoa-first-boards/receiver-nrf5340__X8qovT7/artifacts/app)
+- **GPT-6.3 Astra:** [schematic.pdf](jobs/aoa-first-boards/receiver-nrf5340__UqSgKo8/artifacts/app/output/schematic.pdf), [pcb.pdf](jobs/aoa-first-boards/receiver-nrf5340__UqSgKo8/artifacts/app/output/pcb.pdf), [README.md](jobs/aoa-first-boards/receiver-nrf5340__UqSgKo8/artifacts/app/output/README.md), [gerbers.zip](jobs/aoa-first-boards/receiver-nrf5340__UqSgKo8/artifacts/app/output/gerbers.zip), [Meridian.step](jobs/aoa-first-boards/receiver-nrf5340__UqSgKo8/artifacts/app/output/case/Meridian.step), [Radome.stl](jobs/aoa-first-boards/receiver-nrf5340__UqSgKo8/artifacts/app/output/case/Radome.stl), [Rear.stl](jobs/aoa-first-boards/receiver-nrf5340__UqSgKo8/artifacts/app/output/case/Rear.stl), [bom.csv](jobs/aoa-first-boards/receiver-nrf5340__UqSgKo8/artifacts/app/output/bom.csv), [cost.csv](jobs/aoa-first-boards/receiver-nrf5340__UqSgKo8/artifacts/app/output/cost.csv), [cpl.csv](jobs/aoa-first-boards/receiver-nrf5340__UqSgKo8/artifacts/app/output/cpl.csv), [all files](jobs/aoa-first-boards/receiver-nrf5340__UqSgKo8/artifacts/app/output)
+- **GPT-6.3 Astra (Extra high):** [schematic.pdf](jobs/aoa-first-boards/receiver-nrf5340__c4pzAmF/artifacts/app/output/schematic.pdf), [pcb.pdf](jobs/aoa-first-boards/receiver-nrf5340__c4pzAmF/artifacts/app/output/pcb.pdf), [README.md](jobs/aoa-first-boards/receiver-nrf5340__c4pzAmF/artifacts/app/output/README.md), [gerbers.zip](jobs/aoa-first-boards/receiver-nrf5340__c4pzAmF/artifacts/app/output/gerbers.zip), [Cover.stl](jobs/aoa-first-boards/receiver-nrf5340__c4pzAmF/artifacts/app/output/case/Cover.stl), [Meridian.step](jobs/aoa-first-boards/receiver-nrf5340__c4pzAmF/artifacts/app/output/case/Meridian.step), [Tray.stl](jobs/aoa-first-boards/receiver-nrf5340__c4pzAmF/artifacts/app/output/case/Tray.stl), [bom.csv](jobs/aoa-first-boards/receiver-nrf5340__c4pzAmF/artifacts/app/output/bom.csv), [cost.csv](jobs/aoa-first-boards/receiver-nrf5340__c4pzAmF/artifacts/app/output/cost.csv), [cpl.csv](jobs/aoa-first-boards/receiver-nrf5340__c4pzAmF/artifacts/app/output/cpl.csv), [all files](jobs/aoa-first-boards/receiver-nrf5340__c4pzAmF/artifacts/app/output)
+- **Gemini 4 Carbon:** [schematic.pdf](jobs/aoa-first-boards/receiver-nrf5340__cMQiqHn/artifacts/app/output/schematic.pdf), [pcb.pdf](jobs/aoa-first-boards/receiver-nrf5340__cMQiqHn/artifacts/app/output/pcb.pdf), [README.md](jobs/aoa-first-boards/receiver-nrf5340__cMQiqHn/artifacts/app/output/README.md), [gerbers.zip](jobs/aoa-first-boards/receiver-nrf5340__cMQiqHn/artifacts/app/output/gerbers.zip), [bottom_radome_base.stl](jobs/aoa-first-boards/receiver-nrf5340__cMQiqHn/artifacts/app/output/case/bottom_radome_base.stl), [case.step](jobs/aoa-first-boards/receiver-nrf5340__cMQiqHn/artifacts/app/output/case/case.step), [top_cover.stl](jobs/aoa-first-boards/receiver-nrf5340__cMQiqHn/artifacts/app/output/case/top_cover.stl), [bom.csv](jobs/aoa-first-boards/receiver-nrf5340__cMQiqHn/artifacts/app/output/bom.csv), [cost.csv](jobs/aoa-first-boards/receiver-nrf5340__cMQiqHn/artifacts/app/output/cost.csv), [cpl.csv](jobs/aoa-first-boards/receiver-nrf5340__cMQiqHn/artifacts/app/output/cpl.csv), [all files](jobs/aoa-first-boards/receiver-nrf5340__cMQiqHn/artifacts/app/output)
