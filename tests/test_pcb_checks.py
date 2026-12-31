@@ -24,8 +24,15 @@ ADDED = ("import math\n", """    poly = primitive.to_arc_poly()
         if arc and math.dist(start, arc[1]) < 1e-9:
             poly.arc_centers[i] = None
     points = list(poly.approx""")
+NOTE = """
+
+This file is in pcb_checks/, with a copy in the tests/ folder of each task that needs it: Harbor gives a task's scoring container only that folder.
+Change the one in pcb_checks/ and copy it to the others. tests/test_pcb_checks.py checks that they match.
+\"\"\"
+"""
 COPIES = sorted(ROOT.glob("benchmarks/*/*/tests/copper.py"))
 SCRIPTS = ["benchmarks/aoa/scoring/check_design.py", "benchmarks/aoa/scoring/cost.py", "benchmarks/aoa/scoring/review_design.py", "benchmarks/aoa/scoring/review_score.py", "benchmarks/aoa/scoring/score_job.py", "benchmarks/multimeter_interface/scoring/board_facts.py", "benchmarks/multimeter_interface/scoring/electrical_checks.py", "benchmarks/multimeter_interface/scoring/review_design.py",
+           "benchmarks/led_driver/scoring/check_driver.py", "benchmarks/led_driver/scoring/buck_losses.py", "benchmarks/led_driver/scoring/review_driver.py", "benchmarks/led_driver/scoring/score_job.py", "benchmarks/led_driver/fixtures/convert_kicad.py",
            "benchmarks/mains_psu/scoring/check_supply.py", "benchmarks/mains_psu/scoring/losses.py", "benchmarks/mains_psu/scoring/review_supply.py", "benchmarks/mains_psu/scoring/score_job.py", "benchmarks/mains_psu/scoring/total_supply.py"]
 
 
@@ -36,9 +43,10 @@ def test_the_copies_are_found():
 @pytest.mark.parametrize("copy", COPIES, ids=lambda p: p.relative_to(ROOT).as_posix())
 def test_task_copies_match_the_library(copy):
     library = (ROOT / "pcb_checks/copper.py").read_text(encoding="utf-8")
-    if copy == FROZEN:  # it can't read arcs with no radius, and otherwise has to match
+    if copy == FROZEN:  # it can't read arcs with no radius, and its first comment is shorter. Otherwise it has to match
         assert all(library.count(text) == 1 for text in ADDED)
         library = library.replace(ADDED[0], "").replace(ADDED[1], "    points = list(primitive.to_arc_poly().approx")
+        library = library.replace(NOTE, '"""\n')
     assert copy.read_text(encoding="utf-8") == library
 
 

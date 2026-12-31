@@ -117,7 +117,7 @@ it opens the circuit benchmark's results.
   A net is followed through the Gerbers' own copper and plated holes, so a break or a short shows up whatever the netlist says.
   `gerber.js` reads what the usual PCB tools export, and names any file it can't draw. Test it with `node --test tests/test_board.mjs`.
 - The Fabrication tab (`&show=pcb`) is the model's `pcb.pdf`.
-- Every check has a short ID, such as G4 (design guide), M8 (meter interface), N3 (nRF5340), S14 (AoA system) or A2 (automatic checks), which the report shows too. The
+- Every check has a short ID, such as G4 (design guide) or A2 (automatic checks), which the report shows too. The
   reviews' IDs are each item's `ref` in the checklist: give a new item the next number, and don't reuse or renumber old ones. The automatic
   checks are numbered in the order of `checks.json`. `&check=G4` in the link opens that check.
 - **3D** shows a design's STEP files, with the size of the box around each. Drag to turn, scroll or pinch to zoom, right-drag or use two fingers to move.
@@ -125,7 +125,8 @@ it opens the circuit benchmark's results.
 - A file in Git LFS is read from `media.githubusercontent.com`, as GitHub gives only a pointer to it at its usual address.
 - The Compare boards tab shows every board's answer to each check, and opens to each one's reason.
 - An AoA board starts with its total, angle error and cost, which `summarise.py` takes from `total.json`, `angles.json` and `cost.json`. A mains supply
-  starts with its score, both pass or fail checks, size, cost and efficiency, from `total.json`.
+  starts with its score, both pass or fail checks, size, cost and efficiency, from `total.json`. A newer benchmark can put what to show in
+  `total.json` itself, under `viewer`, as the LED driver's `total_driver.py` does.
 - The Angle error tab (`&show=angles`) graphs an AoA board's error and antenna gain against angle, from `angle-detail.json`. Compare boards has the means of
   every board. `benchmarks/aoa/scoring/angle_detail.py <trial>` writes that file from the simulation that the scorer saved, `em.npz`, without changing
   any score. Run it before `summarise.py`, as `em.npz` is too big to publish.

@@ -1,6 +1,12 @@
-"""The box around a STEP file. Needs cadquery-ocp-novtk (Open CASCADE), which is only loaded when a file is measured."""
+"""What a STEP file holds, and the box around it. The box needs cadquery-ocp-novtk (Open CASCADE), which is only loaded when a file is measured."""
 
+import re
 from pathlib import Path
+
+
+def names(path: Path) -> set[str]:
+    """Every text in it. Board editors name each part by its reference, so a part whose reference isn't here may have no 3D model."""
+    return set(re.findall(r"'([^']*)'", path.read_text(encoding="utf-8", errors="replace")))
 
 
 def bounding_box(path: Path) -> tuple[float, float, float]:

@@ -214,7 +214,7 @@ Build the images once, from the top of the repository. The second adds KiCad 10 
 
 ```
 docker build -t bench-agents:local images/agents
-docker build -t bench-mains-psu:local benchmarks/mains_psu/image
+docker build -t bench-kicad:local images/kicad
 ```
 
 Make the task, and check the setup without a model. This should score 0:

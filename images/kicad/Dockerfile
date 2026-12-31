@@ -1,5 +1,5 @@
-# The models' image for the mains supply task: the agent CLIs, KiCad and ngspice.
-#   docker build -t bench-mains-psu:local benchmarks/mains_psu/image
+# For benchmarks whose brief offers KiCad and ngspice: the agent CLIs with both installed. The LED driver and mains supply use it.
+#   docker build -t bench-kicad:local images/kicad
 FROM bench-agents:local
 
 # KiCad's own repository for Ubuntu, which has the newest 10.0 release (10.0.9 in December 2026).
