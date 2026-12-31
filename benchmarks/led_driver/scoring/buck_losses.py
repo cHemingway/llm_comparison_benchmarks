@@ -9,7 +9,8 @@ losses.json holds typical datasheet values at 25 C for the parts in the design's
 - "kind": "buck", the only one that the model covers
 - "high_ohm": on-resistance of the switch that conducts while the inductor charges, whether it is on the input's side or the ground's
 - "low_ohm": on-resistance of the switch that conducts for the rest of the cycle, or "diode": {"drop": V at 5 A} for a freewheel diode instead
-- "hz": switching frequency at 12 V in and 6 V out. A hysteretic converter has no fixed one: work it out from its hysteresis, delays and inductor
+- "hz": switching frequency at 12 V in, 6 V out and 4.8 A. A hysteretic converter has no fixed one, so give
+  "hysteresis": {"volts": from the lower to the upper threshold across sense_ohm, "delay_s": the comparator's delay} instead
 - "inductor": {"h", "ohm"}. For several in parallel, what they make together
 - "sense_ohm": the resistor that the LED current passes through to be measured, 0 if there is none
 - "input_ohm": everything else in series with the input, such as a fuse, a reverse polarity MOSFET or a filter's inductor
@@ -32,7 +33,7 @@ ASSUMED = {"switching_s": 40e-9, "dead_s": 40e-9, "body_drop": 0.7}  # the first
 
 def power(d: dict, volts: float = LOAD["input_v"], led: float = LOAD["led_v"], amps: float = LOAD["led_a"]) -> dict:
     """The input power in watts, and where it goes."""
-    hz, coil, sync = d["hz"], d["inductor"], "low_ohm" in d
+    coil, sync = d["inductor"], "low_ohm" in d
     after = led + amps * (d["sense_ohm"] + d["output_ohm"] + coil["ohm"])  # what the switches have to give on average
     below = amps * d["low_ohm"] if sync else d["diode"]["drop"]
     entering = volts
@@ -41,7 +42,12 @@ def power(d: dict, volts: float = LOAD["input_v"], led: float = LOAD["led_v"], a
         if duty > 1:
             raise ValueError(f"{volts:g} V isn't enough for {led:g} V at {amps:g} A")
         entering = volts - amps * duty * d["input_ohm"]
-    ripple = (after + below) * (1 - duty) / (coil["h"] * hz)
+    if "hysteresis" in d:  # the current runs on past each threshold for as long as the comparator takes
+        ripple = d["hysteresis"]["volts"] / d["sense_ohm"] + d["hysteresis"]["delay_s"] * entering / coil["h"]
+        hz = (after + below) * (1 - duty) / (coil["h"] * ripple)
+    else:
+        hz = d["hz"]
+        ripple = (after + below) * (1 - duty) / (coil["h"] * hz)
     square = amps ** 2 + ripple ** 2 / 12
     lost = {
         "main switch": duty * square * d["high_ohm"],
@@ -57,14 +63,14 @@ def power(d: dict, volts: float = LOAD["input_v"], led: float = LOAD["led_v"], a
     }
     given = led * amps
     total = given + sum(lost.values())
-    return {"input_w": total, "efficiency": given / total, "duty": duty, "ripple_a": ripple, "lost_w": lost}
+    return {"input_w": total, "efficiency": given / total, "duty": duty, "hz": hz, "ripple_a": ripple, "lost_w": lost}
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("parts", type=Path)
     r = power(json.loads(parser.parse_args().parts.read_text(encoding="utf-8")))
-    print(f"{r['efficiency']:.1%} efficient, {r['input_w']:.2f} W in, {r['ripple_a']:.2f} A ripple in the inductor. Lost, in mW: "
+    print(f"{r['efficiency']:.1%} efficient, {r['input_w']:.2f} W in, {r['ripple_a']:.2f} A ripple in the inductor at {r['hz'] / 1e3:.0f} kHz. Lost, in mW: "
           + ", ".join(f"{k} {v * 1000:.0f}" for k, v in r["lost_w"].items()))
 
 

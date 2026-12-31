@@ -48,7 +48,7 @@ TRACKS = {"VIN": [(8, 14, 20, 14, 2)], "SW": [(24, 14, 30, 14, 2)], "LED+": [(38
 @pytest.fixture
 def make(tmp_path):
     """A small driver that meets what a script can see. The rest changes one thing about it."""
-    def build(size=(56, 36), holes=CORNERS, pads=PADS, tracks=(), nets=NETS, step=(56, 36, 12)):
+    def build(size=(56, 36), holes=CORNERS, pads=PADS, tracks=(), nets=NETS, step=(56, 36, 12), modelled=None):
         out = tmp_path / "output"
         out.mkdir(exist_ok=True)
         w, h = size
@@ -75,6 +75,8 @@ def make(tmp_path):
         (out / "cpl.csv").write_text("x")
         (out / "README.md").write_text("Made by Gemini\nIt is a buck converter.")
         write_box(out / "assembly.step", *step)
+        with (out / "assembly.step").open("a") as f:  # as a board editor names the parts
+            f.write("".join(f"/* '{ref}' */\n" for ref in modelled or {p[0] for p in pads}))
         return out
     return build
 
@@ -122,6 +124,11 @@ def test_a_part_over_the_edge_is_left_to_reviewers(make):
     assert answers(make(step=(60, 36, 12)))["board_fit"][0] == "left"
 
 
+def test_a_part_with_no_3d_model_is_left_to_reviewers(make):
+    answer, why = answers(make(modelled=["C1", "J1", "J2", "R1", "U1"]))["board_fit"]
+    assert answer == "left" and "it names no J3, L1." in why
+
+
 @pytest.mark.parametrize("pads", [moved(J1_1=("GND", 8, 14, "through"), J1_2=("VIN", 8, 10.04, "through")), moved(J3_2=("LED-", 44, 31.08, "through"))])
 def test_wrong_connector_pins(make, pads):
     assert answers(make(pads=pads))["connector_pins"][0] == "no"
@@ -165,6 +172,13 @@ def test_losses():
     assert led_losses.power(diode)["efficiency"] < power["efficiency"]
     with pytest.raises(ValueError, match="isn't enough"):
         led_losses.power(XL9505 | {"input_ohm": 2})
+
+
+def test_a_hysteretic_converter_sets_its_own_frequency():
+    """The AL8863's datasheet has six LEDs at 3 A from 40 V with 47 uH, at about 245 kHz. It doesn't give their voltage, so 3.2 V each is a guess."""
+    al8863 = {"kind": "buck", "high_ohm": 0.02, "diode": {"drop": 0.5}, "hysteresis": {"volts": 0.026, "delay_s": 100e-9}, "inductor": {"h": 47e-6, "ohm": 0.04},
+              "sense_ohm": 0.033, "input_ohm": 0, "output_ohm": 0, "supply_a": 0.0006, "gate_c": 14e-9}
+    assert led_losses.power(al8863, 40, 19.2, 3.0)["hz"] == pytest.approx(245e3, rel=0.05)
 
 
 # ---- a job ----

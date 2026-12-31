@@ -17,6 +17,8 @@ The board that Chris uses now has two faults, and the checklist has an item for 
 - **It doesn't turn fully off at 0% PWM** (`off_at_zero`, B7). Its dimming only moves the current's set point, to about 60 mA with nominal values, or up to
   about 0.3 A with tolerances.
 
+In a trial on that board, Claude Sonnet and GPT-6.2 Sol both answered no to both items.
+
 ## Score
 
 | Part | Weight | How | Full marks | No marks |
@@ -43,6 +45,7 @@ more than 0.1 apart, or the circuit isn't a buck converter, a person has to sett
 | XL9505, 12 V in | 9.9 V, 0.3 A | 96.0% | 93.3% |
 
 - **It follows the circuit:** a synchronous converter has its second switch's resistance and dead time, and one with a freewheel diode has the diode's drop.
+- **A hysteretic converter's frequency is worked out** from its hysteresis, delay and inductor. For the AL8863's own example that is close to the published 245 kHz.
 - The inductor's resistance isn't published, so 40 mΩ is assumed.
 - No published measurement at 12 V in, 6 V and 5 A has been compared yet. Core loss is left out, so real efficiencies would be a little lower.
 - **The sense resistor matters most.** At 4.8 A, a 0.23 V reference costs 1.1 W, which is about 3 points of efficiency.

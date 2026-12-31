@@ -1,5 +1,5 @@
 # /// script
-# requires-python = ">=3.11"
+# requires-python = ">=3.11,<3.15"
 # dependencies = ["gerbonara==1.6.3", "shapely==2.1.2", "cadquery-ocp-novtk==8.0.1.2.0"]
 # ///
 """Check that a finished driver fits the brief's outline, holes and connectors, and measure its layout for the reviewers.
@@ -82,6 +82,8 @@ def board_fit(d: Driver, _) -> tuple[str, str]:
         return LEFT, f"{why}. {error}, so check whether a part hangs over the edge"
     if box[1] > max(BOARD) + 0.3 or box[0] > min(BOARD) + 0.3:
         return LEFT, f"{why}, but assembly.step measures {box[1]:.1f} x {box[0]:.1f} mm, so check whether a part hangs over the edge"
+    if missing := sorted(d.bom.keys() - step.names(d.output / "assembly.step")):
+        return LEFT, f"{why}, and what assembly.step shows is within {box[1]:.1f} x {box[0]:.1f} mm, but it names no {', '.join(missing)}. Check whether one of these hangs over the edge"
     return "yes", f"{why}. Everything in assembly.step is within {box[1]:.1f} x {box[0]:.1f} mm, and all parts are on the top"
 
 
