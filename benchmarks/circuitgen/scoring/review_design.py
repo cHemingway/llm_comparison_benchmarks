@@ -12,15 +12,19 @@
 There are two reviews: "guide" checks the RP2354A circuit against "Hardware design with RP2350", and
 "interface" checks the multimeter side against section 9 of the Solartron manual. The reviewer sees the
 schematic, tables of what connects to what, and for the guide pictures of the copper. It never sees the
-model, agent, tools or README. Each checklist item needs evidence. Items that the design files settle, on decoupling, the crystal
-and USB, are answered by the checks in pcb_checks instead, and the reviewer isn't asked about them. Writes review-guide.json and
+model, agent, tools or README. Each checklist item needs evidence. Items that the design files settle, on decoupling, the crystal,
+USB and the D-sub, are answered by the checks in pcb_checks instead, and the reviewer isn't asked about them. Writes review-guide.json and
 review-interface.json next to the trial's result (or in the output folder), with the rules they were scored on in rules-*.json,
-and summarise.py shows the scores. Weights and rules are in checklist-*.json beside this script.
+and summarise.py shows the scores. For --rescore, a person's answers can be in settled.json there:
+{"inductor_orientation": {"answer": "no", "evidence": "..."}}. Weights and rules are in checklist-*.json beside this script.
 """
 
 import argparse
 import collections
+import itertools
 import json
+import math
+import re
 import shutil
 import statistics
 import sys
@@ -38,7 +42,9 @@ sys.path[:0] = [str(TESTS), str(HERE), str(ROOT)]
 import stages  # noqa: E402
 from electrical_checks import read_board  # noqa: E402
 from pcb_checks import checklist  # noqa: E402
-from pcb_checks.rp2350 import CHECKS, RP2350_PINS  # noqa: E402
+from pcb_checks.checklist import LEFT  # noqa: E402
+from pcb_checks.review import SETTLED, silkscreen  # noqa: E402
+from pcb_checks.rp2350 import CHECKS as GUIDE_CHECKS, RP2350_PINS  # noqa: E402
 from pcb_checks.rp2350_facts import MAX_NEIGHBOURS, facts, measurements, part_names  # noqa: E402
 from pcb_checks.scoring import NO_POINTS, POINTS, weighted_mean  # noqa: E402
 
@@ -52,7 +58,7 @@ The files are in the current folder. Read all of these before answering:
 - facts.md: exact connections, part values, distances and, for the guide, track lengths and via counts,
   taken from the board's netlist and copper. Trust it over what you make out in a picture.
 - schematic-*.png: the schematic.
-- mcu-*.png, if present: copper around the RP2354A (red), with pads labelled, one picture per copper layer.
+- mcu-*.png, if present: copper around the RP2354A (red), with pads labelled, one picture per copper layer, with the silkscreen in blue on the outer ones.
 - board-*.png, if present: the whole board, one picture per copper layer.
 - reference.pdf: the document to check against. Look at the pages given in the checklist.
 
@@ -98,7 +104,7 @@ def interface_facts(design: dict, pads: list[dict], bom: list[dict]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def draw(board, pads: list[dict], mcu: str, folder: Path) -> None:
+def draw(board, pads: list[dict], mcu: str, silk: dict[str, list], folder: Path) -> None:
     import matplotlib
 
     matplotlib.use("Agg")
@@ -114,13 +120,9 @@ def draw(board, pads: list[dict], mcu: str, folder: Path) -> None:
         for name, (x0, y0, x1, y1), labels in (("mcu", (cx - 11, cy - 11, cx + 11, cy + 11), True), ("board", whole, False)):
             window = box(x0, y0, x1, y1)
             figure, axes = pyplot.subplots(figsize=(14, 14 * (y1 - y0) / (x1 - x0)), dpi=110)
-            paths = []
-            for shape in shapes:
-                if not shape.intersects(window):
-                    continue
-                rings = [shape.exterior, *shape.interiors]
-                paths.append(Outline.make_compound_path(*(Outline(list(r.coords)) for r in rings)))
-            axes.add_collection(PathCollection(paths, facecolor="#d98a6a", edgecolor="#7a3b22", linewidth=0.4))
+            for drawn, style in ((shapes, {"facecolor": "#d98a6a", "edgecolor": "#7a3b22", "linewidth": 0.4}), (silk.get(layer, []), {"facecolor": "#2040c0", "linewidth": 0})):
+                paths = [Outline.make_compound_path(*(Outline(list(r.coords)) for r in (s.exterior, *s.interiors))) for s in drawn if s.intersects(window)]
+                axes.add_collection(PathCollection(paths, **style))
             for x, y, d in board.holes:
                 if x0 <= x <= x1 and y0 <= y <= y1:
                     axes.add_patch(pyplot.Circle((x, y), d / 2, color="#224488"))
@@ -148,7 +150,7 @@ def prepare(output: Path, folder: Path, kind: str, reference: str) -> None:
     if kind == "guide":  # the interface is a matter of connections, not layout
         board = Board(output / "gerbers.zip")
         text += measurements(design, pads, bom, board, output / "gerbers.zip")
-        draw(board, pads, design["mcu"], folder)
+        draw(board, pads, design["mcu"], silkscreen(output / "gerbers.zip"), folder)
     (folder / "facts.md").write_text(text, encoding="utf-8")
     shutil.copy2(HERE.parent / "guide" / reference, folder / "reference.pdf")
     with pymupdf.open(output / "schematic.pdf") as document:
@@ -157,17 +159,40 @@ def prepare(output: Path, folder: Path, kind: str, reference: str) -> None:
             page.get_pixmap(matrix=pymupdf.Matrix(scale, scale)).save(folder / f"schematic-{number}.png")
 
 
+MALE = re.compile(r"\bmale\b|\bplug\b|DD-?50P|DDMM?-50P|_Pins_", re.IGNORECASE)  # DD50P is the usual part number for pins, and DD50S for sockets
+FEMALE = re.compile(r"\bfemale\b|DD-?50S|DDMM?-50S|_Socket", re.IGNORECASE)
+VERTICAL = re.compile(r"vertical|straight|DD50P364TXLF", re.IGNORECASE)  # five of the published boards use that part, all with a vertical footprint
+
+
+def connector_mates(d, lim: dict) -> tuple[str, str]:
+    """Whether a jackscrew can pass through the PCB on each side of the D-sub, and its gender by the parts list."""
+    ref = d.roles["dsub"]
+    pads = [p for p in d.pads if p["ref"] == ref and p["pin"].isdigit()]
+    middle = [statistics.mean([min(p[a] for p in pads), max(p[a] for p in pads)]) for a in "xy"]
+    holes = [h for h in (*d.board.holes, *d.board.npth) if h[2] >= lim["hole_mm"]]
+    pair = next(((a, b) for a, b in itertools.combinations(holes, 2) if abs(math.dist(a[:2], b[:2]) - lim["apart_mm"]) <= lim["slack_mm"]
+                 and math.dist(((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), middle) <= 2), None)
+    if not pair:
+        return "no", f"no holes for jackscrews: {lim['hole_mm']} mm or more, {lim['apart_mm']} mm apart, on each side of {ref}"
+    text = d.text(ref)
+    found = f"{ref} [{text}] has a hole of {min(h[2] for h in pair):.1f} mm on each side, {math.dist(pair[0][:2], pair[1][:2]):.1f} mm apart, for its jackscrews"
+    if FEMALE.search(text) and not re.search(r"\bmale\b", text, re.IGNORECASE):
+        return "no", f"{found}, but it is a female connector"
+    return ("yes", f"{found}, and is male and vertical") if MALE.search(text) and VERTICAL.search(text) else (LEFT, f"{found}: is it male and vertical?")
+
+
+CHECKS = {"guide": GUIDE_CHECKS, "interface": {"connector_mates": connector_mates}}
+
+
 def by_script(output: Path, kind: str, rules: dict) -> tuple[list[dict], dict[str, str]]:
     """The items that the design files settle, and what was measured for others that need a reviewer."""
-    if kind != "guide":
-        return [], {}
-    found = checklist.answer(read_board(output), {kind: rules}, CHECKS)[kind]
-    return [i | {"by": "script"} for i in found["items"]], {name: why for name, why in found["left"].items() if name in CHECKS}
+    found = checklist.answer(read_board(output), {kind: rules}, CHECKS[kind])[kind]
+    return [i | {"by": "script"} for i in found["items"]], {name: why for name, why in found["left"].items() if name in CHECKS[kind]}
 
 
 def save_marks(folder: Path, output: Path) -> None:
     """The nets and places on the board that the script's checks are about, for the viewer."""
-    checklist.save_marks(folder, checklist.answer(read_board(output), {"guide": checklist.load(HERE / "checklist-guide.json")}, CHECKS))
+    checklist.save_marks(folder, checklist.answer(read_board(output), {"guide": checklist.load(HERE / "checklist-guide.json")}, CHECKS["guide"]))
 
 
 def save_rules(folder: Path, kind: str) -> None:
@@ -215,10 +240,11 @@ def review(output: Path, kind: str, model: str, runs: int) -> dict:
             "score": round(statistics.mean(r["score"] for r in results), 3), "runs": results, "usage": usage}
 
 
-def rescore(output: Path, kind: str, saved: dict) -> dict:
-    """A saved review with the script's answers in place of the reviewer's, wherever it has one now."""
+def rescore(output: Path, kind: str, saved: dict, person: dict[str, dict]) -> dict:
+    """A saved review with the script's answers in place of the reviewer's, wherever it has one now, and a person's in place of either."""
     source = checklist.load(HERE / f"checklist-{kind}.json")
     settled, _ = by_script(output, kind, source)
+    settled += [{"id": name, **answer, "by": "person"} for name, answer in person.items()]
     runs = [grade([*run["items"], *settled], source["items"]) for run in saved["runs"]]
     return saved | {"score": round(statistics.mean(r["score"] for r in runs), 3), "runs": runs}
 
@@ -231,7 +257,7 @@ def main() -> None:
     parser.add_argument("--only", choices=REVIEWS, help="do one of the two reviews")
     parser.add_argument("--redo", action="store_true", help="review again even if it has been done")
     parser.add_argument("--marks", action="store_true", help="only write marks.json, which the viewer draws on the board: no model, and no score changes")
-    parser.add_argument("--rescore", action="store_true", help="put the script's answers into finished reviews, without a model")
+    parser.add_argument("--rescore", action="store_true", help="put the script's answers, and a person's from settled.json, into finished reviews, without a model")
     args = parser.parse_args()
 
     if (args.path / "design.json").is_file():
@@ -255,7 +281,8 @@ def main() -> None:
                 return f"{label}: not reviewed yet"
             saved = json.loads(target.read_text(encoding="utf-8"))
             try:
-                result = rescore(output, kind, saved)
+                person = json.loads((folder / SETTLED).read_text(encoding="utf-8")) if (folder / SETTLED).is_file() else {}
+                result = rescore(output, kind, saved, person)
             except Exception as exc:  # leave this board's review as it was
                 return f"{label}: NOT RESCORED, {type(exc).__name__}: {exc}"
             target.write_text(json.dumps(result, indent=2), encoding="utf-8")
@@ -263,7 +290,7 @@ def main() -> None:
             if kind == "guide":
                 save_marks(folder, output)
             was, now = ({i["id"]: i for i in r["runs"][0]["items"]} for r in (saved, result))
-            changed = [f"  {name:22} {was[name]['answer']} -> {i['answer']}: {i['evidence']}" for name, i in now.items() if was[name]["answer"] != i["answer"]]
+            changed = [f"  {name:22} {was.get(name, {}).get('answer', 'new')} -> {i['answer']}: {i['evidence']}" for name, i in now.items() if was.get(name, {}).get("answer") != i["answer"]]
             return "\n".join([f"{label}: {saved['score']:.1%} -> {result['score']:.1%}", *changed])
         if target.is_file() and not args.redo:
             return f"{label}: already reviewed (use --redo)"

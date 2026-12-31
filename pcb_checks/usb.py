@@ -1,6 +1,7 @@
 """USB data, protection and supply, for any chip whose D+ and D- pins are in its table. The connector is a USB-C one, with contacts named A1 to B12.
-data and routing also take a USB-A or USB-B one, with pins 1 to 4."""
+data, protection and routing also take a USB-A or USB-B one, with pins 1 to 4."""
 
+import itertools
 import math
 import re
 
@@ -11,7 +12,7 @@ from .checklist import LEFT
 from .design import Design
 from .impedance import pair_impedance
 from .layout import nearest
-from .lines import mark_stretches, parts_of, tracks_of
+from .lines import Paths, mark_stretches, parts_of, tracks_of
 
 
 def pin_names(pin: str) -> list[str]:
@@ -87,19 +88,44 @@ def cc(d, lim):
 
 
 def protection(d, lim):
-    plus, minus = connector_nets(d, "A6", "B6") - {""}, connector_nets(d, "A7", "B7") - {""}
-    power = connector_nets(d, "A4", "A9", "B4", "B9") - {""}
+    """ESD protection on each data line: how far it is from the connector along the tracks, and how far the line passes it by."""
+    usb_c = "A6" in contacts(d)["D+"]
+    reach, far = (lim["reach_mm"], lim["far_mm"]) if usb_c else (lim["reach_b_mm"], lim["far_b_mm"])
+    power = connector_nets(d, *(("A4", "A9", "B4", "B9") if usb_c else ("1",))) - {""}
     chips = {r for r in d.of if d.kind(r) in ("U", "D", "IC", "TVS", "ESD") and r not in (d.mcu, d.wifi) and d.ground in d.of[r].values()}
     on = {r: set(d.of[r].values()) for r in chips}
-    pair = [{r for r in chips if on[r] & nets} for nets in (plus, minus)]
-    if not all(pair):
-        return "no", "nothing protects D+ and D-"
-    guards = pair[0] & pair[1] or pair[0] | pair[1]
-    usb_pads = [p for p in d.pads if p["ref"] == d.usb]
-    far = max(nearest([p for p in d.pads if p["ref"] == r], usb_pads) for r in guards)
-    covered = any(on[r] & power for r in guards) or any(d.kind(r) in ("D", "TVS") and len(d.of[r]) == 2 and on[r] & power for r in chips)
-    faults = [t for bad, t in ((not covered, "the 5 V isn't covered"), (far > lim["reach_mm"], "too far away")) if bad]
-    return "partial" if faults else "yes", f"{', '.join(sorted(guards))}, {far:.1f} mm away" + "".join(f"; {f}" for f in faults)
+    used, worst, seen, unread = set(), "yes", [], False
+    for name, ends in contacts(d).items():
+        start = connector_nets(d, *ends) - {""}
+        nets = {m for n in start for m in line_to_usb(d, n, 0)}  # and beyond a part that the line goes through
+        guards = {r for r in chips if on[r] & start}
+        if not guards:
+            return "no", f"nothing protects {name}"
+        d.about(*sorted(nets))
+        socket = [p for p in d.pads if p["ref"] == d.usb and p["net"] in start]
+        beyond = [p for n in nets for p in d.on[n] if p["ref"] in (d.mcu, d.wifi) or d.kind(p["ref"]) in ("R", "L", "FB")]
+        found = []
+        for ref in guards:
+            own = [p for p in d.pads if p["ref"] == ref and p["net"] in nets]
+            way = Paths(d, nets, [(a, b) for a, b in itertools.combinations(own, 2)])
+            there, line = way.way(socket, own), way.way(socket, beyond)
+            off = way.off(line[1], own) if line else None
+            if there is None or off is None:
+                found.append((1, nearest(socket, own), ref, "its tracks couldn't be followed", LEFT))
+                continue
+            answer = "no" if off > lim["off_mm"] or there[0] > far else "partial" if off > lim["inline_mm"] or there[0] > reach else "yes"
+            found.append((("yes", "partial", "no").index(answer), there[0], ref, "in line" if off <= lim["inline_mm"] else f"on a branch, {off:.1f} mm off the line", answer))
+        _, away, ref, how, answer = min(found)
+        used.add(ref)
+        unread |= answer == LEFT
+        worst = max(worst, answer if answer != LEFT else "yes", key=("yes", "partial", "no").index)
+        seen.append(f"{ref} on {name} is {away:.1f} mm from the connector, {how}")
+    covered = any(on[r] & power for r in used) or any(d.kind(r) in ("D", "TVS") and len(d.of[r]) == 2 and on[r] & power for r in chips)
+    if not covered:
+        seen.append("the 5 V isn't covered")
+    if unread and worst != "no":
+        return LEFT, "; ".join(seen)
+    return "partial" if worst == "yes" and not covered else worst, "; ".join(seen)
 
 
 def pair_along(d: Design, neck: float = 0.0, reach: float = 1.0) -> dict | None:
@@ -152,6 +178,16 @@ def pair_along(d: Design, neck: float = 0.0, reach: float = 1.0) -> dict | None:
     return {"mm": total, "beside": beside, "bare": bare, "ohms": ohms, "samples": samples, "middle": sorted(z for z, _ in ohms)[len(ohms) // 2]}
 
 
+def way_to(d: Design, name: str, host: str) -> float | None:
+    """How long a line is from the connector to a chip, through small parts in series and without its branches, or None if its tracks can't be followed."""
+    start = connector_nets(d, *contacts(d)[name]) - {""}
+    nets = {m for n in start for m in line_to_usb(d, n, 33)}
+    pads = [p for n in nets for p in d.on[n]]
+    joined = [(a, b) for a, b in itertools.combinations(pads, 2) if a["ref"] == b["ref"] and a["ref"] not in (d.usb, d.mcu, d.wifi)]
+    way = Paths(d, nets, joined).way([p for p in pads if p["ref"] == d.usb], [p for p in pads if p["ref"] == host])
+    return way and way[0]
+
+
 def routing(d, lim):
     near = {m for n in connector_nets(d, *contacts(d)["D+"]) - {""} for m in line_to_usb(d, n, 33)}
     if not any(d.ends(n, d.usb) for n in near):
@@ -165,7 +201,10 @@ def routing(d, lim):
                            if any(d.copper(n, layer).intersects(Point((x1 + x2) / 2, (y1 + y2) / 2)) for n in nets)))
     pair = pair_along(d, lim["neck_mm"]) or pair_along(d)  # a very short route may be all ends
     straight = nearest([p for p in d.pads if p["ref"] == d.usb], [p for p in d.pads if p["ref"] == host])
+    ways = [way_to(d, name, host) for name in contacts(d)]
     found = f"{lengths[0]:.0f} mm of D+ and {lengths[1]:.0f} mm of D- track in all, branches included"
+    if all(ways):
+        found = f"from the connector to {host}, D+ is {ways[0]:.0f} mm and D- is {ways[1]:.0f} mm along the tracks, without branches; {found}"
     if pair:
         mark_stretches(d, [(fault or (None if lim["min_ohm"] <= z <= lim["max_ohm"] else f"outside {lim['min_ohm']} to {lim['max_ohm']} ohm"), z, *place)
                            for fault, z, *place in pair["samples"]])

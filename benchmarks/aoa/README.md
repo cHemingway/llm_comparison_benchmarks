@@ -166,6 +166,8 @@ boards, reviews and transcripts are in [results/](results/README.md), or
 - Only the high Astra board loads its unused antennas (`unused_antennas`). The pilots were reviewed for this on 29 December.
 - The rules changed after the pilots' boards had been seen: `usb_protection` no longer asks for capacitance, `usb_bulk` is new, `die_pad_vias` asks for 9
   vias and not 16, and `ground_plane` no longer counts connector pads as tracks.
+- Since 31 December `usb_protection` also asks for the ESD part to be close to the connector along the tracks and in line with them, and a script
+  answers it alone. The published scores are from before that. Only Opus's board would change, from yes to partial (7.6 mm away).
 
 - Sol worked from the current brief, with its 10% hidden test. This total leaves that out.
 - Sol's netlist gives the two feeds of each patch their own names, although the patch joins them. That fails the check that copper matches the netlist, and

@@ -143,6 +143,12 @@ def good() -> Spec:
     s.two("R2", "5.1k", "CC1", "GND", -10, -12, 1.0)
     s.two("R3", "5.1k", "CC2", "GND", -10, -11, 1.0)
     s.add("U4", "USBLC6-2SC6", {1: ("USB_P", -8, -12), 2: ("GND", -7, -12), 3: ("USB_N", -6, -12), 5: ("VBUS", -7, -11)}, "SOT-23-6")
+    # D+ and D- through the protection part's pads to the chip. D- has to cross under D+.
+    for net, layer, *points in (("USB_P", "top", (-8, -15), (-8, 2.95), (-3.3, 2.95), (-2.8, 2.8)), ("USB_P", "top", (-7, -15), (-7, -14), (-8, -13)),
+                                ("USB_N", "top", (-6.5, -15), (-6.5, -14), (-6, -13), (-6, -9)), ("USB_N", "bottom", (-6, -9), (-7, -8), (-7, 4.2), (-3.6, 4.2)),
+                                ("USB_N", "top", (-3.6, 4.2), (-2.7, 3.3), (-2.4, 2.8))):
+        s.lines += [(net, *a, *b, 0.15, layer) for a, b in zip(points, points[1:])]
+    s.power_vias += [("USB_N", -6, -9), ("USB_N", -3.6, 4.2)]
     s.add("J2", "5V input", {1: ("VIN", 0, -15), 2: ("GND", 2, -15)}, "terminal")
     s.add("D1", "SS14", {1: ("5V", -3, -10), 2: ("VBUS", -3, -12)}, "SMA")
     s.add("D2", "SS14", {1: ("5V", 0, -10), 2: ("VIN", 0, -12)}, "SMA")
@@ -248,6 +254,22 @@ def filtered_10nf(s):
 def only_protection_on_swd(s):
     del s.parts["J5"]
     s.add("TVS1", "SP0503", {1: ("SWDIO", 10, 20), 2: ("SWDCLK", 11, 20), 3: ("GND", 12, 20)}, "SOT-143")
+
+
+def protection_up(mm):
+    """Further along both lines, still in line."""
+    def edit(s):
+        move("U4", 0, mm)(s)
+        s.lines += [("USB_N", -6, -9, -6, -12 + mm, 0.15, "top")] if mm > 3 else []
+    return edit
+
+
+def protection_on_branch(mm):
+    """To the left of D+, at the end of tracks from it and from D-."""
+    def edit(s):
+        s.parts["U4"][2] = {"1": ["USB_P", -8 - mm, -8], "2": ["GND", -8 - mm, -7], "3": ["USB_N", -6, -12], "5": ["VBUS", -7 - mm, -7]}
+        s.lines.append(("USB_P", -8, -8, -8 - mm, -8, 0.15, "top"))
+    return edit
 
 
 def jumper_centred_on_vna(s):
@@ -363,7 +385,11 @@ FAULTS = {
     "CC contacts share a resistor": (each(rail("CC2", "CC1"), remove("R3")), {"usbc_cc": "no"}),
     "wrong CC resistor": (value("R2", "10k"), {"usbc_cc": "no"}),
     "no USB protection": (remove("U4"), {"usb_protection": "no"}),
-    "USB protection far away": (move("U4", 0, 20), {"usb_protection": "partial"}),
+    "USB protection further away": (protection_up(5), {"usb_protection": "partial"}),
+    "USB protection far away": (protection_up(9.5), {"usb_protection": "no"}),
+    "USB protection on a short branch": (protection_on_branch(3), {"usb_protection": "partial"}),
+    "USB protection on a long branch": (protection_on_branch(9), {"usb_protection": "no"}),
+    "USB protection without the 5 V": (net("U4", 5, ""), {"usb_protection": "partial"}),
     "only a ceramic on the USB 5 V": (remove("C54"), {"usb_bulk": "partial"}),
     "the two 5 V inputs joined": (each(remove("D1", "D2"), rail("VIN", "5V"), rail("VBUS", "5V")), {"two_supplies": "no", "usb_supply": "partial"}),
     "feed tracks too narrow": (widen("SW", 0.12), {"feed_lines": "no"}),

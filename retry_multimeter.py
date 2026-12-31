@@ -23,7 +23,7 @@ from pathlib import Path
 TOP = Path(__file__).resolve().parent
 BENCHMARK = TOP / "benchmarks" / "circuitgen"
 MODEL, PRICE = "gpt-6.2-sol", {"fresh": 2.0, "cached": 0.1, "out": 10.0}  # US dollars per million tokens, developers.openai.com/api/docs/pricing
-BY_SCRIPT = {"usb_resistors", "crystal_circuit", "decoupling_placement"}
+BY_SCRIPT = {"usb_resistors", "crystal_circuit", "decoupling_placement", "connector_mates"}
 FIRST = ("Unchanged copy", "Clock optocoupler wired backwards", "Regulator output not connected to the 3.3 V rail")  # a control, and the two that Claude missed
 
 
