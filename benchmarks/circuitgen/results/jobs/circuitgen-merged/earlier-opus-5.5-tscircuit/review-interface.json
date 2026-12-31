@@ -3,11 +3,11 @@
   "title": "Multimeter interface review",
   "source": "Solartron 7075 service manual, section 9 (Parallel BCD Interface Unit 70754)",
   "cost_usd": 0.44565540000000003,
-  "score": 0.958,
+  "score": 0.962,
   "runs": [
     {
-      "score": 0.958,
-      "unclear": 1,
+      "score": 0.962,
+      "unclear": 0,
       "items": [
         {
           "id": "outputs_read",
@@ -78,8 +78,9 @@
         {
           "id": "connector_mates",
           "weight": 2,
-          "answer": "unclear",
-          "evidence": "J2 is DD50P364TXLF, whose 'P' indicates a 50-way pin (male) D-sub. The files don't show that it is mounted vertically, and no jackscrews appear in the parts list or schematic."
+          "answer": "yes",
+          "evidence": "J2 [J2 DD50P364TXLF DD50P364TXLF C5402574] has a hole of 3.2 mm on each side, 61.1 mm apart, for its jackscrews, and is male and vertical",
+          "by": "script"
         }
       ]
     }

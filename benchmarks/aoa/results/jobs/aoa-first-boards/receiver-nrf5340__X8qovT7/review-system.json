@@ -65,7 +65,7 @@
           "id": "usb_protection",
           "weight": 1,
           "answer": "yes",
-          "evidence": "U5, 2.6 mm away",
+          "evidence": "U5 on D+ is 2.9 mm from the connector, in line; U5 on D- is 2.9 mm from the connector, in line",
           "by": "script"
         },
         {
@@ -208,7 +208,7 @@
           "id": "usb_protection",
           "weight": 1,
           "answer": "yes",
-          "evidence": "U5, 2.6 mm away",
+          "evidence": "U5 on D+ is 2.9 mm from the connector, in line; U5 on D- is 2.9 mm from the connector, in line",
           "by": "script"
         },
         {

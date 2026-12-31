@@ -54,6 +54,13 @@
     "USB_DM_MCU"
    ],
    "at": []
+  },
+  "usb_protection": {
+   "nets": [
+    "USB_DP",
+    "USB_DM"
+   ],
+   "at": []
   }
  }
 }

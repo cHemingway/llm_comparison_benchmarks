@@ -13,9 +13,9 @@
       "subscription": true,
       "error": null,
       "result": {
-        "total": 0.782,
+        "total": 0.78,
         "failed": [],
-        "without_failing": 0.782,
+        "without_failing": 0.78,
         "figures": [
           {
             "name": "Mean angle error",

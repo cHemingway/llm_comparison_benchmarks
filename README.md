@@ -23,10 +23,10 @@ Costs marked \* ran on a subscription, and are what they would have cost at API 
 
 | Model (all high effort) | Benchmarks run | Total score | If failed designs kept their marks | Total run cost |
 | --- | ---: | ---: | ---: | ---: |
-| GPT-6.3 Astra | 3 of 3 | **186** | 186 | $22.39\* |
-| Claude Opus 5.6 | 3 of 3 | **169** | 253 | $43.32\* |
-| GPT-6.2 Sol | 3 of 3 | **148** | 175 | $11.55\* |
-| Gemini 4 Neon | 2 of 3 | **74** | 121 | $27.84 |
+| GPT-6.3 Astra | 3 of 3 | **185** | 185 | $22.39\* |
+| Claude Opus 5.6 | 3 of 3 | **171** | 255 | $43.32\* |
+| GPT-6.2 Sol | 3 of 3 | **147** | 174 | $11.55\* |
+| Gemini 4 Neon | 2 of 3 | **73** | 120 | $27.84 |
 | Gemini 4 Carbon | 2 of 3 | **0** | 109 | $84.25 |
 
 The total adds up each model's scores below, out of 300, from its runs on high effort. A design that fails outright counts as 0: Opus's, Sol's and
@@ -39,10 +39,10 @@ A USB interface, built around an RP2354A, that plugs into a Solartron 7075 multi
 
 | Model | Score | Time | Run cost |
 | --- | ---: | ---: | ---: |
-| Claude Opus 5.6 (high) | **91%** | 44 min | $10.54\* |
+| Claude Opus 5.6 (high) | **93%** | 44 min | $10.54\* |
 | GPT-6.3 Astra (high) | **88%** | 19 min | $5.69\* |
-| GPT-6.2 Sol (high) | **87%** | 26 min | $4.19\* |
-| Gemini 4 Neon (high) | **74%** | 45 min | $8.16 |
+| GPT-6.2 Sol (high) | **86%** | 26 min | $4.19\* |
+| Gemini 4 Neon (high) | **73%** | 45 min | $8.16 |
 
 These are the boards made with each model's own choice of tools. Astra and Sol had a clearer brief than the other two.
 [Viewer](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&ref=dev&job=benchmarks/circuitgen/results/jobs/circuitgen-merged) ·

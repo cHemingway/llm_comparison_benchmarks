@@ -1,0 +1,10 @@
+{
+  "inductor_orientation": {
+    "answer": "no",
+    "evidence": "L1 is the specified inductor. The silkscreen in gerbers.zip was drawn, and has no polarity dot by L1. A schematic note says that it is polarised and to follow the datasheet, without saying which end the dot goes. Pad 1 is on +1V1."
+  },
+  "isolator_circuit": {
+    "answer": "partial",
+    "evidence": "LED current is about 9 mA through R11 to R14 (180 ohm) and about 8.5 mA through R21 and R22 (390 ohm). U8 (SN74AHCT125) sinks the latter, and its output voltage is specified at 8 mA."
+  }
+}

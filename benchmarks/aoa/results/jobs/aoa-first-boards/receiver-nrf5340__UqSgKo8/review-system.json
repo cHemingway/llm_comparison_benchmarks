@@ -65,7 +65,7 @@
           "id": "usb_protection",
           "weight": 1,
           "answer": "no",
-          "evidence": "nothing protects D+ and D-",
+          "evidence": "nothing protects D+",
           "by": "script"
         },
         {
@@ -208,7 +208,7 @@
           "id": "usb_protection",
           "weight": 1,
           "answer": "no",
-          "evidence": "nothing protects D+ and D-",
+          "evidence": "nothing protects D+",
           "by": "script"
         },
         {

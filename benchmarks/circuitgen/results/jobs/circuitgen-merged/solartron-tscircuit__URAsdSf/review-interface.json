@@ -3,10 +3,10 @@
   "title": "Multimeter interface review",
   "source": "Solartron 7075 service manual, section 9 (Parallel BCD Interface Unit 70754)",
   "cost_usd": 0.505833,
-  "score": 0.962,
+  "score": 1.0,
   "runs": [
     {
-      "score": 0.962,
+      "score": 1.0,
       "unclear": 0,
       "items": [
         {
@@ -78,8 +78,9 @@
         {
           "id": "connector_mates",
           "weight": 2,
-          "answer": "partial",
-          "evidence": "J1 is stated to be a male DD50 plug, vertical (L717DD50PU). No jackscrews or screwlocks appear in the list of every part or on the schematic, so suitable retaining hardware is not shown."
+          "answer": "yes",
+          "evidence": "J1 [J1 SKB plug L717DD50PU DD50 vertical] has a hole of 3.4 mm on each side, 61.1 mm apart, for its jackscrews, and is male and vertical",
+          "by": "script"
         }
       ]
     }

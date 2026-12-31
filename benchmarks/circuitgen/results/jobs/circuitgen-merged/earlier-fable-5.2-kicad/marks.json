@@ -109,6 +109,13 @@
     "/MCU_USB/USB_D_N"
    ],
    "at": []
+  },
+  "usb_protection": {
+   "nets": [
+    "/MCU_USB/USB_D_P",
+    "/MCU_USB/USB_D_N"
+   ],
+   "at": []
   }
  }
 }

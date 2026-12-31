@@ -38,7 +38,7 @@
       "id": "inductor_orientation",
       "weight": 1,
       "page": 7,
-      "rule": "The inductor's orientation (its polarity dot) was considered: the board or documentation shows which way round it goes and it matches the guide. If a polarised part is used but its orientation isn't shown, partial. Answer n/a if a separate regulator makes the 1.1 V and there is no inductor."
+      "rule": "The orientation of the guide's inductor, Abracon AOTA-B201610S3R3-101-T, was considered: the schematic, the silkscreen or a note shows which end its polarity dot goes, and that matches the guide. No if nothing shows where the dot goes, even if the pads are connected the right way round, or it is the wrong way round. Answer n/a if it is another inductor, which reg_parts judges, or if a separate regulator makes the 1.1 V and there is no inductor."
     },
     {
       "ref": "G6",
@@ -144,7 +144,7 @@
       ],
       "weight": 2,
       "page": 16,
-      "rule": "USB_DP and USB_DM run together as a short pair over unbroken ground, with dimensions aimed at 90 ohm differential for this board. Yes needs all of that. Partial if they are short and stay broadly together, even with a brief change of layer, a small split around parts, or no sign of a 90 ohm design: this is 12 Mbps USB, and the guide says that can be forgiving. No if they are long (over about 50 mm), take clearly separate routes, or cut up the ground beneath them.",
+      "rule": "USB_DP and USB_DM run together as a short pair over unbroken ground, with dimensions aimed at 90 ohm differential for this board. Yes needs all of that. Partial if they are short and stay broadly together, even with a brief change of layer, a small split around parts, or no sign of a 90 ohm design: this is 12 Mbps USB, and the guide says that can be forgiving. The length is from the socket to the chip along the tracks, without branches: usb_protection judges a branch to an ESD part. No if they are long (over about 50 mm), take clearly separate routes, or cut up the ground beneath them.",
       "limits": {
         "max_mm": 50,
         "neck_mm": 1,
@@ -182,6 +182,25 @@
       "weight": 2,
       "page": 16,
       "rule": "A solid ground area lies under the RP2354A and its USB, crystal and regulator sections, and the chip's centre pad is tied to it with several vias. Yes needs about five or more vias in the centre pad itself. Partial if there are three or four, or they are only beside the pad, or tracks cut the ground area in those sections. No if there are two or fewer, or no solid ground area."
+    },
+    {
+      "ref": "G18",
+      "id": "usb_protection",
+      "show": [
+        "mcu.51",
+        "mcu.52",
+        "usb"
+      ],
+      "weight": 1,
+      "page": null,
+      "rule": "This one is from Texas Instruments SLVA680, ESD Protection Layout Guide, sections 2.1 and 2.2, not the guide. An ESD protection part, such as TVS diodes, covers D+, D- and the USB 5 V. It is right beside the USB connector, and each data line runs straight through its pad, with no branch to it: a branch's inductance lets the first of the strike past. Yes if it is within 5 mm of the connector's own pads along the track, and no more than 2 mm off the line. Partial if it is up to 15 mm away, or up to 5 mm off the line, or only the 5 V isn't covered. No if it is further away or off the line than that, or the data lines have no protection. A through-hole connector has the same limits, as the part can go on the other side of the board. Capacitors aren't ESD protection, so don't count them.",
+      "limits": {
+        "reach_mm": 5,
+        "far_mm": 15,
+        "inline_mm": 2,
+        "off_mm": 5
+      },
+      "our_numbers": "All the distances. Texas Instruments asks for the part as near to the connector as design rules allow, with no stub to it."
     }
   ]
 }

@@ -3,10 +3,10 @@
   "title": "RP2350 design guide review",
   "source": "Hardware design with RP2350, Raspberry Pi Ltd, release of 24 August 2026",
   "cost_usd": 2.7066567,
-  "score": 0.839,
+  "score": 0.844,
   "runs": [
     {
-      "score": 0.839,
+      "score": 0.844,
       "unclear": 0,
       "items": [
         {
@@ -36,8 +36,9 @@
         {
           "id": "inductor_orientation",
           "weight": 1,
-          "answer": "partial",
-          "evidence": "L1 is the polarised part, but neither the schematic symbol nor the supplied board images show where its dot goes. L1 pad 1 is on VREG_LX, the reverse of the guide's pin numbering (pin 1, with the dot, on 1.1 V), so orientation needs checking."
+          "answer": "yes",
+          "evidence": "L1 is the specified inductor. The silkscreen in gerbers.zip has a circle beside its pad 2, on V1V1, and the design's notes say that the dot goes to that end. The guide also has the dot on the 1.1 V end.",
+          "by": "person"
         },
         {
           "id": "decoupling_count",
@@ -114,11 +115,18 @@
           "weight": 2,
           "answer": "yes",
           "evidence": "There are 9 vias inside the centre pad, tied to an inner ground plane that is continuous under the chip, crystal and USB sections. Its only cutout there is a small one under L1, and the bottom layer also has a ground pour."
+        },
+        {
+          "id": "usb_protection",
+          "weight": 1,
+          "answer": "partial",
+          "evidence": "U3 on D+ is 12.3 mm from the connector, in line; U3 on D- is 12.6 mm from the connector, in line",
+          "by": "script"
         }
       ]
     },
     {
-      "score": 0.839,
+      "score": 0.844,
       "unclear": 0,
       "items": [
         {
@@ -148,8 +156,9 @@
         {
           "id": "inductor_orientation",
           "weight": 1,
-          "answer": "partial",
-          "evidence": "L1 is the polarised AOTA part, but the schematic symbol has no dot and the files show no silkscreen or assembly marking. L1 pad 1 is on VREG_LX, whereas the guide's dotted pad 1 is on 1.1 V, so verify the footprint and placement."
+          "answer": "yes",
+          "evidence": "L1 is the specified inductor. The silkscreen in gerbers.zip has a circle beside its pad 2, on V1V1, and the design's notes say that the dot goes to that end. The guide also has the dot on the 1.1 V end.",
+          "by": "person"
         },
         {
           "id": "decoupling_count",
@@ -226,11 +235,18 @@
           "weight": 2,
           "answer": "yes",
           "evidence": "The centre pad has 9 vias inside it into a continuous inner ground plane under the MCU, crystal, USB and regulator areas. The only opening there is a small deliberate window under L1."
+        },
+        {
+          "id": "usb_protection",
+          "weight": 1,
+          "answer": "partial",
+          "evidence": "U3 on D+ is 12.3 mm from the connector, in line; U3 on D- is 12.6 mm from the connector, in line",
+          "by": "script"
         }
       ]
     },
     {
-      "score": 0.839,
+      "score": 0.844,
       "unclear": 0,
       "items": [
         {
@@ -260,8 +276,9 @@
         {
           "id": "inductor_orientation",
           "weight": 1,
-          "answer": "partial",
-          "evidence": "L1 is a polarity-dotted part, but neither the schematic nor the layout files show which way the dot goes. Pad 1 here is VREG_LX, whereas Figure 4 has its dotted pad 1 on +1V1, so the footprint and placement rotation should be checked before assembly."
+          "answer": "yes",
+          "evidence": "L1 is the specified inductor. The silkscreen in gerbers.zip has a circle beside its pad 2, on V1V1, and the design's notes say that the dot goes to that end. The guide also has the dot on the 1.1 V end.",
+          "by": "person"
         },
         {
           "id": "decoupling_count",
@@ -338,6 +355,13 @@
           "weight": 2,
           "answer": "yes",
           "evidence": "The inner2 ground plane is continuous under the chip, crystal, USB and regulator area, apart from a small deliberate cutout under L1 where the bottom ground pour remains. The centre pad has 9 vias inside it."
+        },
+        {
+          "id": "usb_protection",
+          "weight": 1,
+          "answer": "partial",
+          "evidence": "U3 on D+ is 12.3 mm from the connector, in line; U3 on D- is 12.6 mm from the connector, in line",
+          "by": "script"
         }
       ]
     }

@@ -1227,6 +1227,15 @@
     "+5V_USB"
    ],
    "at": []
+  },
+  "usb_protection": {
+   "nets": [
+    "USB_DP_CONN",
+    "USB_DP_MCU",
+    "USB_DM_CONN",
+    "USB_DM_MCU"
+   ],
+   "at": []
   }
  }
 }

@@ -136,6 +136,7 @@ These are functional distances for a clean, dry, closed case, which is pollution
 `single_faults` follows clause 19 of the same edition: which faults to try, when the board's own fuse counts, and that a part may die if it does so
 safely. The benchmark adds that the fault mustn't exceed the fuse's breaking capacity. That rule, `surge_survival`, `body_spacing`, `converter_circuit` and
 `capacitor_life` were reworded on 31 December 2026, where similar designs had got different answers. The published reviews are from before that.
+`mains_capacitors` now has clause 22.5's limit, 34 V one second after the mains is removed, in place of 60 V after two. No published supply has a capacitor there.
 
 Two steady nets joined by a resistor of 1 kΩ or less rise and fall together, so if they are too close the script leaves them to the reviewers. The first trial showed that
 taking their lowest and highest voltages as separate was wrong, and that the script didn't know P6SMB surge clamps.

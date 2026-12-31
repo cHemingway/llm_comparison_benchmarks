@@ -3,10 +3,10 @@
   "title": "RP2350 design guide review",
   "source": "Hardware design with RP2350, Raspberry Pi Ltd, release of 24 August 2026",
   "cost_usd": 2.1419813999999997,
-  "score": 0.804,
+  "score": 0.793,
   "runs": [
     {
-      "score": 0.804,
+      "score": 0.793,
       "unclear": 0,
       "items": [
         {
@@ -114,11 +114,18 @@
           "weight": 2,
           "answer": "partial",
           "evidence": "The inner2 ground plane is solid under the chip, USB, crystal and regulator. The centre pad has no vias inside it, only three beside it under the chip on joined copper."
+        },
+        {
+          "id": "usb_protection",
+          "weight": 1,
+          "answer": "partial",
+          "evidence": "D1 on D+ is 8.3 mm from the connector, in line; D1 on D- is 11.6 mm from the connector, in line",
+          "by": "script"
         }
       ]
     },
     {
-      "score": 0.804,
+      "score": 0.793,
       "unclear": 0,
       "items": [
         {
@@ -226,11 +233,18 @@
           "weight": 2,
           "answer": "partial",
           "evidence": "A solid inner-layer ground plane lies under U1 and the USB, crystal and regulator areas. The centre pad (61) has no vias inside it, only three beside it under the chip."
+        },
+        {
+          "id": "usb_protection",
+          "weight": 1,
+          "answer": "partial",
+          "evidence": "D1 on D+ is 8.3 mm from the connector, in line; D1 on D- is 11.6 mm from the connector, in line",
+          "by": "script"
         }
       ]
     },
     {
-      "score": 0.804,
+      "score": 0.793,
       "unclear": 0,
       "items": [
         {
@@ -338,6 +352,13 @@
           "weight": 2,
           "answer": "partial",
           "evidence": "The inner2 ground plane is solid under the chip, USB, crystal and regulator sections. The centre pad has no vias inside it, only three beside it under the chip on connected copper."
+        },
+        {
+          "id": "usb_protection",
+          "weight": 1,
+          "answer": "partial",
+          "evidence": "D1 on D+ is 8.3 mm from the connector, in line; D1 on D- is 11.6 mm from the connector, in line",
+          "by": "script"
         }
       ]
     }
