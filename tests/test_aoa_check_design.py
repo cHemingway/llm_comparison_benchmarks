@@ -392,7 +392,7 @@ def test_usb_protection_ignores_capacitance():
 def test_usb_through_a_protection_part():
     """Each line goes in at one pin of a USBLC6 and out at the pin it is joined to inside, on a net of its own."""
     spec = review_board.good()
-    spec.parts["U4"][2] |= {"6": ["CHIP_P", -8, -11], "4": ["CHIP_N", -6, -11]}
+    spec.parts["U4"][2] |= {"6": ["CHIP_N", -8, -11], "4": ["CHIP_P", -6, -11]}
     review_board.net("U1", "B2", "CHIP_P")(spec)
     review_board.net("U1", "B4", "CHIP_N")(spec)
     design = spec.design()
