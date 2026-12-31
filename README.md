@@ -4,7 +4,7 @@ How well do frontier LLMs handle long engineering jobs? Each model gets a brief,
 20 minutes to over 4 hours until it has a finished design. The tasks so far are electronic: whole circuit boards, from the brief to Gerbers. Mechanical
 engineering tasks are planned.
 
-**[Open the results viewer](https://chemingway.github.io/llm_comparison_benchmarks/dev/viewer/)** to see each model's brief, schematic and board
+**[Open the results viewer](https://chemingway.github.io/llm_comparison_benchmarks/viewer/)** to see each model's brief, schematic and board
 beside its marks. It opens on the multimeter interface, and the links below open the other two.
 
 ![3D renders of the multimeter interface boards designed by Claude Opus 5.6, GPT-6.3 Astra and Gemini 4 Neon](benchmarks/circuitgen/results/board-renders.png)
@@ -45,7 +45,7 @@ A USB interface, built around an RP2354A, that plugs into a Solartron 7075 multi
 | Gemini 4 Neon (high) | **73%** | 45 min | $8.16 |
 
 These are the boards made with each model's own choice of tools. Astra and Sol had a clearer brief than the other two.
-[Viewer](https://chemingway.github.io/llm_comparison_benchmarks/dev/viewer/?repo=cHemingway/llm_comparison_benchmarks&job=benchmarks/circuitgen/results/jobs/circuitgen-merged) ·
+[Viewer](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&ref=dev&job=benchmarks/circuitgen/results/jobs/circuitgen-merged) ·
 [Full results](benchmarks/circuitgen/results/README.md), with the tscircuit boards and two older models ·
 [About this benchmark](benchmarks/circuitgen/README.md)
 
@@ -64,7 +64,7 @@ review and 20% unit cost.
 
 Gemini's board scores 0 because the nRF5340's radio supply pin isn't connected to its supply, so its Bluetooth wouldn't work. Without that fault it would get 72%.
 Gemini and Sol had later versions of the brief.
-[Viewer](https://chemingway.github.io/llm_comparison_benchmarks/dev/viewer/?repo=cHemingway/llm_comparison_benchmarks&job=benchmarks/aoa/results/jobs/aoa-first-boards) ·
+[Viewer](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&ref=dev&job=benchmarks/aoa/results/jobs/aoa-first-boards) ·
 [Full results](benchmarks/aoa/results/README.md) ·
 [About this benchmark](benchmarks/aoa/README.md)
 
@@ -84,7 +84,7 @@ and a design that fails either ranks below every one that passes.
 
 "Partial" means that nothing failed, but all the reviewers gave at least one essential item only part marks. It ranks as a pass.
 **These supplies are live, with no isolation. Passing here doesn't make one safe to build.**
-[Viewer](https://chemingway.github.io/llm_comparison_benchmarks/dev/viewer/?repo=cHemingway/llm_comparison_benchmarks&job=benchmarks/mains_psu/results/jobs/mains-psu-trial) ·
+[Viewer](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&ref=dev&job=benchmarks/mains_psu/results/jobs/mains-psu-trial) ·
 [Full results](benchmarks/mains_psu/results/README.md) ·
 [About this benchmark](benchmarks/mains_psu/README.md)
 
