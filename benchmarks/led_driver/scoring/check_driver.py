@@ -18,15 +18,17 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(next(p for p in HERE.parents if (p / "pcb_checks").is_dir())))
+TOP = next(p for p in HERE.parents if (p / "pcb_checks").is_dir())
+sys.path.insert(0, str(TOP))
 
 from shapely.geometry import Point  # noqa: E402
 
 from pcb_checks import checklist, design, layout, step  # noqa: E402
 from pcb_checks.checklist import LEFT  # noqa: E402
 
-# by path, because the task's tests/ folder also has a copy of copper.py
-spec = importlib.util.spec_from_file_location("led_fit", HERE.parent / "driver/tests/fit.py")
+# By path, because the task's tests/ folder also has a copy of copper.py. An exported benchmark has only the task made from the template.
+FIT = next(p for p in (HERE.parent / "driver/tests/fit.py", *TOP.glob("variants/driver/*/tests/fit.py")) if p.is_file())
+spec = importlib.util.spec_from_file_location("led_fit", FIT)
 fit = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(fit)
 

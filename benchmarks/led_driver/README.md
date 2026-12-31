@@ -88,11 +88,11 @@ a part moved to the bottom fail. The board's own files aren't in this repository
 
 ## Running it
 
-It uses the mains supply's image, which has KiCad and ngspice. Build both once, from the top of the repository:
+It uses the image with KiCad and ngspice, like the mains supply. Build both images once, from the top of the repository:
 
 ```
 docker build -t bench-agents:local images/agents
-docker build -t bench-mains-psu:local benchmarks/mains_psu/image
+docker build -t bench-kicad:local images/kicad
 ```
 
 Make the task, and check the setup without a model. This should score 0:
