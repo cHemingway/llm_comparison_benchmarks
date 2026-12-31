@@ -69,6 +69,7 @@ def status(result: dict) -> str:
     waiting = [k for k in total_supply.FAILS if result[k]["passes"] is None]
     notes += [f"{' and '.join(waiting)} not settled"] if waiting else []
     notes += [f"{k}: {', '.join(f.split(':')[0] for f in result[k]['failed'])}" for k in total_supply.FAILS if result[k]["failed"]]
+    notes += [f"{k} partial: {', '.join(result[k]['partial'])}" for k in total_supply.FAILS if result[k].get("partial")]
     if result.get("settled"):
         notes.append("settled by hand: " + ", ".join(f"{k}={v}" for k, v in result["settled"].items()))
     return "; ".join(notes) or "passes both checks"

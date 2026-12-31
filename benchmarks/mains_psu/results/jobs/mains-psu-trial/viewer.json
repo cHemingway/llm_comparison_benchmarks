@@ -13,10 +13,11 @@
       "subscription": true,
       "error": null,
       "result": {
-        "total": null,
+        "total": 0.854,
         "failed": [
           "surge_survival",
-          "voltage_ratings"
+          "voltage_ratings",
+          "converter_circuit"
         ],
         "without_failing": null,
         "figures": [
@@ -26,7 +27,7 @@
           },
           {
             "name": "Function",
-            "value": "Not settled"
+            "value": "Fails"
           },
           {
             "name": "Size",
@@ -47,6 +48,22 @@
           {
             "name": "Cost marks",
             "value": "85%"
+          },
+          {
+            "name": "Input power with no load",
+            "value": "29 mW"
+          },
+          {
+            "name": "Efficiency at 20 mA",
+            "value": "42%"
+          },
+          {
+            "name": "Efficiency at 50 mA",
+            "value": "56%"
+          },
+          {
+            "name": "Efficiency marks",
+            "value": "71%"
           }
         ]
       },
@@ -94,7 +111,7 @@
         "figures": [
           {
             "name": "Safety",
-            "value": "Not settled"
+            "value": "Partial"
           },
           {
             "name": "Function",
@@ -363,7 +380,7 @@
           },
           {
             "name": "Function",
-            "value": "Not settled"
+            "value": "Partial"
           },
           {
             "name": "Size",

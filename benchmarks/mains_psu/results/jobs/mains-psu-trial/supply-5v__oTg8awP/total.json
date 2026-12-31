@@ -3,9 +3,7 @@
     "FAILS SAFETY"
   ],
   "score": 0.374,
-  "needs": [
-    "function: converter_circuit"
-  ],
+  "needs": [],
   "safety": {
     "passes": false,
     "failed": [
@@ -13,9 +11,13 @@
     ]
   },
   "function": {
-    "passes": null,
+    "passes": true,
     "failed": [],
-    "needs": "converter_circuit"
+    "partial": [
+      "converter_circuit",
+      "emissions",
+      "output_voltage"
+    ]
   },
   "size": {
     "size_cm3": 18.425,
@@ -117,5 +119,7 @@
     },
     "from": "the mean of the reviewers' values"
   },
-  "settled": {}
+  "settled": {
+    "converter_circuit": "partial"
+  }
 }

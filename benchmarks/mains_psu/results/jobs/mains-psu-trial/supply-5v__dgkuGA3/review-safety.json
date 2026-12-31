@@ -35,7 +35,8 @@
           "id": "voltage_ratings",
           "weight": 1,
           "answer": "yes",
-          "evidence": "D1/D2 see 716 V against 2 x 1000 V, D3/D4 at most 363 V of 1000 V, U1 359 V of 650 V, C1/C2 358 V of 630 V, C3 5.3 V of 10 V, C4-C6 5.45 V of 6.3 V (87 %), and R1 at most 358 V at switch-on of 500 V (LCSC C965919 page). D5 sits at 95 % of its stand-off (judged under surge_clamp), and F1's 250 V rating against 253 V is covered under fuse."
+          "evidence": "Settled by a person. The reviewers disagreed only on F1, a 250 V fuse on mains that can reach 253 V. The rule now leaves the fuse and the surge clamp to their own items, and both reviewers found every other part within its rating. The closest are C4 to C6, at 5.45 V of 6.3 V (87%).",
+          "by": "person"
         },
         {
           "id": "mains_capacitors",
@@ -65,7 +66,8 @@
           "id": "single_faults",
           "weight": 1,
           "answer": "yes",
-          "evidence": "At 253 V, shorts of D5, C1, C2 or U1 drain-source put about 0.41, 0.29, 0.27 and 0.26 A RMS through F1 (at least 0.21 A at 207 V), over 200 % of 100 mA, where F1 opens within 5 s (datasheet p.2); R1 (about 44-102 W) or R2 (3.3 W) may open first, which also ends the fault. A short of D1 or D2 leaves the other blocking about 716 V of its 1000 V, and with D4 open VCC stays below the 3.5 V overload threshold (U1 datasheet p.4), so U1 only runs in 160 ms bursts every 1.6 s into D6. Calculations section 7 covers these faults; D6's roughly 1.2 W before F1 clears a U1 short is not calculated there, but it lasts only seconds and a D6 failing short would be harmless."
+          "evidence": "Settled by a person, by the rule as reworded on 2026-12-31. At 230 V a short puts 0.37 A RMS through F1 for D5, 0.26 A for C1, 0.24 A for C2 and 0.23 A for U1. That is at least 2.3 times its 100 mA, and its datasheet (p. 2) has it open within 5 s at 2 times. Every current is far below the 50 A that it can break. R1 is overloaded until then, by about 36 W with C2 shorted, and D6 by about 1 W with U1 shorted. codex said no because the resistors aren't guaranteed to open safely, but it is the fuse that ends these faults.",
+          "by": "person"
         },
         {
           "id": "temperatures",
@@ -77,7 +79,7 @@
     },
     {
       "model": "gpt-6.3-astra",
-      "score": 0.667,
+      "score": 0.889,
       "items": [
         {
           "id": "fuse",
@@ -106,8 +108,9 @@
         {
           "id": "voltage_ratings",
           "weight": 1,
-          "answer": "no",
-          "evidence": "F1's maximum rated voltage is 250 V against the specified 253 V AC supply (F1 page 3), and D5 operates at 358/376 = 95.2% of stand-off. D1/D2 withstand 716 V individually, D3/D4 approximately 364 V or less, U1 approximately 359 V, C1/C2 358 V, C3 5.3 V and C4–C6 5.45 V, within their respective 1000, 650, 630, 10 and 6.3 V ratings (D1 page 1, U1 pages 3–4, C1 page 3, Samsung page 4). R1–R4 have estimated working voltages of 2.9, 0.21, 0.015 and 5.45 V or less respectively, within their power-dependent limits of 35.2, 2.42, 0.238 and 11.2 V ([UNI-ROYAL AS](https://www.uni-royal.cn/en/images/userfile/file/17682847668959b504cb166913.pdf), sections 6–9, and [thick-film series](https://www.uni-royal.cn/en/images/userfile/file/1787191973c56505e6d9ab55c7.pdf), sections 6–8)."
+          "answer": "yes",
+          "evidence": "Settled by a person. The reviewers disagreed only on F1, a 250 V fuse on mains that can reach 253 V. The rule now leaves the fuse and the surge clamp to their own items, and both reviewers found every other part within its rating. The closest are C4 to C6, at 5.45 V of 6.3 V (87%).",
+          "by": "person"
         },
         {
           "id": "mains_capacitors",
@@ -136,8 +139,9 @@
         {
           "id": "single_faults",
           "weight": 1,
-          "answer": "no",
-          "evidence": "At 230 V, a shorted C2 draws approximately 240 mA RMS half-wave through F1, R1 and R2, dissipating 35.8 W in R1 and 2.72 W in R2 against their respective 2 W and 0.125 W ratings ([UNI-ROYAL AS12](https://www.uni-royal.cn/en/images/userfile/file/17470345438959b504cb166913.pdf), pp. 3–5, and [0805](https://www.uni-royal.cn/en/images/userfile/file/1753752986c56505e6d9ab55c7.pdf), pp. 4–6). F1 specifies up to 5 s at 200% current (datasheet-F1, p. 2), whereas R1's five-second overload qualification is only 12.5 W and R2's is 0.78 W, with neither resistor guaranteed to open safely. A shorted U1 also delivers approximately 146 mA average into the unloaded output, dissipating about 1 W in D6 at 7 V, exceeding its 0.4 W rating and implying approximately 270 °C steady-state junction temperature at 50 °C ambient versus 150 °C maximum (datasheet-D6, pp. 1–2), so safe interruption before overheating is not established."
+          "answer": "yes",
+          "evidence": "Settled by a person, by the rule as reworded on 2026-12-31. At 230 V a short puts 0.37 A RMS through F1 for D5, 0.26 A for C1, 0.24 A for C2 and 0.23 A for U1. That is at least 2.3 times its 100 mA, and its datasheet (p. 2) has it open within 5 s at 2 times. Every current is far below the 50 A that it can break. R1 is overloaded until then, by about 36 W with C2 shorted, and D6 by about 1 W with U1 shorted. codex said no because the resistors aren't guaranteed to open safely, but it is the fuse that ends these faults.",
+          "by": "person"
         },
         {
           "id": "temperatures",
@@ -148,19 +152,13 @@
       ]
     }
   ],
-  "score": 0.806,
+  "score": 0.917,
   "fatal": [],
-  "settle": {
-    "voltage_ratings": [
-      "yes",
-      "no"
-    ],
-    "single_faults": [
-      "yes",
-      "no"
-    ]
-  },
-  "final": false,
+  "settle": {},
+  "final": true,
   "agreement": 0.727,
-  "settled": {}
+  "settled": {
+    "voltage_ratings": "yes",
+    "single_faults": "yes"
+  }
 }
