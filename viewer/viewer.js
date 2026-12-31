@@ -10,7 +10,8 @@
 "use strict";
 
 const BRANCH = location.pathname.includes("/dev/viewer/") ? "dev" : "main";  // whose viewer this is
-const PUBLISHED = { repo: "cHemingway/llm_comparison_benchmarks", job: "benchmarks/circuitgen/results/jobs/circuitgen-merged" };
+const PUBLISHED = { repo: "cHemingway/llm_comparison_benchmarks", job: "benchmarks/multimeter_interface/results/jobs/multimeter_interface-merged" };
+const RENAMED = "benchmarks/circuitgen/results/jobs/circuitgen-merged";  // the published job's old folder, in links shared up to 31 December 2026
 const POINTS = { yes: 1, partial: 0.5, no: 0 };  // as in pcb_checks/scoring.py
 const ORDER = ["no", "partial", "yes", "n/a", "unclear"];
 const DOCUMENTS = { "schematic.pdf": "Schematic", "pcb.pdf": "Fabrication", "readme.md": "README", "bom.csv": "BOM", "netlist.csv": "Netlist" };
@@ -33,7 +34,12 @@ function source() {
     if (base.origin !== location.origin) throw new Error("job must be a folder on this web server, or a folder in a repo");
     return { raw: base.href, page: base.href, report: null };
   }
-  const ref = given.ref || (given.repo === PUBLISHED.repo ? BRANCH : "main"), job = given.job.replace(/^\/+|\/+$/g, "");
+  const ref = given.ref || (given.repo === PUBLISHED.repo ? BRANCH : "main");
+  let job = given.job.replace(/^\/+|\/+$/g, "");
+  if (given.repo === PUBLISHED.repo && ref === BRANCH && job === RENAMED) {
+    job = PUBLISHED.job;
+    params.set("job", job);
+  }
   if (!/^[\w.-]+\/[\w.-]+$/.test(given.repo) || !/^[\w./-]+$/.test(ref) || `${given.repo}/${ref}/${job}`.split("/").includes("..")) {
     throw new Error("the link has an invalid repo, ref or job");
   }

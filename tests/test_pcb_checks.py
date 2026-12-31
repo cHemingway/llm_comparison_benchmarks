@@ -17,7 +17,7 @@ from boards import examples, made  # noqa: E402
 from boards.broken import BoardCopy  # noqa: E402
 from pcb_checks import copper, crystal, decoupling, design, files, layout, mcu, rf, rp2350, scoring, usb, values  # noqa: E402
 
-FROZEN = ROOT / "benchmarks/circuitgen/solartron/tests/copper.py"  # part of a task that has been run, so it stays as it was
+FROZEN = ROOT / "benchmarks/multimeter_interface/solartron/tests/copper.py"  # part of a task that has been run, so it stays as it was
 ADDED = ("import math\n", """    poly = primitive.to_arc_poly()
     # An arc whose centre is its own start has no radius, and can't be approximated.
     for i, (start, arc) in enumerate(zip(poly.outline, poly.arc_centers)):
@@ -25,7 +25,7 @@ ADDED = ("import math\n", """    poly = primitive.to_arc_poly()
             poly.arc_centers[i] = None
     points = list(poly.approx""")
 COPIES = sorted(ROOT.glob("benchmarks/*/*/tests/copper.py"))
-SCRIPTS = ["benchmarks/aoa/scoring/check_design.py", "benchmarks/aoa/scoring/cost.py", "benchmarks/aoa/scoring/review_design.py", "benchmarks/aoa/scoring/review_score.py", "benchmarks/aoa/scoring/score_job.py", "benchmarks/circuitgen/scoring/board_facts.py", "benchmarks/circuitgen/scoring/electrical_checks.py", "benchmarks/circuitgen/scoring/review_design.py",
+SCRIPTS = ["benchmarks/aoa/scoring/check_design.py", "benchmarks/aoa/scoring/cost.py", "benchmarks/aoa/scoring/review_design.py", "benchmarks/aoa/scoring/review_score.py", "benchmarks/aoa/scoring/score_job.py", "benchmarks/multimeter_interface/scoring/board_facts.py", "benchmarks/multimeter_interface/scoring/electrical_checks.py", "benchmarks/multimeter_interface/scoring/review_design.py",
            "benchmarks/led_driver/scoring/check_driver.py", "benchmarks/led_driver/scoring/buck_losses.py", "benchmarks/led_driver/scoring/review_driver.py", "benchmarks/led_driver/scoring/score_job.py", "benchmarks/led_driver/fixtures/convert_kicad.py",
            "benchmarks/mains_psu/scoring/check_supply.py", "benchmarks/mains_psu/scoring/losses.py", "benchmarks/mains_psu/scoring/review_supply.py", "benchmarks/mains_psu/scoring/score_job.py", "benchmarks/mains_psu/scoring/total_supply.py"]
 
@@ -171,13 +171,13 @@ def test_usb_protection_is_close_and_in_line(drop, turn, protection, answer):
     for name, x, side in (("DP", 0, -1), ("DM", 4, 1)):
         if protection == (0, 0):
             s.lines += [(name, x, 0, x, 40, 0.2, "top")] + ([(name, x, drop, x + side * turn, drop, 0.2, "top")] if turn else [])
-    limits = next(i["limits"] for i in json.loads((ROOT / "benchmarks/circuitgen/scoring/checklist-guide.json").read_text(encoding="utf-8"))["items"] if i["id"] == "usb_protection")
+    limits = next(i["limits"] for i in json.loads((ROOT / "benchmarks/multimeter_interface/scoring/checklist-guide.json").read_text(encoding="utf-8"))["items"] if i["id"] == "usb_protection")
     assert usb.protection(s.design(), limits)[0] == answer
 
 
 def test_both_benchmarks_have_the_same_usb_protection_rule():
     aoa, meter = (next(i for i in json.loads((ROOT / "benchmarks" / path).read_text(encoding="utf-8"))["items"] if i["id"] == "usb_protection")
-                  for path in ("aoa/scoring/checklist-system.json", "circuitgen/scoring/checklist-guide.json"))
+                  for path in ("aoa/scoring/checklist-system.json", "multimeter_interface/scoring/checklist-guide.json"))
     assert aoa["limits"] == meter["limits"]
     assert meter["rule"].endswith(aoa["rule"])
 
@@ -186,7 +186,7 @@ def test_both_benchmarks_have_the_same_usb_protection_rule():
     ("male vertical DB-25", [(-30.55, 0), (30.55, 0)], "yes"), ("female vertical DB-25", [(-30.55, 0), (30.55, 0)], "no"),
     ("DB-25", [(-30.55, 0), (30.55, 0)], "left"), ("male vertical DB-25", [], "no"), ("male vertical DB-25", [(-30.55, 0)], "no")])
 def test_connector_mates_needs_only_holes_for_the_jackscrews(text, holes, answer, monkeypatch):
-    monkeypatch.syspath_prepend(str(ROOT / "benchmarks/circuitgen/scoring"))
+    monkeypatch.syspath_prepend(str(ROOT / "benchmarks/multimeter_interface/scoring"))
     monkeypatch.delitem(sys.modules, "review_design", raising=False)
     import review_design
 
@@ -195,7 +195,7 @@ def test_connector_mates_needs_only_holes_for_the_jackscrews(text, holes, answer
     s.add("J1", text, {i + 1: ("GND", 2.77 * (i - 6), -1.42) if i < 13 else ("GND", 2.77 * (i - 18.5), 1.42) for i in range(25)})
     d = s.design()
     d.board.npth = [(x, y, 3.1) for x, y in holes]
-    limits = next(i["limits"] for i in json.loads((ROOT / "benchmarks/circuitgen/scoring/checklist-interface.json").read_text(encoding="utf-8"))["items"] if i["id"] == "connector_mates")
+    limits = next(i["limits"] for i in json.loads((ROOT / "benchmarks/multimeter_interface/scoring/checklist-interface.json").read_text(encoding="utf-8"))["items"] if i["id"] == "connector_mates")
     assert review_design.connector_mates(d, limits)[0] == answer
 
 
@@ -210,18 +210,18 @@ def test_a_persons_answer_is_read_alike_with_or_without_evidence(tmp_path):
 
 
 @pytest.fixture
-def circuitgen_review(monkeypatch):
-    monkeypatch.syspath_prepend(str(ROOT / "benchmarks/circuitgen/scoring"))
+def multimeter_interface_review(monkeypatch):
+    monkeypatch.syspath_prepend(str(ROOT / "benchmarks/multimeter_interface/scoring"))
     monkeypatch.delitem(sys.modules, "review_design", raising=False)  # the AoA benchmark's has the same name
     import review_design
     yield review_design
     sys.modules.pop("review_design", None)
 
 
-def test_rescoring_keeps_the_reviewers_other_answers(circuitgen_review):
+def test_rescoring_keeps_the_reviewers_other_answers(multimeter_interface_review):
     rules = {"title": "t", "source": "s", "items": [{"id": "a", "weight": 1}, {"id": "b", "weight": 3}, {"id": "c", "weight": 4}]}
     given = [{"id": i, "answer": "yes", "evidence": "seen"} for i in "abc"]
-    found = circuitgen_review.scored(rules, [{"reviewer": "x", "model": "x", "items": given}] * 2, [{"id": "b", "answer": "no", "evidence": "measured", "by": "script"}],
+    found = multimeter_interface_review.scored(rules, [{"reviewer": "x", "model": "x", "items": given}] * 2, [{"id": "b", "answer": "no", "evidence": "measured", "by": "script"}],
                                      {"c": {"answer": "unclear", "evidence": "looked"}})
     items = found["runs"][0]["items"]
     assert found["score"] == 0.25 and len(found["runs"]) == 2 and found["runs"][0]["unclear"] == 1
@@ -229,7 +229,7 @@ def test_rescoring_keeps_the_reviewers_other_answers(circuitgen_review):
 
 
 @pytest.mark.parametrize("model, reviewer", [("claude-sonnet-5-6", "claude"), ("gpt-6.2-sol", "codex")])
-def test_either_vendors_model_can_review_the_multimeter(model, reviewer, circuitgen_review, monkeypatch):
+def test_either_vendors_model_can_review_the_multimeter(model, reviewer, multimeter_interface_review, monkeypatch):
     import pymupdf
 
     def prepare(output, folder, kind, reference):
@@ -239,24 +239,24 @@ def test_either_vendors_model_can_review_the_multimeter(model, reviewer, circuit
             document.save(folder / "reference.pdf")
 
     def ask(who, name, system, prompt, folder, web, timeout):
-        circuitgen_review.stages.save_usage(folder, name, {"in": 1}, 0.5, 1)
+        multimeter_interface_review.stages.save_usage(folder, name, {"in": 1}, 0.5, 1)
         assert (who, name, web) == (reviewer, model, False)
         codex = who == "codex"  # which may be unable to open the PDF or read a file
         assert ("U1 is there" in prompt) == ("reference-01.png" in prompt) == (folder / "reference.txt").is_file() == codex
         return json.dumps({"items": [{"id": i["id"], "answer": "yes", "evidence": "seen"} for i in rules["items"]]})
 
-    rules = circuitgen_review.checklist.load(circuitgen_review.HERE / "checklist-guide.json")
+    rules = multimeter_interface_review.checklist.load(multimeter_interface_review.HERE / "checklist-guide.json")
     script = [{"id": rules["items"][0]["id"], "answer": "no", "evidence": "measured", "by": "script"}]
-    monkeypatch.setattr(circuitgen_review, "by_script", lambda *_: (script, {}))
-    monkeypatch.setattr(circuitgen_review, "prepare", prepare)
-    monkeypatch.setattr(circuitgen_review.reviewing, "ask", ask)
-    found = circuitgen_review.review(Path("unused"), "guide", model, 2)
+    monkeypatch.setattr(multimeter_interface_review, "by_script", lambda *_: (script, {}))
+    monkeypatch.setattr(multimeter_interface_review, "prepare", prepare)
+    monkeypatch.setattr(multimeter_interface_review.reviewing, "ask", ask)
+    found = multimeter_interface_review.review(Path("unused"), "guide", model, 2)
     assert found["cost_usd"] == 1 and len(found["usage"]) == len(found["runs"]) == 2
     assert [i["answer"] for i in found["runs"][0]["items"]].count("no") == 1 and found["score"] < 1
 
 
 @pytest.fixture
-def two_reviewers(circuitgen_review, monkeypatch, tmp_path):
+def two_reviewers(multimeter_interface_review, monkeypatch, tmp_path):
     """A trial with a script that settles the first item of each review, and reviewers who disagree on the last guide item."""
     given, asked = {"claude": "yes", "codex": "no"}, []
 
@@ -272,17 +272,17 @@ def two_reviewers(circuitgen_review, monkeypatch, tmp_path):
     def answer(board, checklists, checks):
         return {k: {"items": [{"id": c["items"][0]["id"], "answer": "yes", "evidence": "measured"}], "left": {}, "marks": {}} for k, c in checklists.items()}
 
-    monkeypatch.setattr(circuitgen_review, "ask", ask)
-    monkeypatch.setattr(circuitgen_review, "read_board", lambda output: None)
-    monkeypatch.setattr(circuitgen_review.checklist, "answer", answer)
+    monkeypatch.setattr(multimeter_interface_review, "ask", ask)
+    monkeypatch.setattr(multimeter_interface_review, "read_board", lambda output: None)
+    monkeypatch.setattr(multimeter_interface_review.checklist, "answer", answer)
     trial = tmp_path / "job/a"
     trial.mkdir(parents=True)
     (trial / "result.json").write_text("{}")
 
     def run(*options):
         monkeypatch.setattr(sys, "argv", ["review_design.py", str(trial.parent), *options])
-        circuitgen_review.main()
-        return {k: json.loads(f.read_text(encoding="utf-8")) for k in circuitgen_review.REVIEWS if (f := trial / f"review-{k}.json").is_file()}
+        multimeter_interface_review.main()
+        return {k: json.loads(f.read_text(encoding="utf-8")) for k in multimeter_interface_review.REVIEWS if (f := trial / f"review-{k}.json").is_file()}
 
     return run, trial, given, asked
 
@@ -339,7 +339,7 @@ def test_the_general_example_boards_need_no_benchmark():
 
 
 def test_the_library_does_not_import_a_benchmark():
-    names = {p.stem for folder in ("benchmarks/aoa/scoring", "benchmarks/circuitgen/scoring") for p in (ROOT / folder).glob("*.py")} - {p.stem for p in (ROOT / "pcb_checks").glob("*.py")}
+    names = {p.stem for folder in ("benchmarks/aoa/scoring", "benchmarks/multimeter_interface/scoring") for p in (ROOT / folder).glob("*.py")} - {p.stem for p in (ROOT / "pcb_checks").glob("*.py")}
     for path in (ROOT / "pcb_checks").glob("*.py"):
         imported = {word for line in path.read_text(encoding="utf-8").splitlines() if line.startswith(("import ", "from ")) for word in line.replace(",", " ").split()[1:]}
         assert not imported & names, path.name
@@ -396,7 +396,7 @@ def test_a_resistor_array_is_four_resistors():
 
 
 def test_parts_that_need_a_person_have_no_pinout_or_voltage():
-    sys.path.insert(0, str(ROOT / "benchmarks/circuitgen/scoring"))
+    sys.path.insert(0, str(ROOT / "benchmarks/multimeter_interface/scoring"))
     import known_parts
     from pcb_checks import parts
 
@@ -443,7 +443,7 @@ def test_two_drills_on_one_copy_keep_their_sizes():
 
 
 def test_board_facts_carries_on_after_an_incomplete_board(tmp_path, monkeypatch):
-    sys.path.insert(0, str(ROOT / "benchmarks/circuitgen/scoring"))
+    sys.path.insert(0, str(ROOT / "benchmarks/multimeter_interface/scoring"))
     import board_facts
 
     for name in ("a", "b"):
@@ -462,7 +462,7 @@ def test_board_facts_carries_on_after_an_incomplete_board(tmp_path, monkeypatch)
 
 
 @pytest.mark.parametrize("config, scripts", [
-    ("circuitgen", ["benchmarks/circuitgen/scoring/review_design.py", "benchmarks/circuitgen/scoring/electrical_checks.py", "benchmarks/circuitgen/scoring/board_facts.py", "summarise.py"]),
+    ("multimeter_interface", ["benchmarks/multimeter_interface/scoring/review_design.py", "benchmarks/multimeter_interface/scoring/electrical_checks.py", "benchmarks/multimeter_interface/scoring/board_facts.py", "summarise.py"]),
     ("aoa", ["benchmarks/aoa/scoring/score_job.py", "summarise.py"])])
 def test_exported_readme_lists_every_scoring_step_in_order(config, scripts, tmp_path):
     subprocess.run([sys.executable, str(ROOT / "export_benchmark.py"), "--config", f"benchmarks/{config}/bench.yaml", "--out", str(tmp_path / "out")], cwd=ROOT, check=True)
@@ -473,7 +473,7 @@ def test_exported_readme_lists_every_scoring_step_in_order(config, scripts, tmp_
 
 
 def test_solartron_cap_applies_to_the_review_with_the_fault_and_never_raises():
-    sys.path.insert(0, str(ROOT / "benchmarks/circuitgen/scoring"))
+    sys.path.insert(0, str(ROOT / "benchmarks/multimeter_interface/scoring"))
     from electrical_checks import capped
 
     fatal = {"fatal": [{"review": "guide"}]}
