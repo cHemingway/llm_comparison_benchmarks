@@ -208,15 +208,50 @@ def test_a_persons_answer_is_read_alike_with_or_without_evidence(tmp_path):
     assert review.by_person("b", settled["b"], "one said yes")["evidence"] == "measured by hand"
 
 
-def test_rescoring_keeps_the_reviewers_other_answers(monkeypatch):
+@pytest.fixture
+def circuitgen_review(monkeypatch):
     monkeypatch.syspath_prepend(str(ROOT / "benchmarks/circuitgen/scoring"))
     monkeypatch.delitem(sys.modules, "review_design", raising=False)  # the AoA benchmark's has the same name
     import review_design
+    yield review_design
+    sys.modules.pop("review_design", None)
 
-    items = [{"id": "a", "weight": 1}, {"id": "b", "weight": 3}]
-    found = review_design.grade([{"id": "a", "answer": "yes", "evidence": "seen"}, {"id": "b", "answer": "yes", "evidence": "seen"},
-                                 {"id": "b", "answer": "no", "evidence": "measured", "by": "script"}], items)
-    assert found["score"] == 0.25 and "by" not in found["items"][0] and found["items"][1]["by"] == "script"
+
+def test_rescoring_keeps_the_reviewers_other_answers(circuitgen_review):
+    rules = {"title": "t", "source": "s", "items": [{"id": "a", "weight": 1}, {"id": "b", "weight": 3}, {"id": "c", "weight": 4}]}
+    given = [{"id": i, "answer": "yes", "evidence": "seen"} for i in "abc"]
+    found = circuitgen_review.scored(rules, [{"reviewer": "x", "model": "x", "items": given}] * 2, [{"id": "b", "answer": "no", "evidence": "measured", "by": "script"}],
+                                     {"c": {"answer": "unclear", "evidence": "looked"}})
+    items = found["runs"][0]["items"]
+    assert found["score"] == 0.25 and len(found["runs"]) == 2 and found["runs"][0]["unclear"] == 1
+    assert "by" not in items[0] and [i["by"] for i in items[1:]] == ["script", "person"]
+
+
+@pytest.mark.parametrize("model, reviewer", [("claude-sonnet-5-6", "claude"), ("gpt-6.2-sol", "codex")])
+def test_either_vendors_model_can_review_the_multimeter(model, reviewer, circuitgen_review, monkeypatch):
+    import pymupdf
+
+    def prepare(output, folder, kind, reference):
+        (folder / "facts.md").write_text("U1 is there")
+        with pymupdf.open() as document:
+            document.new_page().insert_text((50, 50), "the guide")
+            document.save(folder / "reference.pdf")
+
+    def ask(who, name, system, prompt, folder, web, timeout):
+        circuitgen_review.stages.save_usage(folder, name, {"in": 1}, 0.5, 1)
+        assert (who, name, web) == (reviewer, model, False)
+        codex = who == "codex"  # which may be unable to open the PDF or read a file
+        assert ("U1 is there" in prompt) == ("reference-01.png" in prompt) == (folder / "reference.txt").is_file() == codex
+        return json.dumps({"items": [{"id": i["id"], "answer": "yes", "evidence": "seen"} for i in rules["items"]]})
+
+    rules = circuitgen_review.checklist.load(circuitgen_review.HERE / "checklist-guide.json")
+    script = [{"id": rules["items"][0]["id"], "answer": "no", "evidence": "measured", "by": "script"}]
+    monkeypatch.setattr(circuitgen_review, "by_script", lambda *_: (script, {}))
+    monkeypatch.setattr(circuitgen_review, "prepare", prepare)
+    monkeypatch.setattr(circuitgen_review.reviewing, "ask", ask)
+    found = circuitgen_review.review(Path("unused"), "guide", model, 2)
+    assert found["cost_usd"] == 1 and len(found["usage"]) == len(found["runs"]) == 2
+    assert [i["answer"] for i in found["runs"][0]["items"]].count("no") == 1 and found["score"] < 1
 
 
 def test_the_rf_checks_work_on_another_makers_radio():

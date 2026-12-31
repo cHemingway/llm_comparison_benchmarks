@@ -16,48 +16,18 @@ only to the work folder.
 
 import json
 import sys
-import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 TOP = Path(__file__).resolve().parent
 BENCHMARK = TOP / "benchmarks" / "circuitgen"
-MODEL, PRICE = "gpt-6.2-sol", {"fresh": 2.0, "cached": 0.1, "out": 10.0}  # US dollars per million tokens, developers.openai.com/api/docs/pricing
+MODEL = "gpt-6.2-sol"
 BY_SCRIPT = {"usb_resistors", "crystal_circuit", "decoupling_placement", "connector_mates"}
 FIRST = ("Unchanged copy", "Clock optocoupler wired backwards", "Regulator output not connected to the 3.3 V rail")  # a control, and the two that Claude missed
 
 
-def use_codex(review_design) -> None:
-    from pcb_checks import review as reviewing
-
-    def ask(model: str, system: str, user: str, folder: Path, timeout: int = 0) -> tuple[str, float]:
-        before = folder.parent / review_design.stages.USAGE
-        seen = len(before.read_text(encoding="utf-8").splitlines()) if before.is_file() else 0
-        facts = (folder / "facts.md").read_text(encoding="utf-8")
-        reply = reviewing.ask_codex(model, f"{system}\n\nfacts.md:\n\n{facts}\n\nreference.txt is the text of reference.pdf, and reference-*.png are its pages.\n\n{user}", folder, web=False)
-        used = json.loads(before.read_text(encoding="utf-8").splitlines()[seen])
-        cached = used.get("cached", 0)
-        return reply, ((used.get("in", 0) - cached) * PRICE["fresh"] + cached * PRICE["cached"] + used.get("out", 0) * PRICE["out"]) / 1e6
-
-    plain = review_design.prepare
-
-    def prepare(output: Path, folder: Path, kind: str, reference: str) -> None:
-        import pymupdf
-
-        plain(output, folder, kind, reference)
-        with pymupdf.open(folder / "reference.pdf") as document:
-            (folder / "reference.txt").write_text("\n".join(f"--- page {n} ---\n{p.get_text()}" for n, p in enumerate(document, start=1)), encoding="utf-8")
-            for n, page in enumerate(document, start=1):
-                scale = 1600 / max(page.rect.width, page.rect.height)
-                page.get_pixmap(matrix=pymupdf.Matrix(scale, scale)).save(folder / f"reference-{n:02}.png")
-
-    review_design.stages.ask_claude_code, review_design.prepare = ask, prepare
-
-
 def boards(work: Path, trials: list[Path]) -> None:
     import review_design
-
-    use_codex(review_design)
 
     def one(job: tuple[Path, str]) -> None:
         trial, kind = job
@@ -81,7 +51,6 @@ def broken(work: Path) -> None:
     sys.argv = [sys.argv[0], str(BENCHMARK / "results"), str(work), "--budget", "1000"]  # review_broken reads these when imported
     import review_broken
 
-    use_codex(review_broken.review_design)
     review_broken.MODEL = MODEL
     jobs = [j for j in review_broken.JOBS if j[2] not in BY_SCRIPT]
     review_broken.JOBS[:] = sorted(jobs, key=lambda j: FIRST.index(j[1]) if j[1] in FIRST else len(FIRST))

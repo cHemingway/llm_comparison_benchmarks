@@ -37,7 +37,9 @@ def test_codex(folder, monkeypatch):
     monkeypatch.setattr(review.subprocess, "run", run)
     assert review.ask_codex("gpt", "prompt", folder) == "the reply"
     assert review.ask_codex("gpt", "prompt", folder) == "the reply"
-    first, _ = saved(folder)
+    assert review.ask_codex("gpt-6.2-sol", "prompt", folder) == "the reply"
+    first, _, priced = saved(folder)
+    assert first["cost_usd"] is None and priced["cost_usd"] == pytest.approx((40 * 2 + 60 * 0.1 + 7 * 10) / 1e6)
     assert (first["model"], first["in"], first["cached"], first["out"]) == ("gpt", 100, 60, 7)
 
 
