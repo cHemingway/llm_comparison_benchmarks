@@ -214,52 +214,29 @@ def review(output: Path, kind: str, model: str, runs: int) -> dict:
             **scored(rules, reviews, script, {}), "usage": usage}
 
 
-def answered(folder: Path, kind: str) -> bool:
-    """Whether a finished or started review has a file for each reviewer. The first nine boards' have only the finished one."""
-    return any((folder / f"review-{kind}-{r}.json").is_file() for r in REVIEWERS)
-
-
-def save_script(folder: Path, output: Path, checklists: dict[str, dict]) -> dict[str, dict]:
-    """Settle what the script can, and save it beside what it settled for any other checklist."""
-    board, path = read_board(output), folder / "script.json"
-    script = {kind: checklist.answer(board, {kind: rules}, CHECKS[kind])[kind] for kind, rules in checklists.items()}
-    saved = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
-    path.write_text(json.dumps(saved | script, indent=2), encoding="utf-8")
-    save_marks(folder, output)
-    return script
-
-
 def compare(folder: Path, output: Path, kinds: tuple[str, ...], reviewers: dict[str, str], redo: bool = False, rescore: bool = False) -> tuple[dict, list[str]]:
     """Have every reviewer that hasn't yet review a board once, and score their answers together. Returns what pcb_checks.review.finish does.
     rescore: ask nobody, and score the saved answers with what the script says now."""
     checklists = {k: checklist.load(HERE / f"checklist-{k}.json") for k in kinds}
-    jobs = [] if rescore else [(k, r) for k in kinds for r in reviewers if redo or not (folder / f"review-{k}-{r}.json").is_file()]
-    path = folder / "script.json"
-    before = path.read_text(encoding="utf-8") if path.is_file() else None
-    script = save_script(folder, output, checklists) if jobs or rescore else {}
+    jobs = [] if rescore else reviewing.unanswered(folder, checklists, reviewers, redo)
+    if not jobs and not rescore:
+        return reviewing.finish(folder, checklists, reviewers)
+    board = read_board(output)
+    script = {kind: checklist.answer(board, {kind: rules}, CHECKS[kind])[kind] for kind, rules in checklists.items()}
+    if rescore:
+        return reviewing.rescore(folder, script, checklists, reviewers)
+    reviewing.save_script(folder, script)
 
-    def one(job: tuple[str, str]) -> tuple[str, list[dict]]:
-        kind, reviewer = job
+    def question(kind: str, reviewer: str) -> list[dict]:
         measured = {name: why for name, why in script[kind]["left"].items() if name in CHECKS[kind]}
-        try:
-            reviews, usage = ask(output, kind, reviewers[reviewer], 1, checklists[kind], script[kind]["items"], measured)
-        except Exception as exc:  # one failure shouldn't stop the others
-            return f"{kind}, {reviewer}: NOT REVIEWED, {type(exc).__name__}: {exc}", []
-        (folder / f"review-{kind}-{reviewer}.json").write_text(json.dumps(reviews[0], indent=2, ensure_ascii=False), encoding="utf-8")
-        return f"{kind}, {reviewer}: done", usage
-
-    with ThreadPoolExecutor(4) as pool:
-        told = list(pool.map(one, jobs))
-    if used := [json.dumps(entry) + "\n" for _, usage in told for entry in usage]:
+        reviews, usage = ask(output, kind, reviewers[reviewer], 1, checklists[kind], script[kind]["items"], measured)
         with (folder / stages.USAGE).open("a", encoding="utf-8", newline="\n") as file:
-            file.writelines(used)
-    try:
-        scores, lines = reviewing.finish(folder, checklists, reviewers)
-    except ValueError:  # such as an item that the script leaves now and no reviewer was asked
-        if rescore and before is not None:
-            path.write_text(before, encoding="utf-8")
-        raise
-    return scores, [line for line, _ in told] + lines
+            file.writelines(json.dumps(entry) + "\n" for entry in usage)
+        return reviews[0]["items"]
+
+    told = reviewing.ask_all(folder, jobs, reviewers, question, checklists)
+    scores, lines = reviewing.finish(folder, checklists, reviewers)
+    return scores, told + lines
 
 
 def for_codex(folder: Path) -> str:
@@ -334,8 +311,8 @@ def main() -> None:
     def one(job: tuple[Path, Path]) -> str:
         folder, output = job
         # A review by one model has no file for each reviewer. It is kept, and only --redo replaces it with one by both.
-        older = [k for k in kinds if (folder / f"review-{k}.json").is_file() and not answered(folder, k) and not args.redo]
-        by_both = tuple(k for k in kinds if k not in older and (not args.rescore or answered(folder, k)))
+        older = [k for k in kinds if (folder / f"review-{k}.json").is_file() and not reviewing.answered(folder, k) and not args.redo]
+        by_both = tuple(k for k in kinds if k not in older and (not args.rescore or reviewing.answered(folder, k)))
         lines = [f"{folder.name}:"]
         try:
             lines += [rescored(folder, output, k) if args.rescore else f"{k}: already reviewed (use --redo)" for k in older]
