@@ -3,10 +3,10 @@
   "title": "Multimeter interface review",
   "source": "Solartron 7075 service manual, section 9 (Parallel BCD Interface Unit 70754)",
   "cost_usd": 0.6073359,
-  "score": 0.923,
+  "score": 1.0,
   "runs": [
     {
-      "score": 0.923,
+      "score": 1.0,
       "unclear": 0,
       "items": [
         {
@@ -30,8 +30,9 @@
         {
           "id": "command_levels",
           "weight": 2,
-          "answer": "partial",
-          "evidence": "The low level is met: a TPIC6B595 output (about 5 \u03a9, no series resistor) drops only about 30 mV at 5 mA. The board gives no high level on pins 38 and 41\u201350, because the outputs are open-drain with no pull-ups. It relies on pull-ups inside the interface unit: manual p.1 implies open inputs read as 1, but the 4k7 value in the schematic note is not confirmed by the pages."
+          "answer": "yes",
+          "evidence": "The TPIC6B595 outputs (about 5 ohm, with no series resistor) drop about 30 mV at 5 mA. They only pull low, and the meter pulls its own inputs up.",
+          "by": "person"
         },
         {
           "id": "output_levels",
@@ -78,8 +79,9 @@
         {
           "id": "connector_mates",
           "weight": 2,
-          "answer": "partial",
-          "evidence": "J3 is a DD50P364TXLF 50-way male (pin) D-sub with a vertical footprint, and the schematic calls it a plug to SKB. No jackscrews appear in the parts list or schematic, and the files don't show that the connector part includes suitable ones."
+          "answer": "yes",
+          "evidence": "J3 [J3 DD50P364TXLF DD50P364TXLF C5402574 solartron:DSUB-50_Pins_Vertical_DD50P364TXLF] has a hole of 3.2 mm on each side, 61.1 mm apart, for its jackscrews, and is male and vertical",
+          "by": "script"
         }
       ]
     }

@@ -1,0 +1,6 @@
+{
+  "inductor_orientation": {
+    "answer": "yes",
+    "evidence": "L1 is the specified inductor. The silkscreen in gerbers.zip has a circle beside its pad 2, on V1V1, and the design's notes say that the dot goes to that end. The guide also has the dot on the 1.1 V end."
+  }
+}

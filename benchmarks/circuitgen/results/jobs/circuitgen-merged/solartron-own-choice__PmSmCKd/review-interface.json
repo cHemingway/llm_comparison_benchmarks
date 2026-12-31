@@ -1,0 +1,88 @@
+{
+  "model": "claude-sonnet-5-6",
+  "title": "Multimeter interface review",
+  "source": "Solartron 7075 service manual, section 9 (Parallel BCD Interface Unit 70754)",
+  "cost_usd": 0.7033561,
+  "score": 0.962,
+  "runs": [
+    {
+      "score": 0.962,
+      "unclear": 0,
+      "items": [
+        {
+          "id": "outputs_read",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "J1 pins 1\u201336 each go through their own 10k element (RN1\u2013RN9) to IN_01\u2013IN_36, each with 82k to ISO_GND (RN10\u2013RN18). These reach separate parallel inputs of U12\u2013U16 (74LV165A), and nothing on the board drives them."
+        },
+        {
+          "id": "commands_driven",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "Pins 38 and 41\u201350 each have their own open-drain buffer in U19/U20 (SN74LVC07A), fed from a separate output of U17/U18 (74AHCT595) under MCU control."
+        },
+        {
+          "id": "sample_trigger",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "U17 QC (Q_40, 5 V logic) drives pin 40 through R15 100R and Schottky D2, with R16 10k to ISO_GND, giving roughly 4\u20134.7 V high and holding it low otherwise. Pin 39 is an open-drain output of U19, released when Q_39 is pulled up by RN19."
+        },
+        {
+          "id": "command_levels",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "U19/U20 pull down directly with no series resistor. At VCC 2.5 V their VOL ratings (0.7 V max at 8 mA or more at 2.3 V, 0.45 V at 4 mA at 1.65 V) imply under 0.5 V at 5 mA, though there is no exact 5 mA test point. The high level comes from the meter's pull-ups, which manual page 1 implies: an unconnected unit reads all ones (10 s, DC)."
+        },
+        {
+          "id": "output_levels",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "A 2.4 V high from 6k, through 10k with 82k to ground, gives about 2.0 V, above the 1.75 V VIH of the 74LV165A at 2.5 V. A 6 V high gives about 5.0 V, within its 5.5 V tolerant inputs; a 0.5 V low gives about 0.45 V, and the 98k load is light."
+        },
+        {
+          "id": "meter_ground",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "J1 pin 37 is ISO_GND, separate from USB_GND. Only PS1 and the isolators U6\u2013U11 span the two sides, and no part joins the grounds."
+        },
+        {
+          "id": "isolated_supply",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "PS1 (B0509S-1WR3, 1 W isolated) feeds U4 (5 V) and then U5 (2.5 V), with C21 4.7u, C22 2.2u, C23 4.7u, C24 1u and C25 4.7u, and R8 680R as minimum load. The estimated load of a few tens of mA is well within its roughly 110 mA rating; command pull-up current comes from the meter."
+        },
+        {
+          "id": "serial_chain",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "GPIO0\u20134 drive U6\u2013U10 to clock, load, latch, data and OE, and U16 Q7 returns through U11 to GPIO5. U12\u2013U16 chain Q7 to DS with CE low and U12 DS grounded; U17 QH' feeds U18 SER, SRCLR is tied to ISO_5V, and pinouts and isolator directions are correct."
+        },
+        {
+          "id": "isolator_circuit",
+          "weight": 2,
+          "answer": "partial",
+          "evidence": "U6\u2013U10 (about 4 mA through 390R), the push-pull outputs, supplies, decoupling C26\u2013C31 and speed are all suitable. However, U11's LED (R14 150R from ISO_2V5) makes U16 Q7, a 74LV165A on 2.5 V rated for 2 mA, sink about 4\u20135 mA, so its low level and the LED current are not guaranteed."
+        },
+        {
+          "id": "safe_start",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "With TX_ENABLE low (GPIO reset pull-down, R13), U10's LED is off and its inverting output holds ISO_OE_N high. RN19\u2013RN21 then release the U19/U20 outputs and R16 holds pin 40 low; R7 keeps isolated power off until it is enabled, and with USB unplugged the isolated side is unpowered."
+        },
+        {
+          "id": "unused_inputs",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "U16 D4\u2013D7 and U12 DS are tied to ISO_GND, all CE pins are low and U17/U18 SRCLR are high. All twelve buffer gates in U19/U20 are used, with driven or pulled-up inputs."
+        },
+        {
+          "id": "connector_mates",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "J1 [J1 DD-50 male vertical DDMM-50P-E Adapter:DD50_ITT_Through] has a hole of 3.2 mm on each side, 61.1 mm apart, for its jackscrews, and is male and vertical",
+          "by": "script"
+        }
+      ]
+    }
+  ]
+}

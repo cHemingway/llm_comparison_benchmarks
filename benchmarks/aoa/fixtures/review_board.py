@@ -142,7 +142,13 @@ def good() -> Spec:
                           "B6": ("USB_P", -7, -15), "A7": ("USB_N", -7.5, -15), "B7": ("USB_N", -6.5, -15), "B4A9": ("VBUS", -5, -15), "B1A12": ("GND", -4, -15)}, "USB-C")
     s.two("R2", "5.1k", "CC1", "GND", -10, -12, 1.0)
     s.two("R3", "5.1k", "CC2", "GND", -10, -11, 1.0)
-    s.add("U4", "USBLC6-2SC6", {1: ("USB_P", -8, -12), 2: ("GND", -7, -12), 3: ("USB_N", -6, -12), 5: ("VBUS", -7, -11)}, "SOT-23-6")
+    s.add("U4", "USBLC6-2SC6", {1: ("USB_N", -8, -13), 2: ("GND", -7, -13), 3: ("USB_P", -6, -13), 5: ("VBUS", -7, -12)}, "SOT-23-6")
+    # D+ and D- through the protection part's pads to the chip, all on top. The connector's contacts alternate, so D- joins in front of them
+    # and D+ behind. D- then runs outside D+, which is the order that the chip's pins need.
+    for net, *points in (("USB_N", (-7.5, -15), (-7.5, -14), (-8, -13), (-8, 4.2), (-3.6, 4.2), (-2.7, 3.3), (-2.4, 2.8)), ("USB_N", (-6.5, -15), (-6.5, -14), (-7.5, -14)),
+                         ("USB_P", (-8, -15), (-8, -15.6), (-5.9, -15.6), (-5.9, -14), (-6, -13), (-6, -9), (-7, -8), (-7, 2.95), (-3.3, 2.95), (-2.8, 2.8)),
+                         ("USB_P", (-7, -15), (-7, -15.6))):
+        s.lines += [(net, *a, *b, 0.15, "top") for a, b in zip(points, points[1:])]
     s.add("J2", "5V input", {1: ("VIN", 0, -15), 2: ("GND", 2, -15)}, "terminal")
     s.add("D1", "SS14", {1: ("5V", -3, -10), 2: ("VBUS", -3, -12)}, "SMA")
     s.add("D2", "SS14", {1: ("5V", 0, -10), 2: ("VIN", 0, -12)}, "SMA")
@@ -250,6 +256,29 @@ def only_protection_on_swd(s):
     s.add("TVS1", "SP0503", {1: ("SWDIO", 10, 20), 2: ("SWDCLK", 11, 20), 3: ("GND", 12, 20)}, "SOT-143")
 
 
+def swap_pins(ref, a, b):
+    """Each pin where the other was, on its net."""
+    def edit(s):
+        pins = s.parts[ref][2]
+        pins[a], pins[b] = pins[b], pins[a]
+    return edit
+
+
+def protection_up(mm):
+    """Further along both lines, still in line."""
+    def edit(s):
+        s.parts["U4"][2] = {"1": ["USB_N", -8, -12 + mm], "2": ["GND", -9, -12 + mm], "3": ["USB_P", -7, -12 + mm], "5": ["VBUS", -9, -11 + mm]}
+    return edit
+
+
+def protection_on_branch(mm):
+    """To the left of D-, at the end of a track from it. D+ still goes through its pad."""
+    def edit(s):
+        s.parts["U4"][2] = {"1": ["USB_N", -8 - mm, -10], "2": ["GND", -8 - mm, -9], "3": ["USB_P", -6, -13], "5": ["VBUS", -7 - mm, -9]}
+        s.lines.append(("USB_N", -8, -10, -8 - mm, -10, 0.15, "top"))
+    return edit
+
+
 def jumper_centred_on_vna(s):
     solder_jumper(s)
     pins = s.parts["JP9"][2]
@@ -325,8 +354,8 @@ FAULTS = {
     "DEC capacitor 12 mm away": (move("C5", 0, 11), {"capacitor_placement": "no"}),
     "no resistor on VBUS": (each(rail("NRF_VBUS", "VBUS"), remove("R1")), {"usb_supply": "partial"}),
     "VBUS pin open": (net("U1", "A5", ""), {"usb_supply": "no"}),
-    "D+ and D- swapped": (each(net("U1", "B2", "USB_N"), net("U1", "B4", "USB_P")), {"usb_data": "no"}),
-    "one D+ contact open": (net("J1", "B6", ""), {"usb_data": "partial"}),
+    "D+ and D- swapped": (swap_pins("U1", "B2", "B4"), {"usb_data": "no"}),
+    "one D+ contact open": (net("J1", "A6", ""), {"usb_data": "partial"}),
     "extra pull-up on D+": (lambda s: s.two("R9", "1.5k", "USB_P", "3V3", -5, -10, 1.0), {"usb_data": "no"}),
     "no 32 MHz crystal": (remove("X1"), {"hfxo_crystal": "no", "hfxo_layout": "no"}),
     "16 MHz crystal": (value("X1", "16MHz 8pF"), {"hfxo_crystal": "no"}),
@@ -363,7 +392,11 @@ FAULTS = {
     "CC contacts share a resistor": (each(rail("CC2", "CC1"), remove("R3")), {"usbc_cc": "no"}),
     "wrong CC resistor": (value("R2", "10k"), {"usbc_cc": "no"}),
     "no USB protection": (remove("U4"), {"usb_protection": "no"}),
-    "USB protection far away": (move("U4", 0, 20), {"usb_protection": "partial"}),
+    "USB protection further away": (protection_up(5), {"usb_protection": "partial"}),
+    "USB protection far away": (protection_up(14), {"usb_protection": "no"}),
+    "USB protection on a short branch": (protection_on_branch(3), {"usb_protection": "partial"}),
+    "USB protection on a long branch": (protection_on_branch(9), {"usb_protection": "no"}),
+    "USB protection without the 5 V": (net("U4", 5, ""), {"usb_protection": "partial"}),
     "only a ceramic on the USB 5 V": (remove("C54"), {"usb_bulk": "partial"}),
     "the two 5 V inputs joined": (each(remove("D1", "D2"), rail("VIN", "5V"), rail("VBUS", "5V")), {"two_supplies": "no", "usb_supply": "partial"}),
     "feed tracks too narrow": (widen("SW", 0.12), {"feed_lines": "no"}),

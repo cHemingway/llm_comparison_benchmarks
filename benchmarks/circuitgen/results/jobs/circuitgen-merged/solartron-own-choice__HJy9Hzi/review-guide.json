@@ -3,10 +3,10 @@
   "title": "RP2350 design guide review",
   "source": "Hardware design with RP2350, Raspberry Pi Ltd, release of 24 August 2026",
   "cost_usd": 2.4146316,
-  "score": 0.484,
+  "score": 0.5,
   "runs": [
     {
-      "score": 0.484,
+      "score": 0.5,
       "unclear": 0,
       "items": [
         {
@@ -36,8 +36,9 @@
         {
           "id": "inductor_orientation",
           "weight": 1,
-          "answer": "no",
-          "evidence": "L1 (SWPA3015S3R3MT) is not the guide's dotted part, and neither the schematic nor the copper data shows any polarity mark or orientation for it."
+          "answer": "n/a",
+          "evidence": "L1 is a Sunlord SWPA3015S3R3MT, not the guide's inductor. reg_parts judges that choice.",
+          "by": "person"
         },
         {
           "id": "decoupling_count",
@@ -114,11 +115,18 @@
           "weight": 2,
           "answer": "partial",
           "evidence": "The centre pad has 9 vias into an inner2 ground plane, but tracks cut that plane in the listed sections. The SWDIO track at y of about 63 mm runs through the crystal area between Y1 and C16, and the connector-side USB D+ track also runs on inner2."
+        },
+        {
+          "id": "usb_protection",
+          "weight": 1,
+          "answer": "partial",
+          "evidence": "D1 on D+ is 13.4 mm from the connector, in line; D1 on D- is 12.6 mm from the connector, in line",
+          "by": "script"
         }
       ]
     },
     {
-      "score": 0.484,
+      "score": 0.5,
       "unclear": 0,
       "items": [
         {
@@ -148,8 +156,9 @@
         {
           "id": "inductor_orientation",
           "weight": 1,
-          "answer": "no",
-          "evidence": "L1 is a Sunlord part with no polarity dot specified, and neither the schematic nor the copper data shows any orientation requirement."
+          "answer": "n/a",
+          "evidence": "L1 is a Sunlord SWPA3015S3R3MT, not the guide's inductor. reg_parts judges that choice.",
+          "by": "person"
         },
         {
           "id": "decoupling_count",
@@ -226,11 +235,18 @@
           "weight": 2,
           "answer": "partial",
           "evidence": "The centre pad has 9 vias onto a ground plane on inner2 that is solid under the chip. However, the SWDIO track runs on that layer from about x = 55 to 82 mm and slots the ground through the crystal section."
+        },
+        {
+          "id": "usb_protection",
+          "weight": 1,
+          "answer": "partial",
+          "evidence": "D1 on D+ is 13.4 mm from the connector, in line; D1 on D- is 12.6 mm from the connector, in line",
+          "by": "script"
         }
       ]
     },
     {
-      "score": 0.484,
+      "score": 0.5,
       "unclear": 0,
       "items": [
         {
@@ -260,8 +276,9 @@
         {
           "id": "inductor_orientation",
           "weight": 1,
-          "answer": "no",
-          "evidence": "L1 is a Sunlord SWPA3015S, not the dotted Abracon part, and neither the schematic nor the files showing the board give any orientation for it."
+          "answer": "n/a",
+          "evidence": "L1 is a Sunlord SWPA3015S3R3MT, not the guide's inductor. reg_parts judges that choice.",
+          "by": "person"
         },
         {
           "id": "decoupling_count",
@@ -338,6 +355,13 @@
           "weight": 2,
           "answer": "partial",
           "evidence": "The centre pad has 9 vias into the inner2 ground plane. However, an SWD track on inner2 (y about 63 mm, running from beside the chip to J3) slots the plane through the crystal section, and J2-D+ on inner2 also cuts it near the USB connector."
+        },
+        {
+          "id": "usb_protection",
+          "weight": 1,
+          "answer": "partial",
+          "evidence": "D1 on D+ is 13.4 mm from the connector, in line; D1 on D- is 12.6 mm from the connector, in line",
+          "by": "script"
         }
       ]
     }

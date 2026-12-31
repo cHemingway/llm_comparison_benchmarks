@@ -60,8 +60,9 @@
         {
           "id": "isolator_circuit",
           "weight": 2,
-          "answer": "yes",
-          "evidence": "LED current is about 4.5 mA from the GPIOs through 390 ohm and about 4 mA from U5/U12 through 820 ohm, above the TLP2361 threshold and within driver ratings. The outputs are push-pull, each powered side has 100n (C13\u2013C19), and the parts run at MBd speeds."
+          "answer": "partial",
+          "evidence": "U5 (74HCT165) sinks about 4.2 mA for an LED through 820 ohm from 5 V, and its output voltage is specified at 4 mA. The other LEDs, outputs, decoupling and speed are suitable.",
+          "by": "person"
         },
         {
           "id": "safe_start",
@@ -78,8 +79,9 @@
         {
           "id": "connector_mates",
           "weight": 2,
-          "answer": "partial",
-          "evidence": "J1 is stated to be a male DD50 plug (DD50P, schematic \"50-way male plug\") with a vertical footprint. No jackscrews or mating hardware are specified in the parts list or schematic."
+          "answer": "yes",
+          "evidence": "J1 [J1 SKB / DD50 plug DD50P-0L2-K87 SKB:DD50P_Vertical] has a hole of 3.1 mm on each side, 61.1 mm apart, for its jackscrews, and is male and vertical",
+          "by": "script"
         }
       ]
     }

@@ -71,7 +71,38 @@ def test_disagreement_waits_for_a_person(board, tmp_path, monkeypatch):
     assert len(asked) == 4 and total.verdict("safety", script["safety"], results)["passes"] is True
 
 
+def test_partial_needs_every_reviewer(board, tmp_path, monkeypatch):
+    def verdict(who, results):
+        monkeypatch.setattr(review, "ask", answering({(r, "surge_clamp"): "partial" for r in who} | {(r, "stacking"): "partial" for r in ("claude", "codex")}, []))
+        review_supply.review(board, results)
+        return total.verdict("safety", json.loads((results / "script.json").read_text())["safety"], results)
+    assert verdict(["claude"], tmp_path / "one") == {"passes": True, "failed": []}
+    assert verdict(["claude", "codex"], tmp_path / "both") == {"passes": True, "failed": [], "partial": ["surge_clamp"]}
+
+
 def test_the_scripts_failure_stands(make, tmp_path, monkeypatch):  # noqa: F811
     supply = make([(5, 5, 5, 11.2, 2)])
     script = review_supply.checklist.answer(supply, mains_check.lists(), mains_check.CHECKS)
     assert total.verdict("safety", script["safety"], tmp_path)["failed"][0].startswith("board_spacing: ")
+
+
+def test_one_item_is_asked_again(board, tmp_path, monkeypatch):
+    asked, results = [], tmp_path / "r"
+    with pytest.raises(ValueError, match="not reviewed in full"):
+        review_supply.review(board, results, only={"single_faults"})
+    monkeypatch.setattr(review, "ask", answering({(r, "single_faults"): "no" for r in ("claude", "codex")} | {("claude", "stacking"): "partial"}, asked))
+    review_supply.review(board, results)
+    before = {p.name: p.read_text(encoding="utf-8") for p in results.glob("*.json")}
+    old = json.loads(before["review-safety-codex.json"])
+    old["items"].append({"id": "dropped_rule", "answer": "no", "evidence": "e"})
+    (results / "review-safety-codex.json").write_text(json.dumps(old))
+    asked.clear()
+    monkeypatch.setattr(review, "ask", answering({}, asked))
+    scores, _ = review_supply.review(board, results, only={"single_faults"})
+    assert len(asked) == 2 and all(p[p.index("\nChecklist:"):].count("\n- ") == 1 and "- single_faults: " in p for _, _, p, _ in asked)
+    given = {r: {a["id"]: a["answer"] for a in json.loads((results / f"review-safety-{r}.json").read_text())["items"]} for r in ("claude", "codex")}
+    assert given["claude"]["single_faults"] == given["codex"]["single_faults"] == "yes" and given["claude"]["stacking"] == "partial"
+    assert "dropped_rule" not in given["codex"] and scores["safety"]["fatal"] == []
+    assert all((results / n).read_text(encoding="utf-8") == before[n] for n in ("script.json", "marks.json", "review-function-claude.json"))
+    with pytest.raises(ValueError, match="no such item"):
+        review_supply.review(board, results, only={"typo"})

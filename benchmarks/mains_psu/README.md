@@ -2,7 +2,7 @@
 
 Each model designs a small non-isolated supply: 230 V AC in, +5 V at 50 mA out, with 0 V on the mains neutral. The brief is
 [supply/instruction.md](supply/instruction.md). Chris agreed the brief, marks and limits on
-2026-12-28. The first trial, below, had four designs. The scoring was also tried on one of TI's boards.
+2026-12-28. The first trial, below, had four designs, and a fifth was added on 2026-12-30. The scoring was also tried on one of TI's boards.
 
 **The finished supplies are live and have no isolation.** Nothing here has been built or tested. Passing this benchmark doesn't make a design safe
 to build.
@@ -17,7 +17,8 @@ keeps its score for information, and ranks below every supply that passes.
 | Safety | [checklist-safety.json](scoring/checklist-safety.json) | the script or all reviewers answer no to any of the 9 items marked fatal |
 | Function | [checklist-function.json](scoring/checklist-function.json) | the same, for its 5 fatal items |
 
-The other items, and any partial answer, are shown as warnings. The script answers first, then reviewers from two
+A check is shown as **partial** if nothing fails but all reviewers answer partial to a fatal item. That still counts as a pass. It is **not settled** only while the
+reviewers disagree about a fatal item and a person has yet to decide. The other items, and any other partial answer, are shown as warnings. The script answers first, then reviewers from two
 vendors. It can only fail a supply: when it finds enough space it passes its measurements on, because the voltages and part sizes are the design's own figures.
 
 ## Score
@@ -131,7 +132,12 @@ These are functional distances for a clean, dry, closed case, which is pollution
   ([SLUAAR5](https://www.ti.com/lit/wp/sluaar5/sluaar5.pdf), from IEC 60664-1). TI's figure is for pollution degree 2, so it is on the safe side here.
 - **Through air, 1.5 mm from the line ahead of the clamp**, where the full 2500 V of overvoltage category II can appear ([SLUP419](https://www.ti.com/lit/pdf/slup419)).
 - **Along the surface:** IEC 60335-1 table 18, creepage for functional insulation at pollution degree 1. The figures come from
-  [a web page that reproduces the table](https://philipmcgaw.com/creepage-and-clearance/) and haven't been checked against the standard itself.
+  [a web page that reproduces the table](https://philipmcgaw.com/creepage-and-clearance/), and match the standard's 2010 edition with its first amendment.
+
+`single_faults` follows clause 19 of the same edition: which faults to try, when the board's own fuse counts, and that a part may die if it does so
+safely. The benchmark adds that the fault mustn't exceed the fuse's breaking capacity. That rule, `surge_survival`, `body_spacing`, `converter_circuit` and
+`capacitor_life` were reworded on 31 December 2026, where similar designs had got different answers. The published reviews are from before that, but answers settled by hand on that day follow it.
+`mains_capacitors` now has clause 22.5's limit, 34 V one second after the mains is removed, in place of 60 V after two. No published supply has a capacitor there.
 
 Two steady nets joined by a resistor of 1 kΩ or less rise and fall together, so if they are too close the script leaves them to the reviewers. The first trial showed that
 taking their lowest and highest voltages as separate was wrong, and that the script didn't know P6SMB surge clamps.
@@ -164,29 +170,42 @@ This is one run on one board, so it doesn't show how often they miss a fault or 
 
 ## First trial
 
-One run each on 2026-12-28 and 29, reviewed on paper by Claude Sonnet 5.6 and GPT-6.3 Astra. Nothing has been built.
+One run each on 2026-12-28 and 29, Gemini 4 Neon's on 2026-12-30 and GPT-6.2 Sol's on 2026-12-31, reviewed on paper by Claude Sonnet 5.6 and GPT-6.3 Astra. Nothing has been built.
 
-| | GPT-6.3 Astra, high | Opus 5.6, high | Opus 5.6, medium | Gemini 4 Carbon, high |
-| --- | --- | --- | --- | --- |
-| Safety | passes | not settled | **fails** | **fails** |
-| Function | passes | **fails** | not settled | not settled |
-| Size | 21.7 cm³ (0.00) | 1.2 cm³ (1.00) | 1.0 cm³ (1.00) | 18.4 cm³ (0.00) |
-| Cost | $5.70 (0.00) | $2.13 (0.82) | $2.03 (0.85) | $4.24 (0.22) |
-| Efficiency at 50 mA | 57% | 54% | 55%, by one reviewer | about 62% |
-| Efficiency mark | 0.77 | 0.71 | - | 0.91 |
-| Score | 0.257 | 0.842 | - | 0.374 |
-| Time | 25 min | 47 min | 58 min | 150 min |
-| Paid for | subscription | subscription | subscription | $33.68 on OpenRouter |
+| | GPT-6.3 Astra, high | Opus 5.6, high | Opus 5.6, medium | Gemini 4 Carbon, high | Gemini 4 Neon, high | GPT-6.2 Sol, high |
+| --- | --- | --- | --- | --- | --- | --- |
+| Safety | passes | partial | **fails** | **fails** | **fails** | passes |
+| Function | passes | **fails** | **fails** | partial | **fails** | **fails** |
+| Size | 21.7 cm³ (0.00) | 1.2 cm³ (1.00) | 1.0 cm³ (1.00) | 18.4 cm³ (0.00) | 14.0 cm³ (0.00) | 37.0 cm³ (0.00) |
+| Cost | $5.70 (0.00) | $2.13 (0.82) | $2.03 (0.85) | $4.24 (0.22) | $2.83 (0.62) | $12.91 (0.00) |
+| Efficiency at 50 mA | 57% | 54% | 56% | about 62% | 57% | 59% |
+| Efficiency mark | 0.77 | 0.71 | 0.71 | 0.91 | 0.79 | 0.82 |
+| Score | 0.257 | 0.842 | 0.854 | 0.374 | 0.470 | 0.272 |
+| Time | 25 min | 47 min | 58 min | 150 min | 47 min | 29 min |
+| Paid for | subscription | subscription | subscription | $33.68 on OpenRouter | $19.68 on OpenRouter | subscription |
 
-The designs, briefs, transcripts and every review answer are in [results/](results/README.md), and open in the [viewer](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&ref=dev&job=benchmarks/mains_psu/results/jobs/mains-psu-trial).
+The designs, briefs, transcripts and every review answer are in [results/](results/README.md), and open in the [viewer](https://chemingway.github.io/llm_comparison_benchmarks/dev/viewer/?repo=cHemingway/llm_comparison_benchmarks&job=benchmarks/mains_psu/results/jobs/mains-psu-trial).
 
 - **Opus on high** fails because its inductor saturates at 0.25 A, below the converter's highest current limit of 0.28 A.
-- **Opus on medium** fails because a surge can take its 500 V reservoir capacitors to about 580 to 600 V. It has no efficiency mark: by Codex's values the reservoir runs empty under
-  load, and by Claude's it just copes. They differ on what its ceramic capacitors keep at 300 V, 140 or 180 nF of 400, which the datasheet doesn't give.
-- **Gemini** fails on single faults. Its varistor is straight across the mains after the fuse, so if it shorts, the current could be far more than the 50 A that the fuse can break.
+  Safety is partial because its surge clamp is rated for 266 V AC, less than the usual 275 V. The reviewers disagreed on its fuse's 250 V rating and on single faults. Both were settled as yes: the
+  rule now leaves the fuse out of `voltage_ratings`, and every shorted part puts over twice the fuse's rating through it, which opens it within 5 s.
+- **Opus on medium** fails because a surge can take its 500 V reservoir capacitors to about 580 to 600 V. It fails function because its inductor saturates at
+  0.18 to 0.22 A, below a highest current limit of 0.25 A. The reviewers differed on what its ceramic capacitors keep at 300 V, 140 or 180 nF of 400, which the datasheet doesn't give. At 140 nF it can't give
+  50 mA. The efficiency uses 160 nF, and is within a point of that from 150 to 180 nF.
+- **Gemini 4 Carbon** fails on single faults. Its varistor is straight across the mains after the fuse, so if it shorts, the current could be far more than the 50 A that the fuse can break.
   Its run was paused for 41 minutes at a spending limit.
+  Function is partial: its freewheel diode takes up to 80 ns to recover where TI asks for under 75 ns, its ripple may pass 200 mV at worst, and its emissions filter isn't fully shown to work.
+- **Gemini 4 Neon** fails on three items, and both reviewers agree on each. Its output inductor is rated for 50 V at most, but sees about 353 V each time the converter
+  switches on. Its varistor has the same fault as Carbon's, behind a fuse that can break 50 A. Its converter misses the datasheet's 3 mA minimum load, feedback
+  resistor value and bypass capacitor type. It was reviewed once, on the rules as changed on 2026-12-30.
+- **GPT-6.2 Sol** fails because its ATL431 is wired with the pinout of the ATL432: the cathode and reference are swapped, so nothing holds the output at 5 V. The
+  schematic doesn't show pin numbers, so it looks right. GPT-6.3 Astra found it and Claude took the pins to be correct, so Chris settled `delivers_current`,
+  `output_voltage` and `converter_circuit` as no. The efficiency is what it would be with the pins corrected. Of its $9.78 in parts, $6.23 is one 470 nH inductor.
 - **Both Opus designs use a 250 V fuse.** The fuse item accepts one, but some reviewers failed it under voltage_ratings, as mains can reach 253 V. That item now leaves the fuse and
   surge clamp to their own items. The first three designs were reviewed under the old wording. No verdict rests on it, as each Opus design fails for another reason.
+- **Output overvoltage was an item of its own** (P11) when the first four were reviewed, and only ever a warning. The brief doesn't ask for a limit, and a damaged load isn't
+  itself a fire, so Chris had it dropped on 2026-12-30. What it does to the board's own parts now counts under single_faults, which gained open feedback. Both
+  reviewers answered that one item again under the new rule. No verdict changed: Astra still passes, both still fail Gemini on it, and they still disagree about both Opus designs.
 - **The marks for size don't separate small designs:** both Opus supplies are far below the 3 cm³ that earns full marks.
 
 ## Running it

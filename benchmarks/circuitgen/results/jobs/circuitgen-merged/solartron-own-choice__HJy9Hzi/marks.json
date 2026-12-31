@@ -173,6 +173,15 @@
     "Net-(J2-D-)"
    ],
    "at": []
+  },
+  "usb_protection": {
+   "nets": [
+    "Net-(D1-I/O1-Pad6)",
+    "Net-(J2-D+)",
+    "Net-(D1-I/O2-Pad4)",
+    "Net-(J2-D-)"
+   ],
+   "at": []
   }
  }
 }

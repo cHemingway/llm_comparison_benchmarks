@@ -31,10 +31,10 @@ import yaml
 
 from report import VIEWER as VIEWER_HERE
 from transcripts import SECRET_PATTERNS, redact
+from viewer_links import VIEWERS
 
 ROOT = Path(__file__).resolve().parent
 SKIP = shutil.ignore_patterns("__pycache__", "codex-secrets", ".hb-transfer-*", "*.tar.gz", "auth.json", ".env")
-VIEWER = "https://chemingway.github.io/llm_comparison_benchmarks/viewer/"  # GitHub Pages of this repository
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@(?:gmail|googlemail|outlook|hotmail|yahoo|icloud|proton|protonmail)\.[a-z.]{2,}")
 FROM = re.compile(r"^FROM\s+(\S+)", re.MULTILINE)
 SCRIPTS = ["summarise.py", "report.py", "stages.py", "transcripts.py", "set-bench-credentials.ps1", ".gitattributes"]
@@ -68,10 +68,10 @@ def export_results(job: Path, out: Path, repo: str | None) -> None:
     for path in [ROOT / "summary.csv", ROOT / "stages.csv", *ROOT.glob("summary-*.png")]:
         shutil.copy2(path, out)
 
-    where = f"{repo or 'cHemingway/circuitgen_benchmarks'}&job={out.name}"
-    if out.is_relative_to(ROOT):  # results kept in this repository, whose viewer is the one of the dev branch
-        where = f"{repo or 'cHemingway/llm_comparison_benchmarks'}&ref=dev&job={out.relative_to(ROOT).as_posix()}"
-    text = text.replace(f"]({VIEWER_HERE}", f"]({VIEWER}?repo={where}/jobs/")
+    viewer, where = VIEWERS["main"], f"{repo or 'cHemingway/circuitgen_benchmarks'}&job={out.name}"
+    if out.is_relative_to(ROOT):  # results kept in this repository are published on dev first. viewer_links.py changes the links for main
+        viewer, where = VIEWERS["dev"], f"{repo or 'cHemingway/llm_comparison_benchmarks'}&job={out.relative_to(ROOT).as_posix()}"
+    text = text.replace(f"]({VIEWER_HERE}", f"]({viewer}?repo={where}/jobs/")
 
     def keep(match: re.Match) -> str:  # links to files that were left out become plain text
         label, target = match.groups()

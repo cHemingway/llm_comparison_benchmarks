@@ -1,0 +1,57 @@
+{
+  "losses": {
+    "kind": "converter",
+    "rectifier": {
+      "wave": "half",
+      "drop": 1.4
+    },
+    "series_ohm": 150.32,
+    "output_v": 5.0,
+    "preload_a": 0.000455,
+    "reservoir_f": 4.75e-06,
+    "bias_a": 0.000113,
+    "limit_a": 0.19516,
+    "delay_s": 1.5143e-07,
+    "max_hz": 66000,
+    "rds_ohm": 24,
+    "inductor": {
+      "h": 0.001,
+      "ohm": 2.8
+    },
+    "diode": {
+      "drop": 0.85,
+      "ohm": 1.2,
+      "recovery_s": 5e-08
+    }
+  },
+  "sources": {
+    "kind": "schematic-1.png, U1 LNK3204D high-side buck with L1 and D4. U3 provides feedback and Q1 is an overvoltage crowbar.",
+    "rectifier.wave": "schematic-1.png, D1 and D2 are in series in the positive half-wave charging path, with neutral as the return.",
+    "rectifier.drop": "Estimate of 0.70 V per BYG10Y at low reservoir charging currents, using the 25 °C forward characteristic in [Vishay BYG10 datasheet, Fig. 1](https://www.vishay.com/docs/88957/byg10.pdf#page=3).",
+    "series_ohm": "Schematic R1 and R2 are 75 Ω each. datasheet-F1.txt gives SST0500 nominal cold resistance of 0.320 Ω at 25 °C. R3 is downstream of the main reservoir C1.",
+    "output_v": "datasheet-U3.txt, TI ATL431A section 5.5 gives typical Vref of 2.500 V. Schematic R7 and R8 are both 10 kΩ, giving 5.00 V nominal.",
+    "preload_a": "Estimated 250 µA through R7/R8, 56 µA through R6 at approximately 1 V, and 149 µA through the U2 LED. Based on datasheet-U1.txt p. 11, typical FB threshold 49 µA, and [Lite-On LTV-356T datasheet, rank C and Fig. 5](https://datasheet.octopart.com/LTV-356T-Lite-On-datasheet-138896723.pdf#page=8), allowing for reduced CTR at low LED current. U3 cathode current is already included in the LED and R6 branches.",
+    "reservoir_f": "C1 is 4.7 µF aluminium electrolytic, confirmed by datasheet-C1-1.png, code 4R7. C2 is 100 nF X7R behind R3. Estimated effective contribution of 50 nF at approximately 320 V DC because no part-specific DC-bias curve was found in datasheet-C2.txt or online.",
+    "bias_a": "datasheet-U1.txt p. 11, LNK3204 switching supply current IS2. [Power Integrations LinkSwitch-TN2 datasheet](https://www.power.com/sites/default/files/documents/linkswitch-tn2_family_datasheet.pdf) confirms 113 µA typical. The internal regulator draws from DRAIN, with no external low-voltage bias supply.",
+    "limit_a": "datasheet-U1.txt pp. 3 and 12. C3 is 1 µF and selects the fixed reduced current limit. Typical measured peaks are 205 mA at 65 mA/µs and 258 mA at 415 mA/µs. The fitted zero-slope threshold is 195.16 mA, separating propagation delay from the threshold to avoid counting overshoot twice.",
+    "delay_s": "Derived from datasheet-U1.txt p. 12, reduced-limit typical measurements at 25 °C. (0.258 - 0.205)/(415000 - 65000) gives 151.43 ns effective propagation delay.",
+    "max_hz": "datasheet-U1.txt p. 11, typical oscillator frequency at 25 °C is 66 kHz.",
+    "rds_ohm": "datasheet-U1.txt p. 13, LNK3204 typical RDS(on) at 25 °C and ID of 25 mA is 24 Ω.",
+    "inductor.h": "Schematic L1 and [Cjiang FNR series datasheet, p. 18](https://datasheet.lcsc.com/datasheet/pdf/a0b12ba9dfe6b9e66b6bb852b7c71c03.pdf?productCode=C167766#page=18), FNR8040S102MT row, 1000 µH.",
+    "inductor.ohm": "[Cjiang FNR series datasheet, p. 18](https://datasheet.lcsc.com/datasheet/pdf/a0b12ba9dfe6b9e66b6bb852b7c71c03.pdf?productCode=C167766#page=18), FNR8040S102MT typical DCR 2.800 Ω. The maximum is 3.640 Ω.",
+    "diode.drop": "Estimated 25 °C linear-model intercept for D4 MSKSEMI ES1M over approximately 0.05–0.25 A. datasheet-D4.txt p. 2 specifies 1.7 V maximum at 1 A. The extracted Fig. 1 lacks readable curve coordinates.",
+    "diode.ohm": "Estimated 25 °C incremental forward resistance of D4 ES1M over the operating current range, paired with the 0.85 V intercept. No numerical typical slope was available in the manufacturer's datasheet.",
+    "diode.recovery_s": "Estimated typical 50 ns for D4 MSKSEMI ES1M. datasheet-D4.txt p. 2 specifies 70 ns maximum at IF = 0.5 A, IR = 1 A and IRR = 0.25 A, with no typical value stated."
+  },
+  "efficiency": {
+    "no_load_mw": 40.22,
+    "efficiency_20ma": 0.515,
+    "efficiency_50ma": 0.586,
+    "marks": {
+      "no_load_mw": 0.999,
+      "efficiency_20ma": 0.787,
+      "efficiency_50ma": 0.674
+    },
+    "mark": 0.82
+  }
+}

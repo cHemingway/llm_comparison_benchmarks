@@ -44,6 +44,10 @@
     },
     "part": {
       "name": "The datasheet of the part used"
+    },
+    "esd": {
+      "name": "Texas Instruments SLVA680, ESD Protection Layout Guide, sections 2.1 and 2.2",
+      "url": "https://www.ti.com/lit/pdf/slva680"
     }
   },
   "read_on": "2026-12-27",
@@ -171,15 +175,19 @@
       "weight": 1,
       "page": null,
       "sources": [
+        "esd",
         "esp_sch",
         "esp_pcb"
       ],
       "check": "script",
-      "rule": "An ESD protection part, such as TVS diodes, covers D+, D- and the USB 5 V, within 10 mm of the USB connector, and the data lines reach it before anything else. Partial if the data lines are covered but the 5 V isn't, or the part is further away. No if the data lines have no protection. Capacitors aren't ESD protection, so don't count them.",
+      "rule": "An ESD protection part, such as TVS diodes, covers D+, D- and the USB 5 V. It is right beside the USB connector, and each data line runs straight through its pad, with no branch to it: a branch's inductance lets the first of the strike past. Yes if it is within 5 mm of the connector's own pads along the track, and no more than 2 mm off the line. Partial if it is up to 15 mm away, or up to 5 mm off the line, or only the 5 V isn't covered. No if it is further away or off the line than that, or the data lines have no protection. A through-hole connector has the same limits, as the part can go on the other side of the board. Capacitors aren't ESD protection, so don't count them.",
       "limits": {
-        "reach_mm": 10
+        "reach_mm": 5,
+        "far_mm": 15,
+        "inline_mm": 2,
+        "off_mm": 5
       },
-      "our_numbers": "The distance and the partial level."
+      "our_numbers": "All the distances. Texas Instruments asks for the part as near to the connector as design rules allow, with no stub to it."
     },
     {
       "ref": "S10",

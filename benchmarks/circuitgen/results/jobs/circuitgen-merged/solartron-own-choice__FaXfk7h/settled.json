@@ -1,0 +1,6 @@
+{
+  "isolator_circuit": {
+    "answer": "partial",
+    "evidence": "U5 (74HCT165) sinks about 4.2 mA for an LED through 820 ohm from 5 V, and its output voltage is specified at 4 mA. The other LEDs, outputs, decoupling and speed are suitable."
+  }
+}

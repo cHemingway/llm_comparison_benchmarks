@@ -43,7 +43,7 @@
       ],
       "weight": 2,
       "page": 1,
-      "rule": "Whatever drives the command pins can pull each one down to 0.5 V or less while sinking 5 mA, and gives 2.4 V to 5 V when high. Check the driver's own rating, and any resistor in series: 5 mA through it counts towards the 0.5 V."
+      "rule": "Whatever drives the command pins can pull each one down to 0.5 V or less while sinking 5 mA, and gives 2.4 V to 5 V when high. Check the driver's own rating, and any resistor in series: 5 mA through it counts towards the 0.5 V. An output that only pulls low, such as an open drain, is fine for the high: the meter pulls its own inputs up, as page 1 says that an unconnected unit selects 10 s and DC volts."
     },
     {
       "ref": "M5",
@@ -81,7 +81,7 @@
       "id": "isolator_circuit",
       "weight": 2,
       "page": null,
-      "rule": "Each isolator is used within its ratings: optocoupler LED current suits the driver and the part (allowing for its transfer ratio and pull-up), outputs have the pull-ups they need, both sides are powered and decoupled, and it is fast enough to read everything in well under 100 ms."
+      "rule": "Each isolator is used within its ratings: optocoupler LED current suits the driver and the part (allowing for its transfer ratio and pull-up), outputs have the pull-ups they need, both sides are powered and decoupled, and it is fast enough to read everything in well under 100 ms. Partial if a chip that drives an LED carries more current than its datasheet specifies its output voltage at, even if that is below its absolute maximum."
     },
     {
       "ref": "M10",
@@ -100,9 +100,18 @@
     {
       "ref": "M12",
       "id": "connector_mates",
+      "show": [
+        "dsub"
+      ],
       "weight": 2,
       "page": 1,
-      "rule": "The board's 50-way connector mates with SKB, a socket: so it is a male (pin) D-sub, mounted vertically, with jackscrews that suit. Partial if the gender isn't stated anywhere."
+      "rule": "The board's 50-way connector mates with SKB, a socket: so it is a male (pin) D-sub, mounted vertically, and a jackscrew can go through the PCB on each side of it, through holes of 2.9 mm or more, 61.1 mm apart to within 0.5 mm, and centred on the pins to within 2 mm. The screws themselves needn't be in the parts list. Partial if the gender isn't stated anywhere. No if it is female, or a screw can't go through the PCB.",
+      "limits": {
+        "hole_mm": 2.9,
+        "apart_mm": 61.1,
+        "slack_mm": 0.5,
+        "centre_mm": 2
+      }
     }
   ]
 }

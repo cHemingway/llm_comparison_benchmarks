@@ -89,15 +89,33 @@ uv run python -m http.server --bind 127.0.0.1
 ```
 
 Then open `http://127.0.0.1:8000/viewer/?job=../jobs/<name>`. For published results, the link is
-`https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=<owner>/<name>&job=<path to the job>&trial=<trial>`, with `&ref=<branch>`
-for a branch other than main. With no job in the link, it opens the circuit benchmark's results on `dev`. That needs GitHub Pages turned on for this repository.
+`<viewer>?repo=<owner>/<name>&job=<path to the job>&trial=<trial>`, where `<viewer>` is one of the two addresses below. With no job in the link,
+it opens the circuit benchmark's results.
+
+#### Two viewers
+
+| Address | Page and results | Changes when |
+| --- | --- | --- |
+| `chemingway.github.io/llm_comparison_benchmarks/viewer/` | `main`, the one to share | `dev` is merged into `main` |
+| `chemingway.github.io/llm_comparison_benchmarks/dev/viewer/` | `dev`, for new tests | `dev` changes |
+
+- `&ref=<branch>` shows another branch's results. Results in another repository come from its `main` unless the link has a `ref`.
+- Older links to `/viewer/` with `&ref=dev` go on to `/dev/viewer/`.
+- `.github/workflows/pages.yml` publishes both. It needs Settings > Pages > Source set to GitHub Actions, and `main` and `dev` allowed to
+  deploy in Settings > Environments > github-pages.
+- On `dev`, link to `/dev/viewer/`. After a merge into `main` the workflow runs `viewer_links.py`, which points `main`'s links at `/viewer/`, and
+  then merges `main` back into `dev` with `dev`'s links, so that the next merge doesn't conflict.
 
 - `summarise.py` writes `viewer.json` in the job, which lists what there is to show, and each trial's `brief.md`, taken from its transcript.
 - `rules-<kind>.json` is the checklist as it was when `review-<kind>.json` was scored. `benchmarks/circuitgen/scoring/review_design.py` writes both, and
   so does the AoA one. `review-<kind>.json` has the same format in each: `runs`, with every answer, its weight and its evidence.
-- The Board tab draws `gerbers.zip`, with the parts, pins and nets of `netlist.csv` on top. Names in a review's evidence are links to them.
+- `review-usage.jsonl` in a trial has the tokens and time of each question to a reviewer, for AoA and the mains supply, whether or not it gave a usable answer.
+  In circuitgen the same is under `usage` in `review-<kind>.json`. `in` counts cached tokens too. It also has the cost at API prices, for Claude and for the OpenAI models listed in `pcb_checks/review.py`.
+- The PCB tab (`&show=board` in a link) draws `gerbers.zip`, with the parts, pins and nets of `netlist.csv` on top.
+  Names in a review's evidence are links to them, and its markdown links to web pages work.
   A net is followed through the Gerbers' own copper and plated holes, so a break or a short shows up whatever the netlist says.
   `gerber.js` reads what the usual PCB tools export, and names any file it can't draw. Test it with `node --test tests/test_board.mjs`.
+- The Fabrication tab (`&show=pcb`) is the model's `pcb.pdf`.
 - Every check has a short ID, such as G4 (design guide), M8 (meter interface), N3 (nRF5340), S14 (AoA system) or A2 (automatic checks), which the report shows too. The
   reviews' IDs are each item's `ref` in the checklist: give a new item the next number, and don't reuse or renumber old ones. The automatic
   checks are numbered in the order of `checks.json`. `&check=G4` in the link opens that check.
@@ -107,14 +125,19 @@ for a branch other than main. With no job in the link, it opens the circuit benc
 - The Compare boards tab shows every board's answer to each check, and opens to each one's reason.
 - An AoA board starts with its total, angle error and cost, which `summarise.py` takes from `total.json`, `angles.json` and `cost.json`. A mains supply
   starts with its score, both pass or fail checks, size, cost and efficiency, from `total.json`.
+- The Angle error tab (`&show=angles`) graphs an AoA board's error and antenna gain against angle, from `angle-detail.json`. Compare boards has the means of
+  every board. `benchmarks/aoa/scoring/angle_detail.py <trial>` writes that file from the simulation that the scorer saved, `em.npz`, without changing
+  any score. Run it before `summarise.py`, as `em.npz` is too big to publish.
 - `marks.json` says which nets each scripted check is about, and the places that fail: "Show on board" highlights those tracks and puts a numbered
   mark at each place. The review scripts write it from what a check passes to `d.about(net)` and `d.mark(text, layer, (x, y))` in `pcb_checks`,
   so call these in a new check. To add it to a finished review, with no model and no change to the answers, use `check_design.py <output> --marks <trial>`
   for AoA, or `review_design.py jobs/<name> --marks` for circuitgen, then `summarise.py`.
 - Two optional checklist fields help it: an item's `show` lists pins to mark besides those in the evidence, such as `mcu.21`, and `pins_of`
   says whose pins "VREG_AVDD (pin 46)" means. `mcu`, `dsub` and `usb` are the parts named in `design.json`.
-- `vendor/` has [marked](https://github.com/markedjs/marked) 18.4.5 and [DOMPurify](https://github.com/cure53/DOMPurify) 3.5.2, unchanged apart from
-  the source map comments. Everything a model wrote goes through DOMPurify.
+- LaTeX maths in a README, brief or transcript is drawn: `$...$`, `$$...$$`, `\(...\)` and `\[...\]`. `maths.js` has the rules that keep prices and shell
+  variables as they are. The browser draws the MathML that KaTeX makes, so there are no fonts to load. Test it with `node --test tests/test_maths.mjs`.
+- `vendor/` has [marked](https://github.com/markedjs/marked) 18.4.5, [DOMPurify](https://github.com/cure53/DOMPurify) 3.5.2 and
+  [KaTeX](https://github.com/KaTeX/KaTeX) 0.19.6, unchanged apart from the source map comments. Everything a model wrote goes through DOMPurify.
 
 ### Stage breakdown (uses subscription quota)
 

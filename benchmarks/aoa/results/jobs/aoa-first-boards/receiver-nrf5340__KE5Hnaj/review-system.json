@@ -5,7 +5,7 @@
   "runs": [
     {
       "model": "claude-sonnet-5-6",
-      "score": 0.793,
+      "score": 0.783,
       "items": [
         {
           "id": "wifi_supply",
@@ -64,8 +64,8 @@
         {
           "id": "usb_protection",
           "weight": 1,
-          "answer": "yes",
-          "evidence": "U3, 4.0 mm away",
+          "answer": "partial",
+          "evidence": "U3 on D+ is 7.4 mm from the connector, in line; U3 on D- is 7.6 mm from the connector, in line",
           "by": "script"
         },
         {
@@ -149,7 +149,7 @@
     },
     {
       "model": "gpt-6.3-astra",
-      "score": 0.793,
+      "score": 0.783,
       "items": [
         {
           "id": "wifi_supply",
@@ -208,8 +208,8 @@
         {
           "id": "usb_protection",
           "weight": 1,
-          "answer": "yes",
-          "evidence": "U3, 4.0 mm away",
+          "answer": "partial",
+          "evidence": "U3 on D+ is 7.4 mm from the connector, in line; U3 on D- is 7.6 mm from the connector, in line",
           "by": "script"
         },
         {
@@ -292,7 +292,7 @@
       ]
     }
   ],
-  "score": 0.793,
+  "score": 0.783,
   "fatal": [],
   "settle": {},
   "final": true,

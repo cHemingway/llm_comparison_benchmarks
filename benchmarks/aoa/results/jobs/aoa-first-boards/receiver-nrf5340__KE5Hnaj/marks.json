@@ -417,6 +417,13 @@
     "VSYS"
    ],
    "at": []
+  },
+  "usb_protection": {
+   "nets": [
+    "USB_D+",
+    "USB_D-"
+   ],
+   "at": []
   }
  }
 }

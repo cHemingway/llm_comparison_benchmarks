@@ -435,8 +435,8 @@
       },
       {
         "id": "usb_protection",
-        "answer": "yes",
-        "evidence": "U3, 4.0 mm away"
+        "answer": "partial",
+        "evidence": "U3 on D+ is 7.4 mm from the connector, in line; U3 on D- is 7.6 mm from the connector, in line"
       },
       {
         "id": "feed_lines",

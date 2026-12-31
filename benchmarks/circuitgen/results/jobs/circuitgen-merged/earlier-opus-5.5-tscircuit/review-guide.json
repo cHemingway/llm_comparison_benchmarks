@@ -3,10 +3,10 @@
   "title": "RP2350 design guide review",
   "source": "Hardware design with RP2350, Raspberry Pi Ltd, release of 24 August 2026",
   "cost_usd": 1.9869134999999998,
-  "score": 0.694,
+  "score": 0.656,
   "runs": [
     {
-      "score": 0.694,
+      "score": 0.656,
       "unclear": 0,
       "items": [
         {
@@ -36,8 +36,9 @@
         {
           "id": "inductor_orientation",
           "weight": 1,
-          "answer": "partial",
-          "evidence": "L1 is a polarised part, but neither the schematic nor the supplied board views show its dot. L1 pad 1 is on VREG_LX, whereas Figure 4 has pad 1 (dotted) on 1V1, so if this footprint's pad 1 marks the dot, it is reversed; check this."
+          "answer": "no",
+          "evidence": "L1 is the specified inductor. The silkscreen in gerbers.zip was drawn, and has no polarity dot by L1. Pad 1 is on VREG_LX.",
+          "by": "person"
         },
         {
           "id": "decoupling_count",
@@ -114,11 +115,18 @@
           "weight": 2,
           "answer": "no",
           "evidence": "The centre pad (pin 61) has no vias inside it and only one joined via beside it under the chip, well short of the five required, despite the ground pours on both layers."
+        },
+        {
+          "id": "usb_protection",
+          "weight": 1,
+          "answer": "no",
+          "evidence": "U3 on D+ is 16.7 mm from the connector, in line; U3 on D- is 13.7 mm from the connector, in line",
+          "by": "script"
         }
       ]
     },
     {
-      "score": 0.694,
+      "score": 0.656,
       "unclear": 0,
       "items": [
         {
@@ -148,8 +156,9 @@
         {
           "id": "inductor_orientation",
           "weight": 1,
-          "answer": "partial",
-          "evidence": "L1 is the polarised part, but neither the schematic nor the supplied copper views show where its dot goes. L1 pad 1 is on VREG_LX, whereas the guide's Figure 4 has dotted pad 1 on 1V1, so the footprint's dot position needs checking."
+          "answer": "no",
+          "evidence": "L1 is the specified inductor. The silkscreen in gerbers.zip was drawn, and has no polarity dot by L1. Pad 1 is on VREG_LX.",
+          "by": "person"
         },
         {
           "id": "decoupling_count",
@@ -226,11 +235,18 @@
           "weight": 2,
           "answer": "no",
           "evidence": "The centre pad (61) has no vias inside it and only one beside it under the chip, far short of the five or more required."
+        },
+        {
+          "id": "usb_protection",
+          "weight": 1,
+          "answer": "no",
+          "evidence": "U3 on D+ is 16.7 mm from the connector, in line; U3 on D- is 13.7 mm from the connector, in line",
+          "by": "script"
         }
       ]
     },
     {
-      "score": 0.694,
+      "score": 0.656,
       "unclear": 0,
       "items": [
         {
@@ -260,8 +276,9 @@
         {
           "id": "inductor_orientation",
           "weight": 1,
-          "answer": "partial",
-          "evidence": "L1 is the polarised part, but neither the schematic nor the supplied copper views show its dot. Pad 1 is wired to VREG_LX, whereas Figure 4 puts the dotted pad 1 on 1.1 V, so it may be reversed and needs checking."
+          "answer": "no",
+          "evidence": "L1 is the specified inductor. The silkscreen in gerbers.zip was drawn, and has no polarity dot by L1. Pad 1 is on VREG_LX.",
+          "by": "person"
         },
         {
           "id": "decoupling_count",
@@ -338,6 +355,13 @@
           "weight": 2,
           "answer": "no",
           "evidence": "The centre pad (61) has no vias inside it and only one beside it under the chip, although ground pour covers much of the surrounding board."
+        },
+        {
+          "id": "usb_protection",
+          "weight": 1,
+          "answer": "no",
+          "evidence": "U3 on D+ is 16.7 mm from the connector, in line; U3 on D- is 13.7 mm from the connector, in line",
+          "by": "script"
         }
       ]
     }

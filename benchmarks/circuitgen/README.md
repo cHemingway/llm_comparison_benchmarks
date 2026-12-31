@@ -11,6 +11,8 @@ using one model. This compares models instead.
 | GPT-6.3 Astra | high | Codex | ChatGPT subscription |
 | Gemini 4 Neon | high | Antigravity CLI | OpenRouter, per token |
 
+GPT-6.2 Sol was added later with one own-choice run, on high effort through Codex. It isn't in `bench.yaml`.
+
 There are two tasks: `solartron-tscircuit` says to use tscircuit with its own autorouter (the published results came before the
 router was named), and `solartron-own-choice` lets the model
 pick. No circuit design tools are installed in either, so the sandbox doesn't steer the choice.
@@ -26,7 +28,7 @@ unit (SKB). The first version didn't, and Astra designed for the multimeter's ow
 ## Results
 
 **[Read the report](results/README.md)**, with graphs, checks, reviews and links to every board's schematic, layout and transcript, or
-[open the boards in the viewer](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&ref=dev&job=benchmarks/circuitgen/results/jobs/circuitgen-merged).
+[open the boards in the viewer](https://chemingway.github.io/llm_comparison_benchmarks/dev/viewer/?repo=cHemingway/llm_comparison_benchmarks&job=benchmarks/circuitgen/results/jobs/circuitgen-merged).
 The agents' working files (`/app/design`) aren't scored, so they are only in the earlier home of these results,
 [circuitgen_benchmarks](https://github.com/cHemingway/circuitgen_benchmarks).
 
@@ -45,9 +47,15 @@ The scripts, checklists and price list named below are in `scoring/`.
   - The rules for layout say what earns a yes, a partial and a no. A person set them after looking at the first six
     boards, so they weren't fixed in advance. The reviewer gets track lengths, via counts and capacitor
     distances measured from the Gerbers.
-  - A script answers four guide items: decoupling placement, crystal circuit, crystal layout and USB resistors. It uses the same checks in
+  - A script answers five guide items: decoupling placement, crystal circuit, crystal layout, USB resistors and USB protection. It uses the same checks in
     `pcb_checks` as the AoA benchmark, with this benchmark's limits from `checklist-guide.json`. It also fails USB routing when the socket is
-    over 50 mm away. `review_design.py jobs/<name> --rescore` puts its answers into finished reviews without calling a model.
+    over 50 mm away. In the interface review it answers whether the D-sub mates: a jackscrew has to fit through the board on each side.
+    `review_design.py jobs/<name> --rescore` puts its answers, and a person's from `settled.json`, into finished reviews without calling a model.
+  - The asking, pictures, scoring and `settled.json` are shared with the other benchmarks, in `pcb_checks/review.py`. What differs here: one reviewer, the mean of
+    its runs, a reference document in place of datasheets, and no web. `--model gpt-6.2-sol` asks an OpenAI model through codex instead of Claude.
+  - The USB protection rule is shared with the AoA benchmark, and a test keeps the two the same. ESD diodes have to be close to the connector and
+    in line with D+ and D-. The distances are this benchmark's own. They are the same for a
+    USB-B socket, because the diodes can go on the other side of the board.
 - **Parts cost and board size:** shown beside the scores but not part of them. The cost is an estimate for one
   board from `prices.json`, mostly LCSC prices, and hints at how complex the design is.
 - **Stages:** time, tokens and cost for schematic and research, PCB, and other work. Claude Sonnet 5.6
@@ -76,7 +84,7 @@ uv run benchmarks/circuitgen/scoring/electrical_checks.py jobs/<name>
   polarity bit is fatal, a lost status output isn't, and up to two undriven command pins aren't. Copper pieces closer than 0.05 mm
   count as impossible to make.
 - **Parts it has no pinout for** are listed as not checked and never cap a score, so look at those by hand. The pinouts are in
-  `known_parts.py`, which covers the published boards and won't grow. `PINOUTS.md` lists the source each one was checked against.
+  `known_parts.py`, which covers the published boards and grows when a new one uses another part. `PINOUTS.md` lists the source each one was checked against.
 - It writes `electrical.json` beside each result. Run `summarise.py` afterwards: the report's scores, graphs and averages then use the
   capped scores, and it lists the fatal faults. `summary.csv` also has the scores before the cap (`guide_uncapped`, `interface_uncapped`).
 

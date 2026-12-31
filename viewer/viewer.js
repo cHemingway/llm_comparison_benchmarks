@@ -3,15 +3,19 @@
 // ?job=<folder>&trial=<name>                              files on this web server, for testing
 // ?repo=<owner>/<name>&ref=<branch>&job=<folder>&trial=   files in a public GitHub repository
 //
-// ref is main if left out, and with no job the page shows the published one. &show=<tab>&check=<ID> opens a tab and a check.
+// This repository's results come from main at /viewer/ and from dev at /dev/viewer/, unless ref says otherwise. For another repository,
+// ref is main if left out. With no job the page shows the published one. &show=<tab>&check=<ID> opens a tab and a check.
 // The job folder needs viewer.json, which summarise.py writes. Everything loaded is treated as untrusted: text goes in as text, and
 // markdown is cleaned by DOMPurify.
 "use strict";
 
-const PUBLISHED = { repo: "cHemingway/llm_comparison_benchmarks", ref: "dev", job: "benchmarks/circuitgen/results/jobs/circuitgen-merged" };
+const BRANCH = location.pathname.includes("/dev/viewer/") ? "dev" : "main";  // whose viewer this is
+const PUBLISHED = { repo: "cHemingway/llm_comparison_benchmarks", job: "benchmarks/circuitgen/results/jobs/circuitgen-merged" };
 const POINTS = { yes: 1, partial: 0.5, no: 0 };  // as in pcb_checks/scoring.py
 const ORDER = ["no", "partial", "yes", "n/a", "unclear"];
-const DOCUMENTS = { "schematic.pdf": "Schematic", "pcb.pdf": "PCB", "readme.md": "README", "bom.csv": "BOM", "netlist.csv": "Netlist" };
+const DOCUMENTS = { "schematic.pdf": "Schematic", "pcb.pdf": "Fabrication", "readme.md": "README", "bom.csv": "BOM", "netlist.csv": "Netlist" };
+
+const ANGLES = "angle-detail.json";  // of a direction finder
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -29,7 +33,7 @@ function source() {
     if (base.origin !== location.origin) throw new Error("job must be a folder on this web server, or a folder in a repo");
     return { raw: base.href, page: base.href, report: null };
   }
-  const ref = given.ref || "main", job = given.job.replace(/^\/+|\/+$/g, "");
+  const ref = given.ref || (given.repo === PUBLISHED.repo ? BRANCH : "main"), job = given.job.replace(/^\/+|\/+$/g, "");
   if (!/^[\w.-]+\/[\w.-]+$/.test(given.repo) || !/^[\w./-]+$/.test(ref) || `${given.repo}/${ref}/${job}`.split("/").includes("..")) {
     throw new Error("the link has an invalid repo, ref or job");
   }
@@ -97,11 +101,12 @@ const minutes = (s) => (s < 60 ? `${Math.round(s)} s` : `${Math.round(s / 60)} m
 const words = (id) => { const t = id.replaceAll("_", " ").replace("usbc", "USB-C").replace("wifi", "Wi-Fi").replace("dcdc", "DC/DC")
     .replace(/\b(usb|swd|avdd|3v3|vdd|vregh|dec|hfxo|lfxo|rf|nc|cc|dc|vna)\b/g, (w) => w.toUpperCase()); return t[0].toUpperCase() + t.slice(1); };
 
-function markdown(source, folder) {
+function markdown(source, folder, options) {
   const holder = el("div", { class: "text" });
-  holder.append(DOMPurify.sanitize(marked.parse(source), {
+  holder.append(DOMPurify.sanitize(marked.parse(source, options), {
     RETURN_DOM_FRAGMENT: true, FORBID_TAGS: ["style", "form", "input", "button"], FORBID_ATTR: ["style", "id", "name", "class"],
   }));
+  Maths.draw(holder);
   // Links in a README are relative to it, not to this page.
   const resolve = (value, base) => { try { return new URL(value, base).href; } catch { return value; } };
   for (const image of holder.querySelectorAll("img[src]")) {
@@ -114,6 +119,19 @@ function markdown(source, folder) {
     link.rel = "noopener";
   }
   return holder;
+}
+
+// The transcript keeps a model's reasoning as plain text, but models write it as markdown, often with maths. Tags in it are shown, not used.
+function formatReasoning(page, folder) {
+  const renderer = new marked.Renderer();
+  renderer.html = ({ text }) => text.replaceAll("&", "&amp;").replaceAll("<", "&lt;");
+  for (const summary of page.querySelectorAll("details > summary")) {
+    const block = summary.nextElementSibling;
+    if (summary.textContent.trim() !== "Reasoning" || block?.tagName !== "PRE") continue;
+    const reasoning = markdown(block.textContent, folder, { breaks: true, renderer });
+    reasoning.className = "reasoning";
+    block.replaceWith(reasoning);
+  }
 }
 
 function csv(source) {
@@ -166,13 +184,14 @@ async function solid(path = models()[0]) {
 function tabs() {
   const found = [{ id: "scoring", label: "Scoring" }];
   if (index.trials.length > 1) found.push({ id: "compare", label: "Compare boards" });
-  if (output("gerbers.zip")) found.push({ id: "board", label: "Board" });
+  const documents = Object.entries(DOCUMENTS).map(([name, label]) => ({ id: name.split(".")[0], label, path: output(name) })).filter((d) => d.path);
+  // The ids are in links that people have shared, so they stay when a label changes: board is PCB, and pcb is Fabrication.
+  if (output("gerbers.zip")) found.push({ id: "board", label: "PCB" });
+  found.push(...documents.filter((d) => d.id === "schematic"));
   if (models().length) found.push({ id: "3d", label: "3D" });
+  if (trial.has.includes(ANGLES)) found.push({ id: "angles", label: "Angle error" });
   found.push({ id: "brief", label: "Brief", path: trial.has.includes("brief.md") ? "brief.md" : null });
-  for (const [name, label] of Object.entries(DOCUMENTS)) {
-    const path = output(name);
-    if (path) found.push({ id: name.split(".")[0], label, path });
-  }
+  found.push(...documents.filter((d) => d.id !== "schematic"));
   if (trial.outputs.length) found.push({ id: "files", label: "Files" });
   if (trial.has.includes("trajectory.md")) found.push({ id: "transcript", label: "Transcript", path: "trajectory.md" });
   return found;
@@ -210,6 +229,7 @@ async function point(what) {
 async function contents(tab) {
   if (tab.id === "board") return { node: (await loadBoard()).host, full: true };
   if (tab.id === "3d") return { node: await solid(), full: true };
+  if (tab.id === "angles") return { node: Angles.page(await json(fileUrl(ANGLES)), table) };
   if (tab.id === "compare") {
     focus ??= params.get("check");  // the check that was being read
     return { node: await comparison() };
@@ -239,7 +259,10 @@ async function contents(tab) {
   const source = await text(fileUrl(tab.path));
   if (tab.path.endsWith(".csv")) return { node: table(csv(source)) };
   const page = markdown(source, tab.path);
-  if (tab.id === "transcript") page.classList.add("transcript");
+  if (tab.id === "transcript") {
+    page.classList.add("transcript");
+    formatReasoning(page, tab.path);
+  }
   return { node: page };
 }
 
@@ -380,8 +403,21 @@ async function scored(of) {
   ]);
 }
 
-// Text with each part, pin and net it names as a button that shows it on the board.
+// Reviewers cite datasheets as markdown links. The rest of what they write is plain text, so only links are read, and only to the web.
+const LINK = /\[([^[\]]+)\]\((https?:\/\/(?:[^\s()]|\([^\s()]*\))+)\)/g;
+
+// Text with its links, and each part, pin and net it names as a button that shows it on the board, if there is one.
 function linked(text, on, chip) {
+  const pieces = [];
+  let end = 0;
+  for (const match of text.matchAll(LINK)) {
+    pieces.push(...named(text.slice(end, match.index), on, chip), outside(match[2], match[1]));
+    end = match.index + match[0].length;
+  }
+  return [...pieces, ...named(text.slice(end), on, chip)];
+}
+
+function named(text, on, chip) {
   if (!on) return [text];
   return on.find(text, chip).map((piece) => (typeof piece === "string" ? piece
     : el("button", { type: "button", class: "link", title: "Show on the board", onclick: () => point(piece.net ? { net: piece.net } : { pads: piece.pads }) }, piece.text)));
@@ -390,7 +426,7 @@ function linked(text, on, chip) {
 // A button that marks everything a text names, the pins that its rule is about, and the nets and places that its check recorded.
 function pointer(text, on, chip, { show = [], marks } = {}) {
   if (!on) return null;
-  const pieces = on.find(text, chip), pads = [...new Set([...on.pins(show), ...pieces.flatMap((piece) => piece.pads || [])])];
+  const pieces = on.find(text.replace(LINK, "$1"), chip), pads = [...new Set([...on.pins(show), ...pieces.flatMap((piece) => piece.pads || [])])];
   const small = (net) => (on.nets.get(net)?.length || 99) <= 25;  // the tracks of a supply or ground would cover the board
   const nets = [...new Set(marks?.nets.length ? marks.nets : pieces.map((piece) => piece.net).filter((net) => net && small(net)))], places = marks?.at || [];
   if (!pads.length && !nets.length && !places.length) return null;
@@ -545,6 +581,9 @@ async function comparison() {
     bodies.push(body);
   }
   const only = el("input", { type: "checkbox", onchange: () => holder.classList.toggle("lost", only.checked) });
+  const measured = (await Promise.all(boards.map(async (of) => ({ label: of.label, found: of.has.includes(ANGLES) ? await json(fileUrl(ANGLES, of)).catch(() => null) : null }))))
+    .filter((b) => b.found);
+  if (measured.length > 1) holder.append(Angles.compare(measured));
   const errors = all.flatMap((found, b) => found.filter((g) => g.error).map((g) => el("p", { class: "error" }, `${boards[b].label}: ${g.error}`)));
   holder.append(el("div", { class: "filter" }, el("label", {}, only, " Only show checks that a board lost marks on")), ...errors,
     el("table", {}, el("thead", {}, el("tr", {}, el("th", { scope: "col" }, "Check"),
@@ -566,7 +605,7 @@ function compareRow(check, answers, boards, width) {
     if (open && !why.firstChild) {
       why.append(el("td", { colspan: width }, ruleText(check), ...groups.flatMap((group) => group.map(({ board, answer }) => el("div", { class: "reason" },
         answerText(answer), el("button", { type: "button", class: "link", title: "Open this board at this check", onclick: () => openBoard(board.trial, answer) }, board.label),
-        el("p", {}, answer.evidence || "No details were recorded.", answer.basis ? el("span", { class: "note" }, ` (${answer.basis})`) : null))))));
+        el("p", {}, ...linked(answer.evidence || "No details were recorded."), answer.basis ? el("span", { class: "note" }, ` (${answer.basis})`) : null))))));
     }
     why.hidden = !open;
     button.setAttribute("aria-expanded", String(open));
@@ -599,6 +638,7 @@ async function pick(name) {
   const figure = (label, value) => el("div", {}, el("dt", {}, label), el("dd", {}, value));
   const figures = [];
   if (trial.effort) figures.push(figure("Effort", trial.effort));
+  if (trial.tools) figures.push(figure("Tools", trial.tools));
   if (trial.agent_s) figures.push(figure("Time", minutes(trial.agent_s)));
   if (trial.cost_usd) figures.push(figure(trial.subscription ? "Cost at API prices" : "Cost", `$${trial.cost_usd.toFixed(2)}`));
   if (trial.error) figures.push(figure("Error", trial.error));
@@ -612,8 +652,15 @@ async function pick(name) {
   show(wanted);
 }
 
+// A link from when there was one viewer has ref=dev in it: dev's results need dev's viewer.
+const moved = location.hostname.endsWith(".github.io") && BRANCH === "main" && params.get("repo") === PUBLISHED.repo && params.get("ref") === "dev";
+
 let at;
 async function start() {
+  if (moved) {
+    location.replace(location.href.replace("/viewer/", "/dev/viewer/"));
+    return;
+  }
   try {
     at = source();
     index = await json(`${at.raw}viewer.json`);
@@ -623,8 +670,7 @@ async function start() {
   }
   if (at.report) $("report").href = at.report;
   else $("report").hidden = true;
-  const names = index.trials.map((t) => `${t.model}, ${t.tools}`);
-  $("trial").append(...index.trials.map((t, i) => el("option", { value: t.trial }, names.filter((n) => n === names[i]).length > 1 ? t.label : names[i])));
+  $("trial").append(...index.trials.map((t) => el("option", { value: t.trial }, t.label)));
   $("trial").addEventListener("change", () => pick($("trial").value));
   matchMedia("(min-width: 1000px)").addEventListener("change", () => show(wanted));
   pick(params.get("trial"));

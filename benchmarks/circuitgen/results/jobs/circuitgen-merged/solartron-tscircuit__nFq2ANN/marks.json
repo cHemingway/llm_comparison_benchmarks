@@ -213,6 +213,15 @@
     "USB_DM_MCU"
    ],
    "at": []
+  },
+  "usb_protection": {
+   "nets": [
+    "USB_DP_CONN",
+    "USB_DP_ESD",
+    "USB_DM_CONN",
+    "USB_DM_ESD"
+   ],
+   "at": []
   }
  }
 }

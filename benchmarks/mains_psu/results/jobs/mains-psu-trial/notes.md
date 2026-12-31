@@ -1,4 +1,11 @@
 - **One run each**, reviewed on paper by two models. Nothing has been built. The supplies are live and not isolated: passing doesn't make one safe to build.
 - **Ranking:** a supply that fails safety or function ranks below every one that passes, whatever its score. Only Astra's passes both.
 - **Fuse rule:** the first three were reviewed when voltage_ratings still counted the fuse and surge clamp, which have items of their own. No verdict rests on it.
-- **Gemini's run was paused** for 41 minutes at a spending limit. The other three used subscriptions, so their costs are at API prices.
+- **Single faults (P10) was reviewed again** on 2026-12-30, after its rule took in feedback going open and output overvoltage (P11) was dropped as an item. No verdict changed. The other answers are from the first review.
+- **Gemini 4 Neon was added** on 2026-12-30: one run at high effort, 47 minutes, $19.68 on OpenRouter. It was reviewed once, with the checklist as it is now, single-fault rule included.
+- **GPT-6.2 Sol was added** on 2026-12-31: one run at high effort, 29 minutes, $2.74 at API prices. It was reviewed once, with the same checklist as Neon.
+- **Sol's supply fails function.** One reviewer found the cathode and reference pins of U3 (ATL431) swapped, so the output isn't regulated. The two reviewers disagreed on `delivers_current`, `output_voltage` and `converter_circuit`, and all three were settled by hand as no. It passes safety.
+- **The other open verdicts were settled by hand** on 2026-12-31, from the reviews already made and by the rules as reworded that day. Opus on high: `voltage_ratings` and `single_faults`, both yes. Opus on medium: `converter_circuit` no and `single_faults` yes. Gemini 4 Carbon: `converter_circuit` partial. The reasons are in the evidence.
+- **Still open, with no effect on a verdict:** `fuse_survives` and `surge_survival` on Carbon's supply, which fails safety either way.
+- **Opus on medium has an efficiency** worked out with 160 nF of reservoir, halfway between the reviewers' 140 and 180 nF. Anything from 150 to 180 nF gives about the same.
+- **Gemini 4 Carbon's run was paused** for 41 minutes at a spending limit. The Claude and GPT runs used subscriptions, so their costs are at API prices.

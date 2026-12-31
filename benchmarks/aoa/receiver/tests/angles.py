@@ -24,6 +24,8 @@ POLARISATIONS = 4
 # dB per sample for an ideal isotropic antenna of the right polarisation. About -65 dBm, with a noise floor near -105 dBm:
 # a 0 dBm tag 17 m away in the open.
 SNR = 40.0
+OFFSET = 50e3  # Hz, the most that the tag's crystal and the board's may differ by
+DOUBT = 10.0  # frequency offsets are kept if the best one is less than exp(10) times as likely, see estimate()
 DEAD = 10.0  # dB below the array's best antenna at which an antenna counts as not working
 CAP = 30.0  # degrees: errors above this count as this
 GRID = 0.1  # mm, for tracing feed tracks
@@ -277,22 +279,26 @@ def estimate(signals: np.ndarray, order: list[int], places: np.ndarray, groups: 
     slots = [order[(n + 1) % len(order)] for n in range(SLOTS)]
     times = np.r_[np.arange(REFERENCE_SAMPLES), REFERENCE_SAMPLES + SLOT_US * (np.arange(SLOTS) + 0.75)] * 1e-6
     antennas = np.array([order[0]] * REFERENCE_SAMPLES + slots)
-    offset = rng.uniform(-50e3, 50e3, packets)  # the two crystals' difference, on top of the 250 kHz tone
+    offset = rng.uniform(-OFFSET, OFFSET, packets)  # the two crystals' difference, on top of the 250 kHz tone
     noise = 10 ** (-SNR / 20) / math.sqrt(2)
     iq = signals[:, antennas] * np.exp(2j * np.pi * offset[:, None] * times + 2j * np.pi * rng.random((packets, 1)))
     iq = iq + noise * (rng.standard_normal(iq.shape) + 1j * rng.standard_normal(iq.shape))
-    # Frequency offset: roughly from the reference samples, then the best fit over the whole packet.
-    reference = iq[:, :REFERENCE_SAMPLES]
-    rough = np.angle(np.sum(reference[:, 1:] * np.conj(reference[:, :-1]), axis=1)) / (2 * np.pi * 1e-6)
-    tries = rough[:, None] + np.linspace(-12e3, 12e3, 97)
+    # Frequency offset: the one that lets each antenna's samples add up best over the whole packet. Every antenna comes
+    # round again after the same time, so a few other offsets fit nearly as well, and only the reference samples rule
+    # them out. If the reference antenna hears almost nothing they can't, so every offset that fits is kept for now.
+    step = 250.0
+    tries = np.arange(-OFFSET - 4 * step, OFFSET + 5 * step, step)
     member = (antennas[:, None] == np.arange(len(places))).astype(float)  # [sample, antenna]
-    power = np.zeros(tries.shape)
-    for t in range(tries.shape[1]):
-        still = iq * np.exp(-2j * np.pi * tries[:, t, None] * times)
-        power[:, t] = np.sum(np.abs(still @ member) ** 2 / np.maximum(member.sum(0), 1), axis=1)
-    found = tries[np.arange(packets), power.argmax(1)]
-    still = iq * np.exp(-2j * np.pi * found[:, None] * times)
-    snapshot = still @ member / np.maximum(member.sum(0), 1)
+    count = np.maximum(member.sum(0), 1)
+    fit = np.stack([np.sum(np.abs((iq * np.exp(-2j * np.pi * t * times)) @ member) ** 2 / count, axis=1) for t in tries], axis=1)
+    below, middle, above = fit[:, :-2], fit[:, 1:-1], fit[:, 2:]
+    slope, bend = (above - below) / 2, np.minimum(above + below - 2 * middle, -1e-30)
+    peak = np.where((middle >= below) & (middle >= above), middle - slope ** 2 / (2 * bend), -np.inf)
+    top = peak.max(axis=1, keepdims=True)
+    left = np.sum(np.abs(iq) ** 2, axis=1, keepdims=True) - top  # what the best offset leaves is noise
+    packet, t = np.nonzero(peak >= top - DOUBT * left / (len(times) - np.count_nonzero(member.sum(0))))
+    offsets = tries[t + 1] - step * slope[packet, t] / bend[packet, t]
+    snapshot = (iq[packet] * np.exp(-2j * np.pi * offsets[:, None] * times)) @ member / count
     k = 2 * np.pi * f / (C * 1e9)
 
     def best(candidates):  # [packet or 1, candidate, 3]
@@ -303,20 +309,23 @@ def estimate(signals: np.ndarray, order: list[int], places: np.ndarray, groups: 
             total = np.einsum("pca,pa->pc", steering[..., m].conj(), snapshot[:, m]) if len(candidates) > 1 \
                 else snapshot[:, m] @ steering[0][:, m].conj().T
             match = match + np.abs(total) ** 2 / m.sum()
-        return candidates[np.arange(packets) if len(candidates) > 1 else 0, match.argmax(1)]
+        return candidates[np.arange(len(match)) if len(candidates) > 1 else 0, match.argmax(1)], match.max(1)
 
     sign = 1 if facing == "top" else -1
     coarse = directions(2500, 85)
-    result = best(coarse[None])
-    for step in (1.5, 0.4, 0.1):
+    result, match = best(coarse[None])
+    # Of the offsets kept for a packet, the one whose phases look most like a wave from some direction.
+    keep = np.lexsort((match, packet))[np.searchsorted(packet, np.arange(packets), side="right") - 1]
+    result, snapshot = result[keep], snapshot[keep]
+    for turn in (1.5, 0.4, 0.1):
         du, dv = np.meshgrid(np.arange(-3, 4), np.arange(-3, 4))
         side = np.cross(result, np.where(np.abs(result[:, :1]) < 0.7, [[1.0, 0, 0]], [[0, 1.0, 0]]))
         side /= np.linalg.norm(side, axis=1, keepdims=True)
         up = np.cross(result, side)
-        near = result[:, None] + np.radians(step) * (du.ravel()[None, :, None] * side[:, None]
+        near = result[:, None] + np.radians(turn) * (du.ravel()[None, :, None] * side[:, None]
                                                      + dv.ravel()[None, :, None] * up[:, None])
         near[..., 2] = np.maximum(near[..., 2], 0.02)
-        result = best(near / np.linalg.norm(near, axis=2, keepdims=True))
+        result, _ = best(near / np.linalg.norm(near, axis=2, keepdims=True))
     return result * [1, 1, sign]
 
 

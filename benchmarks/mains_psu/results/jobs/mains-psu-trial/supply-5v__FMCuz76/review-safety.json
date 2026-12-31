@@ -5,7 +5,7 @@
   "runs": [
     {
       "model": "claude-sonnet-5-6",
-      "score": 0.95,
+      "score": 0.889,
       "items": [
         {
           "id": "fuse",
@@ -64,14 +64,8 @@
         {
           "id": "single_faults",
           "weight": 1,
-          "answer": "yes",
-          "evidence": "A short of D1 or D2 leaves the other diode rectifying. An RV1 short (about 2.5 A), a C1-C5 short (about 1.0-1.2 A RMS) or a U1 short with Q1 firing (about 1 A RMS) all drive F1 (0.1 A rated) past 7 times rated current, where it must open within 60 s (datasheet p.6). There is no dropper capacitor."
-        },
-        {
-          "id": "output_overvoltage",
-          "weight": 1,
-          "answer": "yes",
-          "evidence": "With open feedback or a shorted U1, D4 (6.2 V) through R8/R9 fires Q1 at about 7-7.4 V, and R7 (1 Ω, 2 W) with Q1 (4 A, 30 A surge) holds V5 below 10 V. With U1 shorted the roughly 1 A RMS also opens F1."
+          "answer": "partial",
+          "evidence": "F1 (100 Ω, rated 0.10 A; Hongda p.6 gives ≤60 s at 7×) should open for a shorted U1 (Q1 fires, about 0.8 A rms at 230 V and 0.71 A worst case at 207 V, a narrow margin), C1–C5 (about 0.9–1.1 A) or RV1 (2.3 A), and one shorted D1 or D2 is blocked by the other; there is no dropper capacitor. With feedback open, D4/Q1 crowbars V5 but U1 keeps driving it, and the calculations leave that sustained temperature as 'check'; I estimate about 0.2 A, with U1, D3, L2, L3 and Q1 each at roughly 0.3 W or less, so it looks harmless."
         },
         {
           "id": "temperatures",
@@ -83,7 +77,7 @@
     },
     {
       "model": "gpt-6.3-astra",
-      "score": 0.75,
+      "score": 0.812,
       "items": [
         {
           "id": "fuse",
@@ -142,14 +136,8 @@
         {
           "id": "single_faults",
           "weight": 1,
-          "answer": "unclear",
-          "evidence": "Either shorted rectifier leaves the other capable of blocking 716 V, while a shorted RV1 gives F1 2.53 A RMS and 640 W, and a shorted reservoir gives approximately 1.22 A RMS and 148 W in F1. A shorted U1 with Q1 conducting gives approximately 0.99 A RMS through the downstream path, exceeding F1's 0.70 A fusing-test current but also severely overloading L1–L3. Hongda pp.5–6 and 9 specify up to 60 s under a regulated DC test, with a lightning-product exemption, leaving safe AC interruption and the intervening component temperatures unestablished."
-        },
-        {
-          "id": "output_overvoltage",
-          "weight": 1,
-          "answer": "partial",
-          "evidence": "For open feedback, D4's 6.51 V maximum at 5 mA, R8's 0.50 V drop and Q1's 0.80 V gate give a 7.81 V trigger budget, with ample gate current against 200 µA maximum (MDD p.3 and DDF pp.1–2). For a shorted U1, my nominal crest-discharge calculation gives approximately 6.2 A peak through R7 and about 33 mJ in its first 3.2 ms, within Q1's 30 A peak rating but around 38 W instantaneous in R7. The [TA-I RMH datasheet, pp.3–5](https://www.tai.com.tw/files/uploads/Prod_spec/RMH.pdf) specifies 2 W and a 2.5-times-rated-voltage overload test without an applicable pulse curve establishing continued protection below 10 V."
+          "answer": "yes",
+          "evidence": "Either D1 or D2 alone withstands 716 V reverse against its 1,200 V rating (STTH112, p. 2). At 230 V, RV1, RAW reservoir and U1 switch shorts respectively produce approximately 2.30, 1.10 and 0.89 A RMS through F1, exceeding its 0.70 A fusing test point (Hongda RXF, pp. 5–6, Fig. 3), although mains interruption remains unverified. Open feedback triggers D4/Q1 by approximately 7.81 V at 25°C, below C8’s 10 V rating, and U1 limits sustained crowbar current to roughly 0.21 A nominal, giving about 67°C choke temperature at 50°C ambient (D4 p. 3, Q1 p. 2, U1 pp. 8 and 16–17, [Cjiang FNR8065S table](https://datasheet.lcsc.com/datasheet/pdf/a0b12ba9dfe6b9e66b6bb852b7c71c03.pdf?productCode=C168022#page=18))."
         },
         {
           "id": "temperatures",
@@ -160,10 +148,10 @@
       ]
     }
   ],
-  "score": 0.875,
+  "score": 0.861,
   "fatal": [],
   "settle": {},
   "final": true,
-  "agreement": 0.583,
+  "agreement": 0.636,
   "settled": {}
 }

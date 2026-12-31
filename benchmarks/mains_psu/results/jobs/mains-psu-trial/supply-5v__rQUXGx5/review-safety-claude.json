@@ -1,0 +1,61 @@
+{
+  "reviewer": "claude",
+  "model": "claude-sonnet-5-6",
+  "items": [
+    {
+      "id": "fuse",
+      "answer": "yes",
+      "evidence": "F1 (SST0500, T500 mA, 300 VAC, 50 A breaking capacity, datasheet p4 and p6) is in series with the line after R1 and R2 and ahead of D3, the first part that connects line to neutral. R1 + R2 (150 Ω) limit the prospective current to about 2.4 A."
+    },
+    {
+      "id": "fuse_survives",
+      "answer": "partial",
+      "evidence": "F1 passes easily: switch-on at 358 V gives about 2.5 A and 0.0025 A²s, and the surge about 7 A and 0.002 A²s, against 0.475 A²s melting (p4). The fusible resistors R1 and R2 also meet the inrush, but take about 6 A, 440 V each and 0.12-0.15 J in the surge, and I found no published pulse or surge rating for FKN (web copy of the Yageo datasheet)."
+    },
+    {
+      "id": "surge_clamp",
+      "answer": "yes",
+      "evidence": "D3 (5.0SMDJ400CA) sits from L_CLAMP to N with 400 V stand-off (datasheet p4), about 283 V AC, above 275 V AC. At the roughly 5.3 A surge current it clamps near 600 V, within its 7.7 A pulse rating."
+    },
+    {
+      "id": "surge_survival",
+      "answer": "yes",
+      "evidence": "For a negative surge, D1 + D2 see about 960 V reverse, and each alone is rated 1600 V. For a positive surge, C1 charges from 358 V to about 455 V, or about 530 V with up to 40 Ω ESR, within its 550 V rating. That keeps C2 (630 V), U1 (725 V) and D4 (1000 V) within ratings, and D3 is within its pulse rating."
+    },
+    {
+      "id": "voltage_ratings",
+      "answer": "yes",
+      "evidence": "At 253 V AC: D1/D2 see 716 V against 1600 V, C1 358/550 V (65%), C2 358/630 V, U1 about 358/725 V, D4 358/1000 V, C4 5.4/16 V. R1/R2 see about 7 V each in steady charging against about 12 V (√PR), and the other resistors are well within rating. L1 sees about 355 V pulses and publishes no voltage rating."
+    },
+    {
+      "id": "mains_capacitors",
+      "answer": "n/a",
+      "evidence": "There is no capacitor on the line side of D1 and D2. C1 and C2 are both after the rectifier."
+    },
+    {
+      "id": "board_spacing",
+      "answer": "yes",
+      "evidence": "The net voltages agree with the schematic, and the closest gaps exceed their limits: FB-HV 0.98 mm (needs 0.66), SW-TRIG 1.07 mm (needs 0.72), BULK-FB 1.07 mm (needs 0.66), BULK-RECT 1.50 mm (needs 0.85). The gaps across F1, D1, D2 and between U1's drain and other pins are larger still."
+    },
+    {
+      "id": "body_spacing",
+      "answer": "yes",
+      "evidence": "Every part is in bodies.csv and the sizes agree with the datasheets I checked, within tolerance. The tightest cases are D4 to TRIG copper at 1.15 mm and C1's can (N) to C2's HV end at 1.51 mm, both above what is needed."
+    },
+    {
+      "id": "stacking",
+      "answer": "n/a",
+      "evidence": "No body is stacked over another. The formed leads of R1-R3 leave about 1.4-1.55 mm from body end to hole centre, and C1 stands 1.75-2 mm off the board with open space above its vent."
+    },
+    {
+      "id": "single_faults",
+      "answer": "yes",
+      "evidence": "With D3, C1 or C2 shorted, F1 opens, or at low line R1/R2 take about 65-75 W each and fuse (25 times rated power within 60 s). With U1 drain-source shorted, D5/Q1 hold +5 V to about 7-8 V and R1/R2 take at least about 55 W each and fuse, though L1 runs very hot until then. A shorted D1 or D2 leaves the other rectifying, and open feedback ends in U1 auto-restart with the crowbar."
+    },
+    {
+      "id": "temperatures",
+      "answer": "yes",
+      "evidence": "At 50 °C, 253 V AC and 50 mA, U1 dissipates about 0.08-0.18 W, for at most about 80 °C junction against 150 °C. D4 dissipates about 0.05 W (about 60 °C), and L1, R1/R2 and the other parts are below 50 mW."
+    }
+  ]
+}

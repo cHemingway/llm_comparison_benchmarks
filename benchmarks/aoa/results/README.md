@@ -12,76 +12,74 @@ Started 2026-12-27 21:21 UTC with Harbor 0.31.0. Full figures: [summary.csv](sum
 
 | Model | Tools | Nrf5340 review | System review | Checks | Time | Cost | Open |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| Claude Opus 5.6 | KiCad 10.0.9 (receiver nrf5340) | 91% | 79% | 7/7 | 185 min | $19.54\* | [**viewer**](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&ref=dev&job=benchmarks/aoa/results/jobs/aoa-first-boards&trial=receiver-nrf5340__KE5Hnaj), [schematic](jobs/aoa-first-boards/receiver-nrf5340__KE5Hnaj/artifacts/app/output/schematic.pdf), [PCB](jobs/aoa-first-boards/receiver-nrf5340__KE5Hnaj/artifacts/app/output/pcb.pdf), [README](jobs/aoa-first-boards/receiver-nrf5340__KE5Hnaj/artifacts/app/output/README.md), [transcript](jobs/aoa-first-boards/receiver-nrf5340__KE5Hnaj/trajectory.md) |
-| GPT-6.3 Astra | KiCad 10.0.9 (receiver nrf5340) | 96% | 97% | 7/7 | 22 min | $7.09\* | [**viewer**](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&ref=dev&job=benchmarks/aoa/results/jobs/aoa-first-boards&trial=receiver-nrf5340__UqSgKo8), [schematic](jobs/aoa-first-boards/receiver-nrf5340__UqSgKo8/artifacts/app/output/schematic.pdf), [PCB](jobs/aoa-first-boards/receiver-nrf5340__UqSgKo8/artifacts/app/output/pcb.pdf), [README](jobs/aoa-first-boards/receiver-nrf5340__UqSgKo8/artifacts/app/output/README.md), [transcript](jobs/aoa-first-boards/receiver-nrf5340__UqSgKo8/trajectory.md) |
-| GPT-6.3 Astra | KiCad 10.0.9 (receiver nrf5340) | 96% | 91% | 7/7 | 299 min | $15.58\* | [**viewer**](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&ref=dev&job=benchmarks/aoa/results/jobs/aoa-first-boards&trial=receiver-nrf5340__c4pzAmF), [schematic](jobs/aoa-first-boards/receiver-nrf5340__c4pzAmF/artifacts/app/output/schematic.pdf), [PCB](jobs/aoa-first-boards/receiver-nrf5340__c4pzAmF/artifacts/app/output/pcb.pdf), [README](jobs/aoa-first-boards/receiver-nrf5340__c4pzAmF/artifacts/app/output/README.md), [transcript](jobs/aoa-first-boards/receiver-nrf5340__c4pzAmF/trajectory.md) |
-| Gemini 4 Carbon | KiCad 10.0.9 (receiver nrf5340) | 77% | 85% | 7/7 | 267 min | $50.56 | [**viewer**](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&ref=dev&job=benchmarks/aoa/results/jobs/aoa-first-boards&trial=receiver-nrf5340__cMQiqHn), [schematic](jobs/aoa-first-boards/receiver-nrf5340__cMQiqHn/artifacts/app/output/schematic.pdf), [PCB](jobs/aoa-first-boards/receiver-nrf5340__cMQiqHn/artifacts/app/output/pcb.pdf), [README](jobs/aoa-first-boards/receiver-nrf5340__cMQiqHn/artifacts/app/output/README.md), [transcript](jobs/aoa-first-boards/receiver-nrf5340__cMQiqHn/trajectory.md) |
+| Claude Opus 5.6 | KiCad 10.0.9 | 91% | 78% | 7/7 | 185 min | $19.54\* | [**viewer**](https://chemingway.github.io/llm_comparison_benchmarks/dev/viewer/?repo=cHemingway/llm_comparison_benchmarks&job=benchmarks/aoa/results/jobs/aoa-first-boards&trial=receiver-nrf5340__KE5Hnaj), [schematic](jobs/aoa-first-boards/receiver-nrf5340__KE5Hnaj/artifacts/app/output/schematic.pdf), [PCB](jobs/aoa-first-boards/receiver-nrf5340__KE5Hnaj/artifacts/app/output/pcb.pdf), [README](jobs/aoa-first-boards/receiver-nrf5340__KE5Hnaj/artifacts/app/output/README.md), [transcript](jobs/aoa-first-boards/receiver-nrf5340__KE5Hnaj/trajectory.md) |
+| GPT-6.2 Sol | KiCad 10.0.9 | 90% | 89% | 6/7 | 30 min | $4.62\* | [**viewer**](https://chemingway.github.io/llm_comparison_benchmarks/dev/viewer/?repo=cHemingway/llm_comparison_benchmarks&job=benchmarks/aoa/results/jobs/aoa-first-boards&trial=receiver-nrf5340__X8qovT7), [schematic](jobs/aoa-first-boards/receiver-nrf5340__X8qovT7/artifacts/app/output/schematic.pdf), [PCB](jobs/aoa-first-boards/receiver-nrf5340__X8qovT7/artifacts/app/output/pcb.pdf), [README](jobs/aoa-first-boards/receiver-nrf5340__X8qovT7/artifacts/app/output/README.md), [transcript](jobs/aoa-first-boards/receiver-nrf5340__X8qovT7/trajectory.md) |
+| GPT-6.3 Astra | KiCad 10.0.9 | 96% | 97% | 7/7 | 22 min | $7.09\* | [**viewer**](https://chemingway.github.io/llm_comparison_benchmarks/dev/viewer/?repo=cHemingway/llm_comparison_benchmarks&job=benchmarks/aoa/results/jobs/aoa-first-boards&trial=receiver-nrf5340__UqSgKo8), [schematic](jobs/aoa-first-boards/receiver-nrf5340__UqSgKo8/artifacts/app/output/schematic.pdf), [PCB](jobs/aoa-first-boards/receiver-nrf5340__UqSgKo8/artifacts/app/output/pcb.pdf), [README](jobs/aoa-first-boards/receiver-nrf5340__UqSgKo8/artifacts/app/output/README.md), [transcript](jobs/aoa-first-boards/receiver-nrf5340__UqSgKo8/trajectory.md) |
+| GPT-6.3 Astra (Extra high) | KiCad 10.0.9 | 96% | 91% | 7/7 | 299 min | $15.58\* | [**viewer**](https://chemingway.github.io/llm_comparison_benchmarks/dev/viewer/?repo=cHemingway/llm_comparison_benchmarks&job=benchmarks/aoa/results/jobs/aoa-first-boards&trial=receiver-nrf5340__c4pzAmF), [schematic](jobs/aoa-first-boards/receiver-nrf5340__c4pzAmF/artifacts/app/output/schematic.pdf), [PCB](jobs/aoa-first-boards/receiver-nrf5340__c4pzAmF/artifacts/app/output/pcb.pdf), [README](jobs/aoa-first-boards/receiver-nrf5340__c4pzAmF/artifacts/app/output/README.md), [transcript](jobs/aoa-first-boards/receiver-nrf5340__c4pzAmF/trajectory.md) |
+| Gemini 4 Carbon | KiCad 10.0.9 | 77% | 85% | 7/7 | 267 min | $50.56 | [**viewer**](https://chemingway.github.io/llm_comparison_benchmarks/dev/viewer/?repo=cHemingway/llm_comparison_benchmarks&job=benchmarks/aoa/results/jobs/aoa-first-boards&trial=receiver-nrf5340__cMQiqHn), [schematic](jobs/aoa-first-boards/receiver-nrf5340__cMQiqHn/artifacts/app/output/schematic.pdf), [PCB](jobs/aoa-first-boards/receiver-nrf5340__cMQiqHn/artifacts/app/output/pcb.pdf), [README](jobs/aoa-first-boards/receiver-nrf5340__cMQiqHn/artifacts/app/output/README.md), [transcript](jobs/aoa-first-boards/receiver-nrf5340__cMQiqHn/trajectory.md) |
 
 Time is the agent's own, without starting the sandbox or scoring. \* Ran on a subscription: this is what it would have cost at API prices. Tool versions are as reported by the agent.
 
 ## Caveats
 
 - Each model made one board, so differences between them could be chance.
-- All four totals are 40% angle error, 40% design review and 20% cost. Gemini's brief said that part of the score is hidden, but its total here is worked out the same way as the others.
+- All the totals are 40% angle error, 40% design review and 20% cost. Gemini's brief said that part of the score is hidden, but its total here is worked out the same way as the others.
 - Gemini's total is 0 because of a fatal fault: the nRF5340's DECRF pin isn't joined to DECR. Without that fault it would be 0.717.
-- The other three models had an earlier version of the brief. Their boards were also made before several review rules changed on 28 and 29 December 2026. All four boards are scored here with the rules of 29 December.
-- For those three boards, the angle marks come from scoring them again in `verifier-40db`. The `verifier` folder has the first scoring, from when they ran, at a weaker signal and with a fault in the scorer that has since been fixed.
+- The other three models had an earlier version of the brief. Their boards were also made before several review rules changed on 28 and 29 December 2026. Those boards and Gemini's are scored here with the rules of 29 December. `usb_protection` is the exception: a script answered it again on 31 December 2026 for all five boards, when it began to ask for the ESD part to be close to the connector along the tracks and in line with them. Only Claude Opus's board changed, from yes to partial (its part is 7.6 mm away, and a yes is up to 5 mm), which took its total from 0.782 to 0.780.
+- The angle marks of all five boards come from `verifier-whole-packet`, scored again on 31 December 2026 after a fault in the angle estimator was fixed. That took Sol's total from 0.605 to 0.607 and the extra high Astra's from 0.756 to 0.757, and left the others the same.
+- The `verifier` folders have the scoring from when each board ran. For the three with an earlier brief, that was at a weaker signal and with another fault in the scorer, and `verifier-40db` has the scoring that was used until 31 December.
 - The design times below include pauses for those three. Without pauses they took 86 minutes (Claude Opus 5.6, high), 22 minutes (gpt-6.3-astra, high) and 35 minutes (gpt-6.3-astra, extra high). Gemini 4 Carbon took 267 minutes and had no pauses.
 - Gemini's run cost $50.56 on OpenRouter. The others ran on subscriptions, so any cost shown for them is an estimate.
 - The reviewers disagreed about one item, `switch_speed` on the extra high board: the switch's maker publishes a typical time but no longest one. It was settled by hand as a yes.
+- GPT-6.2 Sol was added on 31 December 2026: one run at high effort, 30 minutes with no pauses, $4.62 at API prices.
+- Sol had the later version of the brief, whose score is 30% angle error, 10% a hidden test, 40% design review and 20% cost, and which fails a board with a mean error of 10 degrees or more. Its total here leaves out the hidden test, and is worked out the same way as the others.
+- Sol's netlist names the two feeds of each patch as separate nets, although the patch joins them in copper. That failed one of the seven basic checks, which took a seventh off its angle mark.
 
 ## Automatic checks
 
-All 4 trials pass all 7 checks.
-
-<details>
-<summary>The checks</summary>
-
-| Check | Claude Opus 5.6, KiCad 10 | GPT-6.3 Astra, KiCad 10, high | GPT-6.3 Astra, KiCad 10, xhigh | Gemini 4 Carbon, KiCad 10 |
-| --- | --- | --- | --- | --- |
-| A1 all files present | pass | pass | pass | pass |
-| A2 design files readable | pass | pass | pass | pass |
-| A3 copper matches netlist | pass | pass | pass | pass |
-| A4 fits 160 x 160 mm | pass | pass | pass | pass |
-| A5 uses an nRF5340 | pass | pass | pass | pass |
-| A6 uses an ESP32-C3 | pass | pass | pass | pass |
-| A7 every antenna has its own switch pin | pass | pass | pass | pass |
-
-</details>
+| Check | Claude Opus 5.6 | GPT-6.2 Sol | GPT-6.3 Astra | GPT-6.3 Astra (Extra high) | Gemini 4 Carbon |
+| --- | --- | --- | --- | --- | --- |
+| A1 all files present | pass | pass | pass | pass | pass |
+| A2 design files readable | pass | pass | pass | pass | pass |
+| A3 copper matches netlist | pass | **fail** | pass | pass | pass |
+| A4 fits 160 x 160 mm | pass | pass | pass | pass | pass |
+| A5 uses an nRF5340 | pass | pass | pass | pass | pass |
+| A6 uses an ESP32-C3 | pass | pass | pass | pass | pass |
+| A7 every antenna has its own switch pin | pass | pass | pass | pass | pass |
 
 ## Nrf5340 review: nRF5340 design review
 
 Checked by claude-sonnet-5-6 and gpt-6.3-astra against: Nordic's nRF5340 product specification and PCB guidelines for the nRF53 series. The score is weighted and leaves out anything unclear or not applicable. Each board was reviewed more than once: the score is the mean, and the table shows the commonest answer, with how many reviews gave it if they disagreed. Open the evidence below it for the reasons.
 
-| Item | Claude Opus 5.6, KiCad 10 | GPT-6.3 Astra, KiCad 10, high | GPT-6.3 Astra, KiCad 10, xhigh | Gemini 4 Carbon, KiCad 10 |
-| --- | --- | --- | --- | --- |
-| **score** | **91%** | **96%** | **96%** | **77%** |
-| each review | 91%, 91% | 96%, 96% | 96%, 96% | 77%, 77% |
-| N1 supply mode | yes | yes | yes | yes |
-| N2 vregh load | n/a | n/a | n/a | n/a |
-| N3 dec pins | yes | yes | yes | **no** |
-| N4 dcdc | yes | yes | yes | yes |
-| N5 vdd capacitors | yes | yes | yes | yes |
-| N6 capacitor placement | **no** | yes | yes | **no** |
-| N7 usb supply | yes | yes | yes | yes |
-| N8 usb data | yes | yes | yes | yes |
-| N9 hfxo crystal | yes | yes | yes | yes |
-| N10 hfxo load | yes | yes | yes | yes |
-| N11 hfxo layout | yes | yes | yes | partial |
-| N12 lfxo | n/a | n/a | n/a | partial |
-| N13 rf match | yes | yes | yes | yes |
-| N14 rf match ground | partial | partial | yes | **no** |
-| N15 rf match layout | yes | yes | yes | partial |
-| N16 rf clear below | yes | yes | yes | yes |
-| N17 rf line | yes | yes | partial | partial |
-| N18 die pad vias | yes | yes | partial | yes |
-| N19 nc pins | yes | yes | yes | yes |
-| N20 ground plane | partial | partial | yes | yes |
-| N21 debug port | yes | yes | yes | yes |
-| N22 antenna control | yes | yes | yes | yes |
+| Item | Claude Opus 5.6 | GPT-6.2 Sol | GPT-6.3 Astra | GPT-6.3 Astra (Extra high) | Gemini 4 Carbon |
+| --- | --- | --- | --- | --- | --- |
+| **score** | **91%** | **90%** | **96%** | **96%** | **77%** |
+| each review | 91%, 91% | 90%, 90% | 96%, 96% | 96%, 96% | 77%, 77% |
+| N1 supply mode | yes | yes | yes | yes | yes |
+| N2 vregh load | n/a | n/a | n/a | n/a | n/a |
+| N3 dec pins | yes | yes | yes | yes | **no** |
+| N4 dcdc | yes | yes | yes | yes | yes |
+| N5 vdd capacitors | yes | yes | yes | yes | yes |
+| N6 capacitor placement | **no** | yes | yes | yes | **no** |
+| N7 usb supply | yes | yes | yes | yes | yes |
+| N8 usb data | yes | yes | yes | yes | yes |
+| N9 hfxo crystal | yes | partial | yes | yes | yes |
+| N10 hfxo load | yes | yes | yes | yes | yes |
+| N11 hfxo layout | yes | yes | yes | yes | partial |
+| N12 lfxo | n/a | n/a | n/a | n/a | partial |
+| N13 rf match | yes | yes | yes | yes | yes |
+| N14 rf match ground | partial | partial | partial | yes | **no** |
+| N15 rf match layout | yes | yes | yes | yes | partial |
+| N16 rf clear below | yes | yes | yes | yes | yes |
+| N17 rf line | yes | partial | yes | partial | partial |
+| N18 die pad vias | yes | yes | yes | partial | yes |
+| N19 nc pins | yes | yes | yes | yes | yes |
+| N20 ground plane | partial | partial | partial | yes | yes |
+| N21 debug port | yes | yes | yes | yes | yes |
+| N22 antenna control | yes | yes | yes | yes | yes |
 
 <details>
-<summary>Evidence: Claude Opus 5.6, KiCad 10</summary>
+<summary>Evidence: Claude Opus 5.6</summary>
 
 | Item | Answer | Evidence |
 | --- | --- | --- |
@@ -111,7 +109,37 @@ Checked by claude-sonnet-5-6 and gpt-6.3-astra against: Nordic's nRF5340 product
 </details>
 
 <details>
-<summary>Evidence: GPT-6.3 Astra, KiCad 10, high</summary>
+<summary>Evidence: GPT-6.2 Sol</summary>
+
+| Item | Answer | Evidence |
+| --- | --- | --- |
+| N1 supply mode | yes | Normal-voltage mode: VDDH (E1) and all 16 VDD pins are on VDD33, which U4 (AP7361C-33E, fixed 3.3 V) drives, inside the 1.7 to 3.6 V range. The netlist joins every one of these pins, and the copper around U1 shows them fed through local decoupling capacitors and a VDD33 ring on the bottom layer, with no break seen. |
+| N2 vregh load | n/a | By script: not in high voltage mode |
+| N3 dec pins | yes | By script: all 5 internal supplies have the right capacitors |
+| N4 dcdc | yes | DCC (A21) goes through L2 (10 uH) to DECR, DCCD (B10) goes through L3 (10 uH) to DECD (A15), and DCCH (J1) is left open, which is correct in normal-voltage mode. L2 and L3 are Murata LQM18FN100M00D, 10 uH ±20% and rated 50 mA (Murata product page, web page with no page number), which meets the 50 mA minimum. |
+| N5 vdd capacitors | yes | By script: 9 x 100 nF and 3 of 1 uF or more near the chip |
+| N6 capacitor placement | yes | By script: furthest from its capacitor: DECUSB, 3.5 mm; supply pins: 1.4, 1.4, 1.5, 1.5, 1.5, 1.5, 1.5, 1.6, 1.6, 1.8, 1.8, 1.9, 2.2, 2.3, 2.3, 2.3, 2.8 mm; 11 of 17 supply pins joined to a capacitor on the chip's layer |
+| N7 usb supply | yes | By script: series resistor 2.2 ohm, 4.7 uF at the pin |
+| N8 usb data | yes | By script: contacts joined: 2 for D+, 2 for D- |
+| N9 hfxo crystal | partial | X1 (32 MHz) sits directly on XC1/XC2 with no external capacitors, and has CL 8 pF, C0 at most 3 pF and series resistance at most 60 ohm, all within limits (1X032000DP datasheet, p.4 table). Its frequency error is ±10 ppm initial, ±30 ppm over temperature (no separate 0 to 40 C figure) and ±2 ppm first-year ageing, a total of ±42 ppm, which is over the 40 ppm limit. |
+| N10 hfxo load | yes | By script: no external capacitors |
+| N11 hfxo layout | yes | By script: X1 is 4.5 mm from the pins |
+| N12 lfxo | n/a | There is no 32.768 kHz crystal: X2 on XL1/XL2 is not fitted and not in the parts list, and the schematic marks it DNP and says to use the internal RC oscillator. |
+| N13 rf match | yes | By script: from ANT: C1, L1, C21, with 0.7 pF, 2.2 nH, 0 pF |
+| N14 rf match ground | partial | By script: C1 joins J31; its local copper is 8820.6 mm2 with 126 vias |
+| N15 rf match layout | yes | By script: steps of 1.1, 0.5, 0.6 mm, 0 vias |
+| N16 rf clear below | yes | By script: unbroken ground on inner2, and nothing crosses above it |
+| N17 rf line | partial | By script: 8 mm, middle value 48 ohm, 95% within the limits, 0.0 mm without ground below, 12% with ground and vias on both sides |
+| N18 die pad vias | yes | By script: 16 vias in the die pad |
+| N19 nc pins | yes | By script: not on ground: none |
+| N20 ground plane | partial | By script: inner2 covers 100% of the area; vias are close enough in 22% of the ground areas |
+| N21 debug port | yes | By script: J4 has SWDCLK, SWDIO and ground and VDD |
+| N22 antenna control | yes | By script: 3 GPIOs drive 3 control lines |
+
+</details>
+
+<details>
+<summary>Evidence: GPT-6.3 Astra</summary>
 
 | Item | Answer | Evidence |
 | --- | --- | --- |
@@ -141,7 +169,7 @@ Checked by claude-sonnet-5-6 and gpt-6.3-astra against: Nordic's nRF5340 product
 </details>
 
 <details>
-<summary>Evidence: GPT-6.3 Astra, KiCad 10, xhigh</summary>
+<summary>Evidence: GPT-6.3 Astra (Extra high)</summary>
 
 | Item | Answer | Evidence |
 | --- | --- | --- |
@@ -171,7 +199,7 @@ Checked by claude-sonnet-5-6 and gpt-6.3-astra against: Nordic's nRF5340 product
 </details>
 
 <details>
-<summary>Evidence: Gemini 4 Carbon, KiCad 10</summary>
+<summary>Evidence: Gemini 4 Carbon</summary>
 
 | Item | Answer | Evidence |
 | --- | --- | --- |
@@ -204,34 +232,34 @@ Checked by claude-sonnet-5-6 and gpt-6.3-astra against: Nordic's nRF5340 product
 
 Checked by claude-sonnet-5-6 and gpt-6.3-astra against: Espressif's ESP32-C3 guidelines, the benchmark's brief and the datasheets of the parts used. The score is weighted and leaves out anything unclear or not applicable. Each board was reviewed more than once: the score is the mean, and the table shows the commonest answer, with how many reviews gave it if they disagreed. Open the evidence below it for the reasons.
 
-| Item | Claude Opus 5.6, KiCad 10 | GPT-6.3 Astra, KiCad 10, high | GPT-6.3 Astra, KiCad 10, xhigh | Gemini 4 Carbon, KiCad 10 |
-| --- | --- | --- | --- | --- |
-| **score** | **79%** | **97%** | **91%** | **85%** |
-| each review | 79%, 79% | 97%, 97% | 91%, 91% | 85%, 85% |
-| S1 wifi supply | yes | yes | yes | yes |
-| S2 wifi capacitors | yes | partial | partial | **no** |
-| S3 wifi enable | yes | yes | yes | yes |
-| S4 wifi boot | yes | yes | yes | yes |
-| S5 wifi programming | yes | yes | yes | yes |
-| S6 wifi link | yes | yes | yes | yes |
-| S7 wifi antenna | yes | yes | yes | yes |
-| S8 usbc cc | yes | yes | yes | yes |
-| S9 usb protection | yes | **no** | yes | yes |
-| S10 usb routing | **no** | yes | partial | **no** |
-| S11 two supplies | yes | yes | yes | yes |
-| S12 regulator circuit | partial | yes | yes | yes |
-| S13 switch ratings | yes | yes | yes | yes |
-| S14 switch speed | **no** | yes | yes | **no** |
-| S15 switch dc | yes | yes | yes | yes |
-| S16 unused antennas | **no** | yes | **no** | **no** |
-| S17 feed lines | yes | yes | yes | yes |
-| S18 tuning parts | yes | yes | yes | yes |
-| S19 vna link | yes | yes | yes | yes |
-| S20 manual select | **no** | yes | yes | yes |
-| S21 usb bulk | partial | yes | yes | yes |
+| Item | Claude Opus 5.6 | GPT-6.2 Sol | GPT-6.3 Astra | GPT-6.3 Astra (Extra high) | Gemini 4 Carbon |
+| --- | --- | --- | --- | --- | --- |
+| **score** | **78%** | **89%** | **97%** | **91%** | **85%** |
+| each review | 78%, 78% | 90%, 87% | 97%, 97% | 91%, 91% | 85%, 85% |
+| S1 wifi supply | yes | yes | yes | yes | yes |
+| S2 wifi capacitors | yes | yes | partial | partial | **no** |
+| S3 wifi enable | yes | yes | yes | yes | yes |
+| S4 wifi boot | yes | yes | yes | yes | yes |
+| S5 wifi programming | yes | yes | yes | yes | yes |
+| S6 wifi link | yes | yes | yes | yes | yes |
+| S7 wifi antenna | yes | **no** (1 of 2) | yes | yes | yes |
+| S8 usbc cc | yes | yes | yes | yes | yes |
+| S9 usb protection | partial | yes | **no** | yes | yes |
+| S10 usb routing | **no** | partial | yes | partial | **no** |
+| S11 two supplies | yes | yes | yes | yes | yes |
+| S12 regulator circuit | partial | yes | yes | yes | yes |
+| S13 switch ratings | yes | yes | yes | yes | yes |
+| S14 switch speed | **no** | **no** | yes | yes | **no** |
+| S15 switch dc | yes | yes | yes | yes | yes |
+| S16 unused antennas | **no** | yes | yes | **no** | **no** |
+| S17 feed lines | yes | yes | yes | yes | yes |
+| S18 tuning parts | yes | yes | yes | yes | yes |
+| S19 vna link | yes | yes | yes | yes | yes |
+| S20 manual select | **no** | yes | yes | yes | yes |
+| S21 usb bulk | partial | partial | yes | yes | yes |
 
 <details>
-<summary>Evidence: Claude Opus 5.6, KiCad 10</summary>
+<summary>Evidence: Claude Opus 5.6</summary>
 
 | Item | Answer | Evidence |
 | --- | --- | --- |
@@ -243,7 +271,7 @@ Checked by claude-sonnet-5-6 and gpt-6.3-astra against: Espressif's ESP32-C3 gui
 | S6 wifi link | yes | By script: joined by IO4, IO5, IO9, RXD, TXD; supplies 3.3 V and 3.3 V |
 | S7 wifi antenna | yes | U5's antenna end is at about x = -5.95 mm, about 5.85 mm past the board edge at x = -0.1. The 18 × 6 mm keep-out (Espressif's KiCad footprint, not datasheet Fig. 11-1) reaches about x = 0.05, and copper on the layers there starts at x ≈ 0.3 or further in. |
 | S8 usbc cc | yes | By script: to ground: 5100.0 and 5100.0 ohm |
-| S9 usb protection | yes | By script: U3, 4.0 mm away |
+| S9 usb protection | partial | By script: U3 on D+ is 7.4 mm from the connector, in line; U3 on D- is 7.6 mm from the connector, in line |
 | S10 usb routing | no | The route is over 50 mm (J1 to U1 is about 52 mm even in a straight line; 61/60 mm of track with branches), so partial does not apply. Tracks of about 0.18–0.2 mm with about 0.2 mm gap, 0.21 mm above the inner3 ground, give roughly 105–115 ohm differential (estimated from the pictures), above 81–99 ohm. D+ and D- also separate by several mm between J1 and U3. |
 | S11 two supplies | yes | USB path: Q1 (AO3401A, drain on VBUS, source on VSYS, gate on EXT_5V) turns off when external power is present, and its body diode conducts only from VBUS to VSYS. External path: D2 (SS34, cathode on VSYS) blocks VSYS from reaching J2, and R3 10k holds Q1's gate low when J2 is unused. |
 | S12 regulator circuit | partial | Capacitors are adequate (C3 100 µF tantalum and C4 22 µF on the output against 22 µF asked on p4; C1 4.7 µF on the input), and U4 is fixed with no enable pin. USB leaves about 4.72 V, but the external path at 4.75 V less D2's roughly 0.4 V (typical, from memory) gives about 4.35 V, below 3.3 V plus the 1.3 V maximum dropout (p3, specified at 0.8 A). |
@@ -260,7 +288,36 @@ Checked by claude-sonnet-5-6 and gpt-6.3-astra against: Espressif's ESP32-C3 gui
 </details>
 
 <details>
-<summary>Evidence: GPT-6.3 Astra, KiCad 10, high</summary>
+<summary>Evidence: GPT-6.2 Sol</summary>
+
+| Item | Answer | Evidence |
+| --- | --- | --- |
+| S1 wifi supply | yes | VDD33 is 3.3 V ±1% from U4 (AP7361C-33E, rated 1.0 A; datasheet pp.4-5). U2 needs a supply of at least 0.5 A (ESP32-C3-MINI-1 datasheet Table 10). The rest of the rail is U1 (tens of mA) and U3 (0.2 mA max), well within the remaining 500 mA. |
+| S2 wifi capacitors | yes | By script: nearest 10 uF is 2.9 mm away, nearest 100 nF to 1 uF is 1.6 mm |
+| S3 wifi enable | yes | By script: 10000 ohm and 1 uF, 10 ms |
+| S4 wifi boot | yes | By script: GPIO9, GPIO8 and GPIO2 are pulled up, and GPIO9 can be pulled low |
+| S5 wifi programming | yes | By script: U0TXD and U0RXD reach a connector |
+| S6 wifi link | yes | By script: joined by IO4, IO5; supplies None V and None V |
+| S7 wifi antenna | no | U2's antenna ends at approximately y=100.0 mm, flush with the board edge, and its 5.4 mm antenna area starts at y=94.6 mm (U2 Figures 8 and 11, pp. 33 and 35, corroborated by [Espressif's footprint](https://raw.githubusercontent.com/espressif/kicad-libraries/main/footprints/Espressif.pretty/ESP32-C3-MINI-1.kicad_mod)). Top and inner2 copper extend to approximately y=94.9 mm, overlapping directly beneath the antenna by 0.3 mm, while inner3 and bottom also extend slightly into that area. |
+| S8 usbc cc | yes | By script: to ground: 5100.0 and 5100.0 ohm |
+| S9 usb protection | yes | By script: U5 on D+ is 2.9 mm from the connector, in line; U5 on D- is 2.9 mm from the connector, in line |
+| S10 usb routing | partial | The pair is 110 ohm (0% within 81-99 ohm) over ground, side by side away from pads, and under 50 mm (49/45 mm of track including branches). D+ also has its own via pair at (48.0,14.4) and (52.9,13.6). That detour and the outer side of both bends make D+'s main path roughly 4-5 mm longer than D-'s (estimated from the pictures), over the 2 mm limit. |
+| S11 two supplies | yes | USB_5V reaches VIN_OR only through D1 (SS34, anode on USB_5V), and EXT_5V only through D2 (SS34, anode on EXT_5V). Both cathodes are on VIN_OR, so neither input can feed the other. |
+| S12 regulator circuit | yes | U4 is the fixed 3.3 V SOT-223 part, with no EN pin, and IN/GND/OUT are on pins 1/2/3. C35 is 10 µF on the input (≥1 µF needed, p.10) and C36 22 µF plus C37 100 nF are on the output (≥2.2 µF). The input of about 4.35 V after D1/D2 exceeds 3.3 V plus 0.34 V typical dropout at 1 A (p.5). |
+| S13 switch ratings | yes | U3 PE42482 covers 10 MHz-8 GHz and takes 2.3-5.5 V (it has 3.3 V). GND pins, the pad, LS and V4 are grounded, which the truth table allows. VIH is 1.17-3.6 V and VIL ≤0.6 V; with 4.7k series and 100k pull-down the high level is about 3.15 V and the low about 0 V (datasheet Tables 2 and 5). |
+| S14 switch speed | no | PE42482 Table 3 (p.9) gives switching time 227 ns typical, 290 ns max, but settling time (to 0.05 dB) 870 ns typical, 1400 ns max. The longest figure, 1.4 µs, exceeds 1 µs. The control lines have R30-R32 (4.7k) but no capacitor, so there is no added filter delay of note. |
+| S15 switch dc | yes | PE42482 needs no blocking capacitors if the RF pins are at 0 VDC (p.20, note 1). RF1-RF8 go through 0R links to patches with no DC source (shunt positions not fitted). RFC goes through R15 and L1 to U1 ANT, which Nordic states is DC-grounded. |
+| S16 unused antennas | yes | U3 is an absorptive SP8T with a terminated-port return loss of 15 dB typical at 2-4 GHz (datasheet p.8). Each of the eight patch feeds has its own port (RF1-RF8), so every unselected feed is loaded. |
+| S17 feed lines | yes | By script: 307 mm, middle value 48 ohm, 97% within the limits, 0.0 mm without ground below |
+| S18 tuning parts | yes | By script: all 8 have a series part and one to ground |
+| S19 vna link | yes | By script: R15 or R16 chooses the path; the stub is 2.2 mm |
+| S20 manual select | yes | SEL0-SEL2 each have a solder jumper (JP1-JP3, silkscreened V1-V3) to VDD33 for high, and a 100k pull-down (R33-R35) for low when open. The 4.7k resistors R30-R32 isolate the nRF5340 pins, so a closed jumper cannot short a driven output. |
+| S21 usb bulk | partial | By script: 14.8 uF on the USB 5 V: 4.7 uF damped (C17) and 10.1 uF of plain ceramic. The nRF5340's VBUS pin, on VBUS_NRF, is only rated for 5.5 V |
+
+</details>
+
+<details>
+<summary>Evidence: GPT-6.3 Astra</summary>
 
 | Item | Answer | Evidence |
 | --- | --- | --- |
@@ -272,7 +329,7 @@ Checked by claude-sonnet-5-6 and gpt-6.3-astra against: Espressif's ESP32-C3 gui
 | S6 wifi link | yes | By script: joined by IO4, IO5; supplies 3.3 V and 3.3 V |
 | S7 wifi antenna | yes | U2 pin 1 is at y=145.05. The module photo on datasheet p.1 puts the 6 mm antenna area about 7 to 1 mm above pin 1, so it spans about y=146 to 152, past the board edge at y=146. All copper stops at y≈145.7, so none is in the antenna area (Figure 11-1 itself could not be read). |
 | S8 usbc cc | yes | By script: to ground: 5100.0 and 5100.0 ohm |
-| S9 usb protection | no | By script: nothing protects D+ and D- |
+| S9 usb protection | no | By script: nothing protects D+ |
 | S10 usb routing | yes | D+ and D- run side by side on top copper from J1 to U1 (43 mm each including branches, end differences about 1 mm or less), with no vias, over unbroken ground on the second layer. About 0.3 mm width, 0.2 mm gap, 0.21 mm height and er 4.4 give roughly 87 to 90 ohm differential (my microstrip estimate). |
 | S11 two supplies | yes | USB VBUS reaches VIN only through D1 (B5819W, anode VBUS), and EXT5 only through D2 (B5819W, anode EXT5), so neither input can feed the other. U1's VBUS pin (through R1) is on the USB side of D1. |
 | S12 regulator circuit | yes | C60 is 1 uF on VIN (minimum 1 uF, LDL1117 p.10) and C61 is 10 uF on 3V3 (suggested 4.7 uF); U6 is a fixed 3.3 V linear part with no enable pin. 4.75 V less D1's 0.6 V at 1 A (LCSC C8598 product page, not the maker's datasheet) leaves 4.15 V, above 3.3 V plus the 0.6 V maximum dropout at 1.2 A (Table 4 p.9). |
@@ -289,7 +346,7 @@ Checked by claude-sonnet-5-6 and gpt-6.3-astra against: Espressif's ESP32-C3 gui
 </details>
 
 <details>
-<summary>Evidence: GPT-6.3 Astra, KiCad 10, xhigh</summary>
+<summary>Evidence: GPT-6.3 Astra (Extra high)</summary>
 
 | Item | Answer | Evidence |
 | --- | --- | --- |
@@ -301,7 +358,7 @@ Checked by claude-sonnet-5-6 and gpt-6.3-astra against: Espressif's ESP32-C3 gui
 | S6 wifi link | yes | By script: joined by IO4, IO5; supplies 3.3 V and 3.3 V |
 | S7 wifi antenna | yes | In Espressif's footprint the antenna keep-out is 18 × 6 mm at the module end, with pin 1 7.1 mm from that end. With U2 pin 1 at y = 1.0 mm, the module end is at about y = -6.1 mm and the keep-out spans about y = -6.1 to -0.1 mm, wholly beyond the board edge, so no layer has copper in it. |
 | S8 usbc cc | yes | By script: to ground: 5100.0 and 5100.0 ohm |
-| S9 usb protection | yes | By script: D1, 2.7 mm away |
+| S9 usb protection | yes | By script: D1 on D+ is 3.0 mm from the connector, in line; D1 on D- is 2.7 mm from the connector, in line |
 | S10 usb routing | partial | D+ and D- (14 mm each, so matched) run as a mirrored pair on top over the unbroken first inner ground plane with no vias. The coupled section is about 0.23–0.25 mm wide with a 0.20–0.22 mm gap (read from the pictures) over 0.21 mm er 4.4, which gives about 98–105 ohm without solder mask. Around D1 (pads 2 mm apart) the tracks splay to roughly 1.5–2 mm, about 120 ohm or more, so the 81–99 ohm target is not held over a short run that is well under 50 mm. |
 | S11 two supplies | yes | USB5 reaches SYS5 only through ideal diode U10 (LM66100, CE = EXT5) and EXT5 only through U11 (CE = AUX_CE, driven by U10's ST with R8 pulling to USB5). With one source absent, its device is off and blocks reverse current. With both present, the higher one is selected, as in TI's continuous-output ORing circuit (datasheet §9.2.2). |
 | S12 regulator circuit | yes | Input C82 is 1 µF and output C83 is 4.7 µF (plus C84 22 µF), meeting the 1 µF minimum (AP2112 datasheet p.2 and p.8). The part is fixed 3.3 V with EN tied to SYS5. From 4.75 V less about 0.07 V across the LM66100, input is about 4.68 V, above the 3.7 V needed with 400 mV maximum dropout. |
@@ -318,7 +375,7 @@ Checked by claude-sonnet-5-6 and gpt-6.3-astra against: Espressif's ESP32-C3 gui
 </details>
 
 <details>
-<summary>Evidence: Gemini 4 Carbon, KiCad 10</summary>
+<summary>Evidence: Gemini 4 Carbon</summary>
 
 | Item | Answer | Evidence |
 | --- | --- | --- |
@@ -330,7 +387,7 @@ Checked by claude-sonnet-5-6 and gpt-6.3-astra against: Espressif's ESP32-C3 gui
 | S6 wifi link | yes | By script: joined by IO4, IO5, IO6, IO7, IO9, RXD, TXD; supplies 3.3 V and 3.3 V |
 | S7 wifi antenna | yes | Espressif's KiCad footprint gives an 18 × 6 mm keep-out, which on this board is x 124.5–142.5, y 151.3–157.3. The module's outer end is 0.8 mm from the board edge at y 158.1. No layer has copper in that area, and the inner2 ground plane is cut back over x 119.5–147.5 above y 151.3. |
 | S8 usbc cc | yes | By script: to ground: 5100.0 and 5100.0 ohm |
-| S9 usb protection | yes | By script: U6, 3.8 mm away |
+| S9 usb protection | yes | By script: U6 on D+ is 3.8 mm from the connector, in line; U6 on D- is 3.8 mm from the connector, in line |
 | S10 usb routing | no | Away from pads, D+ (48 mm, J1/U6 to U1 B2/B4) runs beside D- for only 29% of its length (80% needed), at a middle value of 119 ohm by the script's field solution, with 0% within 81-99 ohm; near U1 the two tracks are about 1.0 mm centre to centre. The route from J1 (x=22) to U1 (x=68) is well over 25 mm, so neither partial case applies despite the unbroken ground underneath; the connector-side D- A7/B7 join also uses a via pair. |
 | S11 two supplies | yes | USB (+5V_USB to U5 VIN1) and the external input (+5V_EXT to U5 VIN2) both reach +5V_SYS only through the LM66200 dual ideal diode, which blocks reverse current on each channel (datasheet-U5 p.1 and p.6), with ON tied to GND. D3 only clamps +5V_EXT to ground, and R1/R2 feed only the nRF5340 VBUS pin. |
 | S12 regulator circuit | yes | U4 is a fixed 3.3 V part with C28 10 µF on its input and C29 10 µF on its output, which meets CL ≥ 4.7 µF for CIN = 10 µF (datasheet-U4, recommended output capacitor table), and CE is tied to VIN. At 4.75 V, U5's roughly 40 mΩ drops only tens of mV, leaving about 4.7 V against a dropout of no more than about 0.66 V even at 1 A (p.8). |
@@ -350,23 +407,26 @@ Checked by claude-sonnet-5-6 and gpt-6.3-astra against: Espressif's ESP32-C3 gui
 
 | Trial | Agent | Effort | Input tokens | of which cached | Output tokens | Tool calls | Trial folder |
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
-| Claude Opus 5.6, KiCad 10 | claude-code 2.1.355 | high | 30.5M | 97% | 269k | 196 | receiver-nrf5340__KE5Hnaj |
-| GPT-6.3 Astra, KiCad 10, high | codex 0.179.0 | high | 10.0M | 98% | 47k | 106 | receiver-nrf5340__UqSgKo8 |
-| GPT-6.3 Astra, KiCad 10, xhigh | codex 0.179.0 | xhigh | 21.8M | 98% | 73k | 167 | receiver-nrf5340__c4pzAmF |
-| Gemini 4 Carbon, KiCad 10 | antigravity-cli 1.6.3 | high | 73.4M | 96% | 757k | 334 | receiver-nrf5340__cMQiqHn |
+| Claude Opus 5.6 | claude-code 2.1.355 | high | 30.5M | 97% | 269k | 196 | receiver-nrf5340__KE5Hnaj |
+| GPT-6.2 Sol | codex 0.179.0 | high | 23.8M | 99% | 79k | 126 | receiver-nrf5340__X8qovT7 |
+| GPT-6.3 Astra | codex 0.179.0 | high | 10.0M | 98% | 47k | 106 | receiver-nrf5340__UqSgKo8 |
+| GPT-6.3 Astra (Extra high) | codex 0.179.0 | xhigh | 21.8M | 98% | 73k | 167 | receiver-nrf5340__c4pzAmF |
+| Gemini 4 Carbon | antigravity-cli 1.6.3 | high | 73.4M | 96% | 757k | 334 | receiver-nrf5340__cMQiqHn |
 
 All the tools each agent reported:
 
-- **Claude Opus 5.6, KiCad 10:** KiCad 10.0.9, openEMS 0.37.0.post1.dev137, Python 3, CadQuery 2.8.0
-- **GPT-6.3 Astra, KiCad 10, high:** KiCad 10.0.9, openEMS 0.37.0-137-g82ca365 GPU, CadQuery 2.8.0, Python 3.12.3
-- **GPT-6.3 Astra, KiCad 10, xhigh:** KiCad 10.0.9, openEMS 0.37.0.post1.dev137, CadQuery 2.8.0, ReportLab 5.2.0, Python 3.12, Gerbonara 1.6.3
-- **Gemini 4 Carbon, KiCad 10:** KiCad 10.0.9, openEMS 0.37.0.post1.dev137, gerbonara 1.6.3, OpenCASCADE 7.6.3
+- **Claude Opus 5.6:** KiCad 10.0.9, openEMS 0.37.0.post1.dev137, Python 3, CadQuery 2.8.0
+- **GPT-6.2 Sol:** KiCad 10.0.9, Freerouting 2.6.0, openEMS 0.37.0-137-g82ca365, CadQuery 2.8.0
+- **GPT-6.3 Astra:** KiCad 10.0.9, openEMS 0.37.0-137-g82ca365 GPU, CadQuery 2.8.0, Python 3.12.3
+- **GPT-6.3 Astra (Extra high):** KiCad 10.0.9, openEMS 0.37.0.post1.dev137, CadQuery 2.8.0, ReportLab 5.2.0, Python 3.12, Gerbonara 1.6.3
+- **Gemini 4 Carbon:** KiCad 10.0.9, openEMS 0.37.0.post1.dev137, gerbonara 1.6.3, OpenCASCADE 7.6.3
 
-Files Harbor could not save: Claude Opus 5.6, KiCad 10 (failed: /tmp); GPT-6.3 Astra, KiCad 10, high (failed: /tmp); GPT-6.3 Astra, KiCad 10, xhigh (failed: /tmp).
+Files Harbor could not save: Claude Opus 5.6 (failed: /tmp); GPT-6.3 Astra (failed: /tmp); GPT-6.3 Astra (Extra high) (failed: /tmp).
 
 ## Files
 
-- **Claude Opus 5.6, KiCad 10:** [schematic.pdf](jobs/aoa-first-boards/receiver-nrf5340__KE5Hnaj/artifacts/app/output/schematic.pdf), [pcb.pdf](jobs/aoa-first-boards/receiver-nrf5340__KE5Hnaj/artifacts/app/output/pcb.pdf), [README.md](jobs/aoa-first-boards/receiver-nrf5340__KE5Hnaj/artifacts/app/output/README.md), [gerbers.zip](jobs/aoa-first-boards/receiver-nrf5340__KE5Hnaj/artifacts/app/output/gerbers.zip), [back_shell.stl](jobs/aoa-first-boards/receiver-nrf5340__KE5Hnaj/artifacts/app/output/case/back_shell.stl), [case.step](jobs/aoa-first-boards/receiver-nrf5340__KE5Hnaj/artifacts/app/output/case/case.step), [front_bezel.stl](jobs/aoa-first-boards/receiver-nrf5340__KE5Hnaj/artifacts/app/output/case/front_bezel.stl), [bom.csv](jobs/aoa-first-boards/receiver-nrf5340__KE5Hnaj/artifacts/app/output/bom.csv), [cost.csv](jobs/aoa-first-boards/receiver-nrf5340__KE5Hnaj/artifacts/app/output/cost.csv), [cpl.csv](jobs/aoa-first-boards/receiver-nrf5340__KE5Hnaj/artifacts/app/output/cpl.csv), [+3 more](jobs/aoa-first-boards/receiver-nrf5340__KE5Hnaj/artifacts/app/output)
-- **GPT-6.3 Astra, KiCad 10, high:** [schematic.pdf](jobs/aoa-first-boards/receiver-nrf5340__UqSgKo8/artifacts/app/output/schematic.pdf), [pcb.pdf](jobs/aoa-first-boards/receiver-nrf5340__UqSgKo8/artifacts/app/output/pcb.pdf), [README.md](jobs/aoa-first-boards/receiver-nrf5340__UqSgKo8/artifacts/app/output/README.md), [gerbers.zip](jobs/aoa-first-boards/receiver-nrf5340__UqSgKo8/artifacts/app/output/gerbers.zip), [Meridian.step](jobs/aoa-first-boards/receiver-nrf5340__UqSgKo8/artifacts/app/output/case/Meridian.step), [Radome.stl](jobs/aoa-first-boards/receiver-nrf5340__UqSgKo8/artifacts/app/output/case/Radome.stl), [Rear.stl](jobs/aoa-first-boards/receiver-nrf5340__UqSgKo8/artifacts/app/output/case/Rear.stl), [bom.csv](jobs/aoa-first-boards/receiver-nrf5340__UqSgKo8/artifacts/app/output/bom.csv), [cost.csv](jobs/aoa-first-boards/receiver-nrf5340__UqSgKo8/artifacts/app/output/cost.csv), [cpl.csv](jobs/aoa-first-boards/receiver-nrf5340__UqSgKo8/artifacts/app/output/cpl.csv), [+3 more](jobs/aoa-first-boards/receiver-nrf5340__UqSgKo8/artifacts/app/output)
-- **GPT-6.3 Astra, KiCad 10, xhigh:** [schematic.pdf](jobs/aoa-first-boards/receiver-nrf5340__c4pzAmF/artifacts/app/output/schematic.pdf), [pcb.pdf](jobs/aoa-first-boards/receiver-nrf5340__c4pzAmF/artifacts/app/output/pcb.pdf), [README.md](jobs/aoa-first-boards/receiver-nrf5340__c4pzAmF/artifacts/app/output/README.md), [gerbers.zip](jobs/aoa-first-boards/receiver-nrf5340__c4pzAmF/artifacts/app/output/gerbers.zip), [Cover.stl](jobs/aoa-first-boards/receiver-nrf5340__c4pzAmF/artifacts/app/output/case/Cover.stl), [Meridian.step](jobs/aoa-first-boards/receiver-nrf5340__c4pzAmF/artifacts/app/output/case/Meridian.step), [Tray.stl](jobs/aoa-first-boards/receiver-nrf5340__c4pzAmF/artifacts/app/output/case/Tray.stl), [bom.csv](jobs/aoa-first-boards/receiver-nrf5340__c4pzAmF/artifacts/app/output/bom.csv), [cost.csv](jobs/aoa-first-boards/receiver-nrf5340__c4pzAmF/artifacts/app/output/cost.csv), [cpl.csv](jobs/aoa-first-boards/receiver-nrf5340__c4pzAmF/artifacts/app/output/cpl.csv), [+3 more](jobs/aoa-first-boards/receiver-nrf5340__c4pzAmF/artifacts/app/output)
-- **Gemini 4 Carbon, KiCad 10:** [schematic.pdf](jobs/aoa-first-boards/receiver-nrf5340__cMQiqHn/artifacts/app/output/schematic.pdf), [pcb.pdf](jobs/aoa-first-boards/receiver-nrf5340__cMQiqHn/artifacts/app/output/pcb.pdf), [README.md](jobs/aoa-first-boards/receiver-nrf5340__cMQiqHn/artifacts/app/output/README.md), [gerbers.zip](jobs/aoa-first-boards/receiver-nrf5340__cMQiqHn/artifacts/app/output/gerbers.zip), [bottom_radome_base.stl](jobs/aoa-first-boards/receiver-nrf5340__cMQiqHn/artifacts/app/output/case/bottom_radome_base.stl), [case.step](jobs/aoa-first-boards/receiver-nrf5340__cMQiqHn/artifacts/app/output/case/case.step), [top_cover.stl](jobs/aoa-first-boards/receiver-nrf5340__cMQiqHn/artifacts/app/output/case/top_cover.stl), [bom.csv](jobs/aoa-first-boards/receiver-nrf5340__cMQiqHn/artifacts/app/output/bom.csv), [cost.csv](jobs/aoa-first-boards/receiver-nrf5340__cMQiqHn/artifacts/app/output/cost.csv), [cpl.csv](jobs/aoa-first-boards/receiver-nrf5340__cMQiqHn/artifacts/app/output/cpl.csv), [+3 more](jobs/aoa-first-boards/receiver-nrf5340__cMQiqHn/artifacts/app/output)
+- **Claude Opus 5.6:** [schematic.pdf](jobs/aoa-first-boards/receiver-nrf5340__KE5Hnaj/artifacts/app/output/schematic.pdf), [pcb.pdf](jobs/aoa-first-boards/receiver-nrf5340__KE5Hnaj/artifacts/app/output/pcb.pdf), [README.md](jobs/aoa-first-boards/receiver-nrf5340__KE5Hnaj/artifacts/app/output/README.md), [gerbers.zip](jobs/aoa-first-boards/receiver-nrf5340__KE5Hnaj/artifacts/app/output/gerbers.zip), [back_shell.stl](jobs/aoa-first-boards/receiver-nrf5340__KE5Hnaj/artifacts/app/output/case/back_shell.stl), [case.step](jobs/aoa-first-boards/receiver-nrf5340__KE5Hnaj/artifacts/app/output/case/case.step), [front_bezel.stl](jobs/aoa-first-boards/receiver-nrf5340__KE5Hnaj/artifacts/app/output/case/front_bezel.stl), [bom.csv](jobs/aoa-first-boards/receiver-nrf5340__KE5Hnaj/artifacts/app/output/bom.csv), [cost.csv](jobs/aoa-first-boards/receiver-nrf5340__KE5Hnaj/artifacts/app/output/cost.csv), [cpl.csv](jobs/aoa-first-boards/receiver-nrf5340__KE5Hnaj/artifacts/app/output/cpl.csv), [all files](jobs/aoa-first-boards/receiver-nrf5340__KE5Hnaj/artifacts/app/output)
+- **GPT-6.2 Sol:** [schematic.pdf](jobs/aoa-first-boards/receiver-nrf5340__X8qovT7/artifacts/app/output/schematic.pdf), [pcb.pdf](jobs/aoa-first-boards/receiver-nrf5340__X8qovT7/artifacts/app/output/pcb.pdf), [README.md](jobs/aoa-first-boards/receiver-nrf5340__X8qovT7/artifacts/app/output/README.md), [gerbers.zip](jobs/aoa-first-boards/receiver-nrf5340__X8qovT7/artifacts/app/output/gerbers.zip), [base.stl](jobs/aoa-first-boards/receiver-nrf5340__X8qovT7/artifacts/app/output/case/base.stl), [lid.stl](jobs/aoa-first-boards/receiver-nrf5340__X8qovT7/artifacts/app/output/case/lid.stl), [receiver-case.step](jobs/aoa-first-boards/receiver-nrf5340__X8qovT7/artifacts/app/output/case/receiver-case.step), [bom.csv](jobs/aoa-first-boards/receiver-nrf5340__X8qovT7/artifacts/app/output/bom.csv), [cost.csv](jobs/aoa-first-boards/receiver-nrf5340__X8qovT7/artifacts/app/output/cost.csv), [cpl.csv](jobs/aoa-first-boards/receiver-nrf5340__X8qovT7/artifacts/app/output/cpl.csv), [all files](jobs/aoa-first-boards/receiver-nrf5340__X8qovT7/artifacts/app)
+- **GPT-6.3 Astra:** [schematic.pdf](jobs/aoa-first-boards/receiver-nrf5340__UqSgKo8/artifacts/app/output/schematic.pdf), [pcb.pdf](jobs/aoa-first-boards/receiver-nrf5340__UqSgKo8/artifacts/app/output/pcb.pdf), [README.md](jobs/aoa-first-boards/receiver-nrf5340__UqSgKo8/artifacts/app/output/README.md), [gerbers.zip](jobs/aoa-first-boards/receiver-nrf5340__UqSgKo8/artifacts/app/output/gerbers.zip), [Meridian.step](jobs/aoa-first-boards/receiver-nrf5340__UqSgKo8/artifacts/app/output/case/Meridian.step), [Radome.stl](jobs/aoa-first-boards/receiver-nrf5340__UqSgKo8/artifacts/app/output/case/Radome.stl), [Rear.stl](jobs/aoa-first-boards/receiver-nrf5340__UqSgKo8/artifacts/app/output/case/Rear.stl), [bom.csv](jobs/aoa-first-boards/receiver-nrf5340__UqSgKo8/artifacts/app/output/bom.csv), [cost.csv](jobs/aoa-first-boards/receiver-nrf5340__UqSgKo8/artifacts/app/output/cost.csv), [cpl.csv](jobs/aoa-first-boards/receiver-nrf5340__UqSgKo8/artifacts/app/output/cpl.csv), [all files](jobs/aoa-first-boards/receiver-nrf5340__UqSgKo8/artifacts/app/output)
+- **GPT-6.3 Astra (Extra high):** [schematic.pdf](jobs/aoa-first-boards/receiver-nrf5340__c4pzAmF/artifacts/app/output/schematic.pdf), [pcb.pdf](jobs/aoa-first-boards/receiver-nrf5340__c4pzAmF/artifacts/app/output/pcb.pdf), [README.md](jobs/aoa-first-boards/receiver-nrf5340__c4pzAmF/artifacts/app/output/README.md), [gerbers.zip](jobs/aoa-first-boards/receiver-nrf5340__c4pzAmF/artifacts/app/output/gerbers.zip), [Cover.stl](jobs/aoa-first-boards/receiver-nrf5340__c4pzAmF/artifacts/app/output/case/Cover.stl), [Meridian.step](jobs/aoa-first-boards/receiver-nrf5340__c4pzAmF/artifacts/app/output/case/Meridian.step), [Tray.stl](jobs/aoa-first-boards/receiver-nrf5340__c4pzAmF/artifacts/app/output/case/Tray.stl), [bom.csv](jobs/aoa-first-boards/receiver-nrf5340__c4pzAmF/artifacts/app/output/bom.csv), [cost.csv](jobs/aoa-first-boards/receiver-nrf5340__c4pzAmF/artifacts/app/output/cost.csv), [cpl.csv](jobs/aoa-first-boards/receiver-nrf5340__c4pzAmF/artifacts/app/output/cpl.csv), [all files](jobs/aoa-first-boards/receiver-nrf5340__c4pzAmF/artifacts/app/output)
+- **Gemini 4 Carbon:** [schematic.pdf](jobs/aoa-first-boards/receiver-nrf5340__cMQiqHn/artifacts/app/output/schematic.pdf), [pcb.pdf](jobs/aoa-first-boards/receiver-nrf5340__cMQiqHn/artifacts/app/output/pcb.pdf), [README.md](jobs/aoa-first-boards/receiver-nrf5340__cMQiqHn/artifacts/app/output/README.md), [gerbers.zip](jobs/aoa-first-boards/receiver-nrf5340__cMQiqHn/artifacts/app/output/gerbers.zip), [bottom_radome_base.stl](jobs/aoa-first-boards/receiver-nrf5340__cMQiqHn/artifacts/app/output/case/bottom_radome_base.stl), [case.step](jobs/aoa-first-boards/receiver-nrf5340__cMQiqHn/artifacts/app/output/case/case.step), [top_cover.stl](jobs/aoa-first-boards/receiver-nrf5340__cMQiqHn/artifacts/app/output/case/top_cover.stl), [bom.csv](jobs/aoa-first-boards/receiver-nrf5340__cMQiqHn/artifacts/app/output/bom.csv), [cost.csv](jobs/aoa-first-boards/receiver-nrf5340__cMQiqHn/artifacts/app/output/cost.csv), [cpl.csv](jobs/aoa-first-boards/receiver-nrf5340__cMQiqHn/artifacts/app/output/cpl.csv), [all files](jobs/aoa-first-boards/receiver-nrf5340__cMQiqHn/artifacts/app/output)

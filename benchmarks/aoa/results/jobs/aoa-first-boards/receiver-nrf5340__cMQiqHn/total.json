@@ -5,9 +5,9 @@
   ],
   "without_failing": 0.717,
   "parts": {
-    "angle": 0.8285,
+    "angle": 0.8289,
     "review": 0.8075,
     "cost": 0.311
   },
-  "angle_from": "verifier"
+  "angle_from": "verifier-whole-packet"
 }

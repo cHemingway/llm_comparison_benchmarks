@@ -1,0 +1,13 @@
+{
+  "topology": "non-isolated high-side buck (half-wave rectified, LNK3204D)",
+  "line": "L",
+  "neutral": "N",
+  "output": "+5V",
+  "fuse": "F1",
+  "thickness_mm": 1.6,
+  "tools": [
+    "KiCad 10.0.9 (kicad-cli & pcbnew)",
+    "ngspice 42",
+    "Python 3.12.3"
+  ]
+}

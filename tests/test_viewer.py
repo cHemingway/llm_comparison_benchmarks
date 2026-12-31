@@ -15,6 +15,7 @@ import export_benchmark  # noqa: E402
 import report  # noqa: E402
 import summarise  # noqa: E402
 import transcripts  # noqa: E402
+import viewer_links  # noqa: E402
 
 BRIEF = "Design a board.\n\n- `bom.csv`"
 
@@ -62,13 +63,22 @@ def test_the_index_lists_what_there_is(job):
 
 def test_published_rows_link_to_the_viewer(job, tmp_path, tmp_path_factory):
     assert "(viewer/?job=../jobs/test&trial=board__a)" in (tmp_path / "summary.md").read_text()
-    here = "cHemingway/llm_comparison_benchmarks&ref=dev"  # tmp_path stands for this repository
-    for out, repo, where in ((tmp_path_factory.mktemp("published") / "results", "me/results", "me/results&job=results"),
-                             (tmp_path / "benchmarks/x/results", None, f"{here}&job=benchmarks/x/results")):
+    here = "cHemingway/llm_comparison_benchmarks"  # tmp_path stands for this repository
+    for out, repo, branch, where in ((tmp_path_factory.mktemp("published") / "results", "me/results", "main", "me/results&job=results"),
+                             (tmp_path / "benchmarks/x/results", None, "dev", f"{here}&job=benchmarks/x/results")):
         out.mkdir(parents=True)
         export_benchmark.export_results(job, out, repo)
-        assert f"[**viewer**]({export_benchmark.VIEWER}?repo={where}/jobs/test&trial=board__a)" in (out / "README.md").read_text()
+        assert f"[**viewer**]({viewer_links.VIEWERS[branch]}?repo={where}/jobs/test&trial=board__a)" in (out / "README.md").read_text()
         assert (out / "jobs/test/viewer.json").is_file()
+
+
+def test_links_follow_their_branch():
+    site, ours = viewer_links.SITE, "?repo=cHemingway/llm_comparison_benchmarks"
+    for branch, viewer in viewer_links.VIEWERS.items():
+        for old in (f"{site}viewer/", f"{site}dev/viewer/"):
+            assert viewer_links.relink(f"[a]({old}) [b]({old}{ours}&ref=dev&job=x) [c]({old}{ours}&job=x)", branch) == \
+                f"[a]({viewer}) [b]({viewer}{ours}&job=x) [c]({viewer}{ours}&job=x)"
+    assert viewer_links.relink("viewer/?job=../jobs/x", "dev") == "viewer/?job=../jobs/x"
 
 
 def test_working_files_are_left_out(job, tmp_path_factory):
@@ -84,7 +94,7 @@ def test_working_files_are_left_out(job, tmp_path_factory):
     assert not (there / "review-raw").exists()
 
 
-@pytest.mark.parametrize("name, count", [("circuitgen", 29), ("aoa", 43)])
+@pytest.mark.parametrize("name, count", [("circuitgen", 30), ("aoa", 43)])
 def test_every_check_has_its_own_ref(name, count):
     folder = Path(__file__).parents[1] / "benchmarks" / name / "scoring"
     refs = [i["ref"] for p in sorted(folder.glob("checklist-*.json")) for i in json.loads(p.read_text(encoding="utf-8"))["items"]]
@@ -92,10 +102,27 @@ def test_every_check_has_its_own_ref(name, count):
     assert not [r for r in refs if not re.fullmatch(r"[B-Z]\d+", r)]  # A is for the automatic checks
 
 
-def test_labels_tell_effort_levels_apart(tmp_path):
-    rows = [{"trial": f"t{e}", "task": "x/board", "agent": "a", "model": "m/some-model-1", "effort": e} for e in ("high", "xhigh")]
-    labels = [r["label"] for r in report.describe(tmp_path, rows)]
-    assert len(set(labels)) == 2 and labels[0].endswith(", high")
+def described(job, *trials):
+    """(label, tools) of each trial, given as (model, effort, what it says it used)."""
+    rows = []
+    for i, (model, effort, tool) in enumerate(trials):
+        output = job / f"t{i}/artifacts/app/output"
+        output.mkdir(parents=True)
+        (output / "design.json").write_text(json.dumps({"tools": [tool]}))
+        rows.append({"trial": f"t{i}", "task": "x/board", "agent": "a", "model": model, "effort": effort})
+    return {r["trial"]: (r["label"], r["tooling"]) for r in report.describe(job, rows)}
+
+
+def test_labels_name_the_model_and_an_unusual_effort(tmp_path):
+    found = described(tmp_path, ("m/claude-opus-5-6", "high", "KiCad 10.0.9"), ("m/claude-opus-5-6", "medium", "KiCad 10.0.9 (kicad-cli, pcbnew)"),
+                      ("m/gpt-6.3-astra", "xhigh", "KiCad CLI 10.0.9"))
+    assert [label for label, _ in found.values()] == ["Claude Opus 5.6", "Claude Opus 5.6 (Medium)", "GPT-6.3 Astra (Extra high)"]
+    assert {tools for _, tools in found.values()} == {"KiCad 10.0.9"}
+
+
+def test_labels_name_tools_that_differ_and_runs(tmp_path):
+    found = described(tmp_path, ("m/some-1", "high", "KiCad 10.0.9"), ("m/some-1", "medium", "KiCad 9.0.9"), ("m/some-1", "medium", "KiCad 9.0.9"))
+    assert [label for label, _ in found.values()] == ["Some 1, KiCad 10", "Some 1 (Medium), KiCad 9, run 1", "Some 1 (Medium), KiCad 9, run 2"]
 
 
 def test_the_total_and_its_figures(tmp_path):
@@ -118,5 +145,7 @@ def test_a_supply_that_fails_keeps_its_score(tmp_path):
     result = report.overall_result(tmp_path)
     assert result["total"] == 0.374 and result["failed"] == ["single_faults", "board_spacing"]
     assert [f["value"] for f in result["figures"]] == ["Fails", "Not settled", "18.4 cm\u00b3", "0%", "$4.24", "22%", "23 mW", "57%", "62%", "91%"]
+    (tmp_path / "total.json").write_text(json.dumps(found | {"function": {"passes": True, "failed": [], "partial": ["output_voltage"]}}))
+    assert report.overall_result(tmp_path)["figures"][1]["value"] == "Partial"
     (tmp_path / "total.json").write_text(json.dumps(found | {"score": None, "efficiency": {"mark": None, "needs": "x"}}))
     assert report.overall_result(tmp_path)["total"] is None

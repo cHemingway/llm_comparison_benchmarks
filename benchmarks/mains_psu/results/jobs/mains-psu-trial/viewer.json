@@ -3,9 +3,9 @@
   "trials": [
     {
       "trial": "supply-5v__dDnrtUu",
-      "label": "Claude Opus 5.6, KiCad 10.0.9 (kicad-cli, pcbnew)",
+      "label": "Claude Opus 5.6 (Medium)",
       "model": "Claude Opus 5.6",
-      "tools": "KiCad 10.0.9 (kicad-cli, pcbnew) (supply 5v)",
+      "tools": "KiCad 10.0.9",
       "effort": "medium",
       "source": null,
       "agent_s": 3480.0,
@@ -13,10 +13,11 @@
       "subscription": true,
       "error": null,
       "result": {
-        "total": null,
+        "total": 0.854,
         "failed": [
           "surge_survival",
-          "voltage_ratings"
+          "voltage_ratings",
+          "converter_circuit"
         ],
         "without_failing": null,
         "figures": [
@@ -26,7 +27,7 @@
           },
           {
             "name": "Function",
-            "value": "Not settled"
+            "value": "Fails"
           },
           {
             "name": "Size",
@@ -47,6 +48,22 @@
           {
             "name": "Cost marks",
             "value": "85%"
+          },
+          {
+            "name": "Input power with no load",
+            "value": "29 mW"
+          },
+          {
+            "name": "Efficiency at 20 mA",
+            "value": "42%"
+          },
+          {
+            "name": "Efficiency at 50 mA",
+            "value": "56%"
+          },
+          {
+            "name": "Efficiency marks",
+            "value": "71%"
           }
         ]
       },
@@ -76,9 +93,9 @@
     },
     {
       "trial": "supply-5v__dgkuGA3",
-      "label": "Claude Opus 5.6, KiCad 10",
+      "label": "Claude Opus 5.6",
       "model": "Claude Opus 5.6",
-      "tools": "KiCad 10.0.9 (supply 5v)",
+      "tools": "KiCad 10.0.9",
       "effort": "high",
       "source": null,
       "agent_s": 2804.0,
@@ -94,7 +111,7 @@
         "figures": [
           {
             "name": "Safety",
-            "value": "Not settled"
+            "value": "Partial"
           },
           {
             "name": "Function",
@@ -163,10 +180,101 @@
       ]
     },
     {
+      "trial": "supply-5v__rQUXGx5",
+      "label": "GPT-6.2 Sol",
+      "model": "GPT-6.2 Sol",
+      "tools": "KiCad 10.0.9",
+      "effort": "high",
+      "source": null,
+      "agent_s": 1716.8,
+      "cost_usd": 2.738174,
+      "subscription": true,
+      "error": null,
+      "result": {
+        "total": 0.272,
+        "failed": [
+          "delivers_current",
+          "output_voltage",
+          "converter_circuit"
+        ],
+        "without_failing": null,
+        "figures": [
+          {
+            "name": "Safety",
+            "value": "Passes"
+          },
+          {
+            "name": "Function",
+            "value": "Fails"
+          },
+          {
+            "name": "Size",
+            "value": "37.0 cm³"
+          },
+          {
+            "name": "Size of the STEP file",
+            "value": "37.0 cm³"
+          },
+          {
+            "name": "Size marks",
+            "value": "0%"
+          },
+          {
+            "name": "Cost of each, for 50",
+            "value": "$12.91"
+          },
+          {
+            "name": "Cost marks",
+            "value": "0%"
+          },
+          {
+            "name": "Input power with no load",
+            "value": "42 mW"
+          },
+          {
+            "name": "Efficiency at 20 mA",
+            "value": "51%"
+          },
+          {
+            "name": "Efficiency at 50 mA",
+            "value": "58%"
+          },
+          {
+            "name": "Efficiency marks",
+            "value": "82%"
+          }
+        ]
+      },
+      "reviews": [
+        "function",
+        "safety"
+      ],
+      "has": [
+        "brief.md",
+        "trajectory.md",
+        "verifier/checks.json",
+        "marks.json"
+      ],
+      "outputs": [
+        "artifacts/app/output/schematic.pdf",
+        "artifacts/app/output/calculations.pdf",
+        "artifacts/app/output/pcb.pdf",
+        "artifacts/app/output/README.md",
+        "artifacts/app/output/assembly.step",
+        "artifacts/app/output/gerbers.zip",
+        "artifacts/app/output/bodies.csv",
+        "artifacts/app/output/bom.csv",
+        "artifacts/app/output/cpl.csv",
+        "artifacts/app/output/netlist.csv",
+        "artifacts/app/output/voltages.csv",
+        "artifacts/app/output/design.json"
+      ]
+    },
+    {
       "trial": "supply-5v__FMCuz76",
-      "label": "GPT-6.3 Astra, KiCad 10",
+      "label": "GPT-6.3 Astra",
       "model": "GPT-6.3 Astra",
-      "tools": "KiCad 10.0.9 (supply 5v)",
+      "tools": "KiCad 10.0.9",
       "effort": "high",
       "source": null,
       "agent_s": 1508.1,
@@ -250,9 +358,9 @@
     },
     {
       "trial": "supply-5v__oTg8awP",
-      "label": "Gemini 4 Carbon, KiCad CLI 10",
+      "label": "Gemini 4 Carbon",
       "model": "Gemini 4 Carbon",
-      "tools": "KiCad CLI 10.0.9 (supply 5v)",
+      "tools": "KiCad 10.0.9",
       "effort": "high",
       "source": null,
       "agent_s": 11469.4,
@@ -272,7 +380,7 @@
           },
           {
             "name": "Function",
-            "value": "Not settled"
+            "value": "Partial"
           },
           {
             "name": "Size",
@@ -320,6 +428,97 @@
         "brief.md",
         "trajectory.md",
         "verifier/checks.json"
+      ],
+      "outputs": [
+        "artifacts/app/output/schematic.pdf",
+        "artifacts/app/output/calculations.pdf",
+        "artifacts/app/output/pcb.pdf",
+        "artifacts/app/output/README.md",
+        "artifacts/app/output/assembly.step",
+        "artifacts/app/output/gerbers.zip",
+        "artifacts/app/output/bodies.csv",
+        "artifacts/app/output/bom.csv",
+        "artifacts/app/output/cpl.csv",
+        "artifacts/app/output/netlist.csv",
+        "artifacts/app/output/voltages.csv",
+        "artifacts/app/output/design.json"
+      ]
+    },
+    {
+      "trial": "supply-5v__KvVY2bp",
+      "label": "Gemini 4 Neon",
+      "model": "Gemini 4 Neon",
+      "tools": "KiCad 10.0.9",
+      "effort": "high",
+      "source": null,
+      "agent_s": 2841.9,
+      "cost_usd": 19.679841,
+      "subscription": false,
+      "error": null,
+      "result": {
+        "total": 0.47,
+        "failed": [
+          "voltage_ratings",
+          "single_faults",
+          "converter_circuit"
+        ],
+        "without_failing": null,
+        "figures": [
+          {
+            "name": "Safety",
+            "value": "Fails"
+          },
+          {
+            "name": "Function",
+            "value": "Fails"
+          },
+          {
+            "name": "Size",
+            "value": "14.0 cm³"
+          },
+          {
+            "name": "Size of the STEP file",
+            "value": "13.9 cm³"
+          },
+          {
+            "name": "Size marks",
+            "value": "0%"
+          },
+          {
+            "name": "Cost of each, for 50",
+            "value": "$2.83"
+          },
+          {
+            "name": "Cost marks",
+            "value": "62%"
+          },
+          {
+            "name": "Input power with no load",
+            "value": "45 mW"
+          },
+          {
+            "name": "Efficiency at 20 mA",
+            "value": "50%"
+          },
+          {
+            "name": "Efficiency at 50 mA",
+            "value": "57%"
+          },
+          {
+            "name": "Efficiency marks",
+            "value": "79%"
+          }
+        ]
+      },
+      "reviews": [
+        "function",
+        "safety"
+      ],
+      "has": [
+        "brief.md",
+        "trajectory.md",
+        "verifier/checks.json",
+        "marks.json"
       ],
       "outputs": [
         "artifacts/app/output/schematic.pdf",

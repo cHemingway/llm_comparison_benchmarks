@@ -10,8 +10,9 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import urllib.request
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -25,7 +26,8 @@ from .files import gerber_texts
 from .scoring import NO_POINTS, POINTS, weighted_mean
 
 REVIEWERS = {"claude": "claude-sonnet-5-6", "codex": "gpt-6.3-astra"}
-SETTLED = "settled.json"  # a person's answers to items the reviewers couldn't agree on: {"switch_speed": "yes"}
+SETTLED = "settled.json"  # a person's answers: {"switch_speed": "yes"}, or {"switch_speed": {"answer": "yes", "evidence": "..."}} to give the reason
+PRICES = {"gpt-6.2-sol": (2.0, 0.1, 10.0), "gpt-6.3-astra": (8.0, 0.4, 40.0)}  # US dollars per million tokens, fresh, cached and out: developers.openai.com/api/docs/pricing
 TIMEOUT = 1800  # seconds for one review
 
 # intro: who the reviewer is and what the board is. near: what the close-up pictures show.
@@ -157,6 +159,19 @@ def datasheets(design: Design, folder: Path) -> str:
 
 
 def draw(design: Design, silk: dict[str, list], folder: Path) -> None:
+    """The whole board, and a close-up of each part that the design wants one of."""
+    views = {"board": (design.board.outline.bounds, None)}
+    for ref in design.close_ups():
+        if pads := [p for p in design.pads if p["ref"] == ref]:
+            xs, ys = [p["x"] for p in pads], [p["y"] for p in pads]
+            views[f"near-{ref}"] = (min(xs) - 7, min(ys) - 7, max(xs) + 7, max(ys) + 7), lambda pad: (f"{pad['ref']}.{pad['pin']}", 6, "#900000")
+    draw_views(design.board, design.pads, design.layers(), silk, views, folder)
+
+
+def draw_views(board, pads: list[dict], layers: Iterable[str], silk: dict[str, list], views: dict[str, tuple], folder: Path) -> None:
+    """A picture of each view on each copper layer, as <view>-<layer>.png.
+
+    views: by name, the corners (x0, y0, x1, y1), and a function that gives a pad's label, font size and colour, or None for no labels."""
     import matplotlib
 
     matplotlib.use("Agg")
@@ -168,44 +183,66 @@ def draw(design: Design, silk: dict[str, list], folder: Path) -> None:
     def paths(shapes: list, window) -> list:
         return [Outline.make_compound_path(*(Outline(list(r.coords)) for r in (s.exterior, *s.interiors))) for s in shapes if s.intersects(window)]
 
-    views = {"board": (design.board.outline.bounds, False)}
-    for ref in design.close_ups():
-        if pads := [p for p in design.pads if p["ref"] == ref]:
-            xs, ys = [p["x"] for p in pads], [p["y"] for p in pads]
-            views[f"near-{ref}"] = (min(xs) - 7, min(ys) - 7, max(xs) + 7, max(ys) + 7), True
-    for name, ((x0, y0, x1, y1), close) in views.items():
+    layers = list(layers)
+    for name, ((x0, y0, x1, y1), label) in views.items():
         window = box(x0, y0, x1, y1)
-        for layer in design.layers():
+        for layer in layers:
             figure, axes = pyplot.subplots(figsize=(13, 13 * (y1 - y0) / (x1 - x0)), dpi=110)
-            axes.add_collection(PathCollection(paths(design.board.copper[layer], window), facecolor="#e2a88c", edgecolor="#7a3b22", linewidth=0.3))
+            axes.add_collection(PathCollection(paths(board.copper[layer], window), facecolor="#e2a88c", edgecolor="#7a3b22", linewidth=0.3))
             axes.add_collection(PathCollection(paths(silk.get(layer, []), window), facecolor="#2040c0", linewidth=0))
-            axes.plot(*design.board.outline.exterior.xy, color="black", linewidth=1)
-            for x, y, d in design.board.holes:
+            axes.plot(*board.outline.exterior.xy, color="black", linewidth=1)
+            for x, y, d in board.holes:
                 if x0 <= x <= x1 and y0 <= y <= y1:
                     axes.add_patch(pyplot.Circle((x, y), d / 2, color="#446644"))
-            if close:
-                for pad in design.pads:
-                    if pad["side"] in ("through", layer) and x0 <= pad["x"] <= x1 and y0 <= pad["y"] <= y1:
-                        axes.text(pad["x"], pad["y"], f"{pad['ref']}.{pad['pin']}", fontsize=6, ha="center", va="center", color="#900000")
+            for pad in pads if label else ():
+                if pad["side"] in ("through", layer) and x0 <= pad["x"] <= x1 and y0 <= pad["y"] <= y1:
+                    text, size, colour = label(pad)
+                    axes.text(pad["x"], pad["y"], text, fontsize=size, ha="center", va="center", color=colour)
             axes.set(xlim=(x0, x1), ylim=(y0, y1), aspect="equal", title=f"{layer} copper, seen from the top (mm)")
             figure.savefig(folder / f"{name}-{layer}.png", bbox_inches="tight")
             pyplot.close(figure)
 
 
-def prepare(output: Path, design: Design, notes: dict[str, str], folder: Path) -> None:
+def save_schematic(output: Path, folder: Path) -> None:
+    """The schematic's first twelve pages, as pictures."""
     import pymupdf
 
-    shutil.rmtree(folder, ignore_errors=True)
-    folder.mkdir(parents=True)
-    (folder / "facts.md").write_text(facts(design, notes) + design.extra_facts(folder) + datasheets(design, folder), encoding="utf-8")
-    draw(design, silkscreen(output / "gerbers.zip"), folder)
     with pymupdf.open(output / "schematic.pdf") as document:
         for number, page in zip(range(1, 13), document):
             scale = 2400 / max(page.rect.width, page.rect.height)
             page.get_pixmap(matrix=pymupdf.Matrix(scale, scale)).save(folder / f"schematic-{number}.png")
 
 
-def ask_codex(model: str, prompt: str, folder: Path) -> str:
+def prepare(output: Path, design: Design, notes: dict[str, str], folder: Path) -> None:
+    shutil.rmtree(folder, ignore_errors=True)
+    folder.mkdir(parents=True)
+    (folder / "facts.md").write_text(facts(design, notes) + design.extra_facts(folder) + datasheets(design, folder), encoding="utf-8")
+    draw(design, silkscreen(output / "gerbers.zip"), folder)
+    save_schematic(output, folder)
+
+
+def codex_tokens(events: str) -> dict:
+    """The tokens in the events that codex exec --json prints. in counts the cached ones too, and out the reasoning."""
+    total = {}
+    for line in events.splitlines():
+        try:
+            event = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(event, dict) and event.get("type") == "turn.completed":
+            for ours, theirs in {"in": "input_tokens", "cached": "cached_input_tokens", "out": "output_tokens"}.items():
+                total[ours] = total.get(ours, 0) + ((event.get("usage") or {}).get(theirs) or 0)
+    return total
+
+
+def codex_cost(model: str, tokens: dict) -> float | None:
+    """What the tokens would cost at API prices, as codex doesn't say. None for a model whose prices aren't here."""
+    if model not in PRICES or not tokens:
+        return None
+    return round(sum(n * price for n, price in zip((tokens["in"] - tokens["cached"], tokens["cached"], tokens["out"]), PRICES[model])) / 1e6, 6)
+
+
+def ask_codex(model: str, prompt: str, folder: Path, web: bool = True, timeout: int = TIMEOUT) -> str:
     """Ask through the codex CLI and its ChatGPT login, in a sandbox that can't write or reach the network. Web searches
     are made by OpenAI's servers. The user's own settings are left out, as they can add tool servers."""
     codex = shutil.which("codex")
@@ -214,21 +251,25 @@ def ask_codex(model: str, prompt: str, folder: Path) -> str:
     env = {k: v for k, v in os.environ.items() if k not in ("OPENAI_API_KEY", "CODEX_API_KEY", "OPENAI_BASE_URL")}
     # Windows needs its sandbox named, or codex refuses every command, even to read the datasheets.
     sandbox = ["-c", 'windows.sandbox="elevated"'] if sys.platform == "win32" else []
+    started = time.monotonic()
     with tempfile.TemporaryDirectory() as name:
         last = Path(name) / "reply.txt"
-        done = subprocess.run([codex, "exec", "--skip-git-repo-check", "--ephemeral", "--ignore-user-config", "--sandbox", "read-only", *sandbox,
+        done = subprocess.run([codex, "exec", "--json", "--skip-git-repo-check", "--ephemeral", "--ignore-user-config", "--sandbox", "read-only", *sandbox,
                                "--cd", str(folder), "--model", model,
-                               "-c", 'approval_policy="never"', "-c", 'model_reasoning_effort="high"', "-c", 'web_search="live"', "--output-last-message", str(last), "-"],
-                              input=prompt, capture_output=True, text=True, encoding="utf-8", env=env, timeout=TIMEOUT)
+                               "-c", 'approval_policy="never"', "-c", 'model_reasoning_effort="high"', "-c", f'web_search="{"live" if web else "disabled"}"', "--output-last-message", str(last), "-"],
+                              input=prompt, capture_output=True, text=True, encoding="utf-8", env=env, timeout=timeout)
+        tokens = codex_tokens(done.stdout)
+        stages.save_usage(folder, model, tokens, codex_cost(model, tokens), time.monotonic() - started)
         if done.returncode or not last.is_file():
             raise RuntimeError(f"codex failed: {stages.redact((done.stderr or done.stdout).strip()[-400:])}")
         return last.read_text(encoding="utf-8")
 
 
-def ask(reviewer: str, model: str, system: str, prompt: str, folder: Path) -> str:
+def ask(reviewer: str, model: str, system: str, prompt: str, folder: Path, web: bool = True, timeout: int = TIMEOUT) -> str:
+    """Ask claude or codex about the files in a folder. What it used is added to stages.USAGE beside the folder."""
     if reviewer == "claude":
-        return stages.ask_claude_code(model, system, prompt, folder=folder, timeout=TIMEOUT, web=True)[0]
-    return ask_codex(model, f"{system}\n\n{prompt}", folder)
+        return stages.ask_claude_code(model, system, prompt, folder=folder, timeout=timeout, web=web)[0]
+    return ask_codex(model, f"{system}\n\n{prompt}", folder, web, timeout)
 
 
 def read_reply(reply: str, wanted: list[str]) -> list[dict]:
@@ -238,15 +279,27 @@ def read_reply(reply: str, wanted: list[str]) -> list[dict]:
     return [{"id": i, "answer": given[i]["answer"], "evidence": str(given[i].get("evidence", ""))} for i in wanted]
 
 
-def report(checklist: dict, reviews: list[dict], script: dict, settled: dict[str, str]) -> dict:
+def read_settled(folder: Path) -> dict[str, dict]:
+    """The answers that a person gave for a board, each with its evidence if they gave any. Every benchmark reads them here."""
+    file = folder / SETTLED
+    given = json.loads(file.read_text(encoding="utf-8")) if file.is_file() else {}
+    return {name: a if isinstance(a, dict) else {"answer": a} for name, a in given.items()}
+
+
+def by_person(name: str, given: dict, said: str) -> dict:
+    """A person's answer to an item, with their evidence or else what the reviewers said."""
+    return {"id": name, "answer": given["answer"], "evidence": given.get("evidence") or f"Settled by a person. {said}", "by": "person"}
+
+
+def report(checklist: dict, reviews: list[dict], script: dict, settled: dict[str, dict]) -> dict:
     """The finished review in the format every benchmark uses, which the report and viewer/ read: one run for each reviewer, with an
     answer to every item. by says whose answer it is if not the reviewer's: script, or person for one that was settled."""
     runs = []
     for review in reviews:
         given = {a["id"]: a for a in review["items"]} | {a["id"]: a | {"by": "script"} for a in script["items"]}
-        for name, answer in settled.items():
+        for name, chosen in settled.items():
             said = "; ".join(f"{r['reviewer']} said {a['answer']}: {a['evidence']}" for r in reviews for a in r["items"] if a["id"] == name)
-            given[name] = {"id": name, "answer": answer, "evidence": f"Settled by a person. {said}", "by": "person"}
+            given[name] = by_person(name, chosen, said)
         items = [{"id": i["id"], "weight": i["weight"], **{k: given[i["id"]][k] for k in ("answer", "evidence", "by") if k in given[i["id"]]}}
                  for i in checklist["items"]]
         share = weighted_mean([(i["weight"], POINTS[i["answer"]]) for i in items if i["answer"] in POINTS])
@@ -254,11 +307,16 @@ def report(checklist: dict, reviews: list[dict], script: dict, settled: dict[str
     return {"model": " and ".join(r["model"] for r in reviews), "title": checklist["title"], "source": checklist["source"], "runs": runs}
 
 
+def save_rules(folder: Path, kind: str, checklist: dict) -> None:
+    """Keep the checklist that a review was scored on beside it, for the viewer, as the one in the repository can change."""
+    (folder / f"rules-{kind}.json").write_text(json.dumps(checklist, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+
+
 def finish(results: Path, checklists: dict, reviewers: dict[str, str]) -> tuple[dict, list[str]]:
     """Score the answers in a results folder, with those a person settled. Returns the scores, None for a checklist that
     isn't answered in full, and the lines that show every answer."""
     script = json.loads((results / "script.json").read_text(encoding="utf-8"))
-    settled = json.loads((results / SETTLED).read_text(encoding="utf-8")) if (results / SETTLED).is_file() else {}
+    settled = read_settled(results)
     scores, lines = {}, []
     for kind, checklist in checklists.items():
         files = [results / f"review-{kind}-{r}.json" for r in reviewers]
@@ -268,11 +326,11 @@ def finish(results: Path, checklists: dict, reviewers: dict[str, str]) -> tuple[
             continue
         reviews = [json.loads(f.read_text(encoding="utf-8")) for f in files]
         used = {i: a for i, a in settled.items() if i in score(checklist, reviews, script[kind])["settle"]}
-        answers = {"items": script[kind]["items"] + [{"id": i, "answer": a} for i, a in used.items()]}
-        scores[kind] = score(checklist, reviews, answers) | {"agreement": agreement(reviews), "settled": used}
+        answers = {"items": script[kind]["items"] + [{"id": i, "answer": a["answer"]} for i, a in used.items()]}
+        scores[kind] = score(checklist, reviews, answers) | {"agreement": agreement(reviews), "settled": {i: a["answer"] for i, a in used.items()}}
         whole = report(checklist, reviews, script[kind], used) | scores[kind]
         (results / f"review-{kind}.json").write_text(json.dumps(whole, indent=2, ensure_ascii=False), encoding="utf-8")
-        (results / f"rules-{kind}.json").write_text(json.dumps(checklist, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+        save_rules(results, kind, checklist)
         lines.append(f"\n{kind}: {json.dumps(scores[kind])}")
         for given in zip(*(r["items"] for r in reviews)):
             same = len({a["answer"] for a in given}) == 1
@@ -282,18 +340,27 @@ def finish(results: Path, checklists: dict, reviewers: dict[str, str]) -> tuple[
 
 
 def review(output: Path, results: Path, checklists: dict, system: str, read: Callable, answer: Callable, reviewers: dict[str, str] = REVIEWERS,
-           redo: bool = False, only_prepare: bool = False) -> tuple[dict, list[str]]:
+           redo: bool = False, only_prepare: bool = False, only: set[str] = frozenset()) -> tuple[dict, list[str]]:
     """Check a board, ask whoever hasn't answered yet, and score it. A board that is already reviewed is only scored
-    again, from the script's answers at the time. read makes a Design of the output folder, and answer settles what a script can."""
+    again, from the script's answers at the time. read makes a Design of the output folder, and answer settles what a script can.
+    only: items to ask about again on a board that is already reviewed, such as after a rule changed. Every other answer is kept."""
     results.mkdir(parents=True, exist_ok=True)
-    jobs = [(k, r) for k in checklists for r in reviewers if redo or not (results / f"review-{k}-{r}.json").is_file()]
+    if unknown := set(only) - {i["id"] for c in checklists.values() for i in c["items"]}:
+        raise ValueError(f"no such item: {', '.join(sorted(unknown))}")
+    if only and (absent := [n for n in ("script.json", *(f"review-{k}-{r}.json" for k in checklists for r in reviewers)) if not (results / n).is_file()]):
+        raise ValueError(f"not reviewed in full yet: no {', '.join(absent)}")
+    jobs = [(k, r) for k in checklists for r in reviewers if (redo and not only) or any(i["id"] in only for i in checklists[k]["items"]) or not (results / f"review-{k}-{r}.json").is_file()]
     if not jobs and not only_prepare and (results / "script.json").is_file():
         return finish(results, checklists, reviewers)
 
     design = read(output)
     script = answer(design)
-    (results / "script.json").write_text(json.dumps(script, indent=2), encoding="utf-8")
-    save_marks(results, script)
+    if only:  # the script's part of the review stays as it was
+        for part in script.values():
+            part["left"] = {i: why for i, why in part["left"].items() if i in only}
+    else:
+        (results / "script.json").write_text(json.dumps(script, indent=2), encoding="utf-8")
+        save_marks(results, script)
     folder = (results / "review-files").resolve()
     prepare(output, design, {k: v for s in script.values() for k, v in s["left"].items()}, folder)
     if only_prepare:
@@ -311,6 +378,9 @@ def review(output: Path, results: Path, checklists: dict, system: str, read: Cal
             items = read_reply(reply, list(left))
         except Exception as exc:  # one failure shouldn't stop the others
             return f"{kind}, {reviewer}: NOT REVIEWED, {type(exc).__name__}: {exc}"
+        if only:
+            answers = {a["id"]: a for a in (*json.loads(target.read_text(encoding="utf-8"))["items"], *items)}
+            items = [answers[i["id"]] for i in checklists[kind]["items"] if i["id"] in answers]
         target.write_text(json.dumps({"reviewer": reviewer, "model": reviewers[reviewer], "items": items}, indent=2, ensure_ascii=False), encoding="utf-8")
         return f"{kind}, {reviewer}: done"
 

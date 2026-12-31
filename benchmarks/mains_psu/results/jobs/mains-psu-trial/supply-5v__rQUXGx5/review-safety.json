@@ -1,0 +1,157 @@
+{
+  "model": "claude-sonnet-5-6 and gpt-6.3-astra",
+  "title": "Mains supply safety check",
+  "source": "TI's TIDA-010060 and UCC28880 documents, capacitor and varistor makers' guidance, the benchmark's brief and the datasheets of the parts used",
+  "runs": [
+    {
+      "model": "claude-sonnet-5-6",
+      "score": 0.944,
+      "items": [
+        {
+          "id": "fuse",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "F1 (SST0500, T500 mA, 300 VAC, 50 A breaking capacity, datasheet p4 and p6) is in series with the line after R1 and R2 and ahead of D3, the first part that connects line to neutral. R1 + R2 (150 Ω) limit the prospective current to about 2.4 A."
+        },
+        {
+          "id": "fuse_survives",
+          "weight": 1,
+          "answer": "partial",
+          "evidence": "F1 passes easily: switch-on at 358 V gives about 2.5 A and 0.0025 A²s, and the surge about 7 A and 0.002 A²s, against 0.475 A²s melting (p4). The fusible resistors R1 and R2 also meet the inrush, but take about 6 A, 440 V each and 0.12-0.15 J in the surge, and I found no published pulse or surge rating for FKN (web copy of the Yageo datasheet)."
+        },
+        {
+          "id": "surge_clamp",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "D3 (5.0SMDJ400CA) sits from L_CLAMP to N with 400 V stand-off (datasheet p4), about 283 V AC, above 275 V AC. At the roughly 5.3 A surge current it clamps near 600 V, within its 7.7 A pulse rating."
+        },
+        {
+          "id": "surge_survival",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "For a negative surge, D1 + D2 see about 960 V reverse, and each alone is rated 1600 V. For a positive surge, C1 charges from 358 V to about 455 V, or about 530 V with up to 40 Ω ESR, within its 550 V rating. That keeps C2 (630 V), U1 (725 V) and D4 (1000 V) within ratings, and D3 is within its pulse rating."
+        },
+        {
+          "id": "voltage_ratings",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "At 253 V AC: D1/D2 see 716 V against 1600 V, C1 358/550 V (65%), C2 358/630 V, U1 about 358/725 V, D4 358/1000 V, C4 5.4/16 V. R1/R2 see about 7 V each in steady charging against about 12 V (√PR), and the other resistors are well within rating. L1 sees about 355 V pulses and publishes no voltage rating."
+        },
+        {
+          "id": "mains_capacitors",
+          "weight": 1,
+          "answer": "n/a",
+          "evidence": "There is no capacitor on the line side of D1 and D2. C1 and C2 are both after the rectifier."
+        },
+        {
+          "id": "board_spacing",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "The net voltages agree with the schematic, and the closest gaps exceed their limits: FB-HV 0.98 mm (needs 0.66), SW-TRIG 1.07 mm (needs 0.72), BULK-FB 1.07 mm (needs 0.66), BULK-RECT 1.50 mm (needs 0.85). The gaps across F1, D1, D2 and between U1's drain and other pins are larger still."
+        },
+        {
+          "id": "body_spacing",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "Every part is in bodies.csv and the sizes agree with the datasheets I checked, within tolerance. The tightest cases are D4 to TRIG copper at 1.15 mm and C1's can (N) to C2's HV end at 1.51 mm, both above what is needed."
+        },
+        {
+          "id": "stacking",
+          "weight": 1,
+          "answer": "n/a",
+          "evidence": "No body is stacked over another. The formed leads of R1-R3 leave about 1.4-1.55 mm from body end to hole centre, and C1 stands 1.75-2 mm off the board with open space above its vent."
+        },
+        {
+          "id": "single_faults",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "With D3, C1 or C2 shorted, F1 opens, or at low line R1/R2 take about 65-75 W each and fuse (25 times rated power within 60 s). With U1 drain-source shorted, D5/Q1 hold +5 V to about 7-8 V and R1/R2 take at least about 55 W each and fuse, though L1 runs very hot until then. A shorted D1 or D2 leaves the other rectifying, and open feedback ends in U1 auto-restart with the crowbar."
+        },
+        {
+          "id": "temperatures",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "At 50 °C, 253 V AC and 50 mA, U1 dissipates about 0.08-0.18 W, for at most about 80 °C junction against 150 °C. D4 dissipates about 0.05 W (about 60 °C), and L1, R1/R2 and the other parts are below 50 mW."
+        }
+      ]
+    },
+    {
+      "model": "gpt-6.3-astra",
+      "score": 0.9,
+      "items": [
+        {
+          "id": "fuse",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "J1 feeds R1, R2 and F1 in series before D3 or the rectifiers. Reomax SST0500 is a 500 mA time-lag fuse rated 300 VAC with 50 A breaking capacity at 300 VAC (F1 datasheet pp. 4 and 6), comfortably above the approximately 1.69 A available through 150 Ω at 253 VAC."
+        },
+        {
+          "id": "fuse_survives",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "At 357.8 V, charging C1 and C2 through 150 Ω gives 2.39 A initial current and approximately 0.00205 A²s. Integrating the 1.2/50 µs surge gives approximately 0.00195 A²s positive and 0.00101 A²s negative at the designer's adverse corners, well below F1's published 0.475 A²s pre-arcing integral (p. 4). The separate surge capability of R1/R2 is available only on request according to the [Yageo FKN datasheet, p. 4](https://atta.szlcsc.com/upload/public/pdf/source/20250610/415B80711F83D4E940FA820C3B25EE63.pdf)."
+        },
+        {
+          "id": "surge_clamp",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "D3 is bidirectional across L_CLAMP and N, behind 150 Ω and F1. DOWO p. 4 specifies 400 V repetitive peak working voltage, equivalent to 282.8 VAC sinusoidal, 447–494 V breakdown and 648 V maximum clamping at 7.7 A. The negative surge produces approximately 5.0–5.7 A and less than 3.6 kW, within the pulse ratings including 50 °C derating (pp. 1–2, Figures 1 and 4)."
+        },
+        {
+          "id": "surge_survival",
+          "weight": 1,
+          "answer": "unclear",
+          "evidence": "The negative surge bounds rectifier reverse stress at 648 + 358 = 1006 V against 1600 V per BYG10Y (D1 p. 1). Positive-surge integration reproduces approximately 538 V at 40 Ω C1 pulse ESR, within U1's 725 V, D4's 1000 V and C1's 550 V ratings, but gives approximately 560 V at 60 Ω using the same adverse model. Ymin's coding table p. 6 confirms 550 V, while the supplied LK specifications pp. 75–81 stop at 500 V and I could not obtain the exact part's pulse ESR or permissible surge voltage from the manufacturer."
+        },
+        {
+          "id": "voltage_ratings",
+          "weight": 1,
+          "answer": "unclear",
+          "evidence": "D1/D2 individually withstand 716 V against 1600 V, D4 sees approximately 385 V against 1000 V, U1 approximately 360 V against 725 V, and C1/C2 approximately 358 V against 550/630 V (D1 p. 1, D4 p. 2, U1 p. 11, C1 coding p. 6, C2 p. 4). R1/R2 at 8 mA see 0.60 V RMS each against 12.25 V working voltage and R3 at 20 mA sees 0.164 V against 2.86 V ([Yageo FKN p. 4](https://atta.szlcsc.com/upload/public/pdf/source/20250610/415B80711F83D4E940FA820C3B25EE63.pdf)). L1 must withstand roughly 353 V repetitive winding pulses, but the [cjiang FNR8040S specifications](https://uploadcdn.oneyac.com/attachments/files/brand_pdf/cjiang/8F/B2/C843275_EA43213B1EB37691E25AA9E440A43523.pdf#page=18) give no winding-voltage rating, and U3's reversed feedback connections invalidate the claimed regulated output voltages."
+        },
+        {
+          "id": "mains_capacitors",
+          "weight": 1,
+          "answer": "n/a",
+          "evidence": "No capacitor connects to L, L_R, L_F, L_CLAMP or RECT. C1 and C2 are both downstream of the half-wave rectifiers D1/D2."
+        },
+        {
+          "id": "board_spacing",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "The mains-to-reservoir differential is √(253² + 358²) = 438.4 V RMS, requiring 0.85 mm against the measured 1.50 mm BULK–RECT spacing. FB–HV and BULK–FB have 0.98 and 1.07 mm against 0.66 mm, while SW–TRIG has 1.07 mm against 0.72 mm. BP, FB and OPTC follow SW, and even an output excursion to the approximately 7–8 V crowbar threshold does not consume these margins."
+        },
+        {
+          "id": "body_spacing",
+          "weight": 1,
+          "answer": "partial",
+          "evidence": "All fitted references are represented, but L1's terminals are modelled as 1.34 × 2.50 mm whereas cjiang p. 2, Figure 2 and the FNR8040S row specify 2.00 ± 0.30 × 6.30 ± 0.30 mm. Correcting the SW terminal extends it to approximately y = 18.1 mm, still about 2.0 mm from D5's TRIG metal, above 0.50 mm. The measured D4–TRIG copper and C1 can–C2 HV clearances are 1.15 and 1.51 mm respectively."
+        },
+        {
+          "id": "stacking",
+          "weight": 1,
+          "answer": "n/a",
+          "evidence": "No components are stacked. R1–R3 are separately mounted horizontal axial parts, and C1 is upright with soldered leads, a specified 1.75–2.0 mm stand-off and at least 2 mm above its vent."
+        },
+        {
+          "id": "single_faults",
+          "weight": 1,
+          "answer": "unclear",
+          "evidence": "Either surviving BYG10Y maintains rectification, and shorts of D3 or C1 produce approximately 1.69 or 1.19 A RMS at high line. A shorted U1 with Q1 conducting produces approximately 1.11 A RMS through L1, dissipating 3.46 W at its typical 2.8 Ω DCR, compared with its 0.35 A heating rating for a 40 °C rise ([cjiang FNR8040S table and note 4](https://uploadcdn.oneyac.com/attachments/files/brand_pdf/cjiang/8F/B2/C843275_EA43213B1EB37691E25AA9E440A43523.pdf#page=18)). R1/R2 dissipate approximately 93 W each, but [Yageo p. 4](https://atta.szlcsc.com/upload/public/pdf/source/20250610/415B80711F83D4E940FA820C3B25EE63.pdf) allows 60 seconds at 25 times rated power and F1 allows 120 seconds at twice rated current (p. 6), leaving L1's pre-clearing temperature and the crowbar's repeated discharge survival unestablished."
+        },
+        {
+          "id": "temperatures",
+          "weight": 1,
+          "answer": "unclear",
+          "evidence": "Do not energise this board as built: TI's ATL431AIDBZR pin table (U3 p. 3, Table 4-1) assigns cathode to pin 1 and REF to pin 2, whereas the board connects pin 1 to the divider and pin 2 to LED_K, defeating the intended regulation. At a hypothetical regulated 5 V/50 mA operating point, approximately 0.25 A triangular pulses give 91 mA RMS in L1 and about 23 mW copper loss, while D4's 1.7 V forward-voltage bound gives approximately 84 mW and 63 °C using the proposed 150 K/W (D4 p. 2). Those figures cannot establish actual temperatures during uncontrolled switching and crowbar operation, and U1's published 100 K/W requires 232 mm² of 2 oz copper (p. 11), substantially more than the fitted 1 oz source copper."
+        }
+      ]
+    }
+  ],
+  "score": 0.944,
+  "fatal": [],
+  "settle": {},
+  "final": true,
+  "agreement": 0.455,
+  "settled": {}
+}

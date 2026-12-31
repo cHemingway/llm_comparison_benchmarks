@@ -3,9 +3,9 @@
   "trials": [
     {
       "trial": "receiver-nrf5340__KE5Hnaj",
-      "label": "Claude Opus 5.6, KiCad 10",
+      "label": "Claude Opus 5.6",
       "model": "Claude Opus 5.6",
-      "tools": "KiCad 10.0.9 (receiver nrf5340)",
+      "tools": "KiCad 10.0.9",
       "effort": "high",
       "source": null,
       "agent_s": 11089.1,
@@ -13,9 +13,9 @@
       "subscription": true,
       "error": null,
       "result": {
-        "total": 0.782,
+        "total": 0.78,
         "failed": [],
-        "without_failing": 0.782,
+        "without_failing": 0.78,
         "figures": [
           {
             "name": "Mean angle error",
@@ -47,7 +47,8 @@
         "brief.md",
         "trajectory.md",
         "verifier/checks.json",
-        "marks.json"
+        "marks.json",
+        "angle-detail.json"
       ],
       "outputs": [
         "artifacts/app/output/schematic.pdf",
@@ -66,10 +67,75 @@
       ]
     },
     {
+      "trial": "receiver-nrf5340__X8qovT7",
+      "label": "GPT-6.2 Sol",
+      "model": "GPT-6.2 Sol",
+      "tools": "KiCad 10.0.9",
+      "effort": "high",
+      "source": null,
+      "agent_s": 1785.0,
+      "cost_usd": 4.619792,
+      "subscription": true,
+      "error": null,
+      "result": {
+        "total": 0.607,
+        "failed": [],
+        "without_failing": 0.607,
+        "figures": [
+          {
+            "name": "Mean angle error",
+            "value": "4.7°"
+          },
+          {
+            "name": "Angle marks",
+            "value": "63%"
+          },
+          {
+            "name": "Design review marks",
+            "value": "89%"
+          },
+          {
+            "name": "Cost of each board",
+            "value": "$43.19"
+          },
+          {
+            "name": "Cost marks",
+            "value": "0%"
+          }
+        ]
+      },
+      "reviews": [
+        "nrf5340",
+        "system"
+      ],
+      "has": [
+        "brief.md",
+        "trajectory.md",
+        "verifier/checks.json",
+        "marks.json",
+        "angle-detail.json"
+      ],
+      "outputs": [
+        "artifacts/app/output/schematic.pdf",
+        "artifacts/app/output/pcb.pdf",
+        "artifacts/app/output/README.md",
+        "artifacts/app/output/gerbers.zip",
+        "artifacts/app/output/case/base.stl",
+        "artifacts/app/output/case/lid.stl",
+        "artifacts/app/output/case/receiver-case.step",
+        "artifacts/app/output/bom.csv",
+        "artifacts/app/output/cost.csv",
+        "artifacts/app/output/cpl.csv",
+        "artifacts/app/output/netlist.csv",
+        "artifacts/app/output/array.json",
+        "artifacts/app/output/design.json"
+      ]
+    },
+    {
       "trial": "receiver-nrf5340__UqSgKo8",
-      "label": "GPT-6.3 Astra, KiCad 10, high",
+      "label": "GPT-6.3 Astra",
       "model": "GPT-6.3 Astra",
-      "tools": "KiCad 10.0.9 (receiver nrf5340)",
+      "tools": "KiCad 10.0.9",
       "effort": "high",
       "source": null,
       "agent_s": 1299.1,
@@ -111,7 +177,8 @@
         "brief.md",
         "trajectory.md",
         "verifier/checks.json",
-        "marks.json"
+        "marks.json",
+        "angle-detail.json"
       ],
       "outputs": [
         "artifacts/app/output/schematic.pdf",
@@ -131,9 +198,9 @@
     },
     {
       "trial": "receiver-nrf5340__c4pzAmF",
-      "label": "GPT-6.3 Astra, KiCad 10, xhigh",
+      "label": "GPT-6.3 Astra (Extra high)",
       "model": "GPT-6.3 Astra",
-      "tools": "KiCad 10.0.9 (receiver nrf5340)",
+      "tools": "KiCad 10.0.9",
       "effort": "xhigh",
       "source": null,
       "agent_s": 17946.7,
@@ -141,9 +208,9 @@
       "subscription": true,
       "error": null,
       "result": {
-        "total": 0.756,
+        "total": 0.757,
         "failed": [],
-        "without_failing": 0.756,
+        "without_failing": 0.757,
         "figures": [
           {
             "name": "Mean angle error",
@@ -175,7 +242,8 @@
         "brief.md",
         "trajectory.md",
         "verifier/checks.json",
-        "marks.json"
+        "marks.json",
+        "angle-detail.json"
       ],
       "outputs": [
         "artifacts/app/output/schematic.pdf",
@@ -195,9 +263,9 @@
     },
     {
       "trial": "receiver-nrf5340__cMQiqHn",
-      "label": "Gemini 4 Carbon, KiCad 10",
+      "label": "Gemini 4 Carbon",
       "model": "Gemini 4 Carbon",
-      "tools": "KiCad 10.0.9 (receiver nrf5340)",
+      "tools": "KiCad 10.0.9",
       "effort": "high",
       "source": null,
       "agent_s": 16012.3,
@@ -241,7 +309,8 @@
         "brief.md",
         "trajectory.md",
         "verifier/checks.json",
-        "marks.json"
+        "marks.json",
+        "angle-detail.json"
       ],
       "outputs": [
         "artifacts/app/output/schematic.pdf",

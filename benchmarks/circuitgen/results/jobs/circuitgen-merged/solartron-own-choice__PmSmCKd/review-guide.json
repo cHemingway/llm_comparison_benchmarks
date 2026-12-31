@@ -1,0 +1,366 @@
+{
+  "model": "claude-sonnet-5-6",
+  "title": "RP2350 design guide review",
+  "source": "Hardware design with RP2350, Raspberry Pi Ltd, release of 24 August 2026",
+  "cost_usd": 2.7695277000000003,
+  "score": 0.76,
+  "runs": [
+    {
+      "score": 0.75,
+      "unclear": 0,
+      "items": [
+        {
+          "id": "reg_parts",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "L1 is the Abracon AOTA-B201610S3R3-101-T (3.3 uH) on VREG_LX. C15 (4.7 uF) is on the 3.3 V net at VREG_VIN, and C13 (4.7 uF) is on the 1.1 V output."
+        },
+        {
+          "id": "reg_connections",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "VREG_VIN (pin 49) is on USB_3V3, and VREG_LX (pin 48) goes through L1 to CORE_1V1. VREG_FB (pin 50) and DVDD pins 6, 23 and 39 are on CORE_1V1, and VREG_PGND (pin 47) is on USB_GND."
+        },
+        {
+          "id": "reg_avdd_filter",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "R3 (33 ohm) feeds VREG_AVDD (pin 46) from USB_3V3, with C14 (4.7 uF) from VREG_AVDD to ground."
+        },
+        {
+          "id": "reg_layout",
+          "weight": 3,
+          "answer": "no",
+          "evidence": "This is not the Figure 4 arrangement: C13 sits beyond L1 on the side away from the VREG pins (C13.1 is 6.7 mm from VREG_FB), and C15 is off to one side (3.9 mm from VREG_VIN). Neither C13.2 nor C15.2 has local top copper back to VREG_PGND; they return through thin tracks, vias and planes, while pin 47 only runs to the centre pad."
+        },
+        {
+          "id": "inductor_orientation",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "L1 is marked polarised, and the schematic note says pin 1, the dotted end, is the 1.1 V end. The netlist puts L1.1 on CORE_1V1, matching Figures 3 and 4; the departure from Figure 4's physical placement is judged under reg_layout."
+        },
+        {
+          "id": "decoupling_count",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "C1-C9 (nine 100 nF on 3.3 V) cover the six IOVDD pins, ADC_AVDD and the shared pins 53/54. C10-C12 (100 nF) cover the three DVDD pins."
+        },
+        {
+          "id": "decoupling_placement",
+          "weight": 2,
+          "answer": "partial",
+          "evidence": "supply pins: 1.4, 1.9, 2.0, 2.2, 2.2, 2.2, 2.3, 2.3, 2.6, 3.0, 3.2 mm; 6 of 11 supply pins joined to a capacitor on the chip's layer; no ground via of its own within 3 mm: C1, C10, C11, C12, C2, C3, C4, C5, C6, C7, C8, C9",
+          "by": "script"
+        },
+        {
+          "id": "supply_3v3",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "U2 is an AP2112K-3.3 (600 mA), ample for the RP2354A and the small 3.3 V loads. It has C18 (4.7 uF) on its input and C19 (10 uF) on its output, above the 1 uF its datasheet asks for."
+        },
+        {
+          "id": "crystal_part",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "Y1 is the Abracon ABM8-272-T3 (12 MHz, 10 pF), with C16 and C17 at 15 pF and R4 at 1 kohm, as in the guide."
+        },
+        {
+          "id": "crystal_circuit",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "15 pF each, where 14 pF is expected (yes within 4 pF, partial within 8 pF). With 6 pF assumed for the pin and track on each side (3 pF across the crystal), the load is 10.5 pF and the crystal needs 10 pF; 1000 ohm in series with XOUT",
+          "by": "script"
+        },
+        {
+          "id": "crystal_layout",
+          "weight": 1,
+          "answer": "no",
+          "evidence": "Y1 is 5.2 mm from the pins; changes layer; another signal crosses it on inner2; its tracks are 2.9 and 8.7 mm long",
+          "by": "script"
+        },
+        {
+          "id": "usb_resistors",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "R1 on D- is 27 ohm and 3.0 mm from its pin; R2 on D+ is 27 ohm and 3.3 mm from its pin",
+          "by": "script"
+        },
+        {
+          "id": "usb_routing",
+          "weight": 2,
+          "answer": "partial",
+          "evidence": "D+ and D- run mostly together on inner3 (47.6 and 51.0 mm in all, branches included, about 3 mm mismatch) after a via change near R1/R2. The ground beneath is not unbroken (a bottom-layer track crosses under the pair, and inner2 has crossing tracks and a void), and nothing shows the 0.18-0.2 mm tracks were sized for 90 ohm."
+        },
+        {
+          "id": "bootsel",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "SW1 pulls QSPI_SS (pin 60) to ground through R6 (1 kohm). There is no external flash on the QSPI pins."
+        },
+        {
+          "id": "swd",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "SWDIO, SWCLK and ground are brought out to pads TP1, TP2 and TP3."
+        },
+        {
+          "id": "reset",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "SW2 pulls RUN to ground, and R5 (10 kohm) pulls it up to 3.3 V so it is released otherwise."
+        },
+        {
+          "id": "ground",
+          "weight": 2,
+          "answer": "partial",
+          "evidence": "The centre pad has five vias into ground copper, and the bottom layer is largely ground. However, tracks cut it under U1 (a long diagonal bottom-layer track and the USB pair across inner3), and inner2 has tracks and a large void by the crystal."
+        },
+        {
+          "id": "usb_protection",
+          "weight": 1,
+          "answer": "no",
+          "evidence": "D1 on D+ is 9.4 mm from the connector, on a branch, 9.4 mm off the line; D1 on D- is 12.6 mm from the connector, on a branch, 12.6 mm off the line",
+          "by": "script"
+        }
+      ]
+    },
+    {
+      "score": 0.781,
+      "unclear": 0,
+      "items": [
+        {
+          "id": "reg_parts",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "L1 is the recommended Abracon AOTA-B201610S3R3-101-T (3.3 uH) on VREG_LX. C15 (4.7 uF) is on VREG_VIN and C13 (4.7 uF) is on the 1.1 V rail; both are 0603 rather than the guide's 0402."
+        },
+        {
+          "id": "reg_connections",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "VREG_VIN (pin 49) is on USB_3V3, VREG_LX (pin 48) goes through L1 to CORE_1V1, and VREG_FB (pin 50) is on CORE_1V1. DVDD pins 6, 23 and 39 are on CORE_1V1, and VREG_PGND (pin 47) is on USB_GND."
+        },
+        {
+          "id": "reg_avdd_filter",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "R3 (33 ohm) feeds VREG_AVDD from USB_3V3, with C14 (4.7 uF) to ground, 4.1 mm from pin 46."
+        },
+        {
+          "id": "reg_layout",
+          "weight": 3,
+          "answer": "no",
+          "evidence": "This does not follow Figure 4: C15 sits off to the side of pin 49 (3.9 mm), L1 is 3.6 mm from pin 48, and C13 is on the far side of L1, away from the chip. PGND (pin 47) tracks into the centre pad, while C15.2 and C13.2 have no local copper back to it and reach ground only through thin tracks, distant vias and the planes."
+        },
+        {
+          "id": "inductor_orientation",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "The schematic note says L1 pin 1 is the dotted 1.1 V end, and L1.1 is on CORE_1V1, which matches the guide's dot position. The surrounding layout differs from Figure 4, which is judged under reg_layout."
+        },
+        {
+          "id": "decoupling_count",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "C1-C9 (nine 100 nF) serve the six IOVDD pins, ADC_AVDD, USB_OTP_VDD and QSPI_IOVDD, with C8 and C9 near pins 53/54. C10, C11 and C12 serve the three DVDD pins."
+        },
+        {
+          "id": "decoupling_placement",
+          "weight": 2,
+          "answer": "partial",
+          "evidence": "supply pins: 1.4, 1.9, 2.0, 2.2, 2.2, 2.2, 2.3, 2.3, 2.6, 3.0, 3.2 mm; 6 of 11 supply pins joined to a capacitor on the chip's layer; no ground via of its own within 3 mm: C1, C10, C11, C12, C2, C3, C4, C5, C6, C7, C8, C9",
+          "by": "script"
+        },
+        {
+          "id": "supply_3v3",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "U2 is an AP2112K-3.3 (600 mA LDO) fed from VBUS, with C18 (4.7 uF) on its input and C19 (10 uF) on its output. This meets its roughly 1 uF minimum on each side and suits the load."
+        },
+        {
+          "id": "crystal_part",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "Y1 is the Abracon ABM8-272-T3 (12 MHz, 10 pF), with C16 and C17 at 15 pF and R4 at 1 kohm."
+        },
+        {
+          "id": "crystal_circuit",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "15 pF each, where 14 pF is expected (yes within 4 pF, partial within 8 pF). With 6 pF assumed for the pin and track on each side (3 pF across the crystal), the load is 10.5 pF and the crystal needs 10 pF; 1000 ohm in series with XOUT",
+          "by": "script"
+        },
+        {
+          "id": "crystal_layout",
+          "weight": 1,
+          "answer": "no",
+          "evidence": "Y1 is 5.2 mm from the pins; changes layer; another signal crosses it on inner2; its tracks are 2.9 and 8.7 mm long",
+          "by": "script"
+        },
+        {
+          "id": "usb_resistors",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "R1 on D- is 27 ohm and 3.0 mm from its pin; R2 on D+ is 27 ohm and 3.3 mm from its pin",
+          "by": "script"
+        },
+        {
+          "id": "usb_routing",
+          "weight": 2,
+          "answer": "partial",
+          "evidence": "D+ and D- run broadly together, mostly on inner3, with 0.18/0.2 mm tracks and layer changes by via. Totals including branches are 47.6 mm (D+) and 51.0 mm (D-). The neighbouring layers have some crossing tracks and voids, such as the CORE_1V1 track on the bottom layer, and nothing shows a 90 ohm design."
+        },
+        {
+          "id": "bootsel",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "SW1 pulls QSPI_SS (pin 60) to ground through R6 (1 kohm), and there is no external flash on the net."
+        },
+        {
+          "id": "swd",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "SWDIO, SWCLK and ground are brought out to test pads TP1, TP2 and TP3."
+        },
+        {
+          "id": "reset",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "SW2 pulls RUN to ground, and R5 (10 kohm) pulls it up to 3.3 V so the chip is not held in reset."
+        },
+        {
+          "id": "ground",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "The centre pad has 5 vias inside it, tied to ground pours on the inner and bottom layers. The bottom layer is essentially continuous under the chip, regulator, crystal and USB sections, though a few thin tracks cross it, including a CORE_1V1 diagonal under the chip."
+        },
+        {
+          "id": "usb_protection",
+          "weight": 1,
+          "answer": "no",
+          "evidence": "D1 on D+ is 9.4 mm from the connector, on a branch, 9.4 mm off the line; D1 on D- is 12.6 mm from the connector, on a branch, 12.6 mm off the line",
+          "by": "script"
+        }
+      ]
+    },
+    {
+      "score": 0.75,
+      "unclear": 0,
+      "items": [
+        {
+          "id": "reg_parts",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "L1 is the Abracon AOTA-B201610S3R3-101-T 3.3 uH on VREG_LX. C15 (4.7 uF) is on VREG_VIN and C13 (4.7 uF) is on the 1.1 V output, both 0603 rather than the guide's 0402."
+        },
+        {
+          "id": "reg_connections",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "VREG_VIN (pin 49) is on USB_3V3, VREG_LX (pin 48) goes through L1 to CORE_1V1, and VREG_FB (pin 50) is on CORE_1V1. DVDD pins 6, 23 and 39 are on CORE_1V1 and VREG_PGND (pin 47) is on ground."
+        },
+        {
+          "id": "reg_avdd_filter",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "R3 (33 ohm) feeds VREG_AVDD from USB_3V3, with C14 (4.7 uF) from VREG_AVDD to ground, 4.1 mm from pin 46."
+        },
+        {
+          "id": "reg_layout",
+          "weight": 3,
+          "answer": "no",
+          "evidence": "C13 sits beyond L1, away from the chip, unlike Figure 4's chip, input capacitor, output capacitor, inductor order. The C13 and C15 grounds reach VREG_PGND (7.0 and 5.4 mm away) only through thin tracks, vias and planes, with no local return copper, although the LX and L1-to-C13 links are short and wide."
+        },
+        {
+          "id": "inductor_orientation",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "The schematic states 'L1 pin 1 is the dotted 1.1 V end', and L1.1 is on CORE_1V1 and L1.2 on VREG_LX, matching the dot position in Figure 4's net assignment. The different placement relative to C13 and the chip is counted under reg_layout."
+        },
+        {
+          "id": "decoupling_count",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "C1-C9 (100 nF, 3.3 V) cover six IOVDD pins, ADC_AVDD and the shared pins 53/54, and C10-C12 cover the three DVDD pins. Several connect only through vias, and C6 is the nearest capacitor to pins 38, 44 and 45 (1.4 to 3.0 mm)."
+        },
+        {
+          "id": "decoupling_placement",
+          "weight": 2,
+          "answer": "partial",
+          "evidence": "supply pins: 1.4, 1.9, 2.0, 2.2, 2.2, 2.2, 2.3, 2.3, 2.6, 3.0, 3.2 mm; 6 of 11 supply pins joined to a capacitor on the chip's layer; no ground via of its own within 3 mm: C1, C10, C11, C12, C2, C3, C4, C5, C6, C7, C8, C9",
+          "by": "script"
+        },
+        {
+          "id": "supply_3v3",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "U2 (AP2112K-3.3, 600 mA LDO) easily covers the MCU, LED drive and U11 load. It has C18 (4.7 uF) on its input and C19 (10 uF) on its output, above its datasheet's 1 uF requirement."
+        },
+        {
+          "id": "crystal_part",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "Y1 is the ABM8-272-T3 (12 MHz, 10 pF), with C16 and C17 at 15 pF and R4 at 1 kohm."
+        },
+        {
+          "id": "crystal_circuit",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "15 pF each, where 14 pF is expected (yes within 4 pF, partial within 8 pF). With 6 pF assumed for the pin and track on each side (3 pF across the crystal), the load is 10.5 pF and the crystal needs 10 pF; 1000 ohm in series with XOUT",
+          "by": "script"
+        },
+        {
+          "id": "crystal_layout",
+          "weight": 1,
+          "answer": "no",
+          "evidence": "Y1 is 5.2 mm from the pins; changes layer; another signal crosses it on inner2; its tracks are 2.9 and 8.7 mm long",
+          "by": "script"
+        },
+        {
+          "id": "usb_resistors",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "R1 on D- is 27 ohm and 3.0 mm from its pin; R2 on D+ is 27 ohm and 3.3 mm from its pin",
+          "by": "script"
+        },
+        {
+          "id": "usb_routing",
+          "weight": 2,
+          "answer": "partial",
+          "evidence": "R1 and R2 are 3.0 and 3.3 mm from the chip, and the pair runs closely together on inner3 to J2, with D1 on top-layer branches (48 and 51 mm total track including branches). Tracks and voids on adjacent layers interrupt the ground beneath it, and the 0.18/0.2 mm geometry shows no evidence of a 90 ohm design."
+        },
+        {
+          "id": "bootsel",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "SW1 pulls QSPI_SS (pin 60) to ground through R6 (1 kohm), and no external flash is fitted."
+        },
+        {
+          "id": "swd",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "SWDIO, SWCLK and ground are brought out to test pads TP1, TP2 and TP3."
+        },
+        {
+          "id": "reset",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "SW2 pulls RUN to ground, and R5 (10 kohm) pulls it up to 3.3 V."
+        },
+        {
+          "id": "ground",
+          "weight": 2,
+          "answer": "partial",
+          "evidence": "The centre pad has 5 vias and the bottom pour is largely continuous, but tracks cut it, including a long diagonal one under U1 and the VREG_AVDD track in the regulator area. The inner layers are cut further by the USB pair and other tracks, and inner2 has a large void near the crystal."
+        },
+        {
+          "id": "usb_protection",
+          "weight": 1,
+          "answer": "no",
+          "evidence": "D1 on D+ is 9.4 mm from the connector, on a branch, 9.4 mm off the line; D1 on D- is 12.6 mm from the connector, on a branch, 12.6 mm off the line",
+          "by": "script"
+        }
+      ]
+    }
+  ]
+}

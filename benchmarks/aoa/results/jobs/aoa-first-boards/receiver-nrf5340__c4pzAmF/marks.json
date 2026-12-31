@@ -361,6 +361,13 @@
     "USB5"
    ],
    "at": []
+  },
+  "usb_protection": {
+   "nets": [
+    "DP",
+    "DM"
+   ],
+   "at": []
   }
  }
 }
