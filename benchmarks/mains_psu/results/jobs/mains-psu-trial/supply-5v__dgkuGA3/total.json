@@ -3,13 +3,13 @@
     "DOESN'T MEET THE BRIEF"
   ],
   "score": 0.842,
-  "needs": [
-    "safety: voltage_ratings, single_faults"
-  ],
+  "needs": [],
   "safety": {
-    "passes": null,
+    "passes": true,
     "failed": [],
-    "needs": "voltage_ratings, single_faults"
+    "partial": [
+      "surge_clamp"
+    ]
   },
   "function": {
     "passes": false,
@@ -110,5 +110,8 @@
     },
     "from": "the mean of the reviewers' values"
   },
-  "settled": {}
+  "settled": {
+    "voltage_ratings": "yes",
+    "single_faults": "yes"
+  }
 }

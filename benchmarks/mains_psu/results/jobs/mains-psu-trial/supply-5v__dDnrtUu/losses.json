@@ -1,0 +1,27 @@
+{
+  "kind": "converter",
+  "rectifier": {
+    "wave": "half",
+    "drop": 0.7
+  },
+  "series_ohm": 521.2,
+  "output_v": 5.0,
+  "preload_a": 0.0025,
+  "reservoir_f": 1.6e-07,
+  "bias_a": 0.00015,
+  "bias_v": 5.2,
+  "limit_a": 0.2,
+  "least_a": "not stated",
+  "delay_s": 1e-07,
+  "max_hz": 35000,
+  "rds_ohm": 35,
+  "inductor": {
+    "h": 0.001,
+    "ohm": 5.8
+  },
+  "diode": {
+    "drop": 0.8,
+    "ohm": 1.5,
+    "recovery_s": 6e-08
+  }
+}

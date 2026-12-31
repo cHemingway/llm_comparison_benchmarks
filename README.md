@@ -76,13 +76,13 @@ and a design that fails either ranks below every one that passes.
 | Model | Safety | Function | Score | Size | Unit cost | Time | Run cost |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | GPT-6.3 Astra (high) | passes | passes | **26%** | 21.7 cm³ | $5.70 | 25 min | $9.62\* |
-| Claude Opus 5.6 (high) | not settled | **fails** | 84% | 1.2 cm³ | $2.13 | 47 min | $13.24\* |
+| Claude Opus 5.6 (high) | partial | **fails** | 84% | 1.2 cm³ | $2.13 | 47 min | $13.24\* |
 | Gemini 4 Neon (high) | **fails** | **fails** | 47% | 14.0 cm³ | $2.83 | 47 min | $19.68 |
 | GPT-6.2 Sol (high) | passes | **fails** | 27% | 37.0 cm³ | $12.91 | 29 min | $2.74\* |
-| Gemini 4 Carbon (high) | **fails** | not settled | 37% | 18.4 cm³ | $4.24 | 150 min | $33.68 |
-| Claude Opus 5.6 (medium) | **fails** | not settled | none | 1.0 cm³ | $2.03 | 58 min | $12.47\* |
+| Gemini 4 Carbon (high) | **fails** | partial | 37% | 18.4 cm³ | $4.24 | 150 min | $33.68 |
+| Claude Opus 5.6 (medium) | **fails** | **fails** | 85% | 1.0 cm³ | $2.03 | 58 min | $12.47\* |
 
-"Not settled" means that the reviewers disagreed. Opus on medium has no score because its efficiency isn't settled either.
+"Partial" means that nothing failed, but all the reviewers gave at least one essential item only part marks. It ranks as a pass.
 **These supplies are live, with no isolation. Passing here doesn't make one safe to build.**
 [Viewer](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&ref=dev&job=benchmarks/mains_psu/results/jobs/mains-psu-trial) ·
 [Full results](benchmarks/mains_psu/results/README.md) ·

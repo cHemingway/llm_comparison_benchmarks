@@ -62,7 +62,7 @@ def price(output: Path, prices: dict) -> dict:
 
 
 def verdict(kind: str, script: dict, results: Path) -> dict:
-    """pass, fail or None if reviewers still have to answer."""
+    """Whether it passes, or None if reviewers still have to answer. A pass lists the fatal items that everyone called partial, if any."""
     sunk = {i["id"] for i in check_supply.lists()[kind]["items"] if i.get("fatal")}
     failed = [f"{i['id']}: {i['evidence']}" for i in script["items"] if i["answer"] == "no" and i["id"] in sunk]
     path = results / f"review-{kind}.json"
@@ -70,7 +70,11 @@ def verdict(kind: str, script: dict, results: Path) -> dict:
     if review:
         failed += [n for n in review["fatal"] if not any(f.startswith(f"{n}:") for f in failed)]
     unsettled = "a review" if review is None else ", ".join(review["settle"])
-    return {"passes": False if failed else None if unsettled else True, "failed": failed, **({"needs": unsettled} if unsettled and not failed else {})}
+    if unsettled and not failed:
+        return {"passes": None, "failed": [], "needs": unsettled}
+    answers = [{a["id"]: a["answer"] for a in run["items"]} for run in (review or {}).get("runs", [])]
+    partial = [] if failed else sorted(i for i in sunk if answers and all(a.get(i) == "partial" for a in answers))
+    return {"passes": not failed, "failed": failed, **({"partial": partial} if partial else {})}
 
 
 def score(size: float | None, cost_mark: float | None, efficiency_mark: float | None) -> float | None:

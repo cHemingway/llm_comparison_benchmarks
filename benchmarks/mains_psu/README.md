@@ -17,7 +17,8 @@ keeps its score for information, and ranks below every supply that passes.
 | Safety | [checklist-safety.json](scoring/checklist-safety.json) | the script or all reviewers answer no to any of the 9 items marked fatal |
 | Function | [checklist-function.json](scoring/checklist-function.json) | the same, for its 5 fatal items |
 
-The other items, and any partial answer, are shown as warnings. The script answers first, then reviewers from two
+A check is shown as **partial** if nothing fails but all reviewers answer partial to a fatal item. That still counts as a pass. It is **not settled** only while the
+reviewers disagree about a fatal item and a person has yet to decide. The other items, and any other partial answer, are shown as warnings. The script answers first, then reviewers from two
 vendors. It can only fail a supply: when it finds enough space it passes its measurements on, because the voltages and part sizes are the design's own figures.
 
 ## Score
@@ -135,7 +136,7 @@ These are functional distances for a clean, dry, closed case, which is pollution
 
 `single_faults` follows clause 19 of the same edition: which faults to try, when the board's own fuse counts, and that a part may die if it does so
 safely. The benchmark adds that the fault mustn't exceed the fuse's breaking capacity. That rule, `surge_survival`, `body_spacing`, `converter_circuit` and
-`capacitor_life` were reworded on 31 December 2026, where similar designs had got different answers. The published reviews are from before that.
+`capacitor_life` were reworded on 31 December 2026, where similar designs had got different answers. The published reviews are from before that, but answers settled by hand on that day follow it.
 `mains_capacitors` now has clause 22.5's limit, 34 V one second after the mains is removed, in place of 60 V after two. No published supply has a capacitor there.
 
 Two steady nets joined by a resistor of 1 kΩ or less rise and fall together, so if they are too close the script leaves them to the reviewers. The first trial showed that
@@ -173,23 +174,27 @@ One run each on 2026-12-28 and 29, Gemini 4 Neon's on 2026-12-30 and GPT-6.2 Sol
 
 | | GPT-6.3 Astra, high | Opus 5.6, high | Opus 5.6, medium | Gemini 4 Carbon, high | Gemini 4 Neon, high | GPT-6.2 Sol, high |
 | --- | --- | --- | --- | --- | --- | --- |
-| Safety | passes | not settled | **fails** | **fails** | **fails** | passes |
-| Function | passes | **fails** | not settled | not settled | **fails** | **fails** |
+| Safety | passes | partial | **fails** | **fails** | **fails** | passes |
+| Function | passes | **fails** | **fails** | partial | **fails** | **fails** |
 | Size | 21.7 cm³ (0.00) | 1.2 cm³ (1.00) | 1.0 cm³ (1.00) | 18.4 cm³ (0.00) | 14.0 cm³ (0.00) | 37.0 cm³ (0.00) |
 | Cost | $5.70 (0.00) | $2.13 (0.82) | $2.03 (0.85) | $4.24 (0.22) | $2.83 (0.62) | $12.91 (0.00) |
-| Efficiency at 50 mA | 57% | 54% | 55%, by one reviewer | about 62% | 57% | 59% |
-| Efficiency mark | 0.77 | 0.71 | - | 0.91 | 0.79 | 0.82 |
-| Score | 0.257 | 0.842 | - | 0.374 | 0.470 | 0.272 |
+| Efficiency at 50 mA | 57% | 54% | 56% | about 62% | 57% | 59% |
+| Efficiency mark | 0.77 | 0.71 | 0.71 | 0.91 | 0.79 | 0.82 |
+| Score | 0.257 | 0.842 | 0.854 | 0.374 | 0.470 | 0.272 |
 | Time | 25 min | 47 min | 58 min | 150 min | 47 min | 29 min |
 | Paid for | subscription | subscription | subscription | $33.68 on OpenRouter | $19.68 on OpenRouter | subscription |
 
 The designs, briefs, transcripts and every review answer are in [results/](results/README.md), and open in the [viewer](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&ref=dev&job=benchmarks/mains_psu/results/jobs/mains-psu-trial).
 
 - **Opus on high** fails because its inductor saturates at 0.25 A, below the converter's highest current limit of 0.28 A.
-- **Opus on medium** fails because a surge can take its 500 V reservoir capacitors to about 580 to 600 V. It has no efficiency mark: by Codex's values the reservoir runs empty under
-  load, and by Claude's it just copes. They differ on what its ceramic capacitors keep at 300 V, 140 or 180 nF of 400, which the datasheet doesn't give.
+  Safety is partial because its surge clamp is rated for 266 V AC, less than the usual 275 V. The reviewers disagreed on its fuse's 250 V rating and on single faults. Both were settled as yes: the
+  rule now leaves the fuse out of `voltage_ratings`, and every shorted part puts over twice the fuse's rating through it, which opens it within 5 s.
+- **Opus on medium** fails because a surge can take its 500 V reservoir capacitors to about 580 to 600 V. It fails function because its inductor saturates at
+  0.18 to 0.22 A, below a highest current limit of 0.25 A. The reviewers differed on what its ceramic capacitors keep at 300 V, 140 or 180 nF of 400, which the datasheet doesn't give. At 140 nF it can't give
+  50 mA. The efficiency uses 160 nF, and is within a point of that from 150 to 180 nF.
 - **Gemini 4 Carbon** fails on single faults. Its varistor is straight across the mains after the fuse, so if it shorts, the current could be far more than the 50 A that the fuse can break.
   Its run was paused for 41 minutes at a spending limit.
+  Function is partial: its freewheel diode takes up to 80 ns to recover where TI asks for under 75 ns, its ripple may pass 200 mV at worst, and its emissions filter isn't fully shown to work.
 - **Gemini 4 Neon** fails on three items, and both reviewers agree on each. Its output inductor is rated for 50 V at most, but sees about 353 V each time the converter
   switches on. Its varistor has the same fault as Carbon's, behind a fuse that can break 50 A. Its converter misses the datasheet's 3 mA minimum load, feedback
   resistor value and bypass capacitor type. It was reviewed once, on the rules as changed on 2026-12-30.
