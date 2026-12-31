@@ -88,6 +88,21 @@ def test_dead_antenna_is_reported():
     assert angles.score_angles(fields, circuits, square(3, 50), list(range(9)), "top")["dead_antennas"] == [4]
 
 
+@pytest.mark.parametrize("weak", [0.0, 0.01, 0.03, 0.1])
+def test_reference_antenna_that_hears_nothing_costs_little(weak):
+    # Its samples come first in every packet, and are the best clue to the frequency offset. Without them the switching
+    # order has to help: antennas taken row by row would look the same at a wrong offset as a tag somewhere else.
+    order = [0, 1, 2, 5, 8, 7, 6, 3, 4]
+    fields, circuits = ideal(square(3, 50))
+    for key in ("e_theta", "e_phi"):
+        fields[key][:, 0] *= weak
+    waves = angles.received(fields, circuits, square(3, 50), angles.directions(150, 60), "top")[7]
+    truth = np.repeat(angles.directions(150, 60), angles.POLARISATIONS, axis=0)
+    found = angles.estimate(waves.reshape(-1, 9), order, square(3, 50), [0] * 9, F[7], "top",
+                            np.random.default_rng(1))
+    assert np.degrees(np.arccos(np.clip(np.sum(found * truth, axis=1), -1, 1))).max() < 5
+
+
 def test_values():
     for text, number in (("1.5pF", 1.5e-12), ("0R", 0), ("3n9", 3.9e-9), ("100nF", 1e-7), ("33", 33), ("4k7", 4700)):
         assert np.isclose(angles.value(text), number)
