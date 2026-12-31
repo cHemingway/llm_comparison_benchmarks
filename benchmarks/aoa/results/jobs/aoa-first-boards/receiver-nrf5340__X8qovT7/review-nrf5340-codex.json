@@ -1,0 +1,26 @@
+{
+  "reviewer": "codex",
+  "model": "gpt-6.3-astra",
+  "items": [
+    {
+      "id": "supply_mode",
+      "answer": "yes",
+      "evidence": "U1 VDDH (E1) and all 16 VDD pins are connected to VDD33, with supply routing visible on the copper layers. U4 AP7361C-33E-13 provides 3.3 V from pin 3 (datasheet-U4, pp. 2 and 13), within Nordic's 1.7–3.6 V normal-mode range ([REGULATORS, Table 1 and Figure 1](https://docs.nordicsemi.com/r/bundle/ps_nrf5340/page/regulators.html))."
+    },
+    {
+      "id": "dcdc",
+      "answer": "yes",
+      "evidence": "L2 connects DCC (A21) to DECR (A27), L3 connects DCCD (B10) to DECD (A15), and DCCH (J1) is open. Both LQM18FN100M00D inductors are 10 µH ±20%, rated exactly 50 mA ([Murata specification, p. 1, section 3](https://search.murata.co.jp/Ceramy/image/img/P02/JELF243B-0012.pdf)), meeting [Nordic's QKAA configuration 2, Table 7](https://docs.nordicsemi.com/r/bundle/ps_nrf5340/page/chapters/ref_circuitry.html)."
+    },
+    {
+      "id": "hfxo_crystal",
+      "answer": "partial",
+      "evidence": "X1 (1X032000DP) connects directly between XC1 (C31) and XC2 (B30), without external load capacitors. Its specifications are 32 MHz, CL 8 pF, C0 ≤3 pF, ESR ≤60 Ω, initial tolerance ±10 ppm, temperature stability ±30 ppm and first-year ageing ±2 ppm (datasheet-X1, p. 4, corroborated by [Huaxin, section 2](https://huaxin-ct.com/IndustryInformationinfo/589.html)). The published limits sum to ±42 ppm, and no tighter temperature specification establishes compliance with ±40 ppm over 0–40 °C."
+    },
+    {
+      "id": "lfxo",
+      "answer": "n/a",
+      "evidence": "X2 is explicitly marked NOT FITTED and crossed out on schematic sheet 3. Its footprint connects to XL1 (N1) and XL2 (R1), but the finished assembly contains no 32.768 kHz crystal."
+    }
+  ]
+}

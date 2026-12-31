@@ -10,8 +10,9 @@ import os
 import re
 import subprocess
 import tempfile
+import time
 import urllib.request
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 from transcripts import all_steps, main_steps, one_line, redact, text_of
@@ -59,6 +60,17 @@ def digest(steps: list[dict]) -> str:
     return "\n".join(lines)
 
 
+USAGE = "review-usage.jsonl"  # one line for each question to a reviewer, beside its folder of files
+
+
+def save_usage(folder: Path | None, model: str, tokens: dict, cost: float | None, seconds: float) -> None:
+    """Add what one question used to USAGE, next to the folder that the model read. in counts cached tokens too."""
+    if folder:
+        entry = {"at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "model": model, **tokens, "cost_usd": cost, "seconds": round(seconds)}
+        with (Path(folder).parent / USAGE).open("a", encoding="utf-8", newline="\n") as file:
+            file.write(json.dumps(entry) + "\n")
+
+
 def ask_claude_code(model: str, system: str, user: str, folder: Path | None = None,
                     timeout: int = 600, web: bool = False) -> tuple[str, float | None]:
     """Ask through the claude CLI. The cost it reports is at API prices, not a charge.
@@ -74,6 +86,7 @@ def ask_claude_code(model: str, system: str, user: str, folder: Path | None = No
     # Drop what would bill an API key instead, or mark this as running inside another session.
     dropped = ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_BASE_URL", "CLAUDECODE", "CLAUDE_CODE_ENTRYPOINT")
     env = {k: v for k, v in os.environ.items() if k not in dropped}
+    started = time.monotonic()
     with tempfile.TemporaryDirectory() as empty:
         done = subprocess.run(command, input=user, capture_output=True, text=True, encoding="utf-8",
                               cwd=folder or empty, env=env, timeout=timeout)
@@ -81,6 +94,12 @@ def ask_claude_code(model: str, system: str, user: str, folder: Path | None = No
         reply = json.loads(done.stdout)
     except ValueError:
         raise RuntimeError(f"claude failed: {redact((done.stderr or done.stdout).strip()[:300])}") from None
+    # modelUsage has every model that the CLI used, such as a small one for web pages.
+    used = list((reply.get("modelUsage") or {}).values())
+    cached = sum(u.get("cacheReadInputTokens") or 0 for u in used)
+    fresh = sum((u.get("inputTokens") or 0) + (u.get("cacheCreationInputTokens") or 0) for u in used)
+    save_usage(folder, model, {"in": fresh + cached, "cached": cached, "out": sum(u.get("outputTokens") or 0 for u in used)} if used else {},
+               reply.get("total_cost_usd"), time.monotonic() - started)
     if reply.get("is_error"):
         raise RuntimeError(f"claude failed: {reply.get('result')} (CLAUDE_CODE_OAUTH_TOKEN or a claude login is needed)")
     return reply["result"], reply.get("total_cost_usd")

@@ -1,0 +1,4 @@
+{"at": "2026-12-31T09:17:05+00:00", "model": "claude-sonnet-5-6", "in": 425657, "cached": 273769, "out": 8653, "cost_usd": 0.7887426999999999, "seconds": 67}
+{"at": "2026-12-31T09:18:00+00:00", "model": "gpt-6.3-astra", "in": 1262151, "cached": 1179582, "out": 2479, "cost_usd": null, "seconds": 122}
+{"at": "2026-12-31T09:18:28+00:00", "model": "claude-sonnet-5-6", "in": 1058467, "cached": 875265, "out": 20667, "cost_usd": 1.4515524999999998, "seconds": 151}
+{"at": "2026-12-31T09:19:47+00:00", "model": "gpt-6.3-astra", "in": 1792439, "cached": 1718662, "out": 5765, "cost_usd": null, "seconds": 229}

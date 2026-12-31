@@ -1,0 +1,16 @@
+{
+  "mcu": "U1",
+  "wifi": "U2",
+  "usb": "J1",
+  "power_input": "J2",
+  "vna": "J3",
+  "switches": [
+    "U3"
+  ],
+  "tools": [
+    "KiCad 10.0.9",
+    "Freerouting 2.6.0",
+    "openEMS 0.37.0-137-g82ca365",
+    "CadQuery 2.8.0"
+  ]
+}

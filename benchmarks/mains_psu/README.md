@@ -164,19 +164,19 @@ This is one run on one board, so it doesn't show how often they miss a fault or 
 
 ## First trial
 
-One run each on 2026-12-28 and 29, and Gemini 4 Neon's on 2026-12-30, reviewed on paper by Claude Sonnet 5.6 and GPT-6.3 Astra. Nothing has been built.
+One run each on 2026-12-28 and 29, Gemini 4 Neon's on 2026-12-30 and GPT-6.2 Sol's on 2026-12-31, reviewed on paper by Claude Sonnet 5.6 and GPT-6.3 Astra. Nothing has been built.
 
-| | GPT-6.3 Astra, high | Opus 5.6, high | Opus 5.6, medium | Gemini 4 Carbon, high | Gemini 4 Neon, high |
-| --- | --- | --- | --- | --- | --- |
-| Safety | passes | not settled | **fails** | **fails** | **fails** |
-| Function | passes | **fails** | not settled | not settled | **fails** |
-| Size | 21.7 cm³ (0.00) | 1.2 cm³ (1.00) | 1.0 cm³ (1.00) | 18.4 cm³ (0.00) | 14.0 cm³ (0.00) |
-| Cost | $5.70 (0.00) | $2.13 (0.82) | $2.03 (0.85) | $4.24 (0.22) | $2.83 (0.62) |
-| Efficiency at 50 mA | 57% | 54% | 55%, by one reviewer | about 62% | 57% |
-| Efficiency mark | 0.77 | 0.71 | - | 0.91 | 0.79 |
-| Score | 0.257 | 0.842 | - | 0.374 | 0.470 |
-| Time | 25 min | 47 min | 58 min | 150 min | 47 min |
-| Paid for | subscription | subscription | subscription | $33.68 on OpenRouter | $19.68 on OpenRouter |
+| | GPT-6.3 Astra, high | Opus 5.6, high | Opus 5.6, medium | Gemini 4 Carbon, high | Gemini 4 Neon, high | GPT-6.2 Sol, high |
+| --- | --- | --- | --- | --- | --- | --- |
+| Safety | passes | not settled | **fails** | **fails** | **fails** | passes |
+| Function | passes | **fails** | not settled | not settled | **fails** | **fails** |
+| Size | 21.7 cm³ (0.00) | 1.2 cm³ (1.00) | 1.0 cm³ (1.00) | 18.4 cm³ (0.00) | 14.0 cm³ (0.00) | 37.0 cm³ (0.00) |
+| Cost | $5.70 (0.00) | $2.13 (0.82) | $2.03 (0.85) | $4.24 (0.22) | $2.83 (0.62) | $12.91 (0.00) |
+| Efficiency at 50 mA | 57% | 54% | 55%, by one reviewer | about 62% | 57% | 59% |
+| Efficiency mark | 0.77 | 0.71 | - | 0.91 | 0.79 | 0.82 |
+| Score | 0.257 | 0.842 | - | 0.374 | 0.470 | 0.272 |
+| Time | 25 min | 47 min | 58 min | 150 min | 47 min | 29 min |
+| Paid for | subscription | subscription | subscription | $33.68 on OpenRouter | $19.68 on OpenRouter | subscription |
 
 The designs, briefs, transcripts and every review answer are in [results/](results/README.md), and open in the [viewer](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&ref=dev&job=benchmarks/mains_psu/results/jobs/mains-psu-trial).
 
@@ -188,6 +188,9 @@ The designs, briefs, transcripts and every review answer are in [results/](resul
 - **Gemini 4 Neon** fails on three items, and both reviewers agree on each. Its output inductor is rated for 50 V at most, but sees about 353 V each time the converter
   switches on. Its varistor has the same fault as Carbon's, behind a fuse that can break 50 A. Its converter misses the datasheet's 3 mA minimum load, feedback
   resistor value and bypass capacitor type. It was reviewed once, on the rules as changed on 2026-12-30.
+- **GPT-6.2 Sol** fails because its ATL431 is wired with the pinout of the ATL432: the cathode and reference are swapped, so nothing holds the output at 5 V. The
+  schematic doesn't show pin numbers, so it looks right. GPT-6.3 Astra found it and Claude took the pins to be correct, so Chris settled `delivers_current`,
+  `output_voltage` and `converter_circuit` as no. The efficiency is what it would be with the pins corrected. Of its $9.78 in parts, $6.23 is one 470 nH inductor.
 - **Both Opus designs use a 250 V fuse.** The fuse item accepts one, but some reviewers failed it under voltage_ratings, as mains can reach 253 V. That item now leaves the fuse and
   surge clamp to their own items. The first three designs were reviewed under the old wording. No verdict rests on it, as each Opus design fails for another reason.
 - **Output overvoltage was an item of its own** (P11) when the first four were reviewed, and only ever a warning. The brief doesn't ask for a limit, and a damaged load isn't

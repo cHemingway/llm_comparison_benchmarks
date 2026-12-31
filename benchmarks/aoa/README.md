@@ -2,7 +2,7 @@
 
 Each model designs a complete Bluetooth angle-of-arrival receiver around the nRF5340: antenna array, RF switches,
 ESP32-C3 WiFi, USB-C, and a case. Firmware is out of scope. The brief is
-[receiver/instruction.md](receiver/instruction.md). Four boards have been made so far: see [the first four boards](#the-first-four-boards).
+[receiver/instruction.md](receiver/instruction.md). Five boards have been made so far: see [the first five boards](#the-first-five-boards).
 
 ## Scoring
 
@@ -140,23 +140,24 @@ be chance.
 - Both reviewers marked Opus's USB pair as over 99 ohm. With solder mask it works out at about 94 ohm. The score keeps
   their answer, which is worth less than 0.01.
 
-## The first four boards
+## The first five boards
 
-The three pilots and one run of Gemini 4 Carbon on 29 December 2026, all scored on the rules of that day with the pilots' weights. The
+The three pilots, one run of Gemini 4 Carbon on 29 December 2026 and one of GPT-6.2 Sol on 31 December, all scored on the rules of 29 December
+with the pilots' weights. The
 boards, reviews and transcripts are in [results/](results/README.md), or
 [in the viewer](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&ref=dev&job=benchmarks/aoa/results/jobs/aoa-first-boards).
 
-| | Claude Opus 5.6 (high) | gpt-6.3-astra (extra high) | gpt-6.3-astra (high) | Gemini 4 Carbon (high) |
-| --- | --- | --- | --- | --- |
-| **Total** | **0.782** | **0.756** | **0.718** | **0** (0.717 without the fatal fault) |
-| Mean angle error, degrees | 2.7 | 4.0 | 3.7 | 3.7 |
-| Angle marks (40%) | 0.928 | 0.801 | 0.833 | 0.829 |
-| Design review marks (40%) | 0.851 | 0.934 | 0.961 | 0.807 |
-| Cost each, 5 boards | $34.71 | $35.39 | $42.92 | $35.33 |
-| Cost marks (20%) | 0.352 | 0.308 | 0 | 0.311 |
-| Antennas, all working | 8 | 8 | 4 | 6 |
-| Design time without pauses, minutes | 86 | 35 | 22 | 267 |
-| Tokens in / out | 30.5 M / 269 k | 21.8 M / 73 k | 10.0 M / 47 k | 73.4 M / 757 k |
+| | Claude Opus 5.6 (high) | gpt-6.3-astra (extra high) | gpt-6.3-astra (high) | Gemini 4 Carbon (high) | GPT-6.2 Sol (high) |
+| --- | --- | --- | --- | --- | --- |
+| **Total** | **0.782** | **0.756** | **0.718** | **0** (0.717 without the fatal fault) | **0.605** |
+| Mean angle error, degrees | 2.7 | 4.0 | 3.7 | 3.7 | 4.8 |
+| Angle marks (40%) | 0.928 | 0.801 | 0.833 | 0.829 | 0.620 |
+| Design review marks (40%) | 0.851 | 0.934 | 0.961 | 0.807 | 0.892 |
+| Cost each, 5 boards | $34.71 | $35.39 | $42.92 | $35.33 | $43.19 |
+| Cost marks (20%) | 0.352 | 0.308 | 0 | 0.311 | 0 |
+| Antennas, all working | 8 | 8 | 4 | 6 | 8 |
+| Design time without pauses, minutes | 86 | 35 | 22 | 267 | 30 |
+| Tokens in / out | 30.5 M / 269 k | 21.8 M / 73 k | 10.0 M / 47 k | 73.4 M / 757 k | 23.8 M / 79 k |
 
 - Gemini's fatal fault: the nRF5340's radio supply pin, DECRF, has its capacitor but isn't joined to DECR, which feeds it. Nordic's layout joins
   them, and [a board without that join](https://devzone.nordicsemi.com/f/nordic-q-a/120904/custom-nrf5340-board-no-bluetooth-signal/534869) had no
@@ -165,6 +166,12 @@ boards, reviews and transcripts are in [results/](results/README.md), or
 - Only the high Astra board loads its unused antennas (`unused_antennas`). The pilots were reviewed for this on 29 December.
 - The rules changed after the pilots' boards had been seen: `usb_protection` no longer asks for capacitance, `usb_bulk` is new, `die_pad_vias` asks for 9
   vias and not 16, and `ground_plane` no longer counts connector pads as tracks.
+
+- Sol worked from the current brief, with its 10% hidden test. This total leaves that out.
+- Sol's netlist gives the two feeds of each patch their own names, although the patch joins them. That fails the check that copper matches the netlist, and
+  takes a seventh off its angle marks. The extra high Astra board also has two feeds to a patch, and passes because its netlist gives both one name.
+- Sol's board showed a fault in `die_pad_vias`: with vias that share the die pad's pin number, it searched around one of them and counted 1 of 16. It now
+  uses the most central of those pads. The other boards' answers are the same.
 
 ## Limits
 
@@ -216,6 +223,13 @@ The hidden test is run separately, and leaves its marks in each trial's `hidden.
 
 Add `--angles <folder>` if the angle error was scored again. `cost.py`, `review_design.py` and `total.py` also work on
 their own.
+
+For the viewer's graphs of error and gain against angle, which change no score, run this for each trial and then
+`summarise.py`. It takes under a minute, from the simulation that the scorer saved:
+
+```powershell
+uv run benchmarks/aoa/scoring/angle_detail.py jobs/<name>/<trial>
+```
 
 The reviewers are Claude and Codex, through their own command line tools and logins, so they use subscriptions and no API
 credit. They answer only what `check_design.py` leaves.

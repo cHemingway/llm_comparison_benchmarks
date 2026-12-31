@@ -253,6 +253,9 @@ def test_parts_that_need_a_person_have_no_pinout_or_voltage():
     assert parts.find(known_parts.LOGIC, "SN74HCT14D") and parts.find(known_parts.LOGIC, "74LVC07APW")
     _, volts = parts.find(known_parts.REGULATORS, "TLV75801PDBVR")
     assert not re.search(volts, "TLV75801PDBVR") and re.search(volts, "TLV75533PDBVR").groups() == ("3", "3")
+    pins, volts = parts.find(known_parts.REGULATORS, "AP2204K-5.0TRG1")
+    assert pins == ("1", "2", "5", "3") and re.search(volts, "AP2204K-5.0TRG1").groups() == ("5", "0") and not re.search(volts, "AP2204K-ADJTRG1")
+    assert parts.find(known_parts.SWITCHES, "TPS22918DBVR") == ("1", "2", "6", "3")
 
 
 GERBER = "%FSLAX46Y46*%\n%MOMM*%\n%LPD*%\nG75*\n%ADD10C,0.2*%\nD10*\n"

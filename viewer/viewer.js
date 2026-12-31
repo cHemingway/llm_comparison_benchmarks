@@ -13,6 +13,8 @@ const POINTS = { yes: 1, partial: 0.5, no: 0 };  // as in pcb_checks/scoring.py
 const ORDER = ["no", "partial", "yes", "n/a", "unclear"];
 const DOCUMENTS = { "schematic.pdf": "Schematic", "pcb.pdf": "Fabrication", "readme.md": "README", "bom.csv": "BOM", "netlist.csv": "Netlist" };
 
+const ANGLES = "angle-detail.json";  // of a direction finder
+
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const files = new Map();  // url -> promise of its text
@@ -185,6 +187,7 @@ function tabs() {
   if (output("gerbers.zip")) found.push({ id: "board", label: "PCB" });
   found.push(...documents.filter((d) => d.id === "schematic"));
   if (models().length) found.push({ id: "3d", label: "3D" });
+  if (trial.has.includes(ANGLES)) found.push({ id: "angles", label: "Angle error" });
   found.push({ id: "brief", label: "Brief", path: trial.has.includes("brief.md") ? "brief.md" : null });
   found.push(...documents.filter((d) => d.id !== "schematic"));
   if (trial.outputs.length) found.push({ id: "files", label: "Files" });
@@ -224,6 +227,7 @@ async function point(what) {
 async function contents(tab) {
   if (tab.id === "board") return { node: (await loadBoard()).host, full: true };
   if (tab.id === "3d") return { node: await solid(), full: true };
+  if (tab.id === "angles") return { node: Angles.page(await json(fileUrl(ANGLES)), table) };
   if (tab.id === "compare") {
     focus ??= params.get("check");  // the check that was being read
     return { node: await comparison() };
@@ -575,6 +579,9 @@ async function comparison() {
     bodies.push(body);
   }
   const only = el("input", { type: "checkbox", onchange: () => holder.classList.toggle("lost", only.checked) });
+  const measured = (await Promise.all(boards.map(async (of) => ({ label: of.label, found: of.has.includes(ANGLES) ? await json(fileUrl(ANGLES, of)).catch(() => null) : null }))))
+    .filter((b) => b.found);
+  if (measured.length > 1) holder.append(Angles.compare(measured));
   const errors = all.flatMap((found, b) => found.filter((g) => g.error).map((g) => el("p", { class: "error" }, `${boards[b].label}: ${g.error}`)));
   holder.append(el("div", { class: "filter" }, el("label", {}, only, " Only show checks that a board lost marks on")), ...errors,
     el("table", {}, el("thead", {}, el("tr", {}, el("th", { scope: "col" }, "Check"),

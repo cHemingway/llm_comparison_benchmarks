@@ -1,0 +1,127 @@
+{
+  "labels": [
+    "DOESN'T MEET THE BRIEF"
+  ],
+  "score": 0.272,
+  "needs": [],
+  "safety": {
+    "passes": true,
+    "failed": []
+  },
+  "function": {
+    "passes": false,
+    "failed": [
+      "delivers_current",
+      "output_voltage",
+      "converter_circuit"
+    ]
+  },
+  "size": {
+    "size_cm3": 37.044,
+    "box_mm": [
+      50.55,
+      36.55,
+      20.05
+    ],
+    "board_mm": [
+      50.5,
+      36.5
+    ],
+    "not_in_bodies": [],
+    "step_cm3": 36.957,
+    "step_mm": [
+      50.5,
+      36.5,
+      20.05
+    ],
+    "mark": 0.0
+  },
+  "cost": {
+    "unit_usd": 12.01,
+    "marks": null,
+    "missing": [],
+    "library_unknown": [],
+    "bare_board_usd": 0.33,
+    "assembly_usd": 1.9,
+    "parts_usd": 9.78,
+    "assembly_type": "economic",
+    "different_parts": 23,
+    "basic_parts": 0,
+    "width_mm": 50,
+    "height_mm": 36,
+    "layers": 2,
+    "smallest_plated_hole_mm": 0.3,
+    "small_hole_fee": 0.0,
+    "assembly_for_50": {
+      "setup and stencil": 9.71,
+      "loading parts": 70.61,
+      "joints": 4.24,
+      "hand soldering": 10.14,
+      "x-ray and placement check": 0.45
+    },
+    "parts": {
+      "C5837785 XGL4020-471MEC": 6.2314,
+      "C542293 16SVPK220M": 0.6878,
+      "C5358671 BYG10Y-E3/TR3": 0.6206,
+      "C567600 LNK3204D-TL": 0.5191,
+      "C361571 5.0SMDJ400CA": 0.5082,
+      "C5269109 X0402MB": 0.3733,
+      "C22464708 OLKE1252I4R7MF": 0.1895,
+      "C168152 FNR8040S102MT": 0.1411,
+      "C134067 ATL431AIDBZR": 0.1375,
+      "C22374890 CGA1210X7R104K631QT": 0.0776,
+      "C2762417 SST0500": 0.0727,
+      "C1387678 FKN2WSJT-73-75R": 0.0708,
+      "C115452 LTV-356T-C": 0.0634,
+      "C1741660 FKN1WSJR-52-8R2": 0.033,
+      "C358481 BZT52C6V2": 0.0211,
+      "C5140048 ES1M": 0.0128,
+      "C29936 CL10B105KA8NNNC": 0.0072,
+      "C98220 RC0603FR-0710KL": 0.0034,
+      "C114610 RC0603FR-0718KL": 0.0031,
+      "C114637 RC0603FR-078K2L": 0.0017,
+      "C137754 RC0603FR-07270RL": 0.0016,
+      "C107696 RC0603FR-07220RL": 0.0016,
+      "C22548 RC0603FR-071KL": 0.0016
+    },
+    "formed_by_hand": 3,
+    "with_hand_forming_usd": 12.91,
+    "mark": 0.0
+  },
+  "efficiency": {
+    "no_load_mw": 41.835,
+    "efficiency_20ma": 0.512,
+    "efficiency_50ma": 0.585,
+    "mark": 0.816,
+    "by": {
+      "claude": {
+        "no_load_mw": 43.45,
+        "efficiency_20ma": 0.509,
+        "efficiency_50ma": 0.585,
+        "marks": {
+          "no_load_mw": 0.99,
+          "efficiency_20ma": 0.772,
+          "efficiency_50ma": 0.67
+        },
+        "mark": 0.811
+      },
+      "codex": {
+        "no_load_mw": 40.22,
+        "efficiency_20ma": 0.515,
+        "efficiency_50ma": 0.586,
+        "marks": {
+          "no_load_mw": 0.999,
+          "efficiency_20ma": 0.787,
+          "efficiency_50ma": 0.674
+        },
+        "mark": 0.82
+      }
+    },
+    "from": "the mean of the reviewers' values"
+  },
+  "settled": {
+    "delivers_current": "no",
+    "output_voltage": "no",
+    "converter_circuit": "no"
+  }
+}

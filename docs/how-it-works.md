@@ -95,6 +95,8 @@ for a branch other than main. With no job in the link, it opens the circuit benc
 - `summarise.py` writes `viewer.json` in the job, which lists what there is to show, and each trial's `brief.md`, taken from its transcript.
 - `rules-<kind>.json` is the checklist as it was when `review-<kind>.json` was scored. `benchmarks/circuitgen/scoring/review_design.py` writes both, and
   so does the AoA one. `review-<kind>.json` has the same format in each: `runs`, with every answer, its weight and its evidence.
+- `review-usage.jsonl` in a trial has the tokens and time of each question to a reviewer, for AoA and the mains supply, whether or not it gave a usable answer.
+  In circuitgen the same is under `usage` in `review-<kind>.json`. `in` counts cached tokens too. Claude also gives a cost at API prices.
 - The PCB tab (`&show=board` in a link) draws `gerbers.zip`, with the parts, pins and nets of `netlist.csv` on top.
   Names in a review's evidence are links to them, and its markdown links to web pages work.
   A net is followed through the Gerbers' own copper and plated holes, so a break or a short shows up whatever the netlist says.
@@ -109,6 +111,9 @@ for a branch other than main. With no job in the link, it opens the circuit benc
 - The Compare boards tab shows every board's answer to each check, and opens to each one's reason.
 - An AoA board starts with its total, angle error and cost, which `summarise.py` takes from `total.json`, `angles.json` and `cost.json`. A mains supply
   starts with its score, both pass or fail checks, size, cost and efficiency, from `total.json`.
+- The Angle error tab (`&show=angles`) graphs an AoA board's error and antenna gain against angle, from `angle-detail.json`. Compare boards has the means of
+  every board. `benchmarks/aoa/scoring/angle_detail.py <trial>` writes that file from the simulation that the scorer saved, `em.npz`, without changing
+  any score. Run it before `summarise.py`, as `em.npz` is too big to publish.
 - `marks.json` says which nets each scripted check is about, and the places that fail: "Show on board" highlights those tracks and puts a numbered
   mark at each place. The review scripts write it from what a check passes to `d.about(net)` and `d.mark(text, layer, (x, y))` in `pcb_checks`,
   so call these in a new check. To add it to a finished review, with no model and no change to the answers, use `check_design.py <output> --marks <trial>`
