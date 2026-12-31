@@ -96,7 +96,7 @@ for a branch other than main. With no job in the link, it opens the circuit benc
 - `rules-<kind>.json` is the checklist as it was when `review-<kind>.json` was scored. `benchmarks/circuitgen/scoring/review_design.py` writes both, and
   so does the AoA one. `review-<kind>.json` has the same format in each: `runs`, with every answer, its weight and its evidence.
 - `review-usage.jsonl` in a trial has the tokens and time of each question to a reviewer, for AoA and the mains supply, whether or not it gave a usable answer.
-  In circuitgen the same is under `usage` in `review-<kind>.json`. `in` counts cached tokens too. Claude also gives a cost at API prices.
+  In circuitgen the same is under `usage` in `review-<kind>.json`. `in` counts cached tokens too. It also has the cost at API prices, for Claude and for the OpenAI models listed in `pcb_checks/review.py`.
 - The PCB tab (`&show=board` in a link) draws `gerbers.zip`, with the parts, pins and nets of `netlist.csv` on top.
   Names in a review's evidence are links to them, and its markdown links to web pages work.
   A net is followed through the Gerbers' own copper and plated holes, so a break or a short shows up whatever the netlist says.

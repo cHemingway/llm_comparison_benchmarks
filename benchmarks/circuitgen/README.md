@@ -51,6 +51,8 @@ The scripts, checklists and price list named below are in `scoring/`.
     `pcb_checks` as the AoA benchmark, with this benchmark's limits from `checklist-guide.json`. It also fails USB routing when the socket is
     over 50 mm away. In the interface review it answers whether the D-sub mates: a jackscrew has to fit through the board on each side.
     `review_design.py jobs/<name> --rescore` puts its answers, and a person's from `settled.json`, into finished reviews without calling a model.
+  - The asking, pictures, scoring and `settled.json` are shared with the other benchmarks, in `pcb_checks/review.py`. What differs here: one reviewer, the mean of
+    its runs, a reference document in place of datasheets, and no web. `--model gpt-6.2-sol` asks an OpenAI model through codex instead of Claude.
   - The USB protection rule is shared with the AoA benchmark, and a test keeps the two the same. ESD diodes have to be close to the connector and
     in line with D+ and D-. The distances are this benchmark's own. They are the same for a
     USB-B socket, because the diodes can go on the other side of the board.
