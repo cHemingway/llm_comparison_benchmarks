@@ -1,0 +1,10 @@
+{
+  "voltage_ratings": {
+    "answer": "yes",
+    "evidence": "Settled by a person. The reviewers disagreed only on F1, a 250 V fuse on mains that can reach 253 V. The rule now leaves the fuse and the surge clamp to their own items, and both reviewers found every other part within its rating. The closest are C4 to C6, at 5.45 V of 6.3 V (87%)."
+  },
+  "single_faults": {
+    "answer": "yes",
+    "evidence": "Settled by a person, by the rule as reworded on 2026-12-31. At 230 V a short puts 0.37 A RMS through F1 for D5, 0.26 A for C1, 0.24 A for C2 and 0.23 A for U1. That is at least 2.3 times its 100 mA, and its datasheet (p. 2) has it open within 5 s at 2 times. Every current is far below the 50 A that it can break. R1 is overloaded until then, by about 36 W with C2 shorted, and D6 by about 1 W with U1 shorted. codex said no because the resistors aren't guaranteed to open safely, but it is the fuse that ends these faults."
+  }
+}

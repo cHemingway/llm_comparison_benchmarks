@@ -1,0 +1,6 @@
+{
+  "converter_circuit": {
+    "answer": "partial",
+    "evidence": "Settled by a person. One recommendation is missed: D3 recovers in up to 80 ns, and TI asks for less than 75 ns in discontinuous mode. codex counted a second, the optocoupler's collector on U1's VDD, which TI says isn't meant to supply an external load. It draws 10 to 55 µA, and neither reviewer marked GPT-6.3 Astra's supply down for the same connection, so it isn't counted here."
+  }
+}

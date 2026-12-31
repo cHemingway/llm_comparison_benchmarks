@@ -1,12 +1,10 @@
 {
   "labels": [
-    "FAILS SAFETY"
+    "FAILS SAFETY",
+    "DOESN'T MEET THE BRIEF"
   ],
-  "score": null,
-  "needs": [
-    "function: converter_circuit",
-    "efficiency: a person's losses.json, as it can't give the load by the values of codex: the reservoir runs empty: the supply can't give this load"
-  ],
+  "score": 0.854,
+  "needs": [],
   "safety": {
     "passes": false,
     "failed": [
@@ -15,9 +13,10 @@
     ]
   },
   "function": {
-    "passes": null,
-    "failed": [],
-    "needs": "converter_circuit"
+    "passes": false,
+    "failed": [
+      "converter_circuit"
+    ]
   },
   "size": {
     "size_cm3": 1.023,
@@ -84,8 +83,19 @@
     "mark": 0.849
   },
   "efficiency": {
-    "mark": null,
-    "needs": "a person's losses.json, as it can't give the load by the values of codex: the reservoir runs empty: the supply can't give this load"
+    "no_load_mw": 28.765,
+    "efficiency_20ma": 0.418,
+    "efficiency_50ma": 0.558,
+    "marks": {
+      "no_load_mw": 1.0,
+      "efficiency_20ma": 0.546,
+      "efficiency_50ma": 0.596
+    },
+    "mark": 0.714,
+    "from": "losses.json"
   },
-  "settled": {}
+  "settled": {
+    "converter_circuit": "no",
+    "single_faults": "yes"
+  }
 }

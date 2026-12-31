@@ -71,6 +71,15 @@ def test_disagreement_waits_for_a_person(board, tmp_path, monkeypatch):
     assert len(asked) == 4 and total.verdict("safety", script["safety"], results)["passes"] is True
 
 
+def test_partial_needs_every_reviewer(board, tmp_path, monkeypatch):
+    def verdict(who, results):
+        monkeypatch.setattr(review, "ask", answering({(r, "surge_clamp"): "partial" for r in who} | {(r, "stacking"): "partial" for r in ("claude", "codex")}, []))
+        review_supply.review(board, results)
+        return total.verdict("safety", json.loads((results / "script.json").read_text())["safety"], results)
+    assert verdict(["claude"], tmp_path / "one") == {"passes": True, "failed": []}
+    assert verdict(["claude", "codex"], tmp_path / "both") == {"passes": True, "failed": [], "partial": ["surge_clamp"]}
+
+
 def test_the_scripts_failure_stands(make, tmp_path, monkeypatch):  # noqa: F811
     supply = make([(5, 5, 5, 11.2, 2)])
     script = review_supply.checklist.answer(supply, mains_check.lists(), mains_check.CHECKS)

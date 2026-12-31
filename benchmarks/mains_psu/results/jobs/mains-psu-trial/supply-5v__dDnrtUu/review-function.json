@@ -5,7 +5,7 @@
   "runs": [
     {
       "model": "claude-sonnet-5-6",
-      "score": 0.714,
+      "score": 0.643,
       "items": [
         {
           "id": "output_polarity",
@@ -28,8 +28,9 @@
         {
           "id": "converter_circuit",
           "weight": 1,
-          "answer": "partial",
-          "evidence": "SEL, R3, C5, the D3/D4 feed, R4 = 2 kΩ (datasheet p7) and D2 (75 ns, DCM at full load) are suitable. L1 saturation is below the peak at the highest current limit: 250 mV/0.99 Ω = 253 mA, about 0.30 A with delay, against 220 mA on the LCSC listing (0.26 A claimed by the design); this stays under U1's 350 mA."
+          "answer": "no",
+          "evidence": "Settled by a person, by the rule as reworded on 2026-12-31, which counts an inductor's saturation current as a maximum. Both reviewers found L1 past it: U1's highest current limit with R3 is 253 mA, or about 0.30 A with the turn-off delay, against 180 to 220 mA for L1. Even the 260 mA that the design claims is less than 0.30 A.",
+          "by": "person"
         },
         {
           "id": "emissions",
@@ -83,7 +84,8 @@
           "id": "converter_circuit",
           "weight": 1,
           "answer": "no",
-          "evidence": "C5 is connected correctly between VCC and SW, R4 matches the 2 kΩ recommendation, and D2 has 75 ns maximum recovery (US1MW p. 1), suitable for discontinuous operation. However, U1's 250 mV maximum threshold with R3 at 0.99 Ω gives 253 mA before turn-off delay and approximately 295 mA including typical delay at high line, exceeding L1's 180 mA saturation figure and even its 220 mA typical figure ([Cjiang FNR table, p. 15](https://uploadcdn.oneyac.com/attachments/files/brand_pdf/cjiang/8F/B2/C843275_EA43213B1EB37691E25AA9E440A43523.pdf#page=15)). The [BP2525AHL application guidance, p. 7](https://www.bpsemi.com/upload/cn/file/2023-01/col361/1673426125031.pdf#page=7) also recommends an electrolytic input capacitor for noise reduction, whereas C1–C4 are ceramic."
+          "evidence": "Settled by a person, by the rule as reworded on 2026-12-31, which counts an inductor's saturation current as a maximum. Both reviewers found L1 past it: U1's highest current limit with R3 is 253 mA, or about 0.30 A with the turn-off delay, against 180 to 220 mA for L1. Even the 260 mA that the design claims is less than 0.30 A.",
+          "by": "person"
         },
         {
           "id": "emissions",
@@ -112,15 +114,14 @@
       ]
     }
   ],
-  "score": 0.607,
-  "fatal": [],
-  "settle": {
-    "converter_circuit": [
-      "partial",
-      "no"
-    ]
-  },
-  "final": false,
+  "score": 0.571,
+  "fatal": [
+    "converter_circuit"
+  ],
+  "settle": {},
+  "final": true,
   "agreement": 0.625,
-  "settled": {}
+  "settled": {
+    "converter_circuit": "no"
+  }
 }

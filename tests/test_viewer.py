@@ -118,5 +118,7 @@ def test_a_supply_that_fails_keeps_its_score(tmp_path):
     result = report.overall_result(tmp_path)
     assert result["total"] == 0.374 and result["failed"] == ["single_faults", "board_spacing"]
     assert [f["value"] for f in result["figures"]] == ["Fails", "Not settled", "18.4 cm\u00b3", "0%", "$4.24", "22%", "23 mW", "57%", "62%", "91%"]
+    (tmp_path / "total.json").write_text(json.dumps(found | {"function": {"passes": True, "failed": [], "partial": ["output_voltage"]}}))
+    assert report.overall_result(tmp_path)["figures"][1]["value"] == "Partial"
     (tmp_path / "total.json").write_text(json.dumps(found | {"score": None, "efficiency": {"mark": None, "needs": "x"}}))
     assert report.overall_result(tmp_path)["total"] is None
