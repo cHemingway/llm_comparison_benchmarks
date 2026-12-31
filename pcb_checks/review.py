@@ -339,6 +339,57 @@ def finish(results: Path, checklists: dict, reviewers: dict[str, str]) -> tuple[
     return scores, lines
 
 
+def answered(results: Path, kind: str) -> bool:
+    """Whether any reviewer's own answers are saved. Without them a finished review can't be scored again by finish."""
+    return any((results / f"review-{kind}-{r}.json").is_file() for r in REVIEWERS)
+
+
+def unanswered(results: Path, checklists: dict, reviewers: Iterable[str], redo: bool = False, only: Iterable[str] = ()) -> list[tuple[str, str]]:
+    """Each (checklist, reviewer) that still has to be asked. redo: all of them, or with only, those whose checklist has one of its items."""
+    return [(k, r) for k in checklists for r in reviewers
+            if (redo and not only) or any(i["id"] in only for i in checklists[k]["items"]) or not (results / f"review-{k}-{r}.json").is_file()]
+
+
+def save_script(results: Path, script: dict[str, dict]) -> None:
+    """Save what the script settled and marked, beside what it did for any other checklist."""
+    path = results / "script.json"
+    whole = (json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}) | script
+    path.write_text(json.dumps(whole, indent=2), encoding="utf-8")
+    save_marks(results, whole)
+
+
+def ask_all(results: Path, jobs: list[tuple[str, str]], reviewers: dict[str, str], question: Callable[[str, str], list[dict]], checklists: dict,
+            only: Iterable[str] = ()) -> list[str]:
+    """Ask question(checklist, reviewer) for each job, and save each answer as it comes. Returns a line for each. only: as in review."""
+    def one(job: tuple[str, str]) -> str:
+        kind, reviewer = job
+        target = results / f"review-{kind}-{reviewer}.json"
+        try:
+            items = question(kind, reviewer)
+        except Exception as exc:  # one failure shouldn't stop the others
+            return f"{kind}, {reviewer}: NOT REVIEWED, {type(exc).__name__}: {exc}"
+        if only:
+            answers = {a["id"]: a for a in (*json.loads(target.read_text(encoding="utf-8"))["items"], *items)}
+            items = [answers[i["id"]] for i in checklists[kind]["items"] if i["id"] in answers]
+        target.write_text(json.dumps({"reviewer": reviewer, "model": reviewers[reviewer], "items": items}, indent=2, ensure_ascii=False), encoding="utf-8")
+        return f"{kind}, {reviewer}: done"
+
+    with ThreadPoolExecutor(4) as pool:
+        return list(pool.map(one, jobs))
+
+
+def rescore(results: Path, script: dict[str, dict], checklists: dict, reviewers: dict[str, str]) -> tuple[dict, list[str]]:
+    """Score the saved answers again with what the script says now, and ask nobody. Returns what finish does."""
+    before = {n: (results / n).read_text(encoding="utf-8") for n in ("script.json", "marks.json") if (results / n).is_file()}
+    save_script(results, script)
+    try:
+        return finish(results, checklists, reviewers)
+    except ValueError:  # such as an item that the script leaves now and no reviewer was asked
+        for name, text in before.items():
+            (results / name).write_text(text, encoding="utf-8")
+        raise
+
+
 def review(output: Path, results: Path, checklists: dict, system: str, read: Callable, answer: Callable, reviewers: dict[str, str] = REVIEWERS,
            redo: bool = False, only_prepare: bool = False, only: set[str] = frozenset()) -> tuple[dict, list[str]]:
     """Check a board, ask whoever hasn't answered yet, and score it. A board that is already reviewed is only scored
@@ -349,7 +400,7 @@ def review(output: Path, results: Path, checklists: dict, system: str, read: Cal
         raise ValueError(f"no such item: {', '.join(sorted(unknown))}")
     if only and (absent := [n for n in ("script.json", *(f"review-{k}-{r}.json" for k in checklists for r in reviewers)) if not (results / n).is_file()]):
         raise ValueError(f"not reviewed in full yet: no {', '.join(absent)}")
-    jobs = [(k, r) for k in checklists for r in reviewers if (redo and not only) or any(i["id"] in only for i in checklists[k]["items"]) or not (results / f"review-{k}-{r}.json").is_file()]
+    jobs = unanswered(results, checklists, reviewers, redo, only)
     if not jobs and not only_prepare and (results / "script.json").is_file():
         return finish(results, checklists, reviewers)
 
@@ -359,8 +410,7 @@ def review(output: Path, results: Path, checklists: dict, system: str, read: Cal
         for part in script.values():
             part["left"] = {i: why for i, why in part["left"].items() if i in only}
     else:
-        (results / "script.json").write_text(json.dumps(script, indent=2), encoding="utf-8")
-        save_marks(results, script)
+        save_script(results, script)
     folder = (results / "review-files").resolve()
     prepare(output, design, {k: v for s in script.values() for k, v in s["left"].items()}, folder)
     if only_prepare:
@@ -368,24 +418,14 @@ def review(output: Path, results: Path, checklists: dict, system: str, read: Cal
 
     board = (folder / "facts.md").read_text(encoding="utf-8")  # in the message, because a sandbox may refuse to open files
 
-    def one(job: tuple[str, str]) -> str:
-        kind, reviewer = job
-        target, left = results / f"review-{kind}-{reviewer}.json", script[kind]["left"]
+    def question(kind: str, reviewer: str) -> list[dict]:
+        left = script[kind]["left"]
         rules = "\n".join(f"- {i['id']}: {i['rule']}" for i in checklists[kind]["items"] if i["id"] in left)
         listing = ", ".join(sorted(p.name for p in folder.iterdir() if p.name != "facts.md"))
-        try:
-            reply = ask(reviewer, reviewers[reviewer], system, f"{board}\n\nFiles: {listing}\n\n{checklists[kind]['notes']}\n\nChecklist:\n{rules}", folder) if left else '{"items": []}'
-            items = read_reply(reply, list(left))
-        except Exception as exc:  # one failure shouldn't stop the others
-            return f"{kind}, {reviewer}: NOT REVIEWED, {type(exc).__name__}: {exc}"
-        if only:
-            answers = {a["id"]: a for a in (*json.loads(target.read_text(encoding="utf-8"))["items"], *items)}
-            items = [answers[i["id"]] for i in checklists[kind]["items"] if i["id"] in answers]
-        target.write_text(json.dumps({"reviewer": reviewer, "model": reviewers[reviewer], "items": items}, indent=2, ensure_ascii=False), encoding="utf-8")
-        return f"{kind}, {reviewer}: done"
+        reply = ask(reviewer, reviewers[reviewer], system, f"{board}\n\nFiles: {listing}\n\n{checklists[kind]['notes']}\n\nChecklist:\n{rules}", folder) if left else '{"items": []}'
+        return read_reply(reply, list(left))
 
-    with ThreadPoolExecutor(4) as pool:
-        told = list(pool.map(one, jobs))
+    told = ask_all(results, jobs, reviewers, question, checklists, only)
     scores, lines = finish(results, checklists, reviewers)
     return scores, told + lines
 
@@ -409,7 +449,7 @@ def settle(trials: list[Path], answers: list[str], kinds: tuple[str, ...]) -> No
             path = names[name] / f"review-{kind}.json"
             if path.is_file():
                 found = json.loads(path.read_text(encoding="utf-8"))
-                open_items |= {*found["settle"], *found.get("settled", {})}
+                open_items |= {*found.get("settle", {}), *found.get("settled", {})}
         if item not in open_items:
             raise ValueError(f"{text}: that item doesn't need settling")
         checked.append((names[name] / SETTLED, item, answer))
@@ -425,14 +465,14 @@ def model(trial: Path) -> str:
     return " ".join(filter(None, (name, (agent.get("kwargs") or {}).get("reasoning_effort"))))
 
 
-def to_settle(trial: Path, scores: dict, checklists: dict) -> list[str]:
+def to_settle(trial: Path, scores: dict, checklists: dict, reviewers: Iterable[str] = tuple(REVIEWERS)) -> list[str]:
     """What a person has to settle on a trial, with the rule and what each reviewer said."""
     lines = []
     for kind, found in scores.items():
         rules = {i["id"]: i["rule"] for i in checklists[kind]["items"]}
         for item in found["settle"]:
             lines += [f"settle {trial.name}/{item}:", f"    the rule: {rules[item]}"]
-            for reviewer in REVIEWERS:
+            for reviewer in reviewers:
                 given = json.loads((trial / f"review-{kind}-{reviewer}.json").read_text(encoding="utf-8"))
                 lines += [f"    {reviewer} says {a['answer']}: {a['evidence']}" for a in given["items"] if a["id"] == item]
     return lines

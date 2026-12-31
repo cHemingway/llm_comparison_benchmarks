@@ -38,8 +38,11 @@ The scripts, checklists and price list named below are in `scoring/`.
 
 - **Reward:** the share of ten automatic checks passed, such as copper that matches the netlist, an
   intact isolation barrier and a D-sub that isn't mirrored. A good board should pass them all.
-- **Reviews:** the main quality scores. Claude Sonnet 5.6 checks each board against two weighted checklists
-  and gives evidence for each answer. It is not told which model made the board or with which tools.
+- **Reviews:** the main quality scores. Two reviewers, Claude Sonnet 5.6 and GPT-6.2 Sol, each check a board once against two weighted
+  checklists and give evidence for each answer. They aren't told which model made the board or with which tools, and don't see each other's
+  answers. The score is the mean, and a person settles any item where one says yes and the other no. The nine published boards were
+  reviewed before Sol was added, by Claude alone.
+  - Each found faults that the other missed: of 19 known faults put into copies of a board, Sol found 18 and Claude 17.
   - *Guide* (`checklist-guide.json`): the RP2354A circuit and layout, against Raspberry Pi's *Hardware design
     with RP2350*. The brief doesn't mention the guide, so finding it is part of the test.
   - *Interface* (`checklist-interface.json`): whether the board would really work with the multimeter, against
@@ -47,12 +50,11 @@ The scripts, checklists and price list named below are in `scoring/`.
   - The rules for layout say what earns a yes, a partial and a no. A person set them after looking at the first six
     boards, so they weren't fixed in advance. The reviewer gets track lengths, via counts and capacitor
     distances measured from the Gerbers.
-  - A script answers five guide items: decoupling placement, crystal circuit, crystal layout, USB resistors and USB protection. It uses the same checks in
-    `pcb_checks` as the AoA benchmark, with this benchmark's limits from `checklist-guide.json`. It also fails USB routing when the socket is
-    over 50 mm away. In the interface review it answers whether the D-sub mates: a jackscrew has to fit through the board on each side.
+  - A script answers the items that the design files can settle. Some of its checks are shared with the other benchmarks, in `pcb_checks`, and some are
+    specific to this board, in `review_design.py`. The limits are this benchmark's own, in the checklists.
     `review_design.py jobs/<name> --rescore` puts its answers, and a person's from `settled.json`, into finished reviews without calling a model.
-  - The asking, pictures, scoring and `settled.json` are shared with the other benchmarks, in `pcb_checks/review.py`. What differs here: one reviewer, the mean of
-    its runs, a reference document in place of datasheets, and no web. `--model gpt-6.2-sol` asks an OpenAI model through codex instead of Claude.
+  - The asking, pictures, scoring and `settled.json` are shared with the other benchmarks, in `pcb_checks/review.py`. What differs here: a reference
+    document in place of datasheets, and no web. `--reviewer codex=<model>` or `claude=<model>` changes a reviewer, and `--settle` takes a person's answer.
   - The USB protection rule is shared with the AoA benchmark, and a test keeps the two the same. ESD diodes have to be close to the connector and
     in line with D+ and D-. The distances are this benchmark's own. They are the same for a
     USB-B socket, because the diodes can go on the other side of the board.

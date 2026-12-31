@@ -71,7 +71,7 @@ it" is harmless: Harbor writes its archive into `/tmp` while packing it.
 Score. `electrical_checks.py` is free and calls no model, and the report applies its caps:
 
 ```powershell
-uv run benchmarks/circuitgen/scoring/review_design.py jobs/circuitgen-rerun --runs 3
+uv run benchmarks/circuitgen/scoring/review_design.py jobs/circuitgen-rerun
 uv run benchmarks/circuitgen/scoring/electrical_checks.py jobs/circuitgen-rerun
 uv run benchmarks/circuitgen/scoring/board_facts.py jobs/circuitgen-rerun
 uv run summarise.py jobs/circuitgen-rerun --stages --stage-names benchmarks/circuitgen/scoring/stages.json

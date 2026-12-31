@@ -33,8 +33,8 @@ sys.path[:0] = [str(HERE), str(HERE.parents[2])]
 import check_design  # noqa: E402
 from pcb_checks import checklist  # noqa: E402
 from pcb_checks import review as reviewing  # noqa: E402
-from pcb_checks.review import REVIEWERS  # noqa: E402
 
+REVIEWERS = reviewing.REVIEWERS | {"codex": "gpt-6.2-sol"}  # 36 of its 38 answers on three boards matched gpt-6.3-astra's, for less
 SYSTEM = reviewing.SYSTEM.format(
     intro="""You are an experienced RF and electronics engineer checking a finished board: a Bluetooth angle-of-arrival
 receiver with a Nordic radio chip, an antenna array behind RF switches, and an ESP32-C3 WiFi module.""",
