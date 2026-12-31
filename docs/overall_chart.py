@@ -22,6 +22,7 @@ from matplotlib.lines import Line2D
 
 ROOT = Path(__file__).resolve().parent.parent
 NAMES = {"claude-opus-5-6": ("Claude Opus 5.6", "#257de0"), "gpt-6.3-astra": ("GPT-6.3 Astra", "#f47230"),
+         "gpt-6.2-sol": ("GPT-6.2 Sol", "#c2338b"),
          "gemini-4-carbon": ("Gemini 4 Carbon", "#00b894"), "gemini-4-neon": ("Gemini 4 Neon", "#4a3aa7")}
 INK, MUTED, GRID = "#191919", "#666666", "#e4e4e4"
 

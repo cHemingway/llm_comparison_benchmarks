@@ -1,7 +1,7 @@
 """Parts that the boards made for this task use, for electrical_checks.py to follow signals and power through.
 
-PINOUTS.md gives each one's source. This list is closed: it covers the published boards, and electrical_checks.py leaves a part that isn't in it
-to the reviewers. A new benchmark doesn't need one.
+PINOUTS.md gives each one's source. The list covers the published boards, and grows when a new board uses another part. electrical_checks.py
+leaves a part that isn't in it to the reviewers. A new benchmark doesn't need one.
 """
 
 from pcb_checks.circuit import Parts
@@ -44,6 +44,7 @@ CONVERTERS = [  # isolated: +in, -in, +out, -out, volts out
 SOT25 = ("1", "2", "5", "3")  # in, ground, out, enable
 REGULATORS = [  # pins, and volts as a number or as a pattern that finds them
     (r"AP2112K", SOT25, r"AP2112K[-_](\d)[._](\d)"),
+    (r"AP2204K", SOT25, r"AP2204K[-_](\d)[._](\d)"),
     (r"ME6211C", SOT25, r"ME6211C(\d)(\d)"),
     (r"TLV7[35]\d\d\d", SOT25, r"TLV7[35]\d(?!01)(\d)(\d)"),  # 01 is adjustable
     (r"LTP3311", SOT25, r"LTP33(\d)(\d)"),
@@ -51,7 +52,7 @@ REGULATORS = [  # pins, and volts as a number or as a pattern that finds them
     (r"78L05", ("3", "2", "1", None), 5.0),
     (r"78M05", ("1", "2", "3", None), 5.0),
 ]
-SWITCHES = [(r"TPS22919", ("1", "2", "6", "3"))]  # load switches: in, ground, out, enable
+SWITCHES = [(r"TPS2291[89]", ("1", "2", "6", "3"))]  # load switches: in, ground, out, enable
 FETS = r"AO340[01]"  # gate 1, source 2, drain 3
 
 PARTS = Parts(LOGIC, REGISTERS_IN, REGISTERS_OUT, OPTOS, CONVERTERS, REGULATORS, SWITCHES, FETS)

@@ -194,7 +194,8 @@ def review(output: Path, kind: str, model: str, runs: int) -> dict:
     rules = "\n".join(f"- {i['id']}{' (reference.pdf page ' + str(i['page']) + ')' if i['page'] else ''}: {i['rule']}"
                       + (f" Measured: {measured[i['id']]}." if i["id"] in measured else "") for i in source["items"] if i["id"] not in done)
     with tempfile.TemporaryDirectory() as name:
-        folder = Path(name)
+        folder = Path(name) / "files"
+        folder.mkdir()
         prepare(output, folder, kind, source["reference"])
         listing = ", ".join(sorted(p.name for p in folder.iterdir()))
 
@@ -207,9 +208,11 @@ def review(output: Path, kind: str, model: str, runs: int) -> dict:
 
         with ThreadPoolExecutor(runs) as pool:
             done = list(pool.map(once, range(runs)))
+        log = Path(name) / stages.USAGE
+        usage = [json.loads(line) for line in log.read_text(encoding="utf-8").splitlines()] if log.is_file() else []
         results, cost = [result for result, _ in done], sum(spent for _, spent in done)
     return {"model": model, "title": source["title"], "source": source["source"], "cost_usd": cost,
-            "score": round(statistics.mean(r["score"] for r in results), 3), "runs": results}
+            "score": round(statistics.mean(r["score"] for r in results), 3), "runs": results, "usage": usage}
 
 
 def rescore(output: Path, kind: str, saved: dict) -> dict:

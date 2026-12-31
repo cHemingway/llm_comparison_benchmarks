@@ -1,0 +1,250 @@
+{
+ "guide": {
+  "decoupling_placement": {
+   "nets": [],
+   "at": [
+    {
+     "text": "C1 has no ground via of its own within 3 mm",
+     "layer": 0,
+     "points": [
+      [
+       96.17,
+       31.33
+      ]
+     ]
+    },
+    {
+     "text": "C10 has no ground via of its own within 3 mm",
+     "layer": 0,
+     "points": [
+      [
+       97.87,
+       31.33
+      ]
+     ]
+    },
+    {
+     "text": "C11 has no ground via of its own within 3 mm",
+     "layer": 0,
+     "points": [
+      [
+       104.88,
+       37.85
+      ]
+     ]
+    },
+    {
+     "text": "C12 has no ground via of its own within 3 mm",
+     "layer": 0,
+     "points": [
+      [
+       101.72,
+       41.78
+      ]
+     ]
+    },
+    {
+     "text": "C2 has no ground via of its own within 3 mm",
+     "layer": 0,
+     "points": [
+      [
+       99.67,
+       31.33
+      ]
+     ]
+    },
+    {
+     "text": "C3 has no ground via of its own within 3 mm",
+     "layer": 0,
+     "points": [
+      [
+       104.02,
+       34.38
+      ]
+     ]
+    },
+    {
+     "text": "C4 has no ground via of its own within 3 mm",
+     "layer": 0,
+     "points": [
+      [
+       105.47,
+       41.13
+      ]
+     ]
+    },
+    {
+     "text": "C5 has no ground via of its own within 3 mm",
+     "layer": 0,
+     "points": [
+      [
+       100.32,
+       41.68
+      ]
+     ]
+    },
+    {
+     "text": "C6 has no ground via of its own within 3 mm",
+     "layer": 0,
+     "points": [
+      [
+       99.07,
+       41.8
+      ]
+     ]
+    },
+    {
+     "text": "C7 has no ground via of its own within 3 mm",
+     "layer": 0,
+     "points": [
+      [
+       102.97,
+       41.78
+      ]
+     ]
+    },
+    {
+     "text": "C8 has no ground via of its own within 3 mm",
+     "layer": 0,
+     "points": [
+      [
+       93.49,
+       33.9
+      ]
+     ]
+    },
+    {
+     "text": "C9 has no ground via of its own within 3 mm",
+     "layer": 0,
+     "points": [
+      [
+       93.34,
+       32.45
+      ]
+     ]
+    }
+   ]
+  },
+  "crystal_layout": {
+   "nets": [
+    "XIN",
+    "XOUT",
+    "XOUT_DAMP"
+   ],
+   "at": [
+    {
+     "text": "5.17 mm from XIN, over 5 mm",
+     "layer": 0,
+     "points": [
+      [
+       102.707,
+       35.2
+      ],
+      [
+       107.77,
+       36.25
+      ]
+     ]
+    },
+    {
+     "text": "a via on the crystal's track",
+     "layer": 0,
+     "points": [
+      [
+       107.117,
+       35.666
+      ]
+     ]
+    },
+    {
+     "text": "a via on the crystal's track",
+     "layer": 0,
+     "points": [
+      [
+       106.145,
+       31.5
+      ]
+     ]
+    },
+    {
+     "text": "a via on the crystal's track",
+     "layer": 0,
+     "points": [
+      [
+       101.482,
+       34.741
+      ]
+     ]
+    },
+    {
+     "text": "a via on the crystal's track",
+     "layer": 0,
+     "points": [
+      [
+       108.862,
+       32.403
+      ]
+     ]
+    },
+    {
+     "text": "a via on the crystal's track",
+     "layer": 0,
+     "points": [
+      [
+       103.794,
+       35.6
+      ]
+     ]
+    },
+    {
+     "text": "a via on the crystal's track",
+     "layer": 0,
+     "points": [
+      [
+       104.495,
+       31.5
+      ]
+     ]
+    },
+    {
+     "text": "a via on the crystal's track",
+     "layer": 0,
+     "points": [
+      [
+       105.57,
+       34.55
+      ]
+     ]
+    },
+    {
+     "text": "another signal crosses the crystal",
+     "layer": 1,
+     "points": [
+      [
+       107.476,
+       36.083
+      ]
+     ]
+    }
+   ]
+  },
+  "usb_resistors": {
+   "nets": [
+    "USB_DP",
+    "USB_DP_CHIP",
+    "USB_DM",
+    "USB_DM_CHIP"
+   ],
+   "at": []
+  },
+  "usb_routing": {
+   "nets": [
+    "USB_DP",
+    "USB_DP_CHIP",
+    "USB_DM",
+    "USB_DM_CHIP"
+   ],
+   "at": []
+  }
+ }
+}

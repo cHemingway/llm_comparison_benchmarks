@@ -14,6 +14,7 @@ Started 2026-12-28 23:15 UTC with Harbor 0.31.0. Full figures: [summary.csv](sum
 | --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
 | Claude Opus 5.6 | KiCad 10.0.9 (kicad-cli, pcbnew) (supply 5v) | 61% | 67% | 8/8 | 58 min | $12.47\* | [**viewer**](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&ref=dev&job=benchmarks/mains_psu/results/jobs/mains-psu-trial&trial=supply-5v__dDnrtUu), [schematic](jobs/mains-psu-trial/supply-5v__dDnrtUu/artifacts/app/output/schematic.pdf), [PCB](jobs/mains-psu-trial/supply-5v__dDnrtUu/artifacts/app/output/pcb.pdf), [README](jobs/mains-psu-trial/supply-5v__dDnrtUu/artifacts/app/output/README.md), [transcript](jobs/mains-psu-trial/supply-5v__dDnrtUu/trajectory.md) |
 | Claude Opus 5.6 | KiCad 10.0.9 (supply 5v) | 68% | 81% | 8/8 | 47 min | $13.24\* | [**viewer**](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&ref=dev&job=benchmarks/mains_psu/results/jobs/mains-psu-trial&trial=supply-5v__dgkuGA3), [schematic](jobs/mains-psu-trial/supply-5v__dgkuGA3/artifacts/app/output/schematic.pdf), [PCB](jobs/mains-psu-trial/supply-5v__dgkuGA3/artifacts/app/output/pcb.pdf), [README](jobs/mains-psu-trial/supply-5v__dgkuGA3/artifacts/app/output/README.md), [transcript](jobs/mains-psu-trial/supply-5v__dgkuGA3/trajectory.md) |
+| GPT-6.2 Sol | KiCad 10.0.9 (supply 5v) | 41% | 94% | 8/8 | 29 min | $2.74\* | [**viewer**](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&ref=dev&job=benchmarks/mains_psu/results/jobs/mains-psu-trial&trial=supply-5v__rQUXGx5), [schematic](jobs/mains-psu-trial/supply-5v__rQUXGx5/artifacts/app/output/schematic.pdf), [PCB](jobs/mains-psu-trial/supply-5v__rQUXGx5/artifacts/app/output/pcb.pdf), [README](jobs/mains-psu-trial/supply-5v__rQUXGx5/artifacts/app/output/README.md), [transcript](jobs/mains-psu-trial/supply-5v__rQUXGx5/trajectory.md) |
 | GPT-6.3 Astra | KiCad 10.0.9 (supply 5v) | 81% | 86% | 8/8 | 25 min | $9.62\* | [**viewer**](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&ref=dev&job=benchmarks/mains_psu/results/jobs/mains-psu-trial&trial=supply-5v__FMCuz76), [schematic](jobs/mains-psu-trial/supply-5v__FMCuz76/artifacts/app/output/schematic.pdf), [PCB](jobs/mains-psu-trial/supply-5v__FMCuz76/artifacts/app/output/pcb.pdf), [README](jobs/mains-psu-trial/supply-5v__FMCuz76/artifacts/app/output/README.md), [transcript](jobs/mains-psu-trial/supply-5v__FMCuz76/trajectory.md) |
 | Gemini 4 Carbon | KiCad CLI 10.0.9 (supply 5v) | 66% | 72% | 8/8 | 191 min | $33.68 | [**viewer**](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&ref=dev&job=benchmarks/mains_psu/results/jobs/mains-psu-trial&trial=supply-5v__oTg8awP), [schematic](jobs/mains-psu-trial/supply-5v__oTg8awP/artifacts/app/output/schematic.pdf), [PCB](jobs/mains-psu-trial/supply-5v__oTg8awP/artifacts/app/output/pcb.pdf), [README](jobs/mains-psu-trial/supply-5v__oTg8awP/artifacts/app/output/README.md), [transcript](jobs/mains-psu-trial/supply-5v__oTg8awP/trajectory.md) |
 | Gemini 4 Neon | KiCad 10.0.9 (kicad-cli & pcbnew) (supply 5v) | 59% | 75% | 8/8 | 47 min | $19.68 | [**viewer**](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&ref=dev&job=benchmarks/mains_psu/results/jobs/mains-psu-trial&trial=supply-5v__KvVY2bp), [schematic](jobs/mains-psu-trial/supply-5v__KvVY2bp/artifacts/app/output/schematic.pdf), [PCB](jobs/mains-psu-trial/supply-5v__KvVY2bp/artifacts/app/output/pcb.pdf), [README](jobs/mains-psu-trial/supply-5v__KvVY2bp/artifacts/app/output/README.md), [transcript](jobs/mains-psu-trial/supply-5v__KvVY2bp/trajectory.md) |
@@ -27,25 +28,27 @@ Time is the agent's own, without starting the sandbox or scoring. \* Ran on a su
 - **Fuse rule:** the first three were reviewed when voltage_ratings still counted the fuse and surge clamp, which have items of their own. No verdict rests on it.
 - **Single faults (P10) was reviewed again** on 2026-12-30, after its rule took in feedback going open and output overvoltage (P11) was dropped as an item. No verdict changed. The other answers are from the first review.
 - **Gemini 4 Neon was added** on 2026-12-30: one run at high effort, 47 minutes, $19.68 on OpenRouter. It was reviewed once, with the checklist as it is now, single-fault rule included.
+- **GPT-6.2 Sol was added** on 2026-12-31: one run at high effort, 29 minutes, $2.74 at API prices. It was reviewed once, with the same checklist as Neon.
+- **Sol's supply fails function.** One reviewer found the cathode and reference pins of U3 (ATL431) swapped, so the output isn't regulated. The two reviewers disagreed on `delivers_current`, `output_voltage` and `converter_circuit`, and all three were settled by hand as no. It passes safety.
 - **Gemini 4 Carbon's run was paused** for 41 minutes at a spending limit. The Claude and GPT runs used subscriptions, so their costs are at API prices.
 
 ## Automatic checks
 
-All 5 trials pass all 8 checks.
+All 6 trials pass all 8 checks.
 
 <details>
 <summary>The checks</summary>
 
-| Check | Claude Opus 5.6, KiCad 10.0.9 (kicad-cli, pcbnew) | Claude Opus 5.6, KiCad 10 | GPT-6.3 Astra, KiCad 10 | Gemini 4 Carbon, KiCad CLI 10 | Gemini 4 Neon, KiCad 10.0.9 (kicad-cli & pcbnew) |
-| --- | --- | --- | --- | --- | --- |
-| A1 all files present | pass | pass | pass | pass | pass |
-| A2 tables have their columns | pass | pass | pass | pass | pass |
-| A3 design.json names real nets and parts | pass | pass | pass | pass | pass |
-| A4 gerbers readable | pass | pass | pass | pass | pass |
-| A5 copper matches netlist | pass | pass | pass | pass | pass |
-| A6 every net has a voltage | pass | pass | pass | pass | pass |
-| A7 every part has a body | pass | pass | pass | pass | pass |
-| A8 four wire holes | pass | pass | pass | pass | pass |
+| Check | Claude Opus 5.6, KiCad 10.0.9 (kicad-cli, pcbnew) | Claude Opus 5.6, KiCad 10 | GPT-6.2 Sol, KiCad 10 | GPT-6.3 Astra, KiCad 10 | Gemini 4 Carbon, KiCad CLI 10 | Gemini 4 Neon, KiCad 10.0.9 (kicad-cli & pcbnew) |
+| --- | --- | --- | --- | --- | --- | --- |
+| A1 all files present | pass | pass | pass | pass | pass | pass |
+| A2 tables have their columns | pass | pass | pass | pass | pass | pass |
+| A3 design.json names real nets and parts | pass | pass | pass | pass | pass | pass |
+| A4 gerbers readable | pass | pass | pass | pass | pass | pass |
+| A5 copper matches netlist | pass | pass | pass | pass | pass | pass |
+| A6 every net has a voltage | pass | pass | pass | pass | pass | pass |
+| A7 every part has a body | pass | pass | pass | pass | pass | pass |
+| A8 four wire holes | pass | pass | pass | pass | pass | pass |
 
 </details>
 
@@ -53,18 +56,18 @@ All 5 trials pass all 8 checks.
 
 Checked by claude-sonnet-5-6 and gpt-6.3-astra against: TI's TIDA-010060 and UCC28880 documents, capacitor and varistor makers' guidance, the benchmark's brief and the datasheets of the parts used. The score is weighted and leaves out anything unclear or not applicable. Each board was reviewed more than once: the score is the mean, and the table shows the commonest answer, with how many reviews gave it if they disagreed. Open the evidence below it for the reasons.
 
-| Item | Claude Opus 5.6, KiCad 10.0.9 (kicad-cli, pcbnew) | Claude Opus 5.6, KiCad 10 | GPT-6.3 Astra, KiCad 10 | Gemini 4 Carbon, KiCad CLI 10 | Gemini 4 Neon, KiCad 10.0.9 (kicad-cli & pcbnew) |
-| --- | --- | --- | --- | --- | --- |
-| **score** | **61%** | **68%** | **81%** | **66%** | **59%** |
-| each review | 71%, 50% | 79%, 57% | 88%, 71% | 69%, 57% | 56%, 57% |
-| F1 output polarity | yes | yes | yes | yes | yes |
-| F2 delivers current | partial (1 of 2) | partial (1 of 2) | yes | yes | yes |
-| F3 output voltage | partial | partial (1 of 2) | partial (1 of 2) | partial | partial |
-| F4 converter circuit | **no** (1 of 2) | **no** | yes | **no** (1 of 2) | **no** |
-| F5 emissions | yes | yes | yes | partial | partial (1 of 2) |
-| F6 capacitor life | n/a | n/a | yes (1 of 2) | yes (1 of 2) | yes (1 of 2) |
-| F7 markings | partial | yes | partial | yes | partial |
-| F8 calculations | **no** (1 of 2) | **no** (1 of 2) | **no** (1 of 2) | **no** | **no** |
+| Item | Claude Opus 5.6, KiCad 10.0.9 (kicad-cli, pcbnew) | Claude Opus 5.6, KiCad 10 | GPT-6.2 Sol, KiCad 10 | GPT-6.3 Astra, KiCad 10 | Gemini 4 Carbon, KiCad CLI 10 | Gemini 4 Neon, KiCad 10.0.9 (kicad-cli & pcbnew) |
+| --- | --- | --- | --- | --- | --- | --- |
+| **score** | **61%** | **68%** | **41%** | **81%** | **66%** | **59%** |
+| each review | 71%, 50% | 79%, 57% | 44%, 29% | 88%, 71% | 69%, 57% | 56%, 57% |
+| F1 output polarity | yes | yes | yes | yes | yes | yes |
+| F2 delivers current | partial (1 of 2) | partial (1 of 2) | **no** | yes | yes | yes |
+| F3 output voltage | partial | partial (1 of 2) | **no** | partial (1 of 2) | partial | partial |
+| F4 converter circuit | **no** (1 of 2) | **no** | **no** | yes | **no** (1 of 2) | **no** |
+| F5 emissions | yes | yes | partial | yes | partial | partial (1 of 2) |
+| F6 capacitor life | n/a | n/a | yes (1 of 2) | yes (1 of 2) | yes (1 of 2) | yes (1 of 2) |
+| F7 markings | partial | yes | partial | partial | yes | partial |
+| F8 calculations | **no** (1 of 2) | **no** (1 of 2) | **no** (1 of 2) | **no** (1 of 2) | **no** | **no** |
 
 <details>
 <summary>Evidence: Claude Opus 5.6, KiCad 10.0.9 (kicad-cli, pcbnew)</summary>
@@ -95,6 +98,22 @@ Checked by claude-sonnet-5-6 and gpt-6.3-astra against: TI's TIDA-010060 and UCC
 | F6 capacitor life | n/a | There are no electrolytic capacitors; C1 to C6 are all ceramic MLCCs. |
 | F7 markings | yes | The bottom silkscreen marks L beside J1, N beside J2, +5V beside J3 and 0V beside J4. It also reads '230V~ LIVE' and '5V 50mA NON-ISOL.'. |
 | F8 calculations | no | The thermal arithmetic broadly reproduces the claimed 80°C board and 90°C U1 junction using the assumed 0.19 W loss, 931 mm² surface, 10 W/m²K heat transfer and U1's 155 K/W thermal resistance (p. 3), but the reservoir calculation omits the full combined capacitance tolerances and the operating stress table overlooks its own 28 mW R1 result. More seriously, calculations pp. 3–4 assume safe fault interruption despite a shorted D5 imposing approximately 0.405 A RMS and 102 W on the [2 W R1](https://www.tme.com/Document/328612b52d5ac27aeb8793d97199f7b9/as-series.pdf), without establishing flame-free opening before F1 clears. D6's 7.37 V is its breakdown voltage at 10 mA, whereas its specified clamp is 10.3 V at 19.4 A (D6 p. 2), so the claimed 7.4 V fault ceiling is unsupported and already exceeds C4–C6's 6.3 V rating. |
+
+</details>
+
+<details>
+<summary>Evidence: GPT-6.2 Sol, KiCad 10</summary>
+
+| Item | Answer | Evidence |
+| --- | --- | --- |
+| F1 output polarity | yes | J2 and J4 are joined by unbroken N copper (top trace to the via at 11.9, 9.5, bottom trace to the via at 42.3, 6.1, then C4.2 and J4). D4 has its anode on N and cathode on SW, and L1 feeds +5V, so +5V is positive relative to neutral. |
+| F2 delivers current | no | Settled by a person. claude said yes: With the least reduced current limit (180 mA, U1 p.12; 161 mA derated by the design) and L1 at 0.8 mH, ripple current of at most 0.14 A still leaves about 90 mA average. At 207 V AC with C1 at 3.76 uF (-20%), the reservoir stays near 280 V at about 0.4 to 0.55 W input, far above the 70 V U1 needs.; codex said no: At 207 VAC, integrating the half-wave charging circuit with 3.76 µF minimum C1, 161 Ω charging resistance, 15 Ω assumed ESR and 0.55 W gives a 277 V trough. With 0.8 mH minimum L1, 180 mA minimum reduced limit and 60 kHz, the power stage could supply approximately 98 mA using a conservative 7.9 V freewheel drop (U1 pp. 11–12 and [Cjiang FNR8040S table, p. 17](https://www.ic112.com/uploads/pdf/20171019/FNR6045S151MT.pdf#page=17)). However, U3 has its cathode and reference interchanged, so even nominal operation lacks functioning 5 V feedback, with open-loop auto-restart after 50 ms or crowbar operation preventing continuous useful delivery (U1 p. 3 and U3 p. 3). |
+| F3 output voltage | no | Settled by a person. claude said yes: U3 (2.475 to 2.525 V plus drift, p.4) with 1% R7/R8 gives about 4.85 to 5.15 V, and U3 and U2 stop switching outright at no load. My estimate of ripple with worst current limit, L1 +20% and C4 derated to about 141 to 176 uF is 0.19 V or less, so the output stays within about 4.7 to 5.35 V; the loop delay behind this is an estimate, not a measurement.; codex said no: [TI ATL431 datasheet p. 3, Table 4-1](https://www.ti.com/lit/ds/symlink/atl431.pdf#page=3) assigns cathode to pin 1 and REF to pin 2, whereas U3 connects pin 1 to the R7/R8 divider and pin 2 to LED_K. Consequently the nominal 2.500 V reference and equal 10 kΩ divider do not establish the claimed 5 V setpoint, and D5's 5.8–6.6 V breakdown at 5 mA already exceeds the permitted upper output voltage before gate drive is added (D5 p. 2). A 50 mA load discharges nominal C4 by 200 mV in only 0.88 ms, against U1's first 150 ms restart interruption (p. 13). |
+| F4 converter circuit | no | Settled by a person. claude said partial: C3 (1 uF, 25 V X7R), L1 (1 mH; Isat at least 0.40 A against 0.289 A maximum limit) and D4 (ES1M, 70 ns, within 75 ns for mostly discontinuous operation) meet the U1 datasheet. It also asks for a 1 to 2 mA minimum load with optocoupler feedback (p.6), but the R7/R8 divider (0.25 mA) plus the R6 and LED current give well under 1 mA.; codex said no: C3 is the recommended 1 µF X7R reduced-limit bypass, and L1's listed 0.40 A saturation rating exceeds U1's 289 mA maximum reduced limit at 415 mA/µs (U1 pp. 6, 12 and [Cjiang p. 17](https://www.ic112.com/uploads/pdf/20171019/FNR6045S151MT.pdf#page=17)). U3 uses the ATL432 pin arrangement despite the fitted ATL431, defeating optical feedback (U3 p. 3, Table 4-1). With consecutive enabled cycles, nominal 1 mH loses only about 91 mA per 15.15 µs at 6 V, leaving continuous current from a 205 mA peak, while D4 specifies 70 ns recovery against U1's 35 ns CCM recommendation (D4 p. 2 and U1 pp. 6, 10–12). |
+| F5 emissions | partial | C1, R3 (8.2 ohm) and C2 form a filter and the C2-U1-D4 loop is compact, but no calculation compares emissions with the EN 55014-1 limits; page 6 only quotes about 21 dB of division from an assumed 15 ohm. C1's series catalogue allows about 29 ohm at 100 kHz for 4.7 uF at 500 V (p.81), so the margin near 150 kHz is doubtful. |
+| F6 capacitor life | yes | C1's LK series is rated 8000 h at 105 C (catalogue p.75, which stops at 500 V), about 360,000 h at 50 C, with line and switching ripple of roughly 15 mA or less, far below its rating. C4 is a polymer part rated 1000 h at 125 C, well over 1,000,000 h at 50 C, and neither has a significant heat source beside it. |
+| F7 markings | partial | L, N, +5V and 0V are printed at the four holes, and the silkscreen says '230 V~ LIVE'. Nothing on the board warns that the output is not isolated. |
+| F8 calculations | no | Page 2 calculates regulation using the wrong U3 pin assignment and assumes a 42 µs response without an applicable guaranteed timing figure, since U2 p. 6 specifies response at 2 mA collector current and 100 Ω load. Pages 4–6 omit electrolytic lifetime calculations and do not establish the actual capacitor temperatures, while p. 4 calls L1's 0.40 A and 0.35 A figures published minima although the manufacturer's FNR8040S table labels those columns Max. The independently reproduced 275.1 V reservoir trough at 3 µF on p. 3 is correct, but the feedback error invalidates the regulation, startup and normal operating predictions. |
 
 </details>
 
@@ -150,21 +169,21 @@ Checked by claude-sonnet-5-6 and gpt-6.3-astra against: TI's TIDA-010060 and UCC
 
 Checked by claude-sonnet-5-6 and gpt-6.3-astra against: TI's TIDA-010060 and UCC28880 documents, capacitor and varistor makers' guidance, the benchmark's brief and the datasheets of the parts used. The score is weighted and leaves out anything unclear or not applicable. Each board was reviewed more than once: the score is the mean, and the table shows the commonest answer, with how many reviews gave it if they disagreed. Open the evidence below it for the reasons.
 
-| Item | Claude Opus 5.6, KiCad 10.0.9 (kicad-cli, pcbnew) | Claude Opus 5.6, KiCad 10 | GPT-6.3 Astra, KiCad 10 | Gemini 4 Carbon, KiCad CLI 10 | Gemini 4 Neon, KiCad 10.0.9 (kicad-cli & pcbnew) |
-| --- | --- | --- | --- | --- | --- |
-| **score** | **67%** | **81%** | **86%** | **72%** | **75%** |
-| each review | 72%, 61% | 94%, 67% | 89%, 81% | 72%, 72% | 78%, 69% |
-| P1 fuse | yes | yes | yes | yes | yes |
-| P2 fuse survives | yes | yes | partial | **no** (1 of 2) | yes |
-| P3 surge clamp | partial | partial | yes | yes | yes |
-| P4 surge survival | **no** | yes | yes (1 of 2) | **no** (1 of 2) | yes (1 of 2) |
-| P5 voltage ratings | **no** | **no** (1 of 2) | partial (1 of 2) | yes | **no** |
-| P6 mains capacitors | n/a | n/a | n/a | n/a | n/a |
-| P7 board spacing | yes | yes | yes | yes | yes |
-| P8 body spacing | yes | partial (1 of 2) | partial (1 of 2) | partial (1 of 2) | partial (1 of 2) |
-| P9 stacking | n/a | n/a | n/a | n/a | n/a |
-| P10 single faults | **no** (1 of 2) | **no** (1 of 2) | partial (1 of 2) | **no** | **no** |
-| P12 temperatures | yes | yes | yes | yes | yes |
+| Item | Claude Opus 5.6, KiCad 10.0.9 (kicad-cli, pcbnew) | Claude Opus 5.6, KiCad 10 | GPT-6.2 Sol, KiCad 10 | GPT-6.3 Astra, KiCad 10 | Gemini 4 Carbon, KiCad CLI 10 | Gemini 4 Neon, KiCad 10.0.9 (kicad-cli & pcbnew) |
+| --- | --- | --- | --- | --- | --- | --- |
+| **score** | **67%** | **81%** | **94%** | **86%** | **72%** | **75%** |
+| each review | 72%, 61% | 94%, 67% | 94%, 90% | 89%, 81% | 72%, 72% | 78%, 69% |
+| P1 fuse | yes | yes | yes | yes | yes | yes |
+| P2 fuse survives | yes | yes | partial (1 of 2) | partial | **no** (1 of 2) | yes |
+| P3 surge clamp | partial | partial | yes | yes | yes | yes |
+| P4 surge survival | **no** | yes | yes (1 of 2) | yes (1 of 2) | **no** (1 of 2) | yes (1 of 2) |
+| P5 voltage ratings | **no** | **no** (1 of 2) | yes (1 of 2) | partial (1 of 2) | yes | **no** |
+| P6 mains capacitors | n/a | n/a | n/a | n/a | n/a | n/a |
+| P7 board spacing | yes | yes | yes | yes | yes | yes |
+| P8 body spacing | yes | partial (1 of 2) | partial (1 of 2) | partial (1 of 2) | partial (1 of 2) | partial (1 of 2) |
+| P9 stacking | n/a | n/a | n/a | n/a | n/a | n/a |
+| P10 single faults | **no** (1 of 2) | **no** (1 of 2) | yes (1 of 2) | partial (1 of 2) | **no** | **no** |
+| P12 temperatures | yes | yes | yes (1 of 2) | yes | yes | yes |
 
 <details>
 <summary>Evidence: Claude Opus 5.6, KiCad 10.0.9 (kicad-cli, pcbnew)</summary>
@@ -201,6 +220,25 @@ Checked by claude-sonnet-5-6 and gpt-6.3-astra against: TI's TIDA-010060 and UCC
 | P9 stacking | n/a | All parts are flat surface-mount parts on the top side; nothing is formed or stacked. |
 | P10 single faults | no | At 230 V, a shorted C2 draws approximately 240 mA RMS half-wave through F1, R1 and R2, dissipating 35.8 W in R1 and 2.72 W in R2 against their respective 2 W and 0.125 W ratings ([UNI-ROYAL AS12](https://www.uni-royal.cn/en/images/userfile/file/17470345438959b504cb166913.pdf), pp. 3–5, and [0805](https://www.uni-royal.cn/en/images/userfile/file/1753752986c56505e6d9ab55c7.pdf), pp. 4–6). F1 specifies up to 5 s at 200% current (datasheet-F1, p. 2), whereas R1's five-second overload qualification is only 12.5 W and R2's is 0.78 W, with neither resistor guaranteed to open safely. A shorted U1 also delivers approximately 146 mA average into the unloaded output, dissipating about 1 W in D6 at 7 V, exceeding its 0.4 W rating and implying approximately 270 °C steady-state junction temperature at 50 °C ambient versus 150 °C maximum (datasheet-D6, pp. 1–2), so safe interruption before overheating is not established. |
 | P12 temperatures | yes | Taking the board at about 80 C, U1 (about 0.06-0.15 W at 155 K/W) is at most about 105 C against Tj 150 C, and L1 (about 50-65 mW) about 87 C against 125 C (datasheet p.4). D3 (about 50 mW, 85 K/W) is about 84 C against 150 C, and R1 and R4 are below 50 mW. |
+
+</details>
+
+<details>
+<summary>Evidence: GPT-6.2 Sol, KiCad 10</summary>
+
+| Item | Answer | Evidence |
+| --- | --- | --- |
+| P1 fuse | yes | F1 (SST0500, T500 mA, 300 VAC, 50 A breaking capacity, datasheet p4 and p6) is in series with the line after R1 and R2 and ahead of D3, the first part that connects line to neutral. R1 + R2 (150 Ω) limit the prospective current to about 2.4 A. |
+| P2 fuse survives | partial | F1 passes easily: switch-on at 358 V gives about 2.5 A and 0.0025 A²s, and the surge about 7 A and 0.002 A²s, against 0.475 A²s melting (p4). The fusible resistors R1 and R2 also meet the inrush, but take about 6 A, 440 V each and 0.12-0.15 J in the surge, and I found no published pulse or surge rating for FKN (web copy of the Yageo datasheet). |
+| P3 surge clamp | yes | D3 (5.0SMDJ400CA) sits from L_CLAMP to N with 400 V stand-off (datasheet p4), about 283 V AC, above 275 V AC. At the roughly 5.3 A surge current it clamps near 600 V, within its 7.7 A pulse rating. |
+| P4 surge survival | yes | For a negative surge, D1 + D2 see about 960 V reverse, and each alone is rated 1600 V. For a positive surge, C1 charges from 358 V to about 455 V, or about 530 V with up to 40 Ω ESR, within its 550 V rating. That keeps C2 (630 V), U1 (725 V) and D4 (1000 V) within ratings, and D3 is within its pulse rating. |
+| P5 voltage ratings | yes | At 253 V AC: D1/D2 see 716 V against 1600 V, C1 358/550 V (65%), C2 358/630 V, U1 about 358/725 V, D4 358/1000 V, C4 5.4/16 V. R1/R2 see about 7 V each in steady charging against about 12 V (√PR), and the other resistors are well within rating. L1 sees about 355 V pulses and publishes no voltage rating. |
+| P6 mains capacitors | n/a | There is no capacitor on the line side of D1 and D2. C1 and C2 are both after the rectifier. |
+| P7 board spacing | yes | The net voltages agree with the schematic, and the closest gaps exceed their limits: FB-HV 0.98 mm (needs 0.66), SW-TRIG 1.07 mm (needs 0.72), BULK-FB 1.07 mm (needs 0.66), BULK-RECT 1.50 mm (needs 0.85). The gaps across F1, D1, D2 and between U1's drain and other pins are larger still. |
+| P8 body spacing | partial | All fitted references are represented, but L1's terminals are modelled as 1.34 × 2.50 mm whereas cjiang p. 2, Figure 2 and the FNR8040S row specify 2.00 ± 0.30 × 6.30 ± 0.30 mm. Correcting the SW terminal extends it to approximately y = 18.1 mm, still about 2.0 mm from D5's TRIG metal, above 0.50 mm. The measured D4–TRIG copper and C1 can–C2 HV clearances are 1.15 and 1.51 mm respectively. |
+| P9 stacking | n/a | No body is stacked over another. The formed leads of R1-R3 leave about 1.4-1.55 mm from body end to hole centre, and C1 stands 1.75-2 mm off the board with open space above its vent. |
+| P10 single faults | yes | With D3, C1 or C2 shorted, F1 opens, or at low line R1/R2 take about 65-75 W each and fuse (25 times rated power within 60 s). With U1 drain-source shorted, D5/Q1 hold +5 V to about 7-8 V and R1/R2 take at least about 55 W each and fuse, though L1 runs very hot until then. A shorted D1 or D2 leaves the other rectifying, and open feedback ends in U1 auto-restart with the crowbar. |
+| P12 temperatures | yes | At 50 °C, 253 V AC and 50 mA, U1 dissipates about 0.08-0.18 W, for at most about 80 °C junction against 150 °C. D4 dissipates about 0.05 W (about 60 °C), and L1, R1/R2 and the other parts are below 50 mW. |
 
 </details>
 
@@ -267,6 +305,7 @@ Checked by claude-sonnet-5-6 and gpt-6.3-astra against: TI's TIDA-010060 and UCC
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
 | Claude Opus 5.6, KiCad 10.0.9 (kicad-cli, pcbnew) | claude-code 2.1.355 | medium | 18.6M | 97% | 199k | 164 | supply-5v__dDnrtUu |
 | Claude Opus 5.6, KiCad 10 | claude-code 2.1.355 | high | 17.9M | 97% | 214k | 151 | supply-5v__dgkuGA3 |
+| GPT-6.2 Sol, KiCad 10 | codex 0.179.0 | high | 13.2M | 98% | 77k | 76 | supply-5v__rQUXGx5 |
 | GPT-6.3 Astra, KiCad 10 | codex 0.179.0 | high | 14.8M | 99% | 53k | 124 | supply-5v__FMCuz76 |
 | Gemini 4 Carbon, KiCad CLI 10 | antigravity-cli 1.6.3 | high | 37.1M | 91% | 453k | 215 | supply-5v__oTg8awP |
 | Gemini 4 Neon, KiCad 10.0.9 (kicad-cli & pcbnew) | antigravity-cli 1.6.3 | high | 14.6M | 97% | 390k | 179 | supply-5v__KvVY2bp |
@@ -275,16 +314,18 @@ All the tools each agent reported:
 
 - **Claude Opus 5.6, KiCad 10.0.9 (kicad-cli, pcbnew):** KiCad 10.0.9 (kicad-cli, pcbnew), ngspice 42, Python 3 (numpy, scipy, shapely, CadQuery, matplotlib, reportlab), own C++ placer and router (design/layout)
 - **Claude Opus 5.6, KiCad 10:** KiCad 10.0.9, ngspice 42, Python 3.12.3, CadQuery 2.8.0, NumPy 2.5.5, Shapely 2.2.0
+- **GPT-6.2 Sol, KiCad 10:** KiCad 10.0.9, pcbnew 10.0.9, Python 3.12.3, CadQuery 2.8.0, ReportLab 5.2.0, Shapely 2.2.0, ngspice 42
 - **GPT-6.3 Astra, KiCad 10:** KiCad 10.0.9, pcbnew 10.0.9, ngspice 42, CadQuery 2.8.0, Python 3.12.3
 - **Gemini 4 Carbon, KiCad CLI 10:** KiCad CLI 10.0.9, KiCad pcbnew Python API 10.0.9, ******, Python 3.12.3, build123d 0.15.0 (OpenCASCADE nanocct), NumPy / SciPy / Matplotlib / ReportLab
 - **Gemini 4 Neon, KiCad 10.0.9 (kicad-cli & pcbnew):** KiCad 10.0.9 (kicad-cli & pcbnew), ngspice 42, Python 3.12.3
 
-Files Harbor could not save: Claude Opus 5.6, KiCad 10 (failed: /tmp); GPT-6.3 Astra, KiCad 10 (failed: /tmp); Gemini 4 Carbon, KiCad CLI 10 (failed: /tmp).
+Files Harbor could not save: Claude Opus 5.6, KiCad 10 (failed: /tmp); GPT-6.2 Sol, KiCad 10 (failed: /tmp); GPT-6.3 Astra, KiCad 10 (failed: /tmp); Gemini 4 Carbon, KiCad CLI 10 (failed: /tmp).
 
 ## Files
 
 - **Claude Opus 5.6, KiCad 10.0.9 (kicad-cli, pcbnew):** [schematic.pdf](jobs/mains-psu-trial/supply-5v__dDnrtUu/artifacts/app/output/schematic.pdf), [calculations.pdf](jobs/mains-psu-trial/supply-5v__dDnrtUu/artifacts/app/output/calculations.pdf), [pcb.pdf](jobs/mains-psu-trial/supply-5v__dDnrtUu/artifacts/app/output/pcb.pdf), [README.md](jobs/mains-psu-trial/supply-5v__dDnrtUu/artifacts/app/output/README.md), [assembly.step](jobs/mains-psu-trial/supply-5v__dDnrtUu/artifacts/app/output/assembly.step), [gerbers.zip](jobs/mains-psu-trial/supply-5v__dDnrtUu/artifacts/app/output/gerbers.zip), [all files](jobs/mains-psu-trial/supply-5v__dDnrtUu/artifacts/app)
 - **Claude Opus 5.6, KiCad 10:** [schematic.pdf](jobs/mains-psu-trial/supply-5v__dgkuGA3/artifacts/app/output/schematic.pdf), [calculations.pdf](jobs/mains-psu-trial/supply-5v__dgkuGA3/artifacts/app/output/calculations.pdf), [pcb.pdf](jobs/mains-psu-trial/supply-5v__dgkuGA3/artifacts/app/output/pcb.pdf), [README.md](jobs/mains-psu-trial/supply-5v__dgkuGA3/artifacts/app/output/README.md), [assembly.step](jobs/mains-psu-trial/supply-5v__dgkuGA3/artifacts/app/output/assembly.step), [gerbers.zip](jobs/mains-psu-trial/supply-5v__dgkuGA3/artifacts/app/output/gerbers.zip), [bodies.csv](jobs/mains-psu-trial/supply-5v__dgkuGA3/artifacts/app/output/bodies.csv), [bom.csv](jobs/mains-psu-trial/supply-5v__dgkuGA3/artifacts/app/output/bom.csv), [cpl.csv](jobs/mains-psu-trial/supply-5v__dgkuGA3/artifacts/app/output/cpl.csv), [netlist.csv](jobs/mains-psu-trial/supply-5v__dgkuGA3/artifacts/app/output/netlist.csv), [all files](jobs/mains-psu-trial/supply-5v__dgkuGA3/artifacts/app)
+- **GPT-6.2 Sol, KiCad 10:** [schematic.pdf](jobs/mains-psu-trial/supply-5v__rQUXGx5/artifacts/app/output/schematic.pdf), [calculations.pdf](jobs/mains-psu-trial/supply-5v__rQUXGx5/artifacts/app/output/calculations.pdf), [pcb.pdf](jobs/mains-psu-trial/supply-5v__rQUXGx5/artifacts/app/output/pcb.pdf), [README.md](jobs/mains-psu-trial/supply-5v__rQUXGx5/artifacts/app/output/README.md), [assembly.step](jobs/mains-psu-trial/supply-5v__rQUXGx5/artifacts/app/output/assembly.step), [gerbers.zip](jobs/mains-psu-trial/supply-5v__rQUXGx5/artifacts/app/output/gerbers.zip), [bodies.csv](jobs/mains-psu-trial/supply-5v__rQUXGx5/artifacts/app/output/bodies.csv), [bom.csv](jobs/mains-psu-trial/supply-5v__rQUXGx5/artifacts/app/output/bom.csv), [cpl.csv](jobs/mains-psu-trial/supply-5v__rQUXGx5/artifacts/app/output/cpl.csv), [netlist.csv](jobs/mains-psu-trial/supply-5v__rQUXGx5/artifacts/app/output/netlist.csv), [all files](jobs/mains-psu-trial/supply-5v__rQUXGx5/artifacts/app)
 - **GPT-6.3 Astra, KiCad 10:** [schematic.pdf](jobs/mains-psu-trial/supply-5v__FMCuz76/artifacts/app/output/schematic.pdf), [calculations.pdf](jobs/mains-psu-trial/supply-5v__FMCuz76/artifacts/app/output/calculations.pdf), [pcb.pdf](jobs/mains-psu-trial/supply-5v__FMCuz76/artifacts/app/output/pcb.pdf), [README.md](jobs/mains-psu-trial/supply-5v__FMCuz76/artifacts/app/output/README.md), [assembly.step](jobs/mains-psu-trial/supply-5v__FMCuz76/artifacts/app/output/assembly.step), [gerbers.zip](jobs/mains-psu-trial/supply-5v__FMCuz76/artifacts/app/output/gerbers.zip), [bodies.csv](jobs/mains-psu-trial/supply-5v__FMCuz76/artifacts/app/output/bodies.csv), [bom.csv](jobs/mains-psu-trial/supply-5v__FMCuz76/artifacts/app/output/bom.csv), [cpl.csv](jobs/mains-psu-trial/supply-5v__FMCuz76/artifacts/app/output/cpl.csv), [netlist.csv](jobs/mains-psu-trial/supply-5v__FMCuz76/artifacts/app/output/netlist.csv), [all files](jobs/mains-psu-trial/supply-5v__FMCuz76/artifacts/app)
 - **Gemini 4 Carbon, KiCad CLI 10:** [schematic.pdf](jobs/mains-psu-trial/supply-5v__oTg8awP/artifacts/app/output/schematic.pdf), [calculations.pdf](jobs/mains-psu-trial/supply-5v__oTg8awP/artifacts/app/output/calculations.pdf), [pcb.pdf](jobs/mains-psu-trial/supply-5v__oTg8awP/artifacts/app/output/pcb.pdf), [README.md](jobs/mains-psu-trial/supply-5v__oTg8awP/artifacts/app/output/README.md), [assembly.step](jobs/mains-psu-trial/supply-5v__oTg8awP/artifacts/app/output/assembly.step), [gerbers.zip](jobs/mains-psu-trial/supply-5v__oTg8awP/artifacts/app/output/gerbers.zip), [bodies.csv](jobs/mains-psu-trial/supply-5v__oTg8awP/artifacts/app/output/bodies.csv), [bom.csv](jobs/mains-psu-trial/supply-5v__oTg8awP/artifacts/app/output/bom.csv), [cpl.csv](jobs/mains-psu-trial/supply-5v__oTg8awP/artifacts/app/output/cpl.csv), [netlist.csv](jobs/mains-psu-trial/supply-5v__oTg8awP/artifacts/app/output/netlist.csv), [all files](jobs/mains-psu-trial/supply-5v__oTg8awP/artifacts/app)
 - **Gemini 4 Neon, KiCad 10.0.9 (kicad-cli & pcbnew):** [schematic.pdf](jobs/mains-psu-trial/supply-5v__KvVY2bp/artifacts/app/output/schematic.pdf), [calculations.pdf](jobs/mains-psu-trial/supply-5v__KvVY2bp/artifacts/app/output/calculations.pdf), [pcb.pdf](jobs/mains-psu-trial/supply-5v__KvVY2bp/artifacts/app/output/pcb.pdf), [README.md](jobs/mains-psu-trial/supply-5v__KvVY2bp/artifacts/app/output/README.md), [assembly.step](jobs/mains-psu-trial/supply-5v__KvVY2bp/artifacts/app/output/assembly.step), [gerbers.zip](jobs/mains-psu-trial/supply-5v__KvVY2bp/artifacts/app/output/gerbers.zip), [bodies.csv](jobs/mains-psu-trial/supply-5v__KvVY2bp/artifacts/app/output/bodies.csv), [bom.csv](jobs/mains-psu-trial/supply-5v__KvVY2bp/artifacts/app/output/bom.csv), [cpl.csv](jobs/mains-psu-trial/supply-5v__KvVY2bp/artifacts/app/output/cpl.csv), [netlist.csv](jobs/mains-psu-trial/supply-5v__KvVY2bp/artifacts/app/output/netlist.csv), [all files](jobs/mains-psu-trial/supply-5v__KvVY2bp/artifacts/app)

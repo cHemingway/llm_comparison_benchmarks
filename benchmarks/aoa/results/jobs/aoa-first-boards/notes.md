@@ -1,8 +1,11 @@
 - Each model made one board, so differences between them could be chance.
-- All four totals are 40% angle error, 40% design review and 20% cost. Gemini's brief said that part of the score is hidden, but its total here is worked out the same way as the others.
+- All the totals are 40% angle error, 40% design review and 20% cost. Gemini's brief said that part of the score is hidden, but its total here is worked out the same way as the others.
 - Gemini's total is 0 because of a fatal fault: the nRF5340's DECRF pin isn't joined to DECR. Without that fault it would be 0.717.
-- The other three models had an earlier version of the brief. Their boards were also made before several review rules changed on 28 and 29 December 2026. All four boards are scored here with the rules of 29 December.
+- The other three models had an earlier version of the brief. Their boards were also made before several review rules changed on 28 and 29 December 2026. Those boards and Gemini's are scored here with the rules of 29 December.
 - For those three boards, the angle marks come from scoring them again in `verifier-40db`. The `verifier` folder has the first scoring, from when they ran, at a weaker signal and with a fault in the scorer that has since been fixed.
 - The design times below include pauses for those three. Without pauses they took 86 minutes (Claude Opus 5.6, high), 22 minutes (gpt-6.3-astra, high) and 35 minutes (gpt-6.3-astra, extra high). Gemini 4 Carbon took 267 minutes and had no pauses.
 - Gemini's run cost $50.56 on OpenRouter. The others ran on subscriptions, so any cost shown for them is an estimate.
 - The reviewers disagreed about one item, `switch_speed` on the extra high board: the switch's maker publishes a typical time but no longest one. It was settled by hand as a yes.
+- GPT-6.2 Sol was added on 31 December 2026: one run at high effort, 30 minutes with no pauses, $4.62 at API prices.
+- Sol had the later version of the brief, whose score is 30% angle error, 10% a hidden test, 40% design review and 20% cost, and which fails a board with a mean error of 10 degrees or more. Its total here leaves out the hidden test, and is worked out the same way as the others.
+- Sol's netlist names the two feeds of each patch as separate nets, although the patch joins them in copper. That failed one of the seven basic checks, which took a seventh off its angle mark.

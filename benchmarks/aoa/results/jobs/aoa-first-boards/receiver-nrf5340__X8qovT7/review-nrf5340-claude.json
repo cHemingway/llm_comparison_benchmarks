@@ -1,0 +1,26 @@
+{
+  "reviewer": "claude",
+  "model": "claude-sonnet-5-6",
+  "items": [
+    {
+      "id": "supply_mode",
+      "answer": "yes",
+      "evidence": "Normal-voltage mode: VDDH (E1) and all 16 VDD pins are on VDD33, which U4 (AP7361C-33E, fixed 3.3 V) drives, inside the 1.7 to 3.6 V range. The netlist joins every one of these pins, and the copper around U1 shows them fed through local decoupling capacitors and a VDD33 ring on the bottom layer, with no break seen."
+    },
+    {
+      "id": "dcdc",
+      "answer": "yes",
+      "evidence": "DCC (A21) goes through L2 (10 uH) to DECR, DCCD (B10) goes through L3 (10 uH) to DECD (A15), and DCCH (J1) is left open, which is correct in normal-voltage mode. L2 and L3 are Murata LQM18FN100M00D, 10 uH ±20% and rated 50 mA (Murata product page, web page with no page number), which meets the 50 mA minimum."
+    },
+    {
+      "id": "hfxo_crystal",
+      "answer": "partial",
+      "evidence": "X1 (32 MHz) sits directly on XC1/XC2 with no external capacitors, and has CL 8 pF, C0 at most 3 pF and series resistance at most 60 ohm, all within limits (1X032000DP datasheet, p.4 table). Its frequency error is ±10 ppm initial, ±30 ppm over temperature (no separate 0 to 40 C figure) and ±2 ppm first-year ageing, a total of ±42 ppm, which is over the 40 ppm limit."
+    },
+    {
+      "id": "lfxo",
+      "answer": "n/a",
+      "evidence": "There is no 32.768 kHz crystal: X2 on XL1/XL2 is not fitted and not in the parts list, and the schematic marks it DNP and says to use the internal RC oscillator."
+    }
+  ]
+}
