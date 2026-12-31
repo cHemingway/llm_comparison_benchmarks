@@ -2,7 +2,7 @@
 # requires-python = ">=3.11"
 # dependencies = ["gerbonara==1.6.3", "shapely==2.1.2", "matplotlib", "pymupdf"]
 # ///
-"""Have Claude and Sol each review every finished board against Raspberry Pi's guide and the multimeter's manual.
+"""Have multiple reviewers check each finished board against Raspberry Pi's guide and the multimeter's manual.
 
     uv run benchmarks/circuitgen/scoring/review_design.py jobs/<name>            # every trial in a job
     uv run benchmarks/circuitgen/scoring/review_design.py path/to/output
@@ -18,7 +18,7 @@ A script answers what the design files can settle, so that nobody is asked about
 in pcb_checks, and some are specific to this board, in this file. The checklists beside this script say what is asked, with its limits and weights.
 
 Asking, scoring and saving are shared too, in pcb_checks/review.py. An item that the reviewers disagree on is listed for a person to settle.
-A finished answer is kept, so run it again to carry on after a failure. The first boards were reviewed by Claude alone: they keep those
+A finished answer is kept, so run it again to carry on after a failure. The first boards had a single reviewer: they keep those
 reviews, and --rescore works on them too.
 """
 
