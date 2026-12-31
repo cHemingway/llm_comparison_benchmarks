@@ -117,7 +117,7 @@ it opens the circuit benchmark's results.
   A net is followed through the Gerbers' own copper and plated holes, so a break or a short shows up whatever the netlist says.
   `gerber.js` reads what the usual PCB tools export, and names any file it can't draw. Test it with `node --test tests/test_board.mjs`.
 - The Fabrication tab (`&show=pcb`) is the model's `pcb.pdf`.
-- Every check has a short ID, such as G4 (design guide), M8 (meter interface), N3 (nRF5340), S14 (AoA system), B4 and E4 (LED driver's brief and design) or A2 (automatic checks), which the report shows too. The
+- Every check has a short ID, such as G4 (design guide) or A2 (automatic checks), which the report shows too. The
   reviews' IDs are each item's `ref` in the checklist: give a new item the next number, and don't reuse or renumber old ones. The automatic
   checks are numbered in the order of `checks.json`. `&check=G4` in the link opens that check.
 - **3D** shows a design's STEP files, with the size of the box around each. Drag to turn, scroll or pinch to zoom, right-drag or use two fingers to move.
