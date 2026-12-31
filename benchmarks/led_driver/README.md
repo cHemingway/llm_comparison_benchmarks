@@ -37,7 +37,20 @@ In the viewer, B1 to B12 are the function check and E1 to E13 the design review.
 ## Efficiency
 
 [buck_losses.py](scoring/buck_losses.py) works it out from datasheet values, which two reviewers look up separately. The score uses their mean. If their marks are
-more than 0.1 apart, or the circuit isn't a buck converter, a person has to settle it. Against XLSEMI's published figures for chips of this kind:
+more than 0.1 apart, or the circuit isn't a buck converter, a person has to settle it.
+
+Every design gets the same assumptions, because datasheets don't give these in a form that can be compared. They are the benchmark's own round figures, in
+`ASSUMED` in that script:
+
+| Assumption | Value |
+| --- | --- |
+| Switching time, for turning on and off together | 40 ns a cycle |
+| Dead time, for both edges together (synchronous converters only) | 40 ns a cycle |
+| Body diode's drop during the dead time | 0.7 V |
+
+Resistances and drops are typical values at 25 °C. Losses in the inductor's core, the capacitors and the tracks are left out.
+
+Against XLSEMI's published figures for chips of this kind:
 
 | | Output | Model | Published |
 | --- | --- | --- | --- |
@@ -46,8 +59,8 @@ more than 0.1 apart, or the circuit isn't a buck converter, a person has to sett
 | XL9505, 12 V in | 9.9 V, 0.3 A | 96.0% | 93.3% |
 
 - **It follows the circuit:** a synchronous converter has its second switch's resistance and dead time, and one with a freewheel diode has the diode's drop.
-- **A hysteretic converter's frequency is worked out** from its hysteresis, delay and inductor. For the AL8863's own example that is close to the published 245 kHz.
-- The inductor's resistance isn't published, so 40 mΩ is assumed.
+- **A hysteretic converter's frequency is worked out** from its hysteresis, delay and inductor. For the AL8863's own example that is close to the published 245 kHz, if each of its LEDs drops 3.2 V.
+- XLSEMI doesn't publish its inductors' resistance, so the table assumes 40 mΩ. A design is scored with its own inductor's.
 - No published measurement at 12 V in, 6 V and 5 A has been compared yet. Core loss is left out, so real efficiencies would be a little lower.
 - **The sense resistor matters most.** At 4.8 A, a 0.23 V reference costs 1.1 W, which is about 3 points of efficiency.
 
