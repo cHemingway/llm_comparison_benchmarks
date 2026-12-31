@@ -11,6 +11,8 @@ using one model. This compares models instead.
 | GPT-6.3 Astra | high | Codex | ChatGPT subscription |
 | Gemini 4 Neon | high | Antigravity CLI | OpenRouter, per token |
 
+GPT-6.2 Sol was added later with one own-choice run, on high effort through Codex. It isn't in `bench.yaml`.
+
 There are two tasks: `solartron-tscircuit` says to use tscircuit with its own autorouter (the published results came before the
 router was named), and `solartron-own-choice` lets the model
 pick. No circuit design tools are installed in either, so the sandbox doesn't steer the choice.
