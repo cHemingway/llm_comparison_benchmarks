@@ -220,7 +220,7 @@ def codex_tokens(events: str) -> dict:
     return total
 
 
-def ask_codex(model: str, prompt: str, folder: Path) -> str:
+def ask_codex(model: str, prompt: str, folder: Path, web: bool = True) -> str:
     """Ask through the codex CLI and its ChatGPT login, in a sandbox that can't write or reach the network. Web searches
     are made by OpenAI's servers. The user's own settings are left out, as they can add tool servers."""
     codex = shutil.which("codex")
@@ -234,7 +234,7 @@ def ask_codex(model: str, prompt: str, folder: Path) -> str:
         last = Path(name) / "reply.txt"
         done = subprocess.run([codex, "exec", "--json", "--skip-git-repo-check", "--ephemeral", "--ignore-user-config", "--sandbox", "read-only", *sandbox,
                                "--cd", str(folder), "--model", model,
-                               "-c", 'approval_policy="never"', "-c", 'model_reasoning_effort="high"', "-c", 'web_search="live"', "--output-last-message", str(last), "-"],
+                               "-c", 'approval_policy="never"', "-c", 'model_reasoning_effort="high"', "-c", f'web_search="{"live" if web else "disabled"}"', "--output-last-message", str(last), "-"],
                               input=prompt, capture_output=True, text=True, encoding="utf-8", env=env, timeout=TIMEOUT)
         stages.save_usage(folder, model, codex_tokens(done.stdout), None, time.monotonic() - started)
         if done.returncode or not last.is_file():
