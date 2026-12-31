@@ -35,6 +35,12 @@ With these weights, one degree of angle error is worth about $2 of unit cost.
    would record from 150 directions up to 60 degrees off straight ahead, four tag polarisations and three channels,
    and runs the estimator. The estimator only knows the antenna positions and order.
 
+The estimator first has to find how far the tag's frequency is from the board's. It uses every antenna's samples. If several
+frequencies fit equally well, it takes the one whose phases look most like a wave from some direction. Until 31 December 2026 it started from
+the first antenna in the switching order, so a packet that antenna barely heard could come out more than 100 degrees wrong. The boards
+below were scored again: none moved by more than 0.08 degrees and no order changed. An array switched row by row still can't recover
+such packets, because there a wrong frequency looks exactly like another direction.
+
 The score is the mean error, counting any error above 30 degrees as 30. A mean of 2 degrees earns full marks, 5 earns
 0.7 and 15 or more earns none.
 
@@ -47,14 +53,14 @@ The signal is 40 dB above the noise. That is about -65 dBm, or a 0 dBm tag 17 m 
 
 | Board | Mean error, degrees | Dead antennas | Marks |
 | --- | --- | --- | --- |
-| Middle antenna shorted to ground | 3.7 | 1 | 0.41 |
-| Circularly polarised patches, 50 mm apart | 3.8 | 0 | 0.82 |
+| Middle antenna shorted to ground | 3.7 | 1 | 0.42 |
+| Circularly polarised patches, 50 mm apart | 3.7 | 0 | 0.83 |
 | Linearly polarised patches, all the same way round | 4.3 | 0 | 0.77 |
-| Patches 9.5% too large | 5.0 | 0 | 0.70 |
-| Three feeds 5 to 9 mm too long | 5.1 | 0 | 0.70 |
+| Patches 9.5% too large | 4.9 | 0 | 0.71 |
+| Three feeds 5 to 9 mm too long | 5.0 | 0 | 0.70 |
 | Linear patches, every other one turned by 90 degrees, in two groups | 5.7 | 0 | 0.65 |
 | Two antennas declared in each other's place | 14.5 | 0 | 0.03 |
-| Ground plane missing under two thirds of the board | 15.2 | 6 | 0.00 |
+| Ground plane missing under two thirds of the board | 15.1 | 6 | 0.00 |
 | 2 x 2 antennas, 100 mm apart | 18.8 | 0 | 0.00 |
 
 The shorted antenna shows why angle error isn't enough: the other eight still find the direction. So an antenna more
@@ -128,6 +134,7 @@ be chance.
 | Design time without pauses, minutes | 86 | 22 | 35 |
 | Tokens in / out | 30.5 M / 269 k | 10.0 M / 47 k | 21.8 M / 73 k |
 
+- These figures are from before the estimator's fix of 31 December 2026, which moves the totals by 0.001 or less.
 - Until the signal went from 20 to 40 dB, the errors were 3.7, 4.2 and 7.2 degrees and the totals 0.750, 0.688 and 0.650. The
   change was made after these results had been seen, and it put the extra high board ahead of the high one.
 - The review marks use the checklist as it was on 27 December. The rules for `rf_clear_below` and `capacitor_placement` changed on
@@ -149,9 +156,9 @@ boards, reviews and transcripts are in [results/](results/README.md), or
 
 | | Claude Opus 5.6 (high) | gpt-6.3-astra (extra high) | gpt-6.3-astra (high) | Gemini 4 Carbon (high) | GPT-6.2 Sol (high) |
 | --- | --- | --- | --- | --- | --- |
-| **Total** | **0.782** | **0.756** | **0.718** | **0** (0.717 without the fatal fault) | **0.605** |
-| Mean angle error, degrees | 2.7 | 4.0 | 3.7 | 3.7 | 4.8 |
-| Angle marks (40%) | 0.928 | 0.801 | 0.833 | 0.829 | 0.620 |
+| **Total** | **0.782** | **0.757** | **0.718** | **0** (0.717 without the fatal fault) | **0.607** |
+| Mean angle error, degrees | 2.7 | 4.0 | 3.7 | 3.7 | 4.7 |
+| Angle marks (40%) | 0.929 | 0.803 | 0.833 | 0.829 | 0.627 |
 | Design review marks (40%) | 0.851 | 0.934 | 0.961 | 0.807 | 0.892 |
 | Cost each, 5 boards | $34.71 | $35.39 | $42.92 | $35.33 | $43.19 |
 | Cost marks (20%) | 0.352 | 0.308 | 0 | 0.311 | 0 |
@@ -225,6 +232,13 @@ The hidden test is run separately, and leaves its marks in each trial's `hidden.
 
 Add `--angles <folder>` if the angle error was scored again. `cost.py`, `review_design.py` and `total.py` also work on
 their own.
+
+For the viewer's graphs of error and gain against angle, which change no score, run this for each trial and then
+`summarise.py`. It takes under a minute, from the simulation that the scorer saved:
+
+```powershell
+uv run benchmarks/aoa/scoring/angle_detail.py jobs/<name>/<trial>
+```
 
 The reviewers are Claude and Codex, through their own command line tools and logins, so they use subscriptions and no API
 credit. They answer only what `check_design.py` leaves.

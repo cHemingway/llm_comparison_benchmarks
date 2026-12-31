@@ -59,7 +59,7 @@ review and 20% unit cost.
 | Claude Opus 5.6 (high) | **78%** | 2.7° | $34.71 | 86 min | $19.54\* |
 | GPT-6.3 Astra (extra high) | **76%** | 4.0° | $35.39 | 35 min | $15.58\* |
 | GPT-6.3 Astra (high) | **72%** | 3.7° | $42.92 | 22 min | $7.09\* |
-| GPT-6.2 Sol (high) | **61%** | 4.8° | $43.19 | 30 min | $4.62\* |
+| GPT-6.2 Sol (high) | **61%** | 4.7° | $43.19 | 30 min | $4.62\* |
 | Gemini 4 Carbon (high) | **0%** | 3.7° | $35.33 | 267 min | $50.56 |
 
 Gemini's board scores 0 because the nRF5340's radio supply pin isn't connected to its supply, so its Bluetooth wouldn't work. Without that fault it would get 72%.

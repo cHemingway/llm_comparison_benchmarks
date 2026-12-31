@@ -26,7 +26,8 @@ Time is the agent's own, without starting the sandbox or scoring. \* Ran on a su
 - All the totals are 40% angle error, 40% design review and 20% cost. Gemini's brief said that part of the score is hidden, but its total here is worked out the same way as the others.
 - Gemini's total is 0 because of a fatal fault: the nRF5340's DECRF pin isn't joined to DECR. Without that fault it would be 0.717.
 - The other three models had an earlier version of the brief. Their boards were also made before several review rules changed on 28 and 29 December 2026. Those boards and Gemini's are scored here with the rules of 29 December.
-- For those three boards, the angle marks come from scoring them again in `verifier-40db`. The `verifier` folder has the first scoring, from when they ran, at a weaker signal and with a fault in the scorer that has since been fixed.
+- The angle marks of all five boards come from `verifier-whole-packet`, scored again on 31 December 2026 after a fault in the angle estimator was fixed. That took Sol's total from 0.605 to 0.607 and the extra high Astra's from 0.756 to 0.757, and left the others the same.
+- The `verifier` folders have the scoring from when each board ran. For the three with an earlier brief, that was at a weaker signal and with another fault in the scorer, and `verifier-40db` has the scoring that was used until 31 December.
 - The design times below include pauses for those three. Without pauses they took 86 minutes (Claude Opus 5.6, high), 22 minutes (gpt-6.3-astra, high) and 35 minutes (gpt-6.3-astra, extra high). Gemini 4 Carbon took 267 minutes and had no pauses.
 - Gemini's run cost $50.56 on OpenRouter. The others ran on subscriptions, so any cost shown for them is an estimate.
 - The reviewers disagreed about one item, `switch_speed` on the extra high board: the switch's maker publishes a typical time but no longest one. It was settled by hand as a yes.

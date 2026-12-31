@@ -3,9 +3,9 @@
   "failed": [],
   "without_failing": 0.782,
   "parts": {
-    "angle": 0.9283,
+    "angle": 0.9292,
     "review": 0.851,
     "cost": 0.352
   },
-  "angle_from": "verifier-40db"
+  "angle_from": "verifier-whole-packet"
 }
