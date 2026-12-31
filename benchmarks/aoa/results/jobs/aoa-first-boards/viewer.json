@@ -47,7 +47,8 @@
         "brief.md",
         "trajectory.md",
         "verifier/checks.json",
-        "marks.json"
+        "marks.json",
+        "angle-detail.json"
       ],
       "outputs": [
         "artifacts/app/output/schematic.pdf",
@@ -111,7 +112,8 @@
         "brief.md",
         "trajectory.md",
         "verifier/checks.json",
-        "marks.json"
+        "marks.json",
+        "angle-detail.json"
       ],
       "outputs": [
         "artifacts/app/output/schematic.pdf",
@@ -175,7 +177,8 @@
         "brief.md",
         "trajectory.md",
         "verifier/checks.json",
-        "marks.json"
+        "marks.json",
+        "angle-detail.json"
       ],
       "outputs": [
         "artifacts/app/output/schematic.pdf",
@@ -239,7 +242,8 @@
         "brief.md",
         "trajectory.md",
         "verifier/checks.json",
-        "marks.json"
+        "marks.json",
+        "angle-detail.json"
       ],
       "outputs": [
         "artifacts/app/output/schematic.pdf",
@@ -305,7 +309,8 @@
         "brief.md",
         "trajectory.md",
         "verifier/checks.json",
-        "marks.json"
+        "marks.json",
+        "angle-detail.json"
       ],
       "outputs": [
         "artifacts/app/output/schematic.pdf",
