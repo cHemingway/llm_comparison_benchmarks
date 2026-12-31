@@ -43,7 +43,7 @@ import stages  # noqa: E402
 from electrical_checks import read_board  # noqa: E402
 from pcb_checks import checklist  # noqa: E402
 from pcb_checks.checklist import LEFT  # noqa: E402
-from pcb_checks.review import SETTLED, silkscreen  # noqa: E402
+from pcb_checks.review import by_person, read_settled, silkscreen  # noqa: E402
 from pcb_checks.rp2350 import CHECKS as GUIDE_CHECKS, RP2350_PINS  # noqa: E402
 from pcb_checks.rp2350_facts import MAX_NEIGHBOURS, facts, measurements, part_names  # noqa: E402
 from pcb_checks.scoring import NO_POINTS, POINTS, weighted_mean  # noqa: E402
@@ -171,7 +171,7 @@ def connector_mates(d, lim: dict) -> tuple[str, str]:
     middle = [statistics.mean([min(p[a] for p in pads), max(p[a] for p in pads)]) for a in "xy"]
     holes = [h for h in (*d.board.holes, *d.board.npth) if h[2] >= lim["hole_mm"]]
     pair = next(((a, b) for a, b in itertools.combinations(holes, 2) if abs(math.dist(a[:2], b[:2]) - lim["apart_mm"]) <= lim["slack_mm"]
-                 and math.dist(((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), middle) <= 2), None)
+                 and math.dist(((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), middle) <= lim["centre_mm"]), None)
     if not pair:
         return "no", f"no holes for jackscrews: {lim['hole_mm']} mm or more, {lim['apart_mm']} mm apart, on each side of {ref}"
     text = d.text(ref)
@@ -244,8 +244,10 @@ def rescore(output: Path, kind: str, saved: dict, person: dict[str, dict]) -> di
     """A saved review with the script's answers in place of the reviewer's, wherever it has one now, and a person's in place of either."""
     source = checklist.load(HERE / f"checklist-{kind}.json")
     settled, _ = by_script(output, kind, source)
-    settled += [{"id": name, **answer, "by": "person"} for name, answer in person.items()]
-    runs = [grade([*run["items"], *settled], source["items"]) for run in saved["runs"]]
+    runs = []
+    for run in saved["runs"]:
+        said = {i["id"]: f"{saved['model']} said {i['answer']}: {i['evidence']}" for i in run["items"]}
+        runs.append(grade([*run["items"], *settled, *(by_person(name, given, said.get(name, "")) for name, given in person.items())], source["items"]))
     return saved | {"score": round(statistics.mean(r["score"] for r in runs), 3), "runs": runs}
 
 
@@ -281,8 +283,7 @@ def main() -> None:
                 return f"{label}: not reviewed yet"
             saved = json.loads(target.read_text(encoding="utf-8"))
             try:
-                person = json.loads((folder / SETTLED).read_text(encoding="utf-8")) if (folder / SETTLED).is_file() else {}
-                result = rescore(output, kind, saved, person)
+                result = rescore(output, kind, saved, read_settled(folder))
             except Exception as exc:  # leave this board's review as it was
                 return f"{label}: NOT RESCORED, {type(exc).__name__}: {exc}"
             target.write_text(json.dumps(result, indent=2), encoding="utf-8")

@@ -198,6 +198,16 @@ def test_connector_mates_needs_only_holes_for_the_jackscrews(text, holes, answer
     assert review_design.connector_mates(d, limits)[0] == answer
 
 
+def test_a_persons_answer_is_read_alike_with_or_without_evidence(tmp_path):
+    from pcb_checks import review
+
+    assert review.read_settled(tmp_path) == {}
+    (tmp_path / review.SETTLED).write_text('{"a": "yes", "b": {"answer": "no", "evidence": "measured by hand"}}')
+    settled = review.read_settled(tmp_path)
+    assert review.by_person("a", settled["a"], "one said no") == {"id": "a", "answer": "yes", "evidence": "Settled by a person. one said no", "by": "person"}
+    assert review.by_person("b", settled["b"], "one said yes")["evidence"] == "measured by hand"
+
+
 def test_rescoring_keeps_the_reviewers_other_answers(monkeypatch):
     monkeypatch.syspath_prepend(str(ROOT / "benchmarks/circuitgen/scoring"))
     monkeypatch.delitem(sys.modules, "review_design", raising=False)  # the AoA benchmark's has the same name

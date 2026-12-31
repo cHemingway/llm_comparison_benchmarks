@@ -26,7 +26,7 @@ from .files import gerber_texts
 from .scoring import NO_POINTS, POINTS, weighted_mean
 
 REVIEWERS = {"claude": "claude-sonnet-5-6", "codex": "gpt-6.3-astra"}
-SETTLED = "settled.json"  # a person's answers to items the reviewers couldn't agree on: {"switch_speed": "yes"}
+SETTLED = "settled.json"  # a person's answers: {"switch_speed": "yes"}, or {"switch_speed": {"answer": "yes", "evidence": "..."}} to give the reason
 TIMEOUT = 1800  # seconds for one review
 
 # intro: who the reviewer is and what the board is. near: what the close-up pictures show.
@@ -255,15 +255,27 @@ def read_reply(reply: str, wanted: list[str]) -> list[dict]:
     return [{"id": i, "answer": given[i]["answer"], "evidence": str(given[i].get("evidence", ""))} for i in wanted]
 
 
-def report(checklist: dict, reviews: list[dict], script: dict, settled: dict[str, str]) -> dict:
+def read_settled(folder: Path) -> dict[str, dict]:
+    """The answers that a person gave for a board, each with its evidence if they gave any. Every benchmark reads them here."""
+    file = folder / SETTLED
+    given = json.loads(file.read_text(encoding="utf-8")) if file.is_file() else {}
+    return {name: a if isinstance(a, dict) else {"answer": a} for name, a in given.items()}
+
+
+def by_person(name: str, given: dict, said: str) -> dict:
+    """A person's answer to an item, with their evidence or else what the reviewers said."""
+    return {"id": name, "answer": given["answer"], "evidence": given.get("evidence") or f"Settled by a person. {said}", "by": "person"}
+
+
+def report(checklist: dict, reviews: list[dict], script: dict, settled: dict[str, dict]) -> dict:
     """The finished review in the format every benchmark uses, which the report and viewer/ read: one run for each reviewer, with an
     answer to every item. by says whose answer it is if not the reviewer's: script, or person for one that was settled."""
     runs = []
     for review in reviews:
         given = {a["id"]: a for a in review["items"]} | {a["id"]: a | {"by": "script"} for a in script["items"]}
-        for name, answer in settled.items():
+        for name, chosen in settled.items():
             said = "; ".join(f"{r['reviewer']} said {a['answer']}: {a['evidence']}" for r in reviews for a in r["items"] if a["id"] == name)
-            given[name] = {"id": name, "answer": answer, "evidence": f"Settled by a person. {said}", "by": "person"}
+            given[name] = by_person(name, chosen, said)
         items = [{"id": i["id"], "weight": i["weight"], **{k: given[i["id"]][k] for k in ("answer", "evidence", "by") if k in given[i["id"]]}}
                  for i in checklist["items"]]
         share = weighted_mean([(i["weight"], POINTS[i["answer"]]) for i in items if i["answer"] in POINTS])
@@ -275,7 +287,7 @@ def finish(results: Path, checklists: dict, reviewers: dict[str, str]) -> tuple[
     """Score the answers in a results folder, with those a person settled. Returns the scores, None for a checklist that
     isn't answered in full, and the lines that show every answer."""
     script = json.loads((results / "script.json").read_text(encoding="utf-8"))
-    settled = json.loads((results / SETTLED).read_text(encoding="utf-8")) if (results / SETTLED).is_file() else {}
+    settled = read_settled(results)
     scores, lines = {}, []
     for kind, checklist in checklists.items():
         files = [results / f"review-{kind}-{r}.json" for r in reviewers]
@@ -285,8 +297,8 @@ def finish(results: Path, checklists: dict, reviewers: dict[str, str]) -> tuple[
             continue
         reviews = [json.loads(f.read_text(encoding="utf-8")) for f in files]
         used = {i: a for i, a in settled.items() if i in score(checklist, reviews, script[kind])["settle"]}
-        answers = {"items": script[kind]["items"] + [{"id": i, "answer": a} for i, a in used.items()]}
-        scores[kind] = score(checklist, reviews, answers) | {"agreement": agreement(reviews), "settled": used}
+        answers = {"items": script[kind]["items"] + [{"id": i, "answer": a["answer"]} for i, a in used.items()]}
+        scores[kind] = score(checklist, reviews, answers) | {"agreement": agreement(reviews), "settled": {i: a["answer"] for i, a in used.items()}}
         whole = report(checklist, reviews, script[kind], used) | scores[kind]
         (results / f"review-{kind}.json").write_text(json.dumps(whole, indent=2, ensure_ascii=False), encoding="utf-8")
         (results / f"rules-{kind}.json").write_text(json.dumps(checklist, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
