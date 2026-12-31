@@ -143,7 +143,9 @@ const Angles = (() => {
       table([["Antenna", "Gain"], ...Object.entries(found.antenna_gain_db).map(([name, value]) => [name, dbi(value)])]));
     return html("div", "graphs",
       html("p", "note", `The scored mean is ${deg(found.mean_error)}, over directions up to ${scoredTo}° from straight ahead. These graphs use the same simulation and signal strength, `
-        + `with ${found.packets} simulated packets at each angle: ${found.phi.length} directions round the board, 4 polarisations and 3 channels.${beyond}`),
+        + `with ${found.packets} simulated packets at each angle: ${found.phi.length} directions round the board, 4 polarisations and 3 channels. `
+        + `The score counts any error over 30° as 30°, and these graphs don't.${beyond}`),
+      html("p", "note", "The largest error is one packet, and can depend on the simulated noise as much as on the board. The mean and the 90% line are better for comparing boards."),
       graph({ title: "Angle error", theta, scoredTo, top, format: deg, band: { name: "Smallest to largest", low: error.min, high: error.max },
         lines: [{ name: "Mean", values: error.mean, className: "s1" }, { name: "90% are below", values: error.p90, className: "s2" }] }),
       map(found),

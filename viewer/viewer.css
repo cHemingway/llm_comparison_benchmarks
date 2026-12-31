@@ -161,7 +161,7 @@ h2 { font-size: 18px; margin: 0; }
 .graphs .key.band, .graphs .key[class*="bin"] { height: 12px; border: 0; background: var(--key); }
 .graphs .s1 { --key: var(--s1); } .graphs .s2 { --key: var(--s2); } .graphs .s3 { --key: var(--s3); } .graphs .s4 { --key: var(--s4); }
 .graphs .s5 { --key: var(--s5); } .graphs .s6 { --key: var(--s6); } .graphs .s7 { --key: var(--s7); } .graphs .s8 { --key: var(--s8); }
-.graphs .band { --key: color-mix(in srgb, var(--s1) 16%, transparent); }
+.graphs .band { --key: color-mix(in srgb, var(--s1) 14%, transparent); }
 .graphs .bin0 { --key: var(--bin0); } .graphs .bin1 { --key: var(--bin1); } .graphs .bin2 { --key: var(--bin2); }
 .graphs .bin3 { --key: var(--bin3); } .graphs .bin4 { --key: var(--bin4); } .graphs .bin5 { --key: var(--bin5); }
 .plot { position: relative; min-height: 260px; }
