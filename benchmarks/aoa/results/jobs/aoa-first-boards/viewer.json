@@ -78,17 +78,17 @@
       "subscription": true,
       "error": null,
       "result": {
-        "total": 0.605,
+        "total": 0.607,
         "failed": [],
-        "without_failing": 0.605,
+        "without_failing": 0.607,
         "figures": [
           {
             "name": "Mean angle error",
-            "value": "4.8°"
+            "value": "4.7°"
           },
           {
             "name": "Angle marks",
-            "value": "62%"
+            "value": "63%"
           },
           {
             "name": "Design review marks",
@@ -208,9 +208,9 @@
       "subscription": true,
       "error": null,
       "result": {
-        "total": 0.756,
+        "total": 0.757,
         "failed": [],
-        "without_failing": 0.756,
+        "without_failing": 0.757,
         "figures": [
           {
             "name": "Mean angle error",
