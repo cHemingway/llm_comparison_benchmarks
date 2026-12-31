@@ -2,11 +2,11 @@
 
 How well do frontier LLMs handle "end to end" electronic engineering projects? 
 
-This repository benchmarks a number of example electronic engineering projects I have previously attempted myself so have a reasonable idea of what good looks like. For a number of them they are manufacturer reference designs as well that are pretty close. Each benchmark is a short prompt/spec (few hundred words) and doesn't constrain part choice very much, and most of it is shared boilerplate saying they can't ask for help and how outputs should be presented so they can be scored automatically.
+This repository benchmarks a number of example electronic engineering projects I have previously attempted myself so have a reasonable idea of what good looks like. For a number of them they are manufacturer reference designs as well that are pretty close. Each benchmark is a short prompt/spec (few hundred words) and doesn't constrain part choice very much, added to some shared boilerplate text saying they can't ask for help and how outputs should be presented so they can be scored automatically.
 
 Scoring is based on a combination of performance metrics (e.g. efficiency, size), cost, automatic tests, and LLM review (generally with 2 separate models) against a checklist. The checklists come from manufacturer guidance and are also iterated manually a bit. Generally every model can pass a DRC check, so the checks are intended to be "realistically" hard, the kind of things a fellow engineer would find in design review rather than the equivalent of typos.
 
-All models get an install of KiCad, though they don't have to use it, and some don't e.g. Astra likes to draw schematics its own way.
+In most benchmarks (TODO: All) agents get an install of KiCad, though they don't have to use it, and some don't e.g. Astra likes to draw schematics its own way.
 Therefore the judging is tool independent, scoring looks at the Netlist/Gerbers/BOM and a rationale document, not EDA files. A schematic is required but it's just for human judgement/understanding.  I've [previously looked](https://github.com/cHemingway/llm_circuitgen_tests) at working out which tools help LLMs best in circuit design but it's a very fast moving field, so now I leave it up to the models.
 
 Tooling is using [Harbor](https://www.harborframework.com/) to ensure jobs are isolated from each other and any extra tools, and to allow me to easily measure API cost. You can easily re-run a benchmark yourself with just the Harbor file. There's a little JS viewer page as well to view the outputs and results for each model, with linking from scoring. Rules are encoded in some JSON format Claude came up with, that can link back to sources.
@@ -27,7 +27,7 @@ No model wins all three benchmarks. Opus 5.6 scored highest on two, but on the m
 function checks. Most entries are a single run, so small gaps mean little. Everything was scored from the design files, by scripts, simulation and
 AI reviewers. No board has been built.
 
-Gemini universally does worse, both in features and cost.
+Gemini generally does worse, both in features and cost.
 
 Costs marked \* ran on a subscription, and are what they would have cost at API prices.
 
@@ -64,7 +64,7 @@ These are the boards made with each model's own choice of tools. Astra and Sol h
 
 ### Bluetooth direction finder
 
-A Bluetooth angle-of-arrival receiver based on the nRF5340, including designing a patch antenna array, adding WiFi (though the stereotypical ESP32 module) and a case for 3D printing. The score is 20% simulated angle error, 20% of a hidden "good antenna behaviour" benchmark (in a separate private repo), 40% design
+A Bluetooth angle-of-arrival receiver based on the nRF5340, including designing a patch antenna array, adding WiFi (though the stereotypical ESP32 module) and a case for 3D printing. The score is 30% simulated angle error, 10% of a hidden "good antenna behaviour" benchmark (in a separate private repo), 40% design
 review and 20% unit cost.
 
 This is an interesting mix of RF and embedded, though my RF isn't quite good enough to be certain that the simulations are actually accurate, Claude did compare the simulations against Insight SiP's [ISP1907-AOA-DK](https://insightsip.com/fichiers_insightsip/pdf/ble/ISP1907/isp_ble_AN210105.pdf) and get similar results.
@@ -87,7 +87,7 @@ Gemini and Sol had later versions of the brief.
 
 A tiny non-isolated supply, from 230 V AC to 5 V at 50 mA. 
 
-The score is 30% each for size, cost and efficiency. Safety and function are pass or fail on the whole result.
+The score is 33% each for size, cost and efficiency. Safety and function are pass or fail on the whole result.
 
 | Model | Safety | Function | Score | Size | Unit cost | Time | Run cost |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
@@ -182,6 +182,7 @@ you share it.
 - See if we can still run benchmarks with just the Harbor bench.yaml file (and python)
 - Properly review the layouts/schematics myself and check all the working. I'm relying a lot on pitting 2 models against each other in reviewing currently, but if they both miss something I won't know.
 - Check for citations in checklist.json scoring
+- Make the multimeter benchmark have the same environment (e.g. KiCad is already installed) as Mains PSU.
 - Once the scoring is all figured out and the prompt is known clear, re-run each top contender 3 times so I can add error bars, as in [_Adding Error Bars to Evals, Miller 2024_](https://arxiv.org/html/2411.00640v1) (which I also need to read)
 - Write a blog post.
 
