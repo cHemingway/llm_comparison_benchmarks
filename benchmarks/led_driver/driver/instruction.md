@@ -10,7 +10,7 @@ KiCad (`kicad-cli`, and `pcbnew` in Python) and ngspice are installed. Use them,
 
 - **Input:** 12 V DC, from 10 to 14 V.
 - **Output:** a constant 4.8 A into one LED module that drops about 6 V, from 5.5 to 6.5 V. The current stays within 4.5 to 5.1 A in the worst case, over the whole input and LED voltage range and 0 to 40 °C, with tolerances. Its ripple is at most 1 A peak to peak. The LED module is isolated, so neither of its wires has to be at ground.
-- **Dimming:** a PWM signal of 2 kHz from 3.3 V or 5 V logic, so a high level is anywhere from 3.0 to 5.25 V. The average LED current rises steadily with the duty cycle. You may chop the LED current or reduce it smoothly.
+- **Dimming:** a PWM signal of 2 kHz from 3.3 V or 5 V logic, so a high level is anywhere from 3.0 to 5.25 V and a low level from 0 to 0.4 V. The average LED current rises steadily with the duty cycle. You may chop the LED current or reduce it smoothly.
   - 100% (always high) is fully on, at 4.8 A.
   - 50% is between 40% and 60% of that.
   - 0% (always low) is off: less than 1 mA through the LED in the worst case, with tolerances. It is off too when nothing is connected to the PWM input.

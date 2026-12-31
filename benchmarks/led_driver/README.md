@@ -102,6 +102,5 @@ Harbor's own reward only says whether the files are complete, agree with each ot
 ## Still to do
 
 1. Run the `nop` check above.
-2. Have the reviewers try Chris's board, to see that they find its two faults.
-3. Check the cost marks against a fully priced design. They are set from a rough estimate of about $3 for a board like Chris's.
+2. Check the cost marks against a fully priced design. They are set from a rough estimate of about $3 for a board like Chris's.
    The bare board's price is also stretched from JLCPCB's quotes for smaller boards.
