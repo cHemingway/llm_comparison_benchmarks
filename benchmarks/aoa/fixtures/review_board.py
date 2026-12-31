@@ -145,10 +145,10 @@ def good() -> Spec:
     s.add("U4", "USBLC6-2SC6", {1: ("USB_P", -8, -12), 2: ("GND", -7, -12), 3: ("USB_N", -6, -12), 5: ("VBUS", -7, -11)}, "SOT-23-6")
     # D+ and D- through the protection part's pads to the chip. D- has to cross under D+.
     for net, layer, *points in (("USB_P", "top", (-8, -15), (-8, 2.95), (-3.3, 2.95), (-2.8, 2.8)), ("USB_P", "top", (-7, -15), (-7, -14), (-8, -13)),
-                                ("USB_N", "top", (-6.5, -15), (-6.5, -14), (-6, -13), (-6, -9)), ("USB_N", "bottom", (-6, -9), (-7, -8), (-7, 4.2), (-3.6, 4.2)),
-                                ("USB_N", "top", (-3.6, 4.2), (-2.7, 3.3), (-2.4, 2.8))):
+                                ("USB_N", "top", (-6.5, -15), (-6.5, -14), (-6, -13), (-6, -9)), ("USB_N", "bottom", (-6, -9), (-9, -9)),
+                                ("USB_N", "top", (-9, -9), (-9, 4.2), (-3.6, 4.2), (-2.7, 3.3), (-2.4, 2.8))):
         s.lines += [(net, *a, *b, 0.15, layer) for a, b in zip(points, points[1:])]
-    s.power_vias += [("USB_N", -6, -9), ("USB_N", -3.6, 4.2)]
+    s.power_vias += [("USB_N", -6, -9), ("USB_N", -9, -9)]
     s.add("J2", "5V input", {1: ("VIN", 0, -15), 2: ("GND", 2, -15)}, "terminal")
     s.add("D1", "SS14", {1: ("5V", -3, -10), 2: ("VBUS", -3, -12)}, "SMA")
     s.add("D2", "SS14", {1: ("5V", 0, -10), 2: ("VIN", 0, -12)}, "SMA")
@@ -256,6 +256,14 @@ def only_protection_on_swd(s):
     s.add("TVS1", "SP0503", {1: ("SWDIO", 10, 20), 2: ("SWDCLK", 11, 20), 3: ("GND", 12, 20)}, "SOT-143")
 
 
+def swap_pins(ref, a, b):
+    """Each pin where the other was, on its net."""
+    def edit(s):
+        pins = s.parts[ref][2]
+        pins[a], pins[b] = pins[b], pins[a]
+    return edit
+
+
 def protection_up(mm):
     """Further along both lines, still in line."""
     def edit(s):
@@ -267,8 +275,8 @@ def protection_up(mm):
 def protection_on_branch(mm):
     """To the left of D+, at the end of tracks from it and from D-."""
     def edit(s):
-        s.parts["U4"][2] = {"1": ["USB_P", -8 - mm, -8], "2": ["GND", -8 - mm, -7], "3": ["USB_N", -6, -12], "5": ["VBUS", -7 - mm, -7]}
-        s.lines.append(("USB_P", -8, -8, -8 - mm, -8, 0.15, "top"))
+        s.parts["U4"][2] = {"1": ["USB_P", -8 - mm, -10], "2": ["GND", -8 - mm, -9], "3": ["USB_N", -6, -12], "5": ["VBUS", -7 - mm, -9]}
+        s.lines.append(("USB_P", -8, -10, -8 - mm, -10, 0.15, "top"))
     return edit
 
 
@@ -347,7 +355,7 @@ FAULTS = {
     "DEC capacitor 12 mm away": (move("C5", 0, 11), {"capacitor_placement": "no"}),
     "no resistor on VBUS": (each(rail("NRF_VBUS", "VBUS"), remove("R1")), {"usb_supply": "partial"}),
     "VBUS pin open": (net("U1", "A5", ""), {"usb_supply": "no"}),
-    "D+ and D- swapped": (each(net("U1", "B2", "USB_N"), net("U1", "B4", "USB_P")), {"usb_data": "no"}),
+    "D+ and D- swapped": (swap_pins("U1", "B2", "B4"), {"usb_data": "no"}),
     "one D+ contact open": (net("J1", "B6", ""), {"usb_data": "partial"}),
     "extra pull-up on D+": (lambda s: s.two("R9", "1.5k", "USB_P", "3V3", -5, -10, 1.0), {"usb_data": "no"}),
     "no 32 MHz crystal": (remove("X1"), {"hfxo_crystal": "no", "hfxo_layout": "no"}),

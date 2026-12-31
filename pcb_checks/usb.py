@@ -92,6 +92,7 @@ def protection(d, lim):
     usb_c = "A6" in contacts(d)["D+"]
     reach, far = (lim["reach_mm"], lim["far_mm"]) if usb_c else (lim["reach_b_mm"], lim["far_b_mm"])
     power = connector_nets(d, *(("A4", "A9", "B4", "B9") if usb_c else ("1",))) - {""}
+    power |= {n for p in power for _, n in d.across(p, "F L FB") if n not in ("", d.ground)}  # the part may be after a fuse or a bead
     chips = {r for r in d.of if d.kind(r) in ("U", "D", "IC", "TVS", "ESD") and r not in (d.mcu, d.wifi) and d.ground in d.of[r].values()}
     on = {r: set(d.of[r].values()) for r in chips}
     used, worst, seen, unread = set(), "yes", [], False

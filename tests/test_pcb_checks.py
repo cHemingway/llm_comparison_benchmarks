@@ -165,7 +165,8 @@ def test_usb_protection_is_close_and_in_line(drop, turn, protection, answer):
     s.add("J1", "USB-B", {"1": ("5V", -4, 0), "2": ("DM", 4, 0), "3": ("DP", 0, 0), "4": ("GND", 8, 0)})
     across = turn or 0
     pads = {name: (x + side * across + protection[0], drop + protection[1]) for name, x, side in (("DP", 0, -1), ("DM", 4, 1))}
-    s.add("U2", "USBLC6-2SC6", {1: ("DP", *pads["DP"]), 3: ("DM", *pads["DM"]), 2: ("GND", 2, drop), 5: ("5V", 2, drop + 1)})
+    s.add("U2", "USBLC6-2SC6", {1: ("DP", *pads["DP"]), 3: ("DM", *pads["DM"]), 2: ("GND", 2, drop), 5: ("FUSED", 2, drop + 1)})
+    s.two("F1", "500mA", "5V", "FUSED", -4, 3, 1.0)  # it still covers the 5 V from after the fuse
     for name, x, side in (("DP", 0, -1), ("DM", 4, 1)):
         if protection == (0, 0):
             s.lines += [(name, x, 0, x, 40, 0.2, "top")] + ([(name, x, drop, x + side * turn, drop, 0.2, "top")] if turn else [])
