@@ -15,6 +15,7 @@ import export_benchmark  # noqa: E402
 import report  # noqa: E402
 import summarise  # noqa: E402
 import transcripts  # noqa: E402
+import viewer_links  # noqa: E402
 
 BRIEF = "Design a board.\n\n- `bom.csv`"
 
@@ -62,13 +63,22 @@ def test_the_index_lists_what_there_is(job):
 
 def test_published_rows_link_to_the_viewer(job, tmp_path, tmp_path_factory):
     assert "(viewer/?job=../jobs/test&trial=board__a)" in (tmp_path / "summary.md").read_text()
-    here = "cHemingway/llm_comparison_benchmarks&ref=dev"  # tmp_path stands for this repository
-    for out, repo, where in ((tmp_path_factory.mktemp("published") / "results", "me/results", "me/results&job=results"),
-                             (tmp_path / "benchmarks/x/results", None, f"{here}&job=benchmarks/x/results")):
+    here = "cHemingway/llm_comparison_benchmarks"  # tmp_path stands for this repository
+    for out, repo, branch, where in ((tmp_path_factory.mktemp("published") / "results", "me/results", "main", "me/results&job=results"),
+                             (tmp_path / "benchmarks/x/results", None, "dev", f"{here}&job=benchmarks/x/results")):
         out.mkdir(parents=True)
         export_benchmark.export_results(job, out, repo)
-        assert f"[**viewer**]({export_benchmark.VIEWER}?repo={where}/jobs/test&trial=board__a)" in (out / "README.md").read_text()
+        assert f"[**viewer**]({viewer_links.VIEWERS[branch]}?repo={where}/jobs/test&trial=board__a)" in (out / "README.md").read_text()
         assert (out / "jobs/test/viewer.json").is_file()
+
+
+def test_links_follow_their_branch():
+    site, ours = viewer_links.SITE, "?repo=cHemingway/llm_comparison_benchmarks"
+    for branch, viewer in viewer_links.VIEWERS.items():
+        for old in (f"{site}viewer/", f"{site}dev/viewer/"):
+            assert viewer_links.relink(f"[a]({old}) [b]({old}{ours}&ref=dev&job=x) [c]({old}{ours}&job=x)", branch) == \
+                f"[a]({viewer}) [b]({viewer}{ours}&job=x) [c]({viewer}{ours}&job=x)"
+    assert viewer_links.relink("viewer/?job=../jobs/x", "dev") == "viewer/?job=../jobs/x"
 
 
 def test_working_files_are_left_out(job, tmp_path_factory):

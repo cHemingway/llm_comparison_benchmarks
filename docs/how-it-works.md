@@ -89,8 +89,22 @@ uv run python -m http.server --bind 127.0.0.1
 ```
 
 Then open `http://127.0.0.1:8000/viewer/?job=../jobs/<name>`. For published results, the link is
-`https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=<owner>/<name>&job=<path to the job>&trial=<trial>`, with `&ref=<branch>`
-for a branch other than main. With no job in the link, it opens the circuit benchmark's results on `dev`. That needs GitHub Pages turned on for this repository.
+`<viewer>?repo=<owner>/<name>&job=<path to the job>&trial=<trial>`, where `<viewer>` is one of the two addresses below. With no job in the link,
+it opens the circuit benchmark's results.
+
+#### Two viewers
+
+| Address | Page and results | Changes when |
+| --- | --- | --- |
+| `chemingway.github.io/llm_comparison_benchmarks/viewer/` | `main`, the one to share | `dev` is merged into `main` |
+| `chemingway.github.io/llm_comparison_benchmarks/dev/viewer/` | `dev`, for new tests | `dev` changes |
+
+- `&ref=<branch>` shows another branch's results. Results in another repository come from its `main` unless the link has a `ref`.
+- Older links to `/viewer/` with `&ref=dev` go on to `/dev/viewer/`.
+- `.github/workflows/pages.yml` publishes both. It needs Settings > Pages > Source set to GitHub Actions, and `main` and `dev` allowed to
+  deploy in Settings > Environments > github-pages.
+- On `dev`, link to `/dev/viewer/`. After a merge into `main` the workflow runs `viewer_links.py`, which points `main`'s links at `/viewer/`, and
+  then merges `main` back into `dev` with `dev`'s links, so that the next merge doesn't conflict.
 
 - `summarise.py` writes `viewer.json` in the job, which lists what there is to show, and each trial's `brief.md`, taken from its transcript.
 - `rules-<kind>.json` is the checklist as it was when `review-<kind>.json` was scored. `benchmarks/circuitgen/scoring/review_design.py` writes both, and
