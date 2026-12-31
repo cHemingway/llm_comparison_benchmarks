@@ -108,6 +108,7 @@ def test_checklists_are_complete():
 
 def test_a_good_board(make):
     found = answers(make())
+    assert "the board is 56.0 x 36.0 mm" in found["board_fit"][1]  # not 56.1, which is to the outside of the drawn line
     assert found["board_fit"][0] == "yes" and "no" not in {a for a, _ in found.values()}
     assert "the check failed" not in " ".join(why for _, why in found.values())
     assert "C1 (10 uF, top) from VIN: 3.0 mm to a switch's VIN pad and 3.0 mm to its GND pad" in found["input_loop"][1]

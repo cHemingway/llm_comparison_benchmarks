@@ -8,7 +8,7 @@ HOLES = (50.0, 30.0)  # mm between the mounting holes' centres
 EDGE = 3.0  # from a hole's centre to the edge of the 56 x 36 mm rectangle
 HOLE = (3.0, 3.6)  # smallest and largest diameter for an M3 screw
 PLACED = 0.2  # how far off a hole may be
-DRAWN = 0.15  # the outline is measured to the outside of its drawn line
+DRAWN = 0.15  # allowed over the rectangle, as board.outline is measured to the outside of its drawn line
 CONNECTORS = {"input": (3.96, ("vin", "gnd")), "pwm": (2.0, ("pwm", "gnd")), "output": (3.96, ("led_plus", "led_minus"))}
 
 
@@ -23,8 +23,10 @@ def mounting(board) -> list[tuple[float, float]]:
     return []
 
 
-def fits(board) -> tuple[bool, str]:
-    x0, y0, x1, y1 = board.outline.bounds
+def fits(board, edge=None) -> tuple[bool, str]:
+    """edge: the board's shape from pcb_checks.layout.board_edge, which score.py can't import in its container. Without it, board.outline is near enough."""
+    edge = edge or board.outline
+    x0, y0, x1, y1 = edge.bounds
     size = f"the board is {x1 - x0:.1f} x {y1 - y0:.1f} mm"
     if not (four := mounting(board)):
         sizes = sorted({round(d, 2) for *_, d in (*board.holes, *board.npth)})
@@ -32,9 +34,9 @@ def fits(board) -> tuple[bool, str]:
     xs, ys = zip(*four)
     reach = EDGE + DRAWN
     allowed = box(min(xs) - reach, min(ys) - reach, max(xs) + reach, max(ys) + reach)
-    if not allowed.buffer(0.01).contains(board.outline):
+    if not allowed.buffer(0.01).contains(edge):
         return False, f"{size} and reaches outside the 56 x 36 mm rectangle around its mounting holes"
-    if broken := [at for at in four if not board.outline.contains(Point(at).buffer(HOLE[0] / 2))]:
+    if broken := [at for at in four if not edge.contains(Point(at).buffer(HOLE[0] / 2))]:
         return False, f"{size}, and the mounting holes at {broken} aren't whole"
     return True, f"{size}, with four M3 holes in the right places"
 

@@ -22,7 +22,7 @@ sys.path.insert(0, str(next(p for p in HERE.parents if (p / "pcb_checks").is_dir
 
 from shapely.geometry import Point  # noqa: E402
 
-from pcb_checks import checklist, design, step  # noqa: E402
+from pcb_checks import checklist, design, layout, step  # noqa: E402
 from pcb_checks.checklist import LEFT  # noqa: E402
 
 # by path, because the task's tests/ folder also has a copy of copper.py
@@ -71,7 +71,7 @@ class Driver(design.Design):
 
 
 def board_fit(d: Driver, _) -> tuple[str, str]:
-    good, why = fit.fits(d.board)
+    good, why = fit.fits(d.board, layout.board_edge(d.output / "gerbers.zip", d.board))
     if below := sorted({p["ref"] for p in d.pads if p["side"] == "bottom" and d.fitted(p["ref"])}):
         return "no", f"{why}. On the bottom: {', '.join(below)}"
     if not good:
