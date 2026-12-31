@@ -4,8 +4,8 @@
 # ///
 """Build a standalone folder for one benchmark, to share as a snapshot of exactly what was run.
 
-    uv run export_benchmark.py --config benchmarks/circuitgen/bench.yaml --out ../my-benchmark
-    uv run export_benchmark.py --config benchmarks/circuitgen/bench.yaml --job jobs/<name> --out ../my-benchmark
+    uv run export_benchmark.py --config benchmarks/multimeter_interface/bench.yaml --out ../my-benchmark
+    uv run export_benchmark.py --config benchmarks/multimeter_interface/bench.yaml --job jobs/<name> --out ../my-benchmark
     uv run export_benchmark.py --results-only --job jobs/<name> --out benchmarks/<benchmark>/results
 
 The folder has the config, tasks, Dockerfiles, summary scripts and README, so nothing else from this

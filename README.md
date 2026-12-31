@@ -17,7 +17,7 @@ In the future, I might add mechanical design to this. There's some basic element
 
 **Warning: Some LLM text below**.
 
-![3D renders of the multimeter interface boards designed by Claude Opus 5.6, GPT-6.3 Astra and Gemini 4 Neon](benchmarks/circuitgen/results/board-renders.png)
+![3D renders of the multimeter interface boards designed by Claude Opus 5.6, GPT-6.3 Astra and Gemini 4 Neon](benchmarks/multimeter_interface/results/board-renders.png)
 
 *The multimeter interface boards that each model made with its own choice of tools, drawn to the same scale.*
 
@@ -58,9 +58,9 @@ An opto-isolated USB interface for the Solartron 7075 multimeter's parallel cont
 
 These are the boards made with each model's own choice of tools. Astra and Sol had a slightly clearer brief than the other two. 
 (The 7075 has two different parallel control interfaces depending on what option card is fitted, so some models had to choose which one, while Astra/Sol just got told which interface)
-[Viewer](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&ref=dev&job=benchmarks/circuitgen/results/jobs/circuitgen-merged) ·
-[Full results](benchmarks/circuitgen/results/README.md), with the tscircuit boards and two older models ·
-[About this benchmark](benchmarks/circuitgen/README.md)
+[Viewer](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&ref=dev&job=benchmarks/multimeter_interface/results/jobs/multimeter_interface-merged) ·
+[Full results](benchmarks/multimeter_interface/results/README.md), with the tscircuit boards and two older models ·
+[About this benchmark](benchmarks/multimeter_interface/README.md)
 
 ### Bluetooth direction finder
 
@@ -169,7 +169,7 @@ uv run summarise.py
 ```
 
 The real benchmarks take hours. Each has its own image, scoring and commands:
-[multimeter interface](benchmarks/circuitgen/RERUN.md), [Bluetooth direction finder](benchmarks/aoa/README.md#running-it) and
+[multimeter interface](benchmarks/multimeter_interface/RERUN.md), [Bluetooth direction finder](benchmarks/aoa/README.md#running-it) and
 [mains power supply](benchmarks/mains_psu/README.md#running-it).
 
 Sandboxes have internet access and hold the credential of the agent running in them, so only run tasks you trust. Look through `jobs/` for secrets before
@@ -191,7 +191,7 @@ you share it.
 [MIT](LICENSE), except for documents, text and libraries from other people, which stay under their owners' terms:
 
 - `viewer/vendor/`: marked (MIT), DOMPurify (Apache 2.0 or MPL 2.0), KaTeX (MIT) and occt-import-js with Open CASCADE (LGPL 2.1), with their licences beside them.
-- Raspberry Pi's *Hardware design with RP2350* (`benchmarks/circuitgen/guide/`) is under CC BY-ND 4.0.
-- The Solartron 7075 service manual (`benchmarks/circuitgen/solartron/environment/inputs/`, and one section in `benchmarks/circuitgen/guide/`)
+- Raspberry Pi's *Hardware design with RP2350* (`benchmarks/multimeter_interface/guide/`) is under CC BY-ND 4.0.
+- The Solartron 7075 service manual (`benchmarks/multimeter_interface/solartron/environment/inputs/`, and one section in `benchmarks/multimeter_interface/guide/`)
   belongs to its copyright holder.
 - The recorded sessions in `tests/fixtures/` may quote datasheets and web pages.

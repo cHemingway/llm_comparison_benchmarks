@@ -29,7 +29,7 @@ INK, MUTED, GRID = "#191919", "#666666", "#e4e4e4"
 
 def score(benchmark: str, row: dict, trial: Path) -> tuple[float, float]:
     """A run's score, and what it would be if a design that fails outright kept its marks."""
-    if benchmark == "circuitgen":
+    if benchmark == "multimeter_interface":
         mark = (float(row["guide_review"]) + float(row["interface_review"])) / 2
         return mark, mark
     total = json.loads((trial / "total.json").read_text(encoding="utf-8"))
@@ -41,10 +41,10 @@ def score(benchmark: str, row: dict, trial: Path) -> tuple[float, float]:
 
 def totals() -> dict[str, dict]:
     found = {}
-    for benchmark in ("circuitgen", "aoa", "mains_psu"):
+    for benchmark in ("multimeter_interface", "aoa", "mains_psu"):
         results = ROOT / "benchmarks" / benchmark / "results"
         for row in csv.DictReader((results / "summary.csv").open(encoding="utf-8")):
-            if row["effort"] != "high" or (benchmark == "circuitgen" and "own-choice" not in row["task"]):
+            if row["effort"] != "high" or (benchmark == "multimeter_interface" and "own-choice" not in row["task"]):
                 continue
             [trial] = results.glob(f"jobs/*/{row['trial']}")
             model = found.setdefault(row["model"].split("/")[-1], {"cost": 0, "score": 0, "kept": 0, "benchmarks": []})

@@ -94,7 +94,7 @@ def test_working_files_are_left_out(job, tmp_path_factory):
     assert not (there / "review-raw").exists()
 
 
-@pytest.mark.parametrize("name, count", [("circuitgen", 30), ("aoa", 43)])
+@pytest.mark.parametrize("name, count", [("multimeter_interface", 30), ("aoa", 43)])
 def test_every_check_has_its_own_ref(name, count):
     folder = Path(__file__).parents[1] / "benchmarks" / name / "scoring"
     refs = [i["ref"] for p in sorted(folder.glob("checklist-*.json")) for i in json.loads(p.read_text(encoding="utf-8"))["items"]]
