@@ -52,7 +52,8 @@ The scripts, checklists and price list named below are in `scoring/`.
     over 50 mm away. In the interface review it answers whether the D-sub mates: a jackscrew has to fit through the board on each side.
     `review_design.py jobs/<name> --rescore` puts its answers, and a person's from `settled.json`, into finished reviews without calling a model.
   - The USB protection rule is shared with the AoA benchmark, and a test keeps the two the same. ESD diodes have to be close to the connector and
-    in line with D+ and D-. The distances are this benchmark's own, and a USB-B socket is allowed more because its body covers its pins.
+    in line with D+ and D-. The distances are this benchmark's own. They are the same for a
+    USB-B socket, because the diodes can go on the other side of the board.
 - **Parts cost and board size:** shown beside the scores but not part of them. The cost is an estimate for one
   board from `prices.json`, mostly LCSC prices, and hints at how complex the design is.
 - **Stages:** time, tokens and cost for schematic and research, PCB, and other work. Claude Sonnet 5.6

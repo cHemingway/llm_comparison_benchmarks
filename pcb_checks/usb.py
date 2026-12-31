@@ -90,7 +90,6 @@ def cc(d, lim):
 def protection(d, lim):
     """ESD protection on each data line: how far it is from the connector along the tracks, and how far the line passes it by."""
     usb_c = "A6" in contacts(d)["D+"]
-    reach, far = (lim["reach_mm"], lim["far_mm"]) if usb_c else (lim["reach_b_mm"], lim["far_b_mm"])
     power = connector_nets(d, *(("A4", "A9", "B4", "B9") if usb_c else ("1",))) - {""}
     power |= {n for p in power for _, n in d.across(p, "F L FB") if n not in ("", d.ground)}  # the part may be after a fuse or a bead
     chips = {r for r in d.of if d.kind(r) in ("U", "D", "IC", "TVS", "ESD") and r not in (d.mcu, d.wifi) and d.ground in d.of[r].values()}
@@ -114,7 +113,7 @@ def protection(d, lim):
             if there is None or off is None:
                 found.append((1, nearest(socket, own), ref, "its tracks couldn't be followed", LEFT))
                 continue
-            answer = "no" if off > lim["off_mm"] or there[0] > far else "partial" if off > lim["inline_mm"] or there[0] > reach else "yes"
+            answer = "no" if off > lim["off_mm"] or there[0] > lim["far_mm"] else "partial" if off > lim["inline_mm"] or there[0] > lim["reach_mm"] else "yes"
             found.append((("yes", "partial", "no").index(answer), there[0], ref, "in line" if off <= lim["inline_mm"] else f"on a branch, {off:.1f} mm off the line", answer))
         _, away, ref, how, answer = min(found)
         used.add(ref)

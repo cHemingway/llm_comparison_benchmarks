@@ -155,8 +155,8 @@ def test_usb_on_a_type_b_socket_through_a_protection_part():
 
 
 @pytest.mark.parametrize("drop, turn, protection, answer", [
-    (10, None, (0, 0), "yes"), (20, None, (0, 0), "partial"), (30, None, (0, 0), "no"),
-    (10, 3, (0, 0), "partial"), (10, 8, (0, 0), "no"), (10, None, (0, 5), "left")])
+    (4, None, (0, 0), "yes"), (10, None, (0, 0), "partial"), (20, None, (0, 0), "no"),
+    (2, 3, (0, 0), "partial"), (2, 8, (0, 0), "no"), (4, None, (0, 5), "left")])
 def test_usb_protection_is_close_and_in_line(drop, turn, protection, answer):
     """drop: from a USB-B socket to the part. turn: the length of a branch to it. protection: where its pads are, off the ends of the tracks."""
     s = made.Spec()

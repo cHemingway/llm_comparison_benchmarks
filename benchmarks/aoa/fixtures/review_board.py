@@ -394,7 +394,7 @@ FAULTS = {
     "wrong CC resistor": (value("R2", "10k"), {"usbc_cc": "no"}),
     "no USB protection": (remove("U4"), {"usb_protection": "no"}),
     "USB protection further away": (protection_up(5), {"usb_protection": "partial"}),
-    "USB protection far away": (protection_up(9.5), {"usb_protection": "no"}),
+    "USB protection far away": (protection_up(14), {"usb_protection": "no"}),
     "USB protection on a short branch": (protection_on_branch(3), {"usb_protection": "partial"}),
     "USB protection on a long branch": (protection_on_branch(9), {"usb_protection": "no"}),
     "USB protection without the 5 V": (net("U4", 5, ""), {"usb_protection": "partial"}),
