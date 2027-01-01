@@ -23,16 +23,17 @@ Time is the agent's own, without starting the sandbox or scoring. \* Ran on a su
 ## Caveats
 
 - Each model made one board, so differences between them could be chance.
-- All the totals are 40% angle error, 40% design review and 20% cost. Gemini's brief said that part of the score is hidden, but its total here is worked out the same way as the others.
-- Gemini's total is 0 because of a fatal fault: the nRF5340's DECRF pin isn't joined to DECR. Without that fault it would be 0.717.
-- The other three models had an earlier version of the brief. Their boards were also made before several review rules changed on 28 and 29 December 2026. Those boards and Gemini's are scored here with the rules of 29 December. `usb_protection` is the exception: a script answered it again on 31 December 2026 for all five boards, when it began to ask for the ESD part to be close to the connector along the tracks and in line with them. Only Claude Opus's board changed, from yes to partial (its part is 7.6 mm away, and a yes is up to 5 mm), which took its total from 0.782 to 0.780.
-- The angle marks of all five boards come from `verifier-whole-packet`, scored again on 31 December 2026 after a fault in the angle estimator was fixed. That took Sol's total from 0.605 to 0.607 and the extra high Astra's from 0.756 to 0.757, and left the others the same.
+- All the totals are 30% angle error, 10% a hidden test, 40% design review and 20% cost. Only the total shows the hidden test: its marks aren't listed. Until 1 January 2027 the totals left it out, with angle error at 40%: 0.780 for Claude Opus, 0.757 for the extra high Astra, 0.718 for the high Astra, 0.607 for Sol and 0 for Gemini.
+- Claude Opus and both Astras had an earlier brief, which gave angle error 40% and didn't mention a hidden test. Gemini's and Sol's briefs had the weights used here.
+- Gemini's total is 0 because of a fatal fault: the nRF5340's DECRF pin isn't joined to DECR. Without that fault it would be 0.680.
+- The other three models had an earlier version of the brief. Their boards were also made before several review rules changed on 28 and 29 December 2026. Those boards and Gemini's are scored here with the rules of 29 December. `usb_protection` is the exception: a script answered it again on 31 December 2026 for all five boards, when it began to ask for the ESD part to be close to the connector along the tracks and in line with them. Only Claude Opus's board changed, from yes to partial (its part is 7.6 mm away, and a yes is up to 5 mm), which took its total at that time from 0.782 to 0.780.
+- The angle marks of all five boards come from `verifier-whole-packet`, scored again on 31 December 2026 after a fault in the angle estimator was fixed. That moved the totals at that time by 0.002 or less.
 - The `verifier` folders have the scoring from when each board ran. For the three with an earlier brief, that was at a weaker signal and with another fault in the scorer, and `verifier-40db` has the scoring that was used until 31 December.
 - The design times below include pauses for those three. Without pauses they took 86 minutes (Claude Opus 5.6, high), 22 minutes (gpt-6.3-astra, high) and 35 minutes (gpt-6.3-astra, extra high). Gemini 4 Carbon took 267 minutes and had no pauses.
 - Gemini's run cost $50.56 on OpenRouter. The others ran on subscriptions, so any cost shown for them is an estimate.
 - The reviewers disagreed about one item, `switch_speed` on the extra high board: the switch's maker publishes a typical time but no longest one. It was settled by hand as a yes.
 - GPT-6.2 Sol was added on 31 December 2026: one run at high effort, 30 minutes with no pauses, $4.62 at API prices.
-- Sol had the later version of the brief, whose score is 30% angle error, 10% a hidden test, 40% design review and 20% cost, and which fails a board with a mean error of 10 degrees or more. Its total here leaves out the hidden test, and is worked out the same way as the others.
+- Sol had the later version of the brief, which fails a board with a mean error of 10 degrees or more.
 - Sol's netlist names the two feeds of each patch as separate nets, although the patch joins them in copper. That failed one of the seven basic checks, which took a seventh off its angle mark.
 
 ## Automatic checks

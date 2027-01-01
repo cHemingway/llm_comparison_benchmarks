@@ -12,8 +12,8 @@ subscriptions' limits. A finished review is kept: run it again to carry on after
 what is missing is asked for. --settle saves the answer in the trial's settled.json. It can be given more than once.
 
 The angle score must be there already, as Harbor makes it. --angles names its folder, for trials that were scored again.
-The marks of the hidden test, which isn't in this repository, must be in each trial's hidden.json. --no-hidden is for the
-pilot runs, whose brief had no such test.
+The marks of the hidden test, which isn't in this repository, must be in each trial's hidden.json. --no-hidden leaves
+that test out of the total.
 New prices are added to prices.json: commit it with the results.
 """
 
@@ -45,7 +45,7 @@ def score_trial(trial: Path, angles: str, prices: dict, weights: dict = total.WE
         (trial / "total.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
         return result, []
     if "hidden" in weights and not (trial / "hidden.json").is_file():
-        needs.append("no hidden.json: run the hidden test, or add --no-hidden for a pilot run")
+        needs.append("no hidden.json: run the hidden test, or add --no-hidden to leave it out")
     scores, lines = review_design.review(output, trial)
     needs += [line for line in lines if "NOT REVIEWED" in line]
     if None in scores.values():

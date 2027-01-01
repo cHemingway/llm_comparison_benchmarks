@@ -116,8 +116,8 @@ under `library_unknown` in `cost.json`.
 
 ## Pilot results
 
-These runs came before the hidden test, so angle error is 40% of their totals. `total.py` and `score_job.py` need
-`--no-hidden` for them.
+These first totals were made before the hidden test, so angle error is 40% of them (`--no-hidden` in `total.py` and
+`score_job.py`). The next section has the same boards with it counted.
 
 One run each on 27 and 28 December 2026, through Claude Code and Codex on subscriptions. With one run each, small gaps may
 be chance.
@@ -150,15 +150,15 @@ be chance.
 ## The first five boards
 
 The three pilots, one run of Gemini 4 Carbon on 29 December 2026 and one of GPT-6.2 Sol on 31 December, all scored on the rules of 29 December
-with the pilots' weights. The
+with the current weights. The hidden test counts in the totals, but its marks aren't listed. The
 boards, reviews and transcripts are in [results/](results/README.md), or
 [in the viewer](https://chemingway.github.io/llm_comparison_benchmarks/dev/viewer/?repo=cHemingway/llm_comparison_benchmarks&job=benchmarks/aoa/results/jobs/aoa-first-boards).
 
 | | Claude Opus 5.6 (high) | gpt-6.3-astra (extra high) | gpt-6.3-astra (high) | Gemini 4 Carbon (high) | GPT-6.2 Sol (high) |
 | --- | --- | --- | --- | --- | --- |
-| **Total** | **0.780** | **0.757** | **0.718** | **0** (0.717 without the fatal fault) | **0.607** |
+| **Total** | **0.756** | **0.747** | **0.673** | **0** (0.680 without the fatal fault) | **0.609** |
 | Mean angle error, degrees | 2.7 | 4.0 | 3.7 | 3.7 | 4.7 |
-| Angle marks (40%) | 0.929 | 0.803 | 0.833 | 0.829 | 0.627 |
+| Angle marks (30%) | 0.929 | 0.803 | 0.833 | 0.829 | 0.627 |
 | Design review marks (40%) | 0.846 | 0.934 | 0.961 | 0.807 | 0.892 |
 | Cost each, 5 boards | $34.71 | $35.39 | $42.92 | $35.33 | $43.19 |
 | Cost marks (20%) | 0.352 | 0.308 | 0 | 0.311 | 0 |
@@ -168,15 +168,15 @@ boards, reviews and transcripts are in [results/](results/README.md), or
 
 - Gemini's fatal fault: the nRF5340's radio supply pin, DECRF, has its capacitor but isn't joined to DECR, which feeds it. Nordic's layout joins
   them, and [a board without that join](https://devzone.nordicsemi.com/f/nordic-q-a/120904/custom-nrf5340-board-no-bluetooth-signal/534869) had no
-  Bluetooth signal until it was added. The run was through Antigravity CLI and OpenRouter, for $50.56. With the current weights its
-  board would get 0.679 without the fault.
+  Bluetooth signal until it was added. The run was through Antigravity CLI and OpenRouter, for $50.56.
 - Only the high Astra board loads its unused antennas (`unused_antennas`). The pilots were reviewed for this on 29 December.
 - The rules changed after the pilots' boards had been seen: `usb_protection` no longer asks for capacitance, `usb_bulk` is new, `die_pad_vias` asks for 9
   vias and not 16, and `ground_plane` no longer counts connector pads as tracks.
 - Since 31 December `usb_protection` also asks for the ESD part to be close to the connector along the tracks and in line with them, and a script
-  answers it alone. All five boards were marked again for it. Only Opus's changed, from yes to partial (7.6 mm away), which took its total from 0.782 to 0.780.
+  answers it alone. All five boards were marked again for it. Only Opus's changed, from yes to partial (7.6 mm away), which took its total at that time from 0.782 to 0.780.
 
-- Sol worked from the current brief, with its 10% hidden test. This total leaves that out.
+- Until 1 January 2027 these totals left the hidden test out, with angle error at 40%. They were 0.780, 0.757, 0.718, 0 (0.717 without the fault)
+  and 0.607, in the table's order. The three pilots' brief had those older weights, and didn't mention a hidden test.
 - Sol's netlist gives the two feeds of each patch their own names, although the patch joins them. That fails the check that copper matches the netlist, and
   takes a seventh off its angle marks. The extra high Astra board also has two feeds to a patch, and passes because its netlist gives both one name.
 - Sol's board showed a fault in `die_pad_vias`: with vias that share the die pad's pin number, it searched around one of them and counted 1 of 16. It now

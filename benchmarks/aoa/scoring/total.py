@@ -4,11 +4,12 @@
     python benchmarks/aoa/scoring/total.py jobs/<name>/<trial> --angles verifier-2e697bf
 
 --angles names the folder with the angle score, for a trial that was scored again with a corrected scorer.
---no-hidden is for the pilot runs, whose brief had no hidden test: angle error is then 40%.
+--no-hidden leaves the hidden test out: angle error is then 40%.
 
 Reads what score.py and cost.py leave there, and review-nrf5340.json and review-system.json, which
 review_design.py writes. Each checklist is half of the review. The hidden test isn't
-in this repository, as the models can read it. It leaves its marks, from 0 to 1, in hidden.json.
+in this repository, as the models can read it. It leaves its marks, from 0 to 1, in hidden.json. They count
+towards the total, but total.json doesn't list them, as it gets published.
 
 A board fails, with a total of 0, if either checklist has a fatal fault or the mean angle error is 10 degrees or more.
 Its parts are still shown.
@@ -46,7 +47,8 @@ def total_trial(trial: Path, angles: str = "verifier", weights: dict = WEIGHTS) 
     result = total(float((trial / angles / "reward.txt").read_text()), read(f"{angles}/angles.json")["mean_error"],
                    [read("review-nrf5340.json"), read("review-system.json")], read("cost.json")["marks"], hidden, weights)
     result["angle_from"] = angles
-    (trial / "total.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
+    shown = result | {"parts": {k: v for k, v in result["parts"].items() if k != "hidden"}}
+    (trial / "total.json").write_text(json.dumps(shown, indent=2), encoding="utf-8")
     return result
 
 
