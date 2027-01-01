@@ -649,7 +649,8 @@ function compareRow(check, answers, boards, width) {
   const set = (open) => {
     if (open && !why.firstChild) {
       why.append(el("td", { colspan: width }, ruleText(check), ...groups.flatMap((group) => group.map(({ board, answer }) => el("div", { class: "reason" },
-        answerText(answer), el("button", { type: "button", class: "link", title: "Open this board at this check", onclick: () => openBoard(board.trial, answer) }, board.label), headline(answer),
+        answerText(answer),
+        el("div", {}, el("button", { type: "button", class: "link", title: "Open this board at this check", onclick: () => openBoard(board.trial, answer) }, board.label), headline(answer)),
         el("p", {}, ...linked(answer.evidence || "No details were recorded."), answer.basis ? el("span", { class: "note" }, ` (${answer.basis})`) : null))))));
     }
     why.hidden = !open;
