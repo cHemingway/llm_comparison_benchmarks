@@ -1,0 +1,15 @@
+{
+  "led_faults": {
+    "answer": "yes",
+    "evidence": "Settled by a person. The TPS92640/TPS92641's SW pin is rated to -0.3 V, and diode conduction takes it below that. Passed because the chip's own dimming turns both transistors off. claude said yes: With no LED, OVP through R4/R6 trips at about 7.8-8.9 V and stored energy raises this only to about 12 V, within the 25 V rating of C11/C12; the VOUT pin stays below 6 V. With a short, valley regulation at minimum on-time (235 ns typical) holds about 4.9 A, within the FET, L1 and R5 ratings.; codex said no: With J3 open, R4 = 820 \u03a9 and R6 = 470 \u03a9 give an OVP trip of about 7.63\u20139.15 V from the TPS92641 \u00a76.5 limits, and the 25 V C11/C12 can withstand the 14 V rail. A short across J3 leaves the 15 m\u03a9 R5 in the loop, so regulation still calls for roughly 4.8 A, with about 0.35 W in R5 and about 0.27 A added by a typical 235 ns minimum pulse into 12.32 \u00b5H. When OVP removes drive under an open load or PWM removes drive during a short, Q2's diode carries the remaining inductor current and pulls U1 SW below its \u22120.3 V absolute limit (TPS92641 \u00a7\u00a76.1 and 7.3.12, CSD17551Q3A Fig. 9). [Samsung C11/C12 voltage rating, p. 1](https://media.digikey.com/pdf/Data%20Sheets/Samsung%20PDFs/CL32B226KAJNNNE_Spec.pdf#page=1)"
+  },
+  "calculations": {
+    "answer": "yes",
+    "evidence": "Settled by a person. The reviewers had calculations.pdf as a text copy, so it wasn't missing. The other objection is the SW pin's rating, which the PDF itself leaves open. claude said yes: The calculations cover current accuracy, off state, timing and ripple, capacitor stress, dimming, losses and temperatures, and faults, with values matching the BOM. Spot checks (4.806 A nominal, 4.532-5.089 A limits, ripple table, OVP 7.63-9.15 V, 1.83 W loss total) are correct; the brief's own topic list is not in the review files, so coverage is judged on these topics.; codex said no: The required calculations.pdf is absent from the review folder, and calculations.txt supplies five pages of extracted text. The nominal result on p. 1 checks at 4.806 A from R7, R8 and R5, but p. 5 leaves compliance with U1\u2019s \u22120.3 V SW absolute minimum unresolved during Q2 body-diode freewheeling (TI TPS92641 p. 4, \u00a76.1)."
+  },
+  "ratings": {
+    "answer": "yes",
+    "evidence": "The TPS92641's SW pin is rated to -0.3 V and diode conduction takes it below that. A person passed both boards that use this chip family, because its own dimming method turns both transistors off.",
+    "overrule": true
+  }
+}

@@ -1,0 +1,6 @@
+{"at": "2027-01-01T01:03:03+00:00", "model": "gpt-6.2-sol", "in": 1628467, "cached": 1475304, "out": 11383, "cost_usd": 0.567686, "seconds": 270}
+{"at": "2027-01-01T01:03:08+00:00", "model": "claude-sonnet-5-6", "in": 1335061, "cached": 979558, "out": 40560, "cost_usd": 2.6456964, "seconds": 275}
+{"at": "2027-01-01T01:03:21+00:00", "model": "claude-sonnet-5-6", "in": 2518413, "cached": 2058711, "out": 39159, "cost_usd": 2.8004432999999995, "seconds": 288}
+{"at": "2027-01-01T01:03:56+00:00", "model": "gpt-6.2-sol", "in": 2604910, "cached": 2449330, "out": 13080, "cost_usd": 0.686893, "seconds": 323}
+{"at": "2027-01-01T01:04:52+00:00", "model": "claude-sonnet-5-6", "in": 285648, "cached": 214234, "out": 6936, "cost_usd": 0.5967462, "seconds": 56}
+{"at": "2027-01-01T01:07:20+00:00", "model": "gpt-6.2-sol", "in": 1161424, "cached": 1062711, "out": 5206, "cost_usd": 0.355757, "seconds": 148}

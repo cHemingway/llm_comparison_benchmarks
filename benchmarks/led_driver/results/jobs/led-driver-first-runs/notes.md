@@ -1,0 +1,6 @@
+- **One run each**, reviewed on paper by two models, Claude Sonnet 5.6 and GPT-6.2 Sol. Nothing has been built. The three designs come from models by the same two makers as the reviewers.
+- **A person overruled both reviewers on Astra's `ratings`.** Both said no, which would have failed its board. The reason is the chip's switch pin, rated to -0.3 V: diode conduction takes it below that. Sol's chip is from the same family with the same limit, and there the reviewers disagreed. Both boards were passed so that they are treated alike, because the chip's own dimming method turns both transistors off. The limit is still exceeded, so check it on a real board.
+- **Settled by hand** on 2027-01-01, where the reviewers disagreed. Opus: `led_faults` and `chip_circuit` yes, `switch_node` and `calculations` partial. Sol: `ratings` and `led_faults` yes, `temperatures` partial. Astra: `led_faults` and `calculations` yes. The evidence keeps both reviewers' answers.
+- **Sol's run was paused** for 137 minutes at a usage limit, which isn't counted in its time.
+- **Costs of the runs** are at API prices, as all three used subscriptions.
+- **Board prices** are for a HASL finish. They leave out the ENIG finish and the filled vias that Astra asks for, so its real cost is probably higher. Its 0.2 mm holes use the price for a two-layer board. Sol's 2 oz copper is included.

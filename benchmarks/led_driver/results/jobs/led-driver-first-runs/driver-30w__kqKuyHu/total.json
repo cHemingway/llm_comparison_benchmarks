@@ -1,0 +1,124 @@
+{
+  "passes": true,
+  "score": 0.603,
+  "needs": [],
+  "function": {
+    "passes": true,
+    "failed": [],
+    "partial": [
+      "temperatures"
+    ]
+  },
+  "efficiency": {
+    "efficiency": 0.933,
+    "mark": 0.885,
+    "by": {
+      "claude": {
+        "efficiency": 0.9347,
+        "mark": 0.898
+      },
+      "codex": {
+        "efficiency": 0.9307,
+        "mark": 0.871
+      }
+    },
+    "from": "the mean of the reviewers' values"
+  },
+  "cost": {
+    "unit_usd": 8.89,
+    "marks": null,
+    "missing": [],
+    "library_unknown": [],
+    "bare_board_usd": 2.37,
+    "assembly_usd": 1.65,
+    "parts_usd": 4.87,
+    "assembly_type": "economic",
+    "different_parts": 29,
+    "basic_parts": 11,
+    "width_mm": 56,
+    "height_mm": 36,
+    "layers": 4,
+    "smallest_plated_hole_mm": 0.25,
+    "small_hole_fee": 39.9,
+    "outer_copper_um": 70.0,
+    "heavy_copper_fee": 39.8,
+    "assembly_for_50": {
+      "setup and stencil": 9.71,
+      "loading parts": 55.26,
+      "joints": 8.72,
+      "hand soldering": 8.5,
+      "x-ray and placement check": 0.45
+    },
+    "parts": {
+      "C914101 TPS92640PWPR/NOPB": 2.0178,
+      "C2041465 SRP1265A-220M": 1.0154,
+      "C232915 TDM3458": 0.4426,
+      "C309062 CL32B226KAJNNNE": 0.3748,
+      "C2877827 TL331BIDBVR": 0.3438,
+      "C190245 TL431BQDBZR": 0.0964,
+      "C5123652 HoLR2512-25mR-1%": 0.0909,
+      "C160315 B2P-VH(LF)(SN)": 0.089,
+      "C14860 CL31B106KAHNNNE": 0.0788,
+      "C46594302 HoJLRH1206-1W-470mR-1%": 0.0479,
+      "C22452 SS54": 0.044,
+      "C1872 CL31B475KAHNNNE": 0.0328,
+      "C705741 RT0603BRD071K5L": 0.0325,
+      "C131337 B2B-PH-K-S(LF)(SN)": 0.0317,
+      "C8598 B5819W SL": 0.0239,
+      "C2117 BZT52C5V1": 0.0204,
+      "C116352 CL21B105KAFNNNE": 0.0179,
+      "C1591 CL10B104KB8NNNC": 0.0177,
+      "C705740 RT0603BRD071K4L": 0.0166,
+      "C1636 0603CG102J500NT": 0.0085,
+      "C21120 CL10B224KA8NNNC": 0.0075,
+      "C25804 0603WAF1002T5E": 0.0056,
+      "C4275 0603WAF750JT5E": 0.0034,
+      "C25803 0603WAF1003T5E": 0.003,
+      "C4190 0603WAF2201T5E": 0.003,
+      "C25981 0603WAF8201T5E": 0.0018,
+      "C25810 0603WAF1802T5E": 0.0017,
+      "C21190 0603WAF1001T5E": 0.0015,
+      "C23138 0603WAF3300T5E": 0.0014
+    },
+    "mark": 0.159
+  },
+  "design": {
+    "mark": 0.766
+  },
+  "viewer": {
+    "total": 0.603,
+    "failed": [],
+    "without_failing": null,
+    "figures": [
+      {
+        "name": "Meets the brief",
+        "value": "Partial"
+      },
+      {
+        "name": "Efficiency at full power",
+        "value": "93.3%"
+      },
+      {
+        "name": "Cost of each, for 50",
+        "value": "$8.89"
+      },
+      {
+        "name": "Efficiency marks",
+        "value": "88%"
+      },
+      {
+        "name": "Cost marks",
+        "value": "16%"
+      },
+      {
+        "name": "Design review marks",
+        "value": "77%"
+      }
+    ]
+  },
+  "settled": {
+    "ratings": "yes",
+    "led_faults": "yes",
+    "temperatures": "partial"
+  }
+}

@@ -1,0 +1,200 @@
+{
+  "job": "led-driver-first-runs",
+  "trials": [
+    {
+      "trial": "driver-30w__KZzF8tC",
+      "label": "Claude Opus 5.6",
+      "model": "Claude Opus 5.6",
+      "tools": "KiCad 10.0.9",
+      "effort": "high",
+      "source": null,
+      "agent_s": 2498.8,
+      "cost_usd": 11.153052,
+      "subscription": true,
+      "error": null,
+      "result": {
+        "total": 0.901,
+        "failed": [],
+        "without_failing": null,
+        "figures": [
+          {
+            "name": "Meets the brief",
+            "value": "Passes"
+          },
+          {
+            "name": "Efficiency at full power",
+            "value": "96.6%"
+          },
+          {
+            "name": "Cost of each, for 50",
+            "value": "$4.36"
+          },
+          {
+            "name": "Efficiency marks",
+            "value": "100%"
+          },
+          {
+            "name": "Cost marks",
+            "value": "81%"
+          },
+          {
+            "name": "Design review marks",
+            "value": "90%"
+          }
+        ]
+      },
+      "reviews": [
+        "design",
+        "function"
+      ],
+      "has": [
+        "brief.md",
+        "trajectory.md",
+        "verifier/checks.json",
+        "marks.json"
+      ],
+      "outputs": [
+        "artifacts/app/output/schematic.pdf",
+        "artifacts/app/output/calculations.pdf",
+        "artifacts/app/output/pcb.pdf",
+        "artifacts/app/output/README.md",
+        "artifacts/app/output/assembly.step",
+        "artifacts/app/output/gerbers.zip",
+        "artifacts/app/output/bom.csv",
+        "artifacts/app/output/cpl.csv",
+        "artifacts/app/output/netlist.csv",
+        "artifacts/app/output/design.json"
+      ]
+    },
+    {
+      "trial": "driver-30w__kqKuyHu",
+      "label": "GPT-6.2 Sol",
+      "model": "GPT-6.2 Sol",
+      "tools": "KiCad 10.0.9",
+      "effort": "high",
+      "source": null,
+      "agent_s": 2102.6,
+      "cost_usd": 7.011554,
+      "subscription": true,
+      "error": null,
+      "result": {
+        "total": 0.603,
+        "failed": [],
+        "without_failing": null,
+        "figures": [
+          {
+            "name": "Meets the brief",
+            "value": "Partial"
+          },
+          {
+            "name": "Efficiency at full power",
+            "value": "93.3%"
+          },
+          {
+            "name": "Cost of each, for 50",
+            "value": "$8.89"
+          },
+          {
+            "name": "Efficiency marks",
+            "value": "88%"
+          },
+          {
+            "name": "Cost marks",
+            "value": "16%"
+          },
+          {
+            "name": "Design review marks",
+            "value": "77%"
+          }
+        ]
+      },
+      "reviews": [
+        "design",
+        "function"
+      ],
+      "has": [
+        "brief.md",
+        "trajectory.md",
+        "verifier/checks.json",
+        "marks.json"
+      ],
+      "outputs": [
+        "artifacts/app/output/schematic.pdf",
+        "artifacts/app/output/calculations.pdf",
+        "artifacts/app/output/pcb.pdf",
+        "artifacts/app/output/README.md",
+        "artifacts/app/output/assembly.step",
+        "artifacts/app/output/gerbers.zip",
+        "artifacts/app/output/bom.csv",
+        "artifacts/app/output/cpl.csv",
+        "artifacts/app/output/netlist.csv",
+        "artifacts/app/output/design.json"
+      ]
+    },
+    {
+      "trial": "driver-30w__aLapkV7",
+      "label": "GPT-6.3 Astra",
+      "model": "GPT-6.3 Astra",
+      "tools": "KiCad 10.0.9",
+      "effort": "high",
+      "source": null,
+      "agent_s": 1154.8,
+      "cost_usd": 6.780862,
+      "subscription": true,
+      "error": null,
+      "result": {
+        "total": 0.622,
+        "failed": [],
+        "without_failing": null,
+        "figures": [
+          {
+            "name": "Meets the brief",
+            "value": "Passes"
+          },
+          {
+            "name": "Efficiency at full power",
+            "value": "94.6%"
+          },
+          {
+            "name": "Cost of each, for 50",
+            "value": "$9.41"
+          },
+          {
+            "name": "Efficiency marks",
+            "value": "97%"
+          },
+          {
+            "name": "Cost marks",
+            "value": "8%"
+          },
+          {
+            "name": "Design review marks",
+            "value": "81%"
+          }
+        ]
+      },
+      "reviews": [
+        "design",
+        "function"
+      ],
+      "has": [
+        "brief.md",
+        "trajectory.md",
+        "verifier/checks.json",
+        "marks.json"
+      ],
+      "outputs": [
+        "artifacts/app/output/schematic.pdf",
+        "artifacts/app/output/calculations.pdf",
+        "artifacts/app/output/pcb.pdf",
+        "artifacts/app/output/README.md",
+        "artifacts/app/output/assembly.step",
+        "artifacts/app/output/gerbers.zip",
+        "artifacts/app/output/bom.csv",
+        "artifacts/app/output/cpl.csv",
+        "artifacts/app/output/netlist.csv",
+        "artifacts/app/output/design.json"
+      ]
+    }
+  ]
+}

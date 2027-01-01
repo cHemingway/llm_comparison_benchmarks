@@ -1,0 +1,33 @@
+{
+  "losses": {
+    "kind": "buck",
+    "high_ohm": 0.0067,
+    "low_ohm": 0.0063,
+    "hz": 267000,
+    "inductor": {
+      "h": 4.7e-06,
+      "ohm": 0.0075
+    },
+    "sense_ohm": 0.005,
+    "input_ohm": 0,
+    "output_ohm": 0,
+    "supply_a": 0.0025,
+    "gate_c": 1.6e-08
+  },
+  "sources": {
+    "kind": "Schematic: U1 (LM5148) drives Q1 and Q2 as a synchronous buck into L1.",
+    "high_ohm": "Q1 AON7544 datasheet: 6.7 mOhm typical at VGS = 4.5 V, 25 C. The high-side drive is about 4.5 V (5 V VCC less the LM5148 bootstrap diode drop).",
+    "low_ohm": "Q2 AON7544 datasheet, driven at 5 V from VCC. My estimate, interpolated between the typical 6.7 mOhm at 4.5 V and 4.1 mOhm at 10 V, following the curved shape of RDS(on) against VGS. The text copy of Figure 5 has no readable curve.",
+    "hz": "LM5148 datasheet equation 4 with R4 = 82 kOhm: 10^6 / (45 x 82 + 53) = 267 kHz. R5 = 30 kOhm sets no spread spectrum, and PFM/SYNC is grounded (forced PWM).",
+    "inductor": "L1 SL1265-4R7M datasheet: 4.7 uH, 7.5 mOhm. The DCR column is marked Max and no typical value is given, so the maximum is used.",
+    "sense_ohm": "R1 FRM121WFR005TM: 5 mOhm, from the part number and parts list. The supplied PDF is the maker's jumper series sheet and does not list this value.",
+    "input_ohm": "Schematic: J1 connects straight to +12V, with no fuse, reverse polarity part or filter inductor. Connector contacts and tracks are not counted.",
+    "output_ohm": "Schematic: nothing is in series with the LED except L1 and R1, which are counted above. Connector contacts and tracks are not counted.",
+    "supply_a": "Partly estimated. LM5148 current while switching, without gate drive: about 1.5 mA, my estimate, as the datasheet gives only shutdown, standby and sleep currents. R14 from VDDA with Q3 on: 0.5 mA. R21 bleeder: 0.6 mA at 6 V, about 0.3 mA referred to 12 V. R19: about 0.1 mA. U2 AS333 (17 uA typical), R4 and the R9/R8 divider: under 0.1 mA together.",
+    "gate_c": "AON7544 datasheet: Qg = 7.5 nC typical at 4.5 V and 15.7 nC at 10 V. Interpolated to about 7.7 nC for Q1 (about 4.5 V drive) and 8.3 nC for Q2 (5 V drive), 16 nC in total."
+  },
+  "efficiency": {
+    "efficiency": 0.9707,
+    "mark": 1.0
+  }
+}

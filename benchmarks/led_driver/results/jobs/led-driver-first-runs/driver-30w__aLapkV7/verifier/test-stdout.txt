@@ -1,0 +1,7 @@
+PASS all files present - 
+PASS tables have their columns - 
+PASS design.json names real nets and parts - 
+PASS gerbers readable - copper layers ['bottom', 'inner2', 'inner3', 'top'], 79 plated holes
+PASS copper matches netlist - 93 pads; 0 not on copper []; open []; shorted []
+PASS outline and mounting holes - the board is 56.0 x 36.0 mm, with four M3 holes in the right places
+PASS connector pins - 

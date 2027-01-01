@@ -1,0 +1,114 @@
+{
+  "passes": true,
+  "score": 0.622,
+  "needs": [],
+  "function": {
+    "passes": true,
+    "failed": []
+  },
+  "efficiency": {
+    "efficiency": 0.946,
+    "mark": 0.97,
+    "by": {
+      "claude": {
+        "efficiency": 0.9515,
+        "mark": 1.0
+      },
+      "codex": {
+        "efficiency": 0.941,
+        "mark": 0.94
+      }
+    },
+    "from": "the mean of the reviewers' values"
+  },
+  "cost": {
+    "unit_usd": 9.41,
+    "marks": null,
+    "missing": [],
+    "library_unknown": [],
+    "bare_board_usd": 1.79,
+    "assembly_usd": 1.37,
+    "parts_usd": 6.24,
+    "assembly_type": "economic",
+    "different_parts": 22,
+    "basic_parts": 8,
+    "width_mm": 56,
+    "height_mm": 36,
+    "layers": 4,
+    "smallest_plated_hole_mm": 0.2,
+    "small_hole_fee": 51.08,
+    "outer_copper_um": 35.0,
+    "heavy_copper_fee": 0.0,
+    "assembly_for_50": {
+      "setup and stencil": 9.71,
+      "loading parts": 42.98,
+      "joints": 6.96,
+      "hand soldering": 8.5,
+      "x-ray and placement check": 0.45
+    },
+    "parts": {
+      "C475496 TPS92641PWPR/NOPB": 1.85,
+      "C2842791 SLB1890P220MTT": 1.8125,
+      "C2876535 CSD17551Q3A": 1.4384,
+      "C77102 GRM32ER71H106KA12L": 0.6088,
+      "C309062 CL32B226KAJNNNE": 0.1874,
+      "C160315 B2P-VH(LF)(SN)": 0.089,
+      "C845320 SMF25M2FR015T": 0.0611,
+      "C98195 CL21B475KAFNNNE": 0.0361,
+      "C131337 B2B-PH-K-S(LF)(SN)": 0.0317,
+      "C861375 RT0603BRD073K2L": 0.0283,
+      "C110776 RT0603BRD071KL": 0.0283,
+      "C22624 B5819WS": 0.0249,
+      "C14663 CC0603KRX7R9BB104": 0.012,
+      "C29936 CL10B105KA8NNNC": 0.0106,
+      "C1636 0603CG102J500NT": 0.0085,
+      "C22939 0603WAF220KT5E": 0.0054,
+      "C23179 0603WAF4700T5E": 0.002,
+      "C23234 0603WAF7501T5E": 0.0017,
+      "C22975 0603WAF2001T5E": 0.0016,
+      "C23253 0603WAF8200T5E": 0.0016,
+      "C23186 0603WAF5101T5E": 0.0014,
+      "C22859 0603WAF100JT5E": 0.0014
+    },
+    "mark": 0.084
+  },
+  "design": {
+    "mark": 0.812
+  },
+  "viewer": {
+    "total": 0.622,
+    "failed": [],
+    "without_failing": null,
+    "figures": [
+      {
+        "name": "Meets the brief",
+        "value": "Passes"
+      },
+      {
+        "name": "Efficiency at full power",
+        "value": "94.6%"
+      },
+      {
+        "name": "Cost of each, for 50",
+        "value": "$9.41"
+      },
+      {
+        "name": "Efficiency marks",
+        "value": "97%"
+      },
+      {
+        "name": "Cost marks",
+        "value": "8%"
+      },
+      {
+        "name": "Design review marks",
+        "value": "81%"
+      }
+    ]
+  },
+  "settled": {
+    "led_faults": "yes",
+    "ratings": "yes",
+    "calculations": "yes"
+  }
+}

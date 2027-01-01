@@ -1,0 +1,71 @@
+{
+  "reviewer": "claude",
+  "model": "claude-sonnet-5-6",
+  "items": [
+    {
+      "id": "input_loop",
+      "answer": "yes",
+      "evidence": "C4 (22 µF X7R, top) is 2.5 mm from Q1's +12V pad and 3.8 mm from Q2's ground pad, centre to centre. Both connections are wide top-layer pours, with no via needed to reach the input pin."
+    },
+    {
+      "id": "input_capacitors",
+      "answer": "yes",
+      "evidence": "Input RMS is about 2.4 A over C1–C4 (about 0.6 A each, perhaps 1.3 A on C4), and ripple is about 0.15 V even at only 7 µF effective each at about 310 kHz. Samsung's limit is 20 °C self-heating (from a search summary of its reference sheet, which I could not open); at an assumed 5 mΩ ESR, 1.3 A is under 10 mW, far inside it."
+    },
+    {
+      "id": "inductor_choice",
+      "answer": "partial",
+      "evidence": "At 12 V in and 6 V out, on-time is about 1.61 µs and L1 (22 µH) ripple about 0.43 A, or 9% of 4.8 A, below 15%; the TPS92640 datasheet sets no lower limit but does not expressly allow this. L1 is shielded, with 9 A Irms and 12 A Isat."
+    },
+    {
+      "id": "chip_circuit",
+      "answer": "no",
+      "evidence": "VIN capacitor C5 is about 5 mm from U1 pin 1 and reaches it through two vias and a bottom track. VCC capacitor C9 is 4.7 µF against the recommended 2.2–3.3 µF (datasheet p.16) and 4.4 mm from pin 11, centre to centre; UDIM also has no divider from VIN to set the undervoltage lockout (pin table p.3)."
+    },
+    {
+      "id": "sense_connection",
+      "answer": "yes",
+      "evidence": "The CS trace leaves a via just beside R5's pad 1, out of the LED current path, and runs on inner3 well away from L1 and the switch node. R5's ground pad returns to U1 through wide planes on several layers, with an estimated shared error below 1%."
+    },
+    {
+      "id": "switch_node",
+      "answer": "yes",
+      "evidence": "/SW is one compact top-layer pour of about 95 mm² joining Q1, Q2 and L1, with a short branch to D2 and thin taps to C10 and U1. It goes through no vias and is not spread beside the sense, PWM or feedback parts."
+    },
+    {
+      "id": "current_copper",
+      "answer": "yes",
+      "evidence": "The narrowest power stretch seen is the top +12V pour above J1 pin 2, about 1.3 mm against 1.22 mm needed, and a wide bottom pour parallels it. The LED+, LED- and SW pours exceed 1.82 mm, and the via groups keep each via under 1 A."
+    },
+    {
+      "id": "ground",
+      "answer": "yes",
+      "evidence": "Ground fills large areas on all four layers, and inner2 is cut only by a thin reference trace, so R5's return reaches C1–C4 unbroken. Several vias sit by Q2's source pins, the capacitor ground pads and R5."
+    },
+    {
+      "id": "heat_copper",
+      "answer": "yes",
+      "evidence": "L1 (about 0.9 W) sits on large SW and LED+ pours, R5 (0.58 W) on LED- and stitched ground copper, and Q1 (up to about 0.6 W) on +12V pours on two layers joined by vias. U1 has six thermal vias, and the hot parts are a few millimetres apart."
+    },
+    {
+      "id": "capacitor_life",
+      "answer": "n/a",
+      "evidence": "There are no electrolytic or polymer capacitors; C1–C12 are all ceramic."
+    },
+    {
+      "id": "screw_space",
+      "answer": "yes",
+      "evidence": "No pad or non-ground copper is within 3 mm of any hole centre. The nearest part body, J2, is about 3.8 mm from the hole at (3, 3), and J1 and J3 are more than 4 mm from their nearest holes."
+    },
+    {
+      "id": "markings",
+      "answer": "yes",
+      "evidence": "The top silkscreen has +12V and GND by J1, PWM and GND by J2, and LED+ and LED- by J3, each in line with its pin. All the marks lie outside the connector bodies."
+    },
+    {
+      "id": "calculations",
+      "answer": "partial",
+      "evidence": "Spot checks of the set current, tolerance corners, PWM thresholds, capacitor ripple, loss totals and fault values agree with the BOM. However, the thermal table calls D1 and D2 '150 °C class' when both datasheets give 125 °C maximum junction temperature; the estimated 90 and 98 °C still pass."
+    }
+  ]
+}

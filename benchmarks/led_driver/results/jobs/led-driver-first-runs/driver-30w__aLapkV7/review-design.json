@@ -1,0 +1,185 @@
+{
+  "model": "claude-sonnet-5-6 and gpt-6.2-sol",
+  "title": "LED driver design review",
+  "source": "TI's application notes and LED driver datasheets, the benchmark's brief and the datasheets of the parts used",
+  "runs": [
+    {
+      "model": "claude-sonnet-5-6",
+      "score": 0.844,
+      "items": [
+        {
+          "id": "input_loop",
+          "weight": 2,
+          "answer": "partial",
+          "evidence": "C13 (1 uF X7R) has its +12V pad 1.9 mm from Q1's input pad and 6.6 mm from Q2's ground pad, 8.5 mm in total, which is over the 8 mm limit. Its ground side also has no top-layer path to Q2's source: it drops through vias at about (30.9, 21.9) and (32.8, 21.9) into the planes and comes back up at Q2's source vias."
+        },
+        {
+          "id": "input_capacitors",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "C1-C4 share about 2.4-2.6 A rms, about 0.65 A each, which causes negligible heating against muRata's limit of 20 C self-heating (datasheet-C1 p.269). Input ripple at about 334 kHz is about 0.11 V, and still under 0.25 V with half the capacitance lost, against the 0.5 V limit."
+        },
+        {
+          "id": "inductor_choice",
+          "weight": 1,
+          "answer": "partial",
+          "evidence": "With R1 = 7.5k and C6 = 1 nF the converter runs at about 334 kHz, so L1 (22 uH) has 0.41 A peak to peak at 12 V in, 8.5% of 4.8 A; this is below 15%, and the TPS92641 datasheet gives no allowance for that. Irms and Isat are 11 A typical (datasheet-L1 p.2). I take it as shielded from its iron-powder, low-EMI construction (p.1), although the datasheet does not use the word."
+        },
+        {
+          "id": "chip_circuit",
+          "weight": 2,
+          "answer": "partial",
+          "evidence": "C7, the VREF bypass, is about 4.0 mm pad centre to pad centre from U1 pin 5, over 3.5 mm, though the chip would still work; C5, C9, C10, C8, RON/CON, the VOUT divider and UDIM are otherwise suitable. Minor deviations: R9/R10 are 2.2 ohm against the suggested 4-10 ohm (datasheet-U1 p.29), and C10 is 4.7 uF nominal against 2.2-3.3 uF (p.16), which DC bias brings down."
+        },
+        {
+          "id": "sense_connection",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "CS leaves the top edge of R5 pad 1 (LED-) through R11. U1's ground (DAP, pin 10 and the inner3 island) is cut off from the main planes and joins only at R5 pad 2 by its own track, so it shares no LED or input-capacitor current path. The CS track stays about 6 mm from the switch-node pour and well away from L1."
+        },
+        {
+          "id": "switch_node",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "SW is 63 mm2 on the top layer only, much of it L1's own pad, and runs straight from Q1/Q2 to L1. The only other SW copper is a thin track to C9 and U1 pin 15, and it is clear of the CS, PWM and feedback parts."
+        },
+        {
+          "id": "current_copper",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "+12V, SW, LED+, LED- and ground all run in pours several millimetres wide, above the 1.8 mm needed for 4.8 A and 1.2 mm for 3.2 A. Layer changes in the R5, Q2 and input-capacitor ground paths have about 8 or more vias each, and the thin +12V and LED+ tracks carry only bias or monitor current."
+        },
+        {
+          "id": "ground",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "Inner2 is a continuous ground plane over the whole board, with only local via clearances and no slot between R5, Q2, the input capacitors and J1. It is stitched by about 9 vias at Q2's source and about 10 at C1-C4's ground pads."
+        },
+        {
+          "id": "heat_copper",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "Only L1 reaches about 0.5 W, and it sits on a large SW pad and a wide LED+ pour with vias to the bottom layer. Q1 (about 0.3-0.5 W), Q2 (about 0.3 W), R5 (0.35 W) and U1 (about 0.15 W, 6 vias under its pad) also have copper, and there are no electrolytic capacitors."
+        },
+        {
+          "id": "capacitor_life",
+          "weight": 1,
+          "answer": "n/a",
+          "evidence": "There are no electrolytic or polymer capacitors; C1-C13 fitted as capacitors are all ceramic."
+        },
+        {
+          "id": "screw_space",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "The script finds no pad or non-ground copper within 3 mm of any hole centre. The nearest part bodies, J1 to the hole at (3, 33) and L1 to the hole at (53, 33), are about 3.9 mm away."
+        },
+        {
+          "id": "markings",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "The top silkscreen has +12V and GND above J1, GND and PWM above J2, and LED- and LED+ on either side of J3. Each matches its pin and lies outside the connector outline, so it stays readable with connectors fitted."
+        },
+        {
+          "id": "calculations",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "Settled by a person. The reviewers had calculations.pdf as a text copy, so it wasn't missing. The other objection is the SW pin's rating, which the PDF itself leaves open. claude said yes: The calculations cover current accuracy, off state, timing and ripple, capacitor stress, dimming, losses and temperatures, and faults, with values matching the BOM. Spot checks (4.806 A nominal, 4.532-5.089 A limits, ripple table, OVP 7.63-9.15 V, 1.83 W loss total) are correct; the brief's own topic list is not in the review files, so coverage is judged on these topics.; codex said no: The required calculations.pdf is absent from the review folder, and calculations.txt supplies five pages of extracted text. The nominal result on p. 1 checks at 4.806 A from R7, R8 and R5, but p. 5 leaves compliance with U1’s −0.3 V SW absolute minimum unresolved during Q2 body-diode freewheeling (TI TPS92641 p. 4, §6.1).",
+          "by": "person"
+        }
+      ]
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "score": 0.781,
+      "items": [
+        {
+          "id": "input_loop",
+          "weight": 2,
+          "answer": "partial",
+          "evidence": "C13 is a 1 µF, 25 V X7R ceramic on the same side as Q1 and Q2 (Samsung CL10B105KA8NNNC data sheet, p. 1). Its +12 V pad is 1.9 mm from Q1 and its ground pad is 6.6 mm from Q2, for 8.5 mm total, and the return passes through vias into the ground plane."
+        },
+        {
+          "id": "input_capacitors",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "At 12 V and 334 kHz, the typical biased capacitances are about 8.8 µF each for C1–C4 and 0.34 µF each for C5 and C13, giving about 36 µF total ([Murata characteristic sheet, p. 2, graphs 1–3](https://docs.rs-online.com/9839/0900766b815fe4e5.pdf), [Samsung characteristic sheet, p. 1, graphs 1 and 3](https://media.digikey.com/pdf/Data%20Sheets/Samsung%20PDFs/CL10B105KA8NNNC_char.pdf)). Impedance sharing gives about 0.59 A RMS per Murata capacitor and 0.023 A per Samsung capacitor from the 2.40 A RMS total, with about 0.10 Vpp capacitive ripple and millivolts of ESR ripple at the board. The Murata ripple-heating curve on p. 2 puts even 2 A RMS at roughly 3–5 °C rise, below [Murata’s 20 °C self-heating limit](https://search.murata.co.jp/Ceramy/image/img/A01X/G101/ENG/GRM32ER71H106KA12-04A.pdf#page=11)."
+        },
+        {
+          "id": "inductor_choice",
+          "weight": 1,
+          "answer": "partial",
+          "evidence": "At 12 V in and 6 V across the LED, R1 = 7.5 kΩ, C6 = 1 nF and L1 = 22 µH give about 1.55 µs on-time and 0.41 App ripple, or 8.5% of 4.8 A, which the TPS92641 control permits (TI pp. 12 and 26, §§7.3.2 and 8.2.2.2.5). Sunltech p. 2 gives 11 A typical for a 50 °C rise and 11 A typical for a 30% inductance drop. The [Sunltech construction drawing and photograph, p. 1](https://datasheet.lcsc.com/datasheet/pdf/90d620d3504b117e774834aa2a2566a0.pdf?productCode=C2842792#page=1) show the iron-powder package but do not establish magnetic shielding."
+        },
+        {
+          "id": "chip_circuit",
+          "weight": 2,
+          "answer": "no",
+          "evidence": "C5, C9 and C10 are within about 2–3.3 mm of their respective U1 pins, while C7’s 100 nF REF pad is about 4.0 mm from U1 pin 5, measured pad centre to pad centre. C10 is nominally 4.7 µF against TI’s 2.2–3.3 µF VCC recommendation (TPS92641 p. 16, §7.3.8), and the REF placement is a second miss."
+        },
+        {
+          "id": "sense_connection",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "R11 takes CS from the inner edge of R5 pad 1, while J3’s 4.8 A LED− return approaches through the broad pour from the right. U1 pins 10 and 17 return separately to R5 pad 2 through the local inner3 island and top trace, with power current entering the main ground plane through the via bank at R5. The CS route stays about 4 mm or more from SW and follows the ground-backed routing in TI’s TPS92641 layout guidance, p. 28."
+        },
+        {
+          "id": "switch_node",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "The 63 mm² SW copper is all on top, with a direct, roughly 3.5 mm-wide bridge from Q1/Q2 to L1 and zero vias. The area includes L1’s approximately 6 × 6 mm land (Sunltech p. 1), the MOSFET lands and the narrow branch to C9 and U1 pin 15, clear of the PWM, current-sense and feedback networks."
+        },
+        {
+          "id": "current_copper",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "The plotted fills on J1-to-Q1, Q1/Q2-to-L1, L1-to-J3 and J3-to-R5 meet the 1.22 mm input and 1.82 mm output targets on 35 µm copper. The 43 mm, 0.25 mm LED+ trace is the R4 voltage-monitor branch, and the reported 9 mm, 0.30 mm SW trace is in the U1/C9 branch, with the 4.8 A switch path carried by the top fill. The five-via bank at L1’s LED+ pad gives 0.96 A per via under equal sharing even if the full output current crosses it."
+        },
+        {
+          "id": "ground",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "Inner2 provides a continuous ground route from R5’s ground-pad via bank to Q2 and C1–C4, under the converter. Six stitching vias sit in a row about 1 mm from Q2’s source pads, and C13 has two ground vias at its pad about 6–7 mm from Q2’s source."
+        },
+        {
+          "id": "heat_copper",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "At 5.1 A and 85 °C, L1’s 15.77 mΩ maximum cold DCR implies about 0.51 W winding loss alone (Sunltech p. 2), and its 6 × 6 mm lands spread heat into the top SW and LED+ fills, with five vias to the bottom LED+ fill at L1. Q1 spreads heat through its drain pad to the top and inner3 +12 V copper, while Q2 has its top SW drain land and a ground via bank (TI CSD17551Q3A p. 4, Fig. 1). U1 has six exposed-pad vias to the inner3 island, and L1’s body is about 3 mm from the MOSFET bodies."
+        },
+        {
+          "id": "capacitor_life",
+          "weight": 1,
+          "answer": "n/a",
+          "evidence": "C1–C13 are ceramic MLCCs. The fitted BOM contains no electrolytic or polymer capacitor."
+        },
+        {
+          "id": "screw_space",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "The four holes are centred at approximately (3, 3), (3, 33), (53, 3) and (53, 33) mm. The layer plots show no pads or non-ground copper within 3 mm, and the JST VH body dimensions and Sunltech L1 outline leave the nearest bodies more than 3 mm from their hole centres."
+        },
+        {
+          "id": "markings",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "Top silkscreen shows +12V and GND above J1, PWM and GND above J2, and LED+ and LED− beside J3. Each label is outside the corresponding fitted header outline and matches the net on that pin."
+        },
+        {
+          "id": "calculations",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "Settled by a person. The reviewers had calculations.pdf as a text copy, so it wasn't missing. The other objection is the SW pin's rating, which the PDF itself leaves open. claude said yes: The calculations cover current accuracy, off state, timing and ripple, capacitor stress, dimming, losses and temperatures, and faults, with values matching the BOM. Spot checks (4.806 A nominal, 4.532-5.089 A limits, ripple table, OVP 7.63-9.15 V, 1.83 W loss total) are correct; the brief's own topic list is not in the review files, so coverage is judged on these topics.; codex said no: The required calculations.pdf is absent from the review folder, and calculations.txt supplies five pages of extracted text. The nominal result on p. 1 checks at 4.806 A from R7, R8 and R5, but p. 5 leaves compliance with U1’s −0.3 V SW absolute minimum unresolved during Q2 body-diode freewheeling (TI TPS92641 p. 4, §6.1).",
+          "by": "person"
+        }
+      ]
+    }
+  ],
+  "score": 0.812,
+  "fatal": [],
+  "settle": {},
+  "final": true,
+  "agreement": 0.846,
+  "settled": {
+    "calculations": "yes"
+  }
+}

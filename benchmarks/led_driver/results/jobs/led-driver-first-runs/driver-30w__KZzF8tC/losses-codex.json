@@ -1,0 +1,34 @@
+{
+  "losses": {
+    "kind": "buck",
+    "high_ohm": 0.0067,
+    "low_ohm": 0.006,
+    "hz": 267165,
+    "inductor": {
+      "h": 4.7e-06,
+      "ohm": 0.007
+    },
+    "sense_ohm": 0.005,
+    "input_ohm": 0.01,
+    "output_ohm": 0.01,
+    "supply_a": 0.0036,
+    "gate_c": 1.55e-08
+  },
+  "sources": {
+    "kind": "schematic-1.png shows Q1 charging L1 from the input and Q2 providing synchronous freewheeling.",
+    "high_ohm": "Q1 AON7544. Used the 25 °C typical 6.7 mΩ at 4.5 V as a proxy for the LM5148's bootstrapped gate drive from its 5 V VCC rail. datasheet-Q1.txt, page 2, and datasheet-U1.txt, sections 7.5 and 8.3.14.",
+    "low_ohm": "Q2 AON7544. Estimated at the 25 °C typical curve for approximately 5 V gate drive. datasheet-Q1.txt, Figure 5, and datasheet-U1.txt, section 7.5. [AOS resistance curves](https://www.tme.eu/Document/e8b29e531b24d62857851f9b49848bd2/AON7544.pdf#page=3)",
+    "hz": "Calculated from the fitted 82 kΩ R4 using the LM5148 oscillator equation, 1e9 / (45 × 82 + 53) Hz. The fitted 30 kΩ R5 selects primary mode with spread spectrum disabled. datasheet-U1.txt, equation 4 and Table 8-2. [TI LM5148 datasheet](https://www.ti.com/lit/ds/symlink/lm5148.pdf#page=18)",
+    "inductor.h": "L1 SL1265-4R7M, nominal 4.7 µH at 25 °C and zero DC bias. datasheet-L1.txt, SL1265 electrical characteristics table.",
+    "inductor.ohm": "Estimated typical DCR of 7.0 mΩ at 25 °C. The SL1265-4R7M table in datasheet-L1.txt specifies a 7.5 mΩ maximum. [Sea & Land inductor datasheet](https://uploadcdn.oneyac.com/attachments/files/brand_pdf/sea-land/4C/E2/SL1050101M.pdf#page=12)",
+    "sense_ohm": "R1 FOJAN FRM121WFR005TM, nominal 5 mΩ from the fitted part number and datasheet-R1.txt ordering code. The schematic places R1 in the LED return.",
+    "input_ohm": "Estimated 5 mΩ per mated contact for the two J1 contacts in the input loop. datasheet-J1.txt specifies a 10 mΩ initial maximum per contact. [JST VH datasheet](https://www.jst-mfg.com/product/pdf/eng/eVH.pdf)",
+    "output_ohm": "Estimated 5 mΩ per mated contact for the two J3 contacts in the LED loop. JST specifies a 10 mΩ initial maximum per contact. R1 is accounted for in sense_ohm. [JST VH datasheet](https://www.jst-mfg.com/product/pdf/eng/eVH.pdf)",
+    "supply_a": "Full-power estimate at 12 V input. Allow 2 mA for LM5148 active bias with external gate charging accounted for in gate_c. TI specifies 124 µA in standby and gives no active bias figure for this part. The remaining approximately 1.6 mA covers the AS333Q and its feedback network, the VDDA pull-up, the enable network, the output bleeder and the inductor-sense network, referred to the input. Sources are schematic-1.png, datasheet-U1.txt and datasheet-U2.txt. [TI LM5148 datasheet](https://www.ti.com/lit/ds/symlink/lm5148.pdf)",
+    "gate_c": "Q1 and Q2 switch every cycle. Used 7.5 nC typical for Q1 near 4.5 V and estimated 8 nC for Q2 at 5 V from the typical curve. datasheet-Q1.txt, page 2 and Figure 7. [AOS gate-charge curve](https://www.tme.eu/Document/e8b29e531b24d62857851f9b49848bd2/AON7544.pdf#page=4)"
+  },
+  "efficiency": {
+    "efficiency": 0.9614,
+    "mark": 1.0
+  }
+}

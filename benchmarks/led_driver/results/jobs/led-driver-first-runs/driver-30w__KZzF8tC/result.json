@@ -1,0 +1,167 @@
+{
+    "schema_version": 1,
+    "id": "c0a9d85b-ca38-4630-a446-5a1d9203611e",
+    "task_name": "led_driver/driver-30w",
+    "trial_name": "driver-30w__KZzF8tC",
+    "trial_uri": "file:///~/repos/led-driver-runs/jobs/led-driver-opus/driver-30w__KZzF8tC",
+    "task_id": {
+        "path": "variants\\driver\\driver-30w"
+    },
+    "source": "driver",
+    "task_checksum": "ebcaee03e0b3a590d2eae6d0cef7364e8eaec5733dfb51c6b3541ea75216f8ef",
+    "config": {
+        "schema_version": 1,
+        "task": {
+            "path": "variants\\driver\\driver-30w",
+            "git_url": null,
+            "git_commit_id": null,
+            "name": null,
+            "ref": null,
+            "overwrite": false,
+            "download_dir": null,
+            "source": "driver"
+        },
+        "trial_name": "driver-30w__KZzF8tC",
+        "trials_dir": "jobs\\led-driver-opus",
+        "install_only": false,
+        "atif_versions": null,
+        "atif_allow_major_conversion": false,
+        "timeout_multiplier": 1.0,
+        "agent_timeout_multiplier": 3.2,
+        "verifier_timeout_multiplier": null,
+        "agent_setup_timeout_multiplier": null,
+        "environment_build_timeout_multiplier": null,
+        "agent": {
+            "name": "claude-code",
+            "import_path": null,
+            "model_name": "anthropic/claude-opus-5-6",
+            "base_url": null,
+            "model_api_key_name": null,
+            "model_api_format": null,
+            "skip_model_parsing": false,
+            "n_concurrent": null,
+            "concurrency_group": null,
+            "skills": [],
+            "override_timeout_sec": null,
+            "override_setup_timeout_sec": null,
+            "max_timeout_sec": null,
+            "resume_trajectory": false,
+            "load_trajectory": null,
+            "extra_allowed_hosts": [],
+            "kwargs": {
+                "skip_install": true,
+                "reasoning_effort": "high"
+            },
+            "env": {
+                "CLAUDE_FORCE_OAUTH": "****",
+                "CLAUDE_CODE_OAUTH_TOKEN": "${CLAUDE_CODE_OAUTH_TOKEN}",
+                "ENABLE_CLAUDEAI_MCP_SERVERS": "false"
+            },
+            "mcp_servers": []
+        },
+        "user_agent": null,
+        "environment": {
+            "type": "docker",
+            "import_path": null,
+            "force_build": false,
+            "delete": true,
+            "stream": false,
+            "record": false,
+            "cpu_enforcement_policy": "auto",
+            "memory_enforcement_policy": "auto",
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "override_gpus": null,
+            "override_tpu": null,
+            "mounts": null,
+            "extra_docker_compose": [],
+            "kwargs": {},
+            "extra_allowed_hosts": []
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "disable": false
+        },
+        "override_error_policy": {},
+        "artifacts": [
+            {
+                "source": "/app/output",
+                "destination": "logs/output-copy",
+                "exclude": [],
+                "service": null
+            },
+            {
+                "source": "/tmp",
+                "destination": null,
+                "exclude": [
+                    "codex-secrets",
+                    "harbor-*",
+                    "claude-*",
+                    "node-compile-cache",
+                    "__pycache__",
+                    "node_modules"
+                ],
+                "service": null
+            }
+        ],
+        "extra_instruction_paths": [],
+        "extra_instructions": [],
+        "job_id": "400a0640-4376-495d-b4ef-8066e802620b",
+        "source_trial": null
+    },
+    "agent_info": {
+        "name": "claude-code",
+        "version": "2.1.355",
+        "model_info": {
+            "name": "claude-opus-5-6",
+            "provider": "anthropic"
+        }
+    },
+    "agent_result": {
+        "n_input_tokens": 11027598,
+        "n_cache_tokens": 10490821,
+        "n_output_tokens": 210454,
+        "cost_usd": 11.153051800000004,
+        "model_usage": {
+            "claude-opus-5-6": {
+                "n_input_tokens": 11027598,
+                "n_cache_tokens": 10490821,
+                "n_output_tokens": 210454,
+                "cost_usd": 10.600860200000003
+            }
+        },
+        "rollout_details": null,
+        "metadata": {
+            "cost_source": "claude_code_estimate"
+        }
+    },
+    "verifier_result": {
+        "rewards": {
+            "reward": 1.0
+        }
+    },
+    "verifier_environment_mode": "separate",
+    "exception_info": null,
+    "started_at": "2026-12-31T22:02:48.952473Z",
+    "finished_at": "2026-12-31T22:47:02.670823Z",
+    "environment_setup": {
+        "started_at": "2026-12-31T22:02:49.286597Z",
+        "finished_at": "2026-12-31T22:02:53.570846Z"
+    },
+    "agent_setup": {
+        "started_at": "2026-12-31T22:02:53.570897Z",
+        "finished_at": "2026-12-31T22:02:54.135571Z"
+    },
+    "agent_execution": {
+        "started_at": "2026-12-31T22:02:54.135901Z",
+        "finished_at": "2026-12-31T22:44:32.936062Z"
+    },
+    "verifier": {
+        "started_at": "2026-12-31T22:46:45.977730Z",
+        "finished_at": "2026-12-31T22:47:02.670802Z"
+    },
+    "step_results": null,
+    "reward_valid": true
+}

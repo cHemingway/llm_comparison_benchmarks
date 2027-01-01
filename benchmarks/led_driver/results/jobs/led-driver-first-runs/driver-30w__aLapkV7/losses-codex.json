@@ -1,0 +1,34 @@
+{
+  "losses": {
+    "kind": "buck",
+    "high_ohm": 0.0082,
+    "low_ohm": 0.0081,
+    "hz": 366000,
+    "inductor": {
+      "h": 2.2e-05,
+      "ohm": 0.0146
+    },
+    "sense_ohm": 0.015,
+    "input_ohm": 0.01,
+    "output_ohm": 0.01,
+    "supply_a": 0.0067,
+    "gate_c": 2.1e-08
+  },
+  "sources": {
+    "kind": "schematic-1.png shows Q1 charging L1 from +12 V and Q2 providing the synchronous freewheel path. TI TPS92641 datasheet, datasheet-U1.txt, section 7.3.1.",
+    "high_ohm": "Q1, estimated from the 25 °C curve at about 8.1 V gate drive. The drive estimate uses the TPS92641's typical 8.5 V VCC and the D1 bootstrap drop. [TI CSD17551Q3A datasheet, Figure 7](https://www.ti.com/lit/ds/symlink/csd17551q3a.pdf#page=5)",
+    "low_ohm": "Q2, estimated from the 25 °C curve at about 8.5 V gate drive, using the TPS92641's typical VCC. [TI CSD17551Q3A datasheet, Figure 7](https://www.ti.com/lit/ds/symlink/csd17551q3a.pdf#page=5)",
+    "hz": "Nominal frequency from TI TPS92641 datasheet, datasheet-U1.txt, equation 2, using fitted R1 = 7.5 kΩ, C6 = 1 nF and the R4/R6 divider of 820 Ω and 470 Ω. The controller uses a programmed on-time.",
+    "inductor.h": "Sunltech SLB1890P series datasheet, datasheet-L1.txt, page 2. The fitted SLB1890P220MTT is nominally 22 µH at 25 °C.",
+    "inductor.ohm": "Sunltech SLB1890P series datasheet, datasheet-L1.txt, page 2. Typical DCR for SLB1890P220MTT is 14.6 mΩ at 25 °C.",
+    "sense_ohm": "Fitted R5 is SART SMF25M2FR015T. The R015 code denotes 15 mΩ per the ordering convention in datasheet-R5.txt, page 2.",
+    "input_ohm": "Estimated 5 mΩ per mated contact across both J1 current paths. JST specifies a 10 mΩ initial maximum per contact. The schematic shows no additional series input component. [JST VH datasheet](https://www.jst-mfg.com/product/pdf/eng/eVH.pdf)",
+    "output_ohm": "Estimated 5 mΩ per mated contact across both J3 current paths. JST specifies a 10 mΩ initial maximum per contact. The schematic shows no additional series LED component beyond L1 and R5, which have their own fields. [JST VH datasheet](https://www.jst-mfg.com/product/pdf/eng/eVH.pdf)",
+    "supply_a": "Estimated from the TPS92641's 2.0 mA typical static current and 3.03 V reference in datasheet-U1.txt, section 6.5. Adds 0.72 mA for the reference divider, about 1.5 mA for the RON network and about 2.4 mA input-equivalent for the output-voltage divider. Gate charging is accounted for by gate_c.",
+    "gate_c": "Sum for Q1 and Q2, estimated from the typical gate-charge curve at about 8.1 V and 8.5 V drive, respectively. [TI CSD17551Q3A datasheet, Figure 4](https://www.ti.com/lit/ds/symlink/csd17551q3a.pdf#page=5)"
+  },
+  "efficiency": {
+    "efficiency": 0.941,
+    "mark": 0.94
+  }
+}
