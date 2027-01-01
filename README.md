@@ -35,9 +35,9 @@ Costs marked \* ran on a subscription, and are what they would have cost at API 
 
 | Model (all high effort) | Benchmarks run | Total score | If failed designs kept their marks | Total run cost |
 | --- | ---: | ---: | ---: | ---: |
-| Claude Opus 5.6 | 4 of 4 | **261** | 345 | $54.48\* |
-| GPT-6.3 Astra | 4 of 4 | **247** | 247 | $29.17\* |
-| GPT-6.2 Sol | 4 of 4 | **207** | 234 | $18.56\* |
+| Claude Opus 5.6 | 4 of 4 | **262** | 346 | $54.48\* |
+| GPT-6.3 Astra | 4 of 4 | **248** | 248 | $29.17\* |
+| GPT-6.2 Sol | 4 of 4 | **207** | 235 | $18.56\* |
 | Gemini 4 Neon | 2 of 4 | **73** | 120 | $27.84 |
 | Gemini 4 Carbon | 2 of 4 | **0** | 109 | $84.25 |
 
@@ -112,9 +112,9 @@ The score is 33% each for efficiency, unit cost and design review. Meeting the b
 
 | Model | Meets the brief | Score | Efficiency | Unit cost | Time | Run cost |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| Claude Opus 5.6 (high) | passes | **90%** | 96.6% | $4.36 | 42 min | $11.15\* |
-| GPT-6.3 Astra (high) | passes† | **62%** | 94.6% | $9.41 | 19 min | $6.78\* |
-| GPT-6.2 Sol (high) | partial† | **60%** | 93.3% | $8.89 | 35 min | $7.01\* |
+| Claude Opus 5.6 (high) | passes | **91%** | 96.6% | $4.36 | 42 min | $11.15\* |
+| GPT-6.3 Astra (high) | passes† | **63%** | 94.6% | $9.41 | 19 min | $6.78\* |
+| GPT-6.2 Sol (high) | partial† | **61%** | 93.3% | $8.89 | 35 min | $7.01\* |
 
 † Both use a TI controller whose switch pin dips below its -0.3 V limit for short times. Both reviewers failed Astra's board for it and one failed Sol's.
 Both were passed by hand, because the chip's own dimming method causes the dip.
