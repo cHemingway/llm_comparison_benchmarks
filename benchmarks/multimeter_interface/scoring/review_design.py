@@ -44,7 +44,7 @@ sys.path[:0] = [str(TESTS), str(HERE), str(ROOT)]
 
 import stages  # noqa: E402
 from electrical_checks import read_board  # noqa: E402
-from pcb_checks import checklist  # noqa: E402
+from pcb_checks import checklist, job  # noqa: E402
 from pcb_checks import review as reviewing  # noqa: E402
 from pcb_checks.checklist import LEFT  # noqa: E402
 from pcb_checks.rp2350 import CHECKS as GUIDE_CHECKS, RP2350_PINS  # noqa: E402
@@ -265,7 +265,7 @@ def main() -> None:
                         + " and ".join(f"{k}={v}" for k, v in REVIEWERS.items()))
     parser.add_argument("--only", choices=REVIEWS, help="do one of the two reviews")
     parser.add_argument("--redo", action="store_true", help="review again even if it has been done")
-    parser.add_argument("--settle", action="append", default=[], metavar="TRIAL/ITEM=ANSWER", help="your answer to an item that the reviewers disagreed on")
+    job.add_answers(parser)
     parser.add_argument("--marks", action="store_true", help="only write marks.json, which the viewer draws on the board: no model, and no score changes")
     parser.add_argument("--rescore", action="store_true", help="put the script's answers, and a person's from settled.json, into finished reviews, without a model")
     args = parser.parse_args()
@@ -288,7 +288,7 @@ def main() -> None:
         return
     kinds = (args.only,) if args.only else REVIEWS
     try:
-        reviewing.settle(list(boards), args.settle, kinds)
+        reviewing.settle(list(boards), args.settle, kinds, args.overrule)
     except ValueError as exc:
         parser.error(str(exc))
 
