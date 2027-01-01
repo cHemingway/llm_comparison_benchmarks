@@ -38,7 +38,7 @@ Costs marked \* ran on a subscription, and are what they would have cost at API 
 | Claude Opus 5.6 | 4 of 4 | **259** | 344 | $54.48\* |
 | GPT-6.3 Astra | 4 of 4 | **246** | 246 | $29.17\* |
 | GPT-6.2 Sol | 4 of 4 | **208** | 235 | $18.56\* |
-| Gemini 4 Neon | 2 of 4 | **73** | 120 | $27.84 |
+| Gemini 4 Neon | 3 of 4 | **145** | 192 | $46.94 |
 | Gemini 4 Carbon | 2 of 4 | **0** | 105 | $84.25 |
 
 The total adds up each model's scores below, out of 400, from its runs on high effort. A design that fails outright counts as 0: Opus's, Sol's and
@@ -114,12 +114,17 @@ The score is 33% each for efficiency, unit cost and design review. Meeting the b
 | Model | Meets the brief | Score | Efficiency | Unit cost | Time | Run cost |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | Claude Opus 5.6 (high) | passes | **91%** | 96.6% | $4.36 | 42 min | $11.15\* |
+| Gemini 4 Neon (high) | passes‡ | **72%** | 96.8% | $7.06 | 62 min | $19.09 |
 | GPT-6.3 Astra (high) | passes† | **65%** | 94.6% | $9.41 | 19 min | $6.78\* |
 | GPT-6.2 Sol (high) | partial† | **61%** | 93.3% | $8.89 | 35 min | $7.01\* |
 
 † Both use a TI controller whose switch pin dips below its -0.3 V limit for short times. Both reviewers failed Astra's board for it and one failed Sol's.
 Both were passed by hand, because the chip's own dimming method causes the dip.
 Sol's is partial because its LED connector is estimated to reach 80 to 83 °C, against a limit of 85 °C.
+
+‡ One reviewer failed Neon's board because its controller's switch pin also dips below -0.3 V, for about 60 ns in each cycle. It was passed by hand,
+as the other boards passed with the same kind of limit.
+
 [Viewer](https://chemingway.github.io/llm_comparison_benchmarks/dev/viewer/?repo=cHemingway/llm_comparison_benchmarks&job=benchmarks/led_driver/results/jobs/led-driver-first-runs) ·
 [Full results](benchmarks/led_driver/results/README.md) ·
 [About this benchmark](benchmarks/led_driver/README.md)
