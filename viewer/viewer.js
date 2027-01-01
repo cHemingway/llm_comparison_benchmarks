@@ -215,7 +215,7 @@ async function bomPage(path) {
   const estimated = found.some((p) => p && p.model !== null), number = boards === 1 ? "one board" : `${boards} boards`;
   const after = head.findIndex((name) => name.trim() === "value") + 1 || head.length;  // early on, as footprints are long enough to push it out of view
   const priced = (cells, extra) => [...cells.slice(0, after), ...extra.slice(0, estimated ? 2 : 1), ...cells.slice(after)];
-  const page = table([priced(head, ["Price each", "Model's estimate"]),
+  const page = table([priced(head, [`Price Each${boards ? ` @${boards}` : ""}`, "Model's estimate"]),
     ...rows.map((r, i) => priced(head.map((_, c) => r[c] ?? ""), [Prices.dollars(found[i]?.scored), Prices.dollars(found[i]?.model)]))]);
   page.classList.add("bom");
   [...page.tBodies[0].rows].forEach((line, i) => line.classList.toggle("differs", Boolean(found[i]?.differs)));
