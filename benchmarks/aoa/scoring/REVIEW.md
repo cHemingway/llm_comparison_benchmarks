@@ -91,7 +91,7 @@ If `feed` in `array.json` is beside the switch, the feed line counts as part of 
 
 ## The fields
 
-These add to the format in `benchmarks/circuitgen/scoring/`:
+These add to the format in `benchmarks/multimeter_interface/scoring/`:
 
 - `ref`: the item's short ID, N1 on for the nRF5340 and S1 on for the system. Give a new item the next number, and don't renumber old ones.
 - `check`: `script` if the design files are enough to decide it. `part` if the script can reject it or measure something, but a reviewer
@@ -102,7 +102,7 @@ These add to the format in `benchmarks/circuitgen/scoring/`:
   the 3.5 mm limit is ours. Challenge these first.
 
 `review_design.py` has Claude and Codex answer what the script leaves. The rules hold the limits, and the reviewers get the parts'
-datasheets where LCSC has them. `benchmarks/circuitgen/scoring/review_design.py` is for the RP2350 boards only.
+datasheets where LCSC has them. `benchmarks/multimeter_interface/scoring/review_design.py` is for the RP2350 boards only.
 
 ## Where the sources disagree or fall short
 

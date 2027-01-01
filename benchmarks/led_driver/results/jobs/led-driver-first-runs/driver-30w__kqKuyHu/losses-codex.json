@@ -1,0 +1,34 @@
+{
+  "losses": {
+    "kind": "buck",
+    "high_ohm": 0.0049,
+    "low_ohm": 0.0048,
+    "hz": 341000,
+    "inductor": {
+      "h": 2.2e-05,
+      "ohm": 0.0325
+    },
+    "sense_ohm": 0.025,
+    "input_ohm": 0.003,
+    "output_ohm": 0.003,
+    "supply_a": 0.00785,
+    "gate_c": 2.1e-08
+  },
+  "sources": {
+    "kind": "The schematic shows the TPS92640 driving Q1 and Q2 as a synchronous buck. D2 is in parallel with Q2 and provides a path during dead time.",
+    "high_ohm": "Q1 typical on-resistance estimated at about 8.0 V gate drive using the Techcode TDM3458 25 °C data and the TPS92640 VCC minus the bootstrap drop. [Techcode datasheet, pp. 2 and 5](https://mobilluk.com.ua/wp-content/uploads/2026/02/TDM3458.pdf#page=5)",
+    "low_ohm": "Q2 typical on-resistance estimated at about 8.4 V gate drive using the Techcode TDM3458 25 °C data and TPS92640 Figure 3. [Techcode datasheet, pp. 2 and 5](https://mobilluk.com.ua/wp-content/uploads/2026/02/TDM3458.pdf#page=5)",
+    "hz": "Nominal frequency from TI Equation 2 using R6 = 8.2 kΩ, C6 = 1 nF, R7 = 18 kΩ and R8 = 10 kΩ. The equation gives 2.8 divided by R6 × C6. [TPS92640 datasheet, §7.3.2](https://www.ti.com/lit/ds/symlink/tps92640.pdf#page=12)",
+    "inductor.h": "Bourns datasheet-L1.txt, SRP1265A-220M row, nominal inductance of 22 µH.",
+    "inductor.ohm": "Bourns datasheet-L1.txt, SRP1265A-220M row, typical 25 °C DCR of 32.5 mΩ.",
+    "sense_ohm": "R5 is the fitted Milliohm HoLR2512-25mR-1% in the LED return. The BOM suffix and datasheet-R5.txt give 25 mΩ nominal.",
+    "input_ohm": "Estimate for J1's two mated contacts. JST measured about 5.3 mΩ per path including a length of AWG 20 test wire. Removing the estimated wire resistance gives about 1.5 mΩ per contact. [JST VH test report TE-2204, pp. 7–9](https://www.mouser.com/datasheet/2/564/JST_BVH_21T_P1_1-3483854.pdf#page=7)",
+    "output_ohm": "Estimate for both J3 contacts, using the same 1.5 mΩ per contact as the identical J1. R18 is in the C11 branch across the LED. [JST VH test report TE-2204, pp. 7–9](https://www.mouser.com/datasheet/2/564/JST_BVH_21T_P1_1-3483854.pdf#page=7)",
+    "supply_a": "Estimated at full power before cyclic gate charging. U1 draws 2.00 mA, U2 about 0.22 mA, and the R17/TL431 reference branch about 2.68 mA. R6 and the gate pull-downs draw about 1.47 mA combined. The input-equivalent current for the R13 bleeder and R7/R8 divider is about 1.48 mA. [TPS92640 datasheet, §6.5 and Figures 1 and 3](https://www.ti.com/lit/ds/symlink/tps92640.pdf#page=8), [TL331B datasheet, Figure 5-5](https://www.ti.com/lit/ds/symlink/tl331b.pdf#page=8), datasheet-U3.txt and schematic.",
+    "gate_c": "Sum for Q1 and Q2 estimated from the typical TDM3458 gate-charge curve at about 8.0 V and 8.4 V gate drive, respectively. [Techcode datasheet, p. 6](https://mobilluk.com.ua/wp-content/uploads/2026/02/TDM3458.pdf#page=6)"
+  },
+  "efficiency": {
+    "efficiency": 0.9307,
+    "mark": 0.871
+  }
+}

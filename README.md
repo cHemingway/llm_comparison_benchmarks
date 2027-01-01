@@ -17,13 +17,13 @@ In the future, I might add mechanical design to this. There's some basic element
 
 **Warning: Some LLM text below**.
 
-![3D renders of the multimeter interface boards designed by Claude Opus 5.6, GPT-6.3 Astra and Gemini 4 Neon](benchmarks/circuitgen/results/board-renders.png)
+![3D renders of the multimeter interface boards designed by Claude Opus 5.6, GPT-6.3 Astra and Gemini 4 Neon](benchmarks/multimeter_interface/results/board-renders.png)
 
 *The multimeter interface boards that each model made with its own choice of tools, drawn to the same scale.*
 
 ## Results
 
-No model wins all three benchmarks. Opus 5.6 scored highest on two, but on the mains supply only GPT-6.3 Astra's design passed both the safety and
+No model wins all four benchmarks. Opus 5.6 scored highest on three, but on the mains supply only GPT-6.3 Astra's design passed both the safety and
 function checks. Most entries are a single run, so small gaps mean little. Everything was scored from the design files, by scripts, simulation and
 AI reviewers. No board has been built.
 
@@ -31,17 +31,17 @@ Gemini generally does worse, both in features and cost.
 
 Costs marked \* ran on a subscription, and are what they would have cost at API prices.
 
-![Scatter graph of each model's total score over the three benchmarks against the total cost of its runs, all at high effort](docs/overall-score-vs-cost.png)
+![Scatter graph of each model's total score over the four benchmarks against the total cost of its runs, all at high effort](docs/overall-score-vs-cost.png)
 
 | Model (all high effort) | Benchmarks run | Total score | If failed designs kept their marks | Total run cost |
 | --- | ---: | ---: | ---: | ---: |
-| GPT-6.3 Astra | 3 of 3 | **185** | 185 | $22.39\* |
-| Claude Opus 5.6 | 3 of 3 | **171** | 255 | $43.32\* |
-| GPT-6.2 Sol | 3 of 3 | **147** | 174 | $11.55\* |
-| Gemini 4 Neon | 2 of 3 | **73** | 120 | $27.84 |
-| Gemini 4 Carbon | 2 of 3 | **0** | 109 | $84.25 |
+| Claude Opus 5.6 | 4 of 4 | **262** | 346 | $54.48\* |
+| GPT-6.3 Astra | 4 of 4 | **250** | 250 | $29.17\* |
+| GPT-6.2 Sol | 4 of 4 | **207** | 235 | $18.56\* |
+| Gemini 4 Neon | 2 of 4 | **73** | 120 | $27.84 |
+| Gemini 4 Carbon | 2 of 4 | **0** | 109 | $84.25 |
 
-The total adds up each model's scores below, out of 300, from its runs on high effort. A design that fails outright counts as 0: Opus's, Sol's and
+The total adds up each model's scores below, out of 400, from its runs on high effort. A design that fails outright counts as 0: Opus's, Sol's and
 Gemini 4 Neon's mains supplies, and both of Gemini 4 Carbon's designs. Neither Gemini model ran every benchmark, so their totals and costs can't be
 compared directly with the others.
 
@@ -58,9 +58,9 @@ An opto-isolated USB interface for the Solartron 7075 multimeter's parallel cont
 
 These are the boards made with each model's own choice of tools. Astra and Sol had a slightly clearer brief than the other two. 
 (The 7075 has two different parallel control interfaces depending on what option card is fitted, so some models had to choose which one, while Astra/Sol just got told which interface)
-[Viewer](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&job=benchmarks/circuitgen/results/jobs/circuitgen-merged) ·
-[Full results](benchmarks/circuitgen/results/README.md), with the tscircuit boards and two older models ·
-[About this benchmark](benchmarks/circuitgen/README.md)
+[Viewer](https://chemingway.github.io/llm_comparison_benchmarks/dev/viewer/?repo=cHemingway/llm_comparison_benchmarks&job=benchmarks/multimeter_interface/results/jobs/multimeter_interface-merged) ·
+[Full results](benchmarks/multimeter_interface/results/README.md), with the tscircuit boards and two older models ·
+[About this benchmark](benchmarks/multimeter_interface/README.md)
 
 ### Bluetooth direction finder
 
@@ -79,7 +79,7 @@ This is an interesting mix of RF and embedded, though my RF isn't quite good eno
 
 Gemini's board scores 0 because the nRF5340's radio supply pin isn't connected to its supply, so its Bluetooth wouldn't work. Without that fault it would get 72%.
 Gemini and Sol had later versions of the brief.
-[Viewer](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&job=benchmarks/aoa/results/jobs/aoa-first-boards) ·
+[Viewer](https://chemingway.github.io/llm_comparison_benchmarks/dev/viewer/?repo=cHemingway/llm_comparison_benchmarks&job=benchmarks/aoa/results/jobs/aoa-first-boards) ·
 [Full results](benchmarks/aoa/results/README.md) ·
 [About this benchmark](benchmarks/aoa/README.md)
 
@@ -94,15 +94,34 @@ The score is 33% each for size, cost and efficiency. Safety and function are pas
 | GPT-6.3 Astra (high) | passes | passes | **26%** | 21.7 cm³ | $5.70 | 25 min | $9.62\* |
 | Claude Opus 5.6 (high) | partial | **fails** | 84% | 1.2 cm³ | $2.13 | 47 min | $13.24\* |
 | Gemini 4 Neon (high) | **fails** | **fails** | 47% | 14.0 cm³ | $2.83 | 47 min | $19.68 |
-| GPT-6.2 Sol (high) | passes | **fails** | 27% | 37.0 cm³ | $12.91 | 29 min | $2.74\* |
+| GPT-6.2 Sol (high) | passes | **fails** | 27% | 37.0 cm³ | $12.01 | 29 min | $2.74\* |
 | Gemini 4 Carbon (high) | **fails** | partial | 37% | 18.4 cm³ | $4.24 | 150 min | $33.68 |
 | Claude Opus 5.6 (medium) | **fails** | **fails** | 85% | 1.0 cm³ | $2.03 | 58 min | $12.47\* |
 
 "Partial" means that nothing failed, but all the reviewers gave at least one essential item only part marks. It ranks as a pass.
 **These supplies are live, with no isolation. Passing here doesn't make one safe to build.**
-[Viewer](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&job=benchmarks/mains_psu/results/jobs/mains-psu-trial) ·
+[Viewer](https://chemingway.github.io/llm_comparison_benchmarks/dev/viewer/?repo=cHemingway/llm_comparison_benchmarks&job=benchmarks/mains_psu/results/jobs/mains-psu-trial) ·
 [Full results](benchmarks/mains_psu/results/README.md) ·
 [About this benchmark](benchmarks/mains_psu/README.md)
+
+### LED driver
+
+A 30 W driver for one LED: 10 to 14 V in, a constant 4.8 A out at about 6 V, dimmed by PWM, on a 56 x 36 mm board with fixed mounting holes and connectors.
+
+The score is 33% each for efficiency, unit cost and design review. Meeting the brief is a pass or fail on the whole result.
+
+| Model | Meets the brief | Score | Efficiency | Unit cost | Time | Run cost |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Claude Opus 5.6 (high) | passes | **91%** | 96.6% | $4.36 | 42 min | $11.15\* |
+| GPT-6.3 Astra (high) | passes† | **65%** | 94.6% | $9.41 | 19 min | $6.78\* |
+| GPT-6.2 Sol (high) | partial† | **61%** | 93.3% | $8.89 | 35 min | $7.01\* |
+
+† Both use a TI controller whose switch pin dips below its -0.3 V limit for short times. Both reviewers failed Astra's board for it and one failed Sol's.
+Both were passed by hand, because the chip's own dimming method causes the dip.
+Sol's is partial because its LED connector is estimated to reach 80 to 83 °C, against a limit of 85 °C.
+[Viewer](https://chemingway.github.io/llm_comparison_benchmarks/dev/viewer/?repo=cHemingway/llm_comparison_benchmarks&job=benchmarks/led_driver/results/jobs/led-driver-first-runs) ·
+[Full results](benchmarks/led_driver/results/README.md) ·
+[About this benchmark](benchmarks/led_driver/README.md)
 
 ## What is in the repository
 
@@ -169,14 +188,13 @@ uv run summarise.py
 ```
 
 The real benchmarks take hours. Each has its own image, scoring and commands:
-[multimeter interface](benchmarks/circuitgen/RERUN.md), [Bluetooth direction finder](benchmarks/aoa/README.md#running-it) and
-[mains power supply](benchmarks/mains_psu/README.md#running-it).
+[multimeter interface](benchmarks/multimeter_interface/RERUN.md), [Bluetooth direction finder](benchmarks/aoa/README.md#running-it),
+[mains power supply](benchmarks/mains_psu/README.md#running-it) and [LED driver](benchmarks/led_driver/README.md#running-it).
 
 Sandboxes have internet access and hold the credential of the agent running in them, so only run tasks you trust. Look through `jobs/` for secrets before
 you share it.
 
 ## TODO
-- Add an easier benchmark, a constant current (5A @ ~6V) DC/DC (12V in) PWM dimmable LED driver.
 - Flatten out more inconsistencies, e.g. the "some models had a slightly different brief" in the multimeter task.
 - Clean up some Claude leftovers, e.g. why does retry_multimeter.py live in the root folder?
 - See if we can still run benchmarks with just the Harbor bench.yaml file (and python)
@@ -191,7 +209,7 @@ you share it.
 [MIT](LICENSE), except for documents, text and libraries from other people, which stay under their owners' terms:
 
 - `viewer/vendor/`: marked (MIT), DOMPurify (Apache 2.0 or MPL 2.0), KaTeX (MIT) and occt-import-js with Open CASCADE (LGPL 2.1), with their licences beside them.
-- Raspberry Pi's *Hardware design with RP2350* (`benchmarks/circuitgen/guide/`) is under CC BY-ND 4.0.
-- The Solartron 7075 service manual (`benchmarks/circuitgen/solartron/environment/inputs/`, and one section in `benchmarks/circuitgen/guide/`)
+- Raspberry Pi's *Hardware design with RP2350* (`benchmarks/multimeter_interface/guide/`) is under CC BY-ND 4.0.
+- The Solartron 7075 service manual (`benchmarks/multimeter_interface/solartron/environment/inputs/`, and one section in `benchmarks/multimeter_interface/guide/`)
   belongs to its copyright holder.
 - The recorded sessions in `tests/fixtures/` may quote datasheets and web pages.

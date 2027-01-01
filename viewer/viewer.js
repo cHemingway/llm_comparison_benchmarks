@@ -10,7 +10,8 @@
 "use strict";
 
 const BRANCH = location.pathname.includes("/dev/viewer/") ? "dev" : "main";  // whose viewer this is
-const PUBLISHED = { repo: "cHemingway/llm_comparison_benchmarks", job: "benchmarks/circuitgen/results/jobs/circuitgen-merged" };
+const PUBLISHED = { repo: "cHemingway/llm_comparison_benchmarks", job: "benchmarks/multimeter_interface/results/jobs/multimeter_interface-merged" };
+const RENAMED = "benchmarks/circuitgen/results/jobs/circuitgen-merged";  // the published job's old folder, in links shared up to 31 December 2026
 const POINTS = { yes: 1, partial: 0.5, no: 0 };  // as in pcb_checks/scoring.py
 const ORDER = ["no", "partial", "yes", "n/a", "unclear"];
 const DOCUMENTS = { "schematic.pdf": "Schematic", "pcb.pdf": "Fabrication", "readme.md": "README", "bom.csv": "BOM", "netlist.csv": "Netlist" };
@@ -33,7 +34,12 @@ function source() {
     if (base.origin !== location.origin) throw new Error("job must be a folder on this web server, or a folder in a repo");
     return { raw: base.href, page: base.href, report: null };
   }
-  const ref = given.ref || (given.repo === PUBLISHED.repo ? BRANCH : "main"), job = given.job.replace(/^\/+|\/+$/g, "");
+  const ref = given.ref || (given.repo === PUBLISHED.repo ? BRANCH : "main");
+  let job = given.job.replace(/^\/+|\/+$/g, "");
+  if (given.repo === PUBLISHED.repo && ref === BRANCH && job === RENAMED) {
+    job = PUBLISHED.job;
+    params.set("job", job);
+  }
   if (!/^[\w.-]+\/[\w.-]+$/.test(given.repo) || !/^[\w./-]+$/.test(ref) || `${given.repo}/${ref}/${job}`.split("/").includes("..")) {
     throw new Error("the link has an invalid repo, ref or job");
   }
@@ -197,6 +203,27 @@ function tabs() {
   return found;
 }
 
+// The BOM with what each part costs. A part is red if the model's own estimate is far from the price used in scoring.
+async function bomPage(path) {
+  const [head, ...rows] = csv(await text(fileUrl(path)));
+  const optional = (name) => (trial.has.includes(name) ? json(fileUrl(name)).catch(() => null) : null);
+  const [cost, facts, whole, estimate] = await Promise.all([optional("cost.json"), optional("board-facts.json"), optional("total.json"),
+    output("cost.csv") ? text(fileUrl(output("cost.csv"))).then((t) => objects(csv(t))).catch(() => []) : []]);
+  const { boards, total, of } = Prices.work({ bom: objects([head, ...rows]), cost: cost || whole?.cost, facts, estimate });
+  const found = rows.map((r) => of.get(r[head.findIndex((name) => name.trim() === "ref")]?.split(/[,; ]+/)[0]));
+  if (!found.some((p) => p && (p.scored !== null || p.model !== null))) return table([head, ...rows]);
+  const estimated = found.some((p) => p && p.model !== null), number = boards === 1 ? "one board" : `${boards} boards`;
+  const after = head.findIndex((name) => name.trim() === "value") + 1 || head.length;  // early on, as footprints are long enough to push it out of view
+  const priced = (cells, extra) => [...cells.slice(0, after), ...extra.slice(0, estimated ? 2 : 1), ...cells.slice(after)];
+  const page = table([priced(head, [`Price Each${boards ? ` @${boards}` : ""}`, "Model's estimate"]),
+    ...rows.map((r, i) => priced(head.map((_, c) => r[c] ?? ""), [Prices.dollars(found[i]?.scored), Prices.dollars(found[i]?.model)]))]);
+  page.classList.add("bom");
+  [...page.tBodies[0].rows].forEach((line, i) => line.classList.toggle("differs", Boolean(found[i]?.differs)));
+  return el("div", {}, el("p", {}, total === null ? "" : `Parts for each board: $${total.toFixed(2)}. `,
+    el("span", { class: "note" }, `Prices are the ones used in scoring, mostly LCSC's${boards ? `, buying for ${number}` : ""}. `,
+      estimated ? "Red: the model's own estimate is more than 20% and $0.20 a board away." : "The model gave no estimate for single parts.")), page);
+}
+
 const objects = ([head, ...rows]) => rows.map((r) => Object.fromEntries(head.map((name, i) => [name.trim(), r[i] ?? ""])));
 
 async function loadNetlist() {
@@ -256,6 +283,7 @@ async function contents(tab) {
     pages.append(bar, el("iframe", { src: `${url}#navpanes=0&view=FitH`, title: tab.label }));
     return { node: pages, blobUrl: url, full: true };
   }
+  if (tab.id === "bom") return { node: await bomPage(tab.path) };
   const source = await text(fileUrl(tab.path));
   if (tab.path.endsWith(".csv")) return { node: table(csv(source)) };
   const page = markdown(source, tab.path);
@@ -357,7 +385,7 @@ async function reviewGroup(of, kind, electrical) {
     checks: agreed(runs, Boolean(review.settle)).map((item) => {
       const rule = byId.get(item.id);
       return {
-        key: `${kind}.${item.id}`, ref: rule?.ref, name: words(item.id), answer: item.answer, label: words(item.answer), evidence: item.chosen.evidence,
+        key: `${kind}.${item.id}`, ref: rule?.ref, name: words(item.id), answer: item.answer, label: words(item.answer), evidence: item.chosen.evidence, headline: of.headlines?.[kind]?.[item.id],
         lost: item.lost, bad: item.lost > 0, weight: item.weight, rule: rule?.rule, page: rule?.page, show: rule?.show, marks: marks[item.id],
         basis: [{ script: "measured by script", person: "decided by a person" }[item.chosen.by] || (item.votes < runs.length && item.chosen.model), item.votes < runs.length ? `${item.votes} of ${runs.length} reviews` : null].filter(Boolean).join(", "),
         others: item.given.filter((i) => i.answer !== item.answer),
@@ -434,6 +462,10 @@ function pointer(text, on, chip, { show = [], marks } = {}) {
     places.length ? `Show on board (${places.length} marked)` : "Show on board");
 }
 
+// A result beside its goal, as in "4.6–5.0 A / 4.5–5.1 A", or whatever there is of them.
+const against = ({ value, goal }) => [value, goal].filter(Boolean).join(" / ");
+const headline = (check) => (check.headline ? el("span", { class: "headline", title: "Result / goal" }, against(check.headline)) : null);
+
 const answerClass = (answer) => (answer in POINTS ? answer : "none");
 const answerText = (check) => el("span", { class: `answer ${answerClass(check.answer)}` }, check.label);
 
@@ -460,7 +492,7 @@ const isFocus = (check) => focus !== null && [check.ref, check.key].includes(foc
 
 function checkRow(check, on, chip) {
   const row = el("details", { "data-key": check.key },
-    el("summary", {}, el("span", { class: "ref" }, check.ref || ""), el("span", { class: "name" }, check.name), answerText(check),
+    el("summary", {}, el("span", { class: "ref" }, check.ref || ""), el("span", { class: "what" }, el("span", { class: "name" }, check.name), headline(check)), answerText(check),
       el("span", { class: "lost-points", title: "Points lost" }, check.lost ? `-${(check.lost * 100).toFixed(1)}` : "")),
     el("div", { class: "body" },
       el("p", {}, ...(check.evidence ? linked(check.evidence, on, chip) : ["No details were recorded."]), check.basis ? el("span", { class: "note" }, ` (${check.basis})`) : null),
@@ -480,7 +512,7 @@ function groupSection(group, on) {
     el("summary", { class: "head" }, el("h2", {}, group.title), el("strong", {}, group.score)),
     group.warning ? el("p", { class: "error" }, group.warning) : null,
     group.how ? el("details", { class: "more" }, el("summary", {}, "How this was scored"), el("p", {}, group.how)) : null,
-    group.figures ? el("dl", { class: "figures" }, ...group.figures.map((f) => el("div", {}, el("dt", {}, f.name), el("dd", {}, f.value)))) : null,
+    group.figures ? el("dl", { class: "figures" }, ...group.figures.map((f) => el("div", {}, el("dt", {}, f.name), el("dd", {}, f.value, f.goal ? el("span", { class: "headline", title: "Full marks at this" }, ` / ${f.goal}`) : null)))) : null,
     group.checks.length ? el("ul", { class: "items" }, ...group.checks.map((c) => checkRow(c, on, group.chip))) : null);
   section.open = !closed.has(group.id);
   section.addEventListener("toggle", () => (section.open ? closed.delete(group.id) : closed.add(group.id)));
@@ -557,9 +589,9 @@ async function comparison() {
     if (!groups.has(group.id)) groups.set(group.id, { title: group.title, scores: [], figures: new Map(), checks: new Map() });
     const into = groups.get(group.id);
     into.scores[b] = group.score;
-    for (const { name, value } of group.figures || []) {
-      if (!into.figures.has(name)) into.figures.set(name, []);
-      into.figures.get(name)[b] = value;
+    for (const figure of group.figures || []) {
+      if (!into.figures.has(figure.name)) into.figures.set(figure.name, []);
+      into.figures.get(figure.name)[b] = against(figure);
     }
     for (const check of group.checks) {
       if (!into.checks.has(check.key)) into.checks.set(check.key, { check, answers: [] });
@@ -599,12 +631,12 @@ function compareRow(check, answers, boards, width) {
     el("span", { class: "counts" }, ...groups.map((g) => el("span", { class: `answer ${answerClass(g[0].answer.answer)}` }, `${g.length} ${g[0].answer.label.toLowerCase()}`))));
   const full = given.some((g) => g.answer.bad) ? "" : "full";
   const row = el("tr", { class: `check ${full}`, "data-key": check.key }, el("th", { scope: "row" }, button),
-    ...boards.map((t, b) => el("td", { class: "cell", "data-board": t.trial }, answers[b] ? answerText(answers[b]) : "-")));
+    ...boards.map((t, b) => el("td", { class: "cell", "data-board": t.trial }, ...(answers[b] ? [answerText(answers[b]), headline(answers[b])] : ["-"]))));
   const why = el("tr", { class: `why ${full}` });
   const set = (open) => {
     if (open && !why.firstChild) {
       why.append(el("td", { colspan: width }, ruleText(check), ...groups.flatMap((group) => group.map(({ board, answer }) => el("div", { class: "reason" },
-        answerText(answer), el("button", { type: "button", class: "link", title: "Open this board at this check", onclick: () => openBoard(board.trial, answer) }, board.label),
+        answerText(answer), el("button", { type: "button", class: "link", title: "Open this board at this check", onclick: () => openBoard(board.trial, answer) }, board.label), headline(answer),
         el("p", {}, ...linked(answer.evidence || "No details were recorded."), answer.basis ? el("span", { class: "note" }, ` (${answer.basis})`) : null))))));
     }
     why.hidden = !open;

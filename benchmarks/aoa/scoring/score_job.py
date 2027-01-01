@@ -17,7 +17,6 @@ pilot runs, whose brief had no such test.
 New prices are added to prices.json: commit it with the results.
 """
 
-import argparse
 import json
 import sys
 from pathlib import Path
@@ -27,8 +26,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import cost  # noqa: E402
 import review_design  # noqa: E402  (puts pcb_checks on the path)
 import total  # noqa: E402
-from pcb_checks import checklist  # noqa: E402
-from pcb_checks.review import model, settle, to_settle  # noqa: E402
+from pcb_checks import checklist, job  # noqa: E402
+from pcb_checks.review import to_settle  # noqa: E402
 
 NEEDED = ("bom.csv", "netlist.csv", "design.json", "gerbers.zip", "schematic.pdf")  # for a review
 
@@ -57,63 +56,24 @@ def score_trial(trial: Path, angles: str, prices: dict, weights: dict = total.WE
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("job", type=Path, help="job folder, or one trial's folder")
+    parser = job.parser(__doc__)
     parser.add_argument("--angles", default="verifier")
-    parser.add_argument("--settle", action="append", default=[], metavar="TRIAL/ITEM=ANSWER")
     parser.add_argument("--no-hidden", action="store_true")
     args = parser.parse_args()
     weights = total.WITHOUT_HIDDEN if args.no_hidden else total.WEIGHTS
-    for stream in (sys.stdout, sys.stderr):  # the evidence has ohm signs, which Windows can't write to a file or pipe
-        stream.reconfigure(encoding="utf-8")
-    # A job has a result.json of its own, so look for the trials first.
-    trials = [p.parent for p in sorted(args.job.glob("*/result.json"))] or ([args.job] if (args.job / "result.json").is_file() else [])
-    if not trials:
-        parser.error(f"no trials in {args.job}")
-    try:
-        settle(trials, args.settle, review_design.check_design.KINDS)
-    except ValueError as exc:
-        parser.error(str(exc))
-
     prices = json.loads(cost.PRICES.read_text(encoding="utf-8"))
-    rows, needs = [], []
-    for trial in trials:
-        print(f"{trial.name} ...", file=sys.stderr, flush=True)
-        try:
-            result, more = score_trial(trial, args.angles, prices, weights)
-        except Exception as exc:  # one bad trial shouldn't stop the others
-            result, more = None, [f"{type(exc).__name__}: {exc}"]
-        rows.append((trial.name, result))
-        needs += [line if line.startswith(("settle ", "    ")) else f"{trial.name}: {line}" for line in more]
 
-    def show(value: float | None) -> str:
-        return "-" if value is None else f"{value:.3f}"
+    def row(trial: Path, result: dict) -> tuple[list[str], list[str]]:
+        notes = [f"FAILED: {'; '.join(result['failed'])}"] if result["failed"] else []
+        notes += ["not final"] if result["total"] is None else []
+        paid = json.loads((trial / "cost.json").read_text(encoding="utf-8")).get("unit_usd")
+        marks = (job.show(result["parts"].get(k)) + (f" (${paid:.2f})" if paid and k == "cost" else "") for k in weights)
+        return [job.show(result["total"]), *marks], notes
 
-    table = [("trial", "model", "total", *weights, "")]
-    for name, result in rows:
-        trial = next(t for t in trials if t.name == name)
-        parts, notes = (result or {}).get("parts", {}), []
-        if result and result["failed"]:
-            notes.append(f"FAILED: {'; '.join(result['failed'])}")
-        if result and result["total"] is None:
-            notes.append("not final")
-        if result and result.get("settled"):
-            notes.append("settled by hand: " + ", ".join(f"{k}={v}" for k, v in result["settled"].items()))
-        paid = json.loads((trial / "cost.json").read_text(encoding="utf-8")).get("unit_usd") if result else None
-        table.append((name, model(trial), show(result and result["total"]),
-                      *(show(parts.get(k)) + (f" (${paid:.2f})" if paid and k == "cost" else "") for k in weights), "; ".join(notes)))
-    widths = [max(map(len, column)) for column in zip(*table)]
-    print()
-    for line in table:
-        print("  ".join(f"{text:{width}}" for text, width in zip(line, widths)).rstrip())
     shares = ", ".join(f"{k} {v:.0%}" for k, v in weights.items())
-    print(f"\nMarks are from 0 to 1. The total is {shares}. Angle marks are from {args.angles}/.")
-    if needs:
-        print("\nNot final yet:\n" + "\n".join(needs))
-        if any(line.startswith("settle ") for line in needs):
-            print(f"\nTo settle an item, run this again with your answer: yes, partial, no or n/a\n"
-                  f"    uv run benchmarks/aoa/scoring/score_job.py {args.job} --angles {args.angles}{' --no-hidden' if args.no_hidden else ''} --settle <trial>/<item>=<answer>")
-        sys.exit(1)
+    job.run(parser, args, review_design.check_design.KINDS, lambda trial: score_trial(trial, args.angles, prices, weights), ("total", *weights), row,
+            f"Marks are from 0 to 1. The total is {shares}. Angle marks are from {args.angles}/.",
+            f"benchmarks/aoa/scoring/score_job.py {args.job} --angles {args.angles}{' --no-hidden' if args.no_hidden else ''}")
 
 
 if __name__ == "__main__":

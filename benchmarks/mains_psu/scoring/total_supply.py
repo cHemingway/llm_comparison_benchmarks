@@ -1,5 +1,5 @@
 # /// script
-# requires-python = ">=3.11"
+# requires-python = ">=3.11,<3.15"
 # dependencies = ["gerbonara==1.6.3", "shapely==2.1.2", "cadquery-ocp-novtk==8.0.1.2.0"]
 # ///
 """A supply's score from its size, cost and efficiency, with safety and function beside it as a pass or a fail.
@@ -13,7 +13,6 @@ them the script's answers alone can fail a supply but never pass one.
 
 import argparse
 import json
-import re
 import sys
 from pathlib import Path
 
@@ -23,18 +22,16 @@ sys.path.insert(0, str(HERE))
 import check_supply  # noqa: E402  (puts pcb_checks on the path)
 import losses  # noqa: E402
 from check_supply import LIMITS  # noqa: E402
-from pcb_checks import checklist, cost  # noqa: E402
+from pcb_checks import checklist, cost, scoring  # noqa: E402
+from pcb_checks import review as reviewing  # noqa: E402
 from pcb_checks.files import read_csv  # noqa: E402
-from pcb_checks.scoring import weighted_mean  # noqa: E402
 
 PRICES = HERE / "prices.json"
-HIDDEN_JOINTS = re.compile(r"QFN|DFN|BGA|LGA|\b[A-Z]*SON\b", re.IGNORECASE)  # packages that JLCPCB charges to X-ray
 FAILS = {"safety": "FAILS SAFETY", "function": "DOESN'T MEET THE BRIEF"}
 
 
 def mark(name: str, value: float) -> float:
-    full, none = LIMITS["marks"][name]
-    return round(min(1.0, max(0.0, (value - none) / (full - none))), 3)
+    return scoring.mark(LIMITS["marks"][name], value)
 
 
 def efficiency(parts: dict) -> dict:
@@ -53,7 +50,7 @@ def price(output: Path, prices: dict) -> dict:
         return {"mark": None, "needs": f"JLCPCB quotes for {boards} bare boards in pcb_checks/fabrication.json"}
     cost.update_prices({row.get("lcsc", "") for row in read_csv(output / "bom.csv")}, prices, PRICES)
     rows = read_csv(output / "bom.csv")
-    result = cost.price(output, prices, boards, xray=any(HIDDEN_JOINTS.search(" ".join(row.values())) for row in rows))
+    result = cost.price(output, prices, boards, xray=cost.hidden_joints(rows))
     by_hand = sum(row.get("hand_formed", "").lower() == "yes" for row in rows)
     dollars = result["unit_usd"] + by_hand * LIMITS["hand_formed_usd"]
     known = not result["missing"]
@@ -62,26 +59,12 @@ def price(output: Path, prices: dict) -> dict:
 
 
 def verdict(kind: str, script: dict, results: Path) -> dict:
-    """Whether it passes, or None if reviewers still have to answer. A pass lists the fatal items that everyone called partial, if any."""
-    sunk = {i["id"] for i in check_supply.lists()[kind]["items"] if i.get("fatal")}
-    failed = [f"{i['id']}: {i['evidence']}" for i in script["items"] if i["answer"] == "no" and i["id"] in sunk]
-    path = results / f"review-{kind}.json"
-    review = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None
-    if review:
-        failed += [n for n in review["fatal"] if not any(f.startswith(f"{n}:") for f in failed)]
-    unsettled = "a review" if review is None else ", ".join(review["settle"])
-    if unsettled and not failed:
-        return {"passes": None, "failed": [], "needs": unsettled}
-    answers = [{a["id"]: a["answer"] for a in run["items"]} for run in (review or {}).get("runs", [])]
-    partial = [] if failed else sorted(i for i in sunk if answers and all(a.get(i) == "partial" for a in answers))
-    return {"passes": not failed, "failed": failed, **({"partial": partial} if partial else {})}
+    return reviewing.verdict(kind, check_supply.lists()[kind], script, results)
 
 
 def score(size: float | None, cost_mark: float | None, efficiency_mark: float | None) -> float | None:
     marks = {"size": None if size is None else mark("size_cm3", size), "cost": cost_mark, "efficiency": efficiency_mark}
-    if None in marks.values():
-        return None
-    return round(weighted_mean([(LIMITS["weights"][k], v) for k, v in marks.items()]), 3)
+    return scoring.combine(LIMITS["weights"], marks)
 
 
 def rank(results: list[dict]) -> list[dict]:

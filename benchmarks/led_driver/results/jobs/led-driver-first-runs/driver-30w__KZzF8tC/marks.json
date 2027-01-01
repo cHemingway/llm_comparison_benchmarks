@@ -1,0 +1,26 @@
+{
+ "function": {},
+ "design": {
+  "input_loop": {
+   "nets": [
+    "+12V"
+   ],
+   "at": []
+  },
+  "switch_node": {
+   "nets": [
+    "SW"
+   ],
+   "at": []
+  },
+  "current_copper": {
+   "nets": [
+    "+12V",
+    "LED+",
+    "LED-",
+    "SW"
+   ],
+   "at": []
+  }
+ }
+}

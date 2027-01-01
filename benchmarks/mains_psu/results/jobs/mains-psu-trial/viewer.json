@@ -31,7 +31,8 @@
           },
           {
             "name": "Size",
-            "value": "1.0 cm³"
+            "value": "1.0 cm³",
+            "goal": "3.0 cm³"
           },
           {
             "name": "Size of the STEP file",
@@ -43,7 +44,8 @@
           },
           {
             "name": "Cost of each, for 50",
-            "value": "$2.03"
+            "value": "$2.03",
+            "goal": "$1.50"
           },
           {
             "name": "Cost marks",
@@ -51,15 +53,18 @@
           },
           {
             "name": "Input power with no load",
-            "value": "29 mW"
+            "value": "29 mW",
+            "goal": "40 mW"
           },
           {
             "name": "Efficiency at 20 mA",
-            "value": "42%"
+            "value": "42%",
+            "goal": "60%"
           },
           {
             "name": "Efficiency at 50 mA",
-            "value": "56%"
+            "value": "56%",
+            "goal": "70%"
           },
           {
             "name": "Efficiency marks",
@@ -74,7 +79,8 @@
       "has": [
         "brief.md",
         "trajectory.md",
-        "verifier/checks.json"
+        "verifier/checks.json",
+        "total.json"
       ],
       "outputs": [
         "artifacts/app/output/schematic.pdf",
@@ -89,7 +95,41 @@
         "artifacts/app/output/netlist.csv",
         "artifacts/app/output/voltages.csv",
         "artifacts/app/output/design.json"
-      ]
+      ],
+      "headlines": {
+        "function": {
+          "delivers_current": {
+            "value": "41–48 mA",
+            "goal": "≥50 mA"
+          },
+          "output_voltage": {
+            "value": "4.80–5.44 V",
+            "goal": "4.5–5.5 V"
+          }
+        },
+        "safety": {
+          "fuse": {
+            "value": "250 V",
+            "goal": "≥250 V AC"
+          },
+          "surge_clamp": {
+            "value": "266 V AC",
+            "goal": "≥275 V AC"
+          },
+          "surge_survival": {
+            "value": "113–128%",
+            "goal": "≤100% of rating"
+          },
+          "voltage_ratings": {
+            "value": "101%",
+            "goal": "≤90% of rating"
+          },
+          "board_spacing": {
+            "value": "0.68 mm",
+            "goal": "≥0.67 mm"
+          }
+        }
+      }
     },
     {
       "trial": "supply-5v__dgkuGA3",
@@ -119,7 +159,8 @@
           },
           {
             "name": "Size",
-            "value": "1.2 cm³"
+            "value": "1.2 cm³",
+            "goal": "3.0 cm³"
           },
           {
             "name": "Size of the STEP file",
@@ -131,7 +172,8 @@
           },
           {
             "name": "Cost of each, for 50",
-            "value": "$2.13"
+            "value": "$2.13",
+            "goal": "$1.50"
           },
           {
             "name": "Cost marks",
@@ -139,15 +181,18 @@
           },
           {
             "name": "Input power with no load",
-            "value": "28 mW"
+            "value": "28 mW",
+            "goal": "40 mW"
           },
           {
             "name": "Efficiency at 20 mA",
-            "value": "43%"
+            "value": "43%",
+            "goal": "60%"
           },
           {
             "name": "Efficiency at 50 mA",
-            "value": "54%"
+            "value": "54%",
+            "goal": "70%"
           },
           {
             "name": "Efficiency marks",
@@ -162,7 +207,8 @@
       "has": [
         "brief.md",
         "trajectory.md",
-        "verifier/checks.json"
+        "verifier/checks.json",
+        "total.json"
       ],
       "outputs": [
         "artifacts/app/output/schematic.pdf",
@@ -177,7 +223,45 @@
         "artifacts/app/output/netlist.csv",
         "artifacts/app/output/voltages.csv",
         "artifacts/app/output/design.json"
-      ]
+      ],
+      "headlines": {
+        "function": {
+          "delivers_current": {
+            "value": "47.5 mA",
+            "goal": "≥50 mA"
+          },
+          "output_voltage": {
+            "value": "4.9 V nominal",
+            "goal": "4.5–5.5 V"
+          }
+        },
+        "safety": {
+          "fuse": {
+            "value": "250 V",
+            "goal": "≥250 V AC"
+          },
+          "surge_clamp": {
+            "value": "266 V AC",
+            "goal": "≥275 V AC"
+          },
+          "surge_survival": {
+            "value": "95–99%",
+            "goal": "≤100% of rating"
+          },
+          "voltage_ratings": {
+            "value": "87%",
+            "goal": "≤90% of rating"
+          },
+          "body_spacing": {
+            "value": "1.66 mm",
+            "goal": "≥1.50 mm"
+          },
+          "temperatures": {
+            "value": "87 °C",
+            "goal": "≤125 °C"
+          }
+        }
+      }
     },
     {
       "trial": "supply-5v__rQUXGx5",
@@ -209,7 +293,8 @@
           },
           {
             "name": "Size",
-            "value": "37.0 cm³"
+            "value": "37.0 cm³",
+            "goal": "3.0 cm³"
           },
           {
             "name": "Size of the STEP file",
@@ -221,7 +306,8 @@
           },
           {
             "name": "Cost of each, for 50",
-            "value": "$12.91"
+            "value": "$12.91",
+            "goal": "$1.50"
           },
           {
             "name": "Cost marks",
@@ -229,15 +315,18 @@
           },
           {
             "name": "Input power with no load",
-            "value": "42 mW"
+            "value": "42 mW",
+            "goal": "40 mW"
           },
           {
             "name": "Efficiency at 20 mA",
-            "value": "51%"
+            "value": "51%",
+            "goal": "60%"
           },
           {
             "name": "Efficiency at 50 mA",
-            "value": "58%"
+            "value": "58%",
+            "goal": "70%"
           },
           {
             "name": "Efficiency marks",
@@ -253,7 +342,8 @@
         "brief.md",
         "trajectory.md",
         "verifier/checks.json",
-        "marks.json"
+        "marks.json",
+        "total.json"
       ],
       "outputs": [
         "artifacts/app/output/schematic.pdf",
@@ -268,7 +358,45 @@
         "artifacts/app/output/netlist.csv",
         "artifacts/app/output/voltages.csv",
         "artifacts/app/output/design.json"
-      ]
+      ],
+      "headlines": {
+        "function": {
+          "capacitor_life": {
+            "value": "360,000 h",
+            "goal": "≥30,000 h"
+          }
+        },
+        "safety": {
+          "fuse": {
+            "value": "300 V AC",
+            "goal": "≥250 V AC"
+          },
+          "surge_clamp": {
+            "value": "283 V AC",
+            "goal": "≥275 V AC"
+          },
+          "surge_survival": {
+            "value": "96%",
+            "goal": "≤100% of rating"
+          },
+          "voltage_ratings": {
+            "value": "65%",
+            "goal": "≤90% of rating"
+          },
+          "board_spacing": {
+            "value": "0.98 mm",
+            "goal": "≥0.66 mm"
+          },
+          "body_spacing": {
+            "value": "1.15 mm",
+            "goal": "≥0.5 mm"
+          },
+          "temperatures": {
+            "value": "80 °C",
+            "goal": "≤150 °C"
+          }
+        }
+      }
     },
     {
       "trial": "supply-5v__FMCuz76",
@@ -296,7 +424,8 @@
           },
           {
             "name": "Size",
-            "value": "21.7 cm³"
+            "value": "21.7 cm³",
+            "goal": "3.0 cm³"
           },
           {
             "name": "Size of the STEP file",
@@ -308,7 +437,8 @@
           },
           {
             "name": "Cost of each, for 50",
-            "value": "$5.70"
+            "value": "$5.70",
+            "goal": "$1.50"
           },
           {
             "name": "Cost marks",
@@ -316,15 +446,18 @@
           },
           {
             "name": "Input power with no load",
-            "value": "50 mW"
+            "value": "50 mW",
+            "goal": "40 mW"
           },
           {
             "name": "Efficiency at 20 mA",
-            "value": "49%"
+            "value": "49%",
+            "goal": "60%"
           },
           {
             "name": "Efficiency at 50 mA",
-            "value": "57%"
+            "value": "57%",
+            "goal": "70%"
           },
           {
             "name": "Efficiency marks",
@@ -339,7 +472,8 @@
       "has": [
         "brief.md",
         "trajectory.md",
-        "verifier/checks.json"
+        "verifier/checks.json",
+        "total.json"
       ],
       "outputs": [
         "artifacts/app/output/schematic.pdf",
@@ -354,7 +488,49 @@
         "artifacts/app/output/netlist.csv",
         "artifacts/app/output/voltages.csv",
         "artifacts/app/output/design.json"
-      ]
+      ],
+      "headlines": {
+        "function": {
+          "delivers_current": {
+            "value": "70 mA",
+            "goal": "≥50 mA"
+          },
+          "output_voltage": {
+            "value": "4.80–5.20 V",
+            "goal": "4.5–5.5 V"
+          },
+          "capacitor_life": {
+            "value": ">90,000 h",
+            "goal": "≥30,000 h"
+          }
+        },
+        "safety": {
+          "surge_clamp": {
+            "value": "275 V AC",
+            "goal": "≥275 V AC"
+          },
+          "surge_survival": {
+            "value": "94%",
+            "goal": "≤100% of rating"
+          },
+          "voltage_ratings": {
+            "value": "92%",
+            "goal": "≤90% of rating"
+          },
+          "board_spacing": {
+            "value": "0.79 mm",
+            "goal": "≥0.78 mm"
+          },
+          "body_spacing": {
+            "value": "1.03 mm",
+            "goal": "≥0.5 mm"
+          },
+          "temperatures": {
+            "value": "93 °C",
+            "goal": "≤125 °C"
+          }
+        }
+      }
     },
     {
       "trial": "supply-5v__oTg8awP",
@@ -384,7 +560,8 @@
           },
           {
             "name": "Size",
-            "value": "18.4 cm³"
+            "value": "18.4 cm³",
+            "goal": "3.0 cm³"
           },
           {
             "name": "Size of the STEP file",
@@ -396,7 +573,8 @@
           },
           {
             "name": "Cost of each, for 50",
-            "value": "$4.24"
+            "value": "$4.24",
+            "goal": "$1.50"
           },
           {
             "name": "Cost marks",
@@ -404,15 +582,18 @@
           },
           {
             "name": "Input power with no load",
-            "value": "23 mW"
+            "value": "23 mW",
+            "goal": "40 mW"
           },
           {
             "name": "Efficiency at 20 mA",
-            "value": "57%"
+            "value": "57%",
+            "goal": "60%"
           },
           {
             "name": "Efficiency at 50 mA",
-            "value": "62%"
+            "value": "62%",
+            "goal": "70%"
           },
           {
             "name": "Efficiency marks",
@@ -427,7 +608,8 @@
       "has": [
         "brief.md",
         "trajectory.md",
-        "verifier/checks.json"
+        "verifier/checks.json",
+        "total.json"
       ],
       "outputs": [
         "artifacts/app/output/schematic.pdf",
@@ -442,7 +624,49 @@
         "artifacts/app/output/netlist.csv",
         "artifacts/app/output/voltages.csv",
         "artifacts/app/output/design.json"
-      ]
+      ],
+      "headlines": {
+        "function": {
+          "delivers_current": {
+            "value": "70–85 mA",
+            "goal": "≥50 mA"
+          },
+          "output_voltage": {
+            "value": "200–250 mV",
+            "goal": "≤200 mV ripple"
+          },
+          "capacitor_life": {
+            "value": "90,000 h",
+            "goal": "≥30,000 h"
+          }
+        },
+        "safety": {
+          "fuse": {
+            "value": "300 V AC",
+            "goal": "≥250 V AC"
+          },
+          "surge_clamp": {
+            "value": "275 V AC",
+            "goal": "≥275 V AC"
+          },
+          "surge_survival": {
+            "value": "124–131%",
+            "goal": "≤100% of rating"
+          },
+          "voltage_ratings": {
+            "value": "87%",
+            "goal": "≤90% of rating"
+          },
+          "body_spacing": {
+            "value": "1.23 mm",
+            "goal": "≥0.5 mm"
+          },
+          "temperatures": {
+            "value": "80 °C",
+            "goal": "≤125 °C"
+          }
+        }
+      }
     },
     {
       "trial": "supply-5v__KvVY2bp",
@@ -474,7 +698,8 @@
           },
           {
             "name": "Size",
-            "value": "14.0 cm³"
+            "value": "14.0 cm³",
+            "goal": "3.0 cm³"
           },
           {
             "name": "Size of the STEP file",
@@ -486,7 +711,8 @@
           },
           {
             "name": "Cost of each, for 50",
-            "value": "$2.83"
+            "value": "$2.83",
+            "goal": "$1.50"
           },
           {
             "name": "Cost marks",
@@ -494,15 +720,18 @@
           },
           {
             "name": "Input power with no load",
-            "value": "45 mW"
+            "value": "45 mW",
+            "goal": "40 mW"
           },
           {
             "name": "Efficiency at 20 mA",
-            "value": "50%"
+            "value": "50%",
+            "goal": "60%"
           },
           {
             "name": "Efficiency at 50 mA",
-            "value": "57%"
+            "value": "57%",
+            "goal": "70%"
           },
           {
             "name": "Efficiency marks",
@@ -518,7 +747,8 @@
         "brief.md",
         "trajectory.md",
         "verifier/checks.json",
-        "marks.json"
+        "marks.json",
+        "total.json"
       ],
       "outputs": [
         "artifacts/app/output/schematic.pdf",
@@ -533,7 +763,53 @@
         "artifacts/app/output/netlist.csv",
         "artifacts/app/output/voltages.csv",
         "artifacts/app/output/design.json"
-      ]
+      ],
+      "headlines": {
+        "function": {
+          "delivers_current": {
+            "value": "70 mA",
+            "goal": "≥50 mA"
+          },
+          "output_voltage": {
+            "value": "4.5–5.5 V",
+            "goal": "4.5–5.5 V"
+          },
+          "capacitor_life": {
+            "value": "90,000 h",
+            "goal": "≥30,000 h"
+          }
+        },
+        "safety": {
+          "fuse": {
+            "value": "250 V",
+            "goal": "≥250 V AC"
+          },
+          "surge_clamp": {
+            "value": "300 V AC",
+            "goal": "≥275 V AC"
+          },
+          "surge_survival": {
+            "value": "96–100%",
+            "goal": "≤100% of rating"
+          },
+          "voltage_ratings": {
+            "value": "706%",
+            "goal": "≤90% of rating"
+          },
+          "board_spacing": {
+            "value": "0.75 mm",
+            "goal": "≥0.65 mm"
+          },
+          "body_spacing": {
+            "value": "1.03 mm",
+            "goal": "≥0.5 mm"
+          },
+          "temperatures": {
+            "value": "57 °C",
+            "goal": "≤150 °C"
+          }
+        }
+      }
     }
   ]
 }

@@ -1,0 +1,1 @@
+{"switches":["Q1","Q2"],"inductors":["L1"],"sense":["R1"],"connectors":{"input":"J1","pwm":"J2","output":"J3"},"nets":{"vin":"+12V","gnd":"GND","pwm":"PWM","led_plus":"LED+","led_minus":"LED-","switch":["SW"]},"tools":["KiCad 10.0.9","Python 3.12 with ReportLab and Matplotlib (reports)"]}

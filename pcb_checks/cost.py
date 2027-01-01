@@ -11,6 +11,7 @@ import re
 import sys
 import time
 import urllib.request
+import zipfile
 from pathlib import Path
 
 from .copper import Board
@@ -20,6 +21,8 @@ from .layout import board_size
 FEES = json.loads((Path(__file__).resolve().parent / "fabrication.json").read_text(encoding="utf-8"))
 LCSC = "https://wmsc.lcsc.com/ftps/wm/product/detail?productCode="
 STOCK = "https://jlcsearch.tscircuit.com/components/list.json?full=true&search="
+
+HIDDEN_JOINTS = re.compile(r"QFN|DFN|BGA|LGA|\b[A-Z]*SON\b", re.IGNORECASE)
 
 
 def fetch(url: str) -> dict:
@@ -96,6 +99,18 @@ def quotes(boards: int) -> dict:
     return FEES["bare"][str(boards)]
 
 
+def outer_copper(archive: Path) -> float:
+    """The outer layers' thickness in um from the Gerber job file. 35, JLCPCB's normal 1 oz, if the design doesn't say."""
+    with zipfile.ZipFile(archive) as z:
+        for name in z.namelist():
+            if name.lower().endswith(".gbrjob"):
+                stack = json.loads(z.read(name)).get("MaterialStackup", [])
+                found = [layer["Thickness"] * 1000 for layer in stack if layer.get("Type") == "Copper" and layer.get("Thickness")]
+                if found:
+                    return max(found[0], found[-1])
+    return 35.0
+
+
 def bare_board(archive: Path, boards: int) -> tuple[float, dict]:
     board = Board(archive)
     width, height, _ = (round(side) for side in board_size(archive, board))
@@ -111,9 +126,18 @@ def bare_board(archive: Path, boards: int) -> tuple[float, dict]:
         (a, low), (b, high) = fees["quotes"] if len(fees["quotes"]) > 1 else ((0, 0), fees["quotes"][0])
         cost = fees["fixed"] + max(0, low + (high - low) * (area - a) / (b - a))
     hole = min((d for _, _, d in board.holes), default=1.0)
-    extra = next((step["adds"] for step in quoted["small_holes"] if hole < step["below_mm"]), 0.0)
-    return cost + extra, {"width_mm": width, "height_mm": height, "layers": layers,
-                          "smallest_plated_hole_mm": round(hole, 3), "small_hole_fee": extra}
+    extra = next((step["adds"] for step in fees.get("small_holes", quoted["small_holes"]) if hole < step["below_mm"]), 0.0)
+    copper, heavy = outer_copper(archive), 0.0
+    if "heavy_copper" in quoted and copper > quoted["heavy_copper"]["above_um"]:
+        heavy = quoted["heavy_copper"]["adds"]
+    return cost + extra + heavy, {"width_mm": width, "height_mm": height, "layers": layers,
+                          "smallest_plated_hole_mm": round(hole, 3), "small_hole_fee": extra,
+                                  "outer_copper_um": round(copper, 1), "heavy_copper_fee": heavy}
+
+
+def hidden_joints(rows: list[dict]) -> bool:
+    """Whether a BOM has a package that JLCPCB charges to X-ray."""
+    return any(HIDDEN_JOINTS.search(" ".join(row.values())) for row in rows)
 
 
 def xray_fee(boards: int) -> float:

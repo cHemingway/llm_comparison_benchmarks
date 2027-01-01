@@ -177,14 +177,14 @@ One run each on 2026-12-28 and 29, Gemini 4 Neon's on 2026-12-30 and GPT-6.2 Sol
 | Safety | passes | partial | **fails** | **fails** | **fails** | passes |
 | Function | passes | **fails** | **fails** | partial | **fails** | **fails** |
 | Size | 21.7 cm³ (0.00) | 1.2 cm³ (1.00) | 1.0 cm³ (1.00) | 18.4 cm³ (0.00) | 14.0 cm³ (0.00) | 37.0 cm³ (0.00) |
-| Cost | $5.70 (0.00) | $2.13 (0.82) | $2.03 (0.85) | $4.24 (0.22) | $2.83 (0.62) | $12.91 (0.00) |
+| Cost | $5.70 (0.00) | $2.13 (0.82) | $2.03 (0.85) | $4.24 (0.22) | $2.83 (0.62) | $12.01 (0.00) |
 | Efficiency at 50 mA | 57% | 54% | 56% | about 62% | 57% | 59% |
 | Efficiency mark | 0.77 | 0.71 | 0.71 | 0.91 | 0.79 | 0.82 |
 | Score | 0.257 | 0.842 | 0.854 | 0.374 | 0.470 | 0.272 |
 | Time | 25 min | 47 min | 58 min | 150 min | 47 min | 29 min |
 | Paid for | subscription | subscription | subscription | $33.68 on OpenRouter | $19.68 on OpenRouter | subscription |
 
-The designs, briefs, transcripts and every review answer are in [results/](results/README.md), and open in the [viewer](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&job=benchmarks/mains_psu/results/jobs/mains-psu-trial).
+The designs, briefs, transcripts and every review answer are in [results/](results/README.md), and open in the [viewer](https://chemingway.github.io/llm_comparison_benchmarks/dev/viewer/?repo=cHemingway/llm_comparison_benchmarks&job=benchmarks/mains_psu/results/jobs/mains-psu-trial).
 
 - **Opus on high** fails because its inductor saturates at 0.25 A, below the converter's highest current limit of 0.28 A.
   Safety is partial because its surge clamp is rated for 266 V AC, less than the usual 275 V. The reviewers disagreed on its fuse's 250 V rating and on single faults. Both were settled as yes: the
@@ -214,7 +214,7 @@ Build the images once, from the top of the repository. The second adds KiCad 10 
 
 ```
 docker build -t bench-agents:local images/agents
-docker build -t bench-mains-psu:local benchmarks/mains_psu/image
+docker build -t bench-kicad:local images/kicad
 ```
 
 Make the task, and check the setup without a model. This should score 0:

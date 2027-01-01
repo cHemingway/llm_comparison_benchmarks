@@ -24,27 +24,28 @@ ROOT = Path(__file__).resolve().parent.parent
 NAMES = {"claude-opus-5-6": ("Claude Opus 5.6", "#257de0"), "gpt-6.3-astra": ("GPT-6.3 Astra", "#f47230"),
          "gpt-6.2-sol": ("GPT-6.2 Sol", "#c2338b"),
          "gemini-4-carbon": ("Gemini 4 Carbon", "#00b894"), "gemini-4-neon": ("Gemini 4 Neon", "#4a3aa7")}
+BENCHMARKS = ("multimeter_interface", "aoa", "mains_psu", "led_driver")
 INK, MUTED, GRID = "#191919", "#666666", "#e4e4e4"
 
 
 def score(benchmark: str, row: dict, trial: Path) -> tuple[float, float]:
     """A run's score, and what it would be if a design that fails outright kept its marks."""
-    if benchmark == "circuitgen":
+    if benchmark == "multimeter_interface":
         mark = (float(row["guide_review"]) + float(row["interface_review"])) / 2
         return mark, mark
     total = json.loads((trial / "total.json").read_text(encoding="utf-8"))
     if benchmark == "aoa":
         return total["total"], total["without_failing"]
-    failed = total["safety"]["passes"] is False or total["function"]["passes"] is False
+    failed = any(total.get(check, {}).get("passes") is False for check in ("safety", "function"))
     return 0 if failed else total["score"], total["score"]
 
 
 def totals() -> dict[str, dict]:
     found = {}
-    for benchmark in ("circuitgen", "aoa", "mains_psu"):
+    for benchmark in BENCHMARKS:
         results = ROOT / "benchmarks" / benchmark / "results"
         for row in csv.DictReader((results / "summary.csv").open(encoding="utf-8")):
-            if row["effort"] != "high" or (benchmark == "circuitgen" and "own-choice" not in row["task"]):
+            if row["effort"] != "high" or (benchmark == "multimeter_interface" and "own-choice" not in row["task"]):
                 continue
             [trial] = results.glob(f"jobs/*/{row['trial']}")
             model = found.setdefault(row["model"].split("/")[-1], {"cost": 0, "score": 0, "kept": 0, "benchmarks": []})
@@ -70,14 +71,15 @@ def draw(models: dict[str, dict], path: Path) -> None:
         ax.plot(m["cost"], m["score"], "o", markersize=11, color=colour, markeredgecolor="white", markeredgewidth=1.5, zorder=4, clip_on=False)
         count = len(m["benchmarks"])
         ax.annotate(name, (m["cost"], m["score"]), (11, 5), textcoords="offset points", va="center", color=INK, fontsize=10, bbox=white)
-        ax.annotate("all 3 benchmarks" if count == 3 else f"only {count} of 3 benchmarks", (m["cost"], m["score"]), (11, -7),
+        ax.annotate(f"all {count} benchmarks" if count == len(BENCHMARKS) else f"only {count} of {len(BENCHMARKS)} benchmarks", (m["cost"], m["score"]), (11, -7),
                     textcoords="offset points", va="center", color=MUTED, fontsize=9, bbox=white)
     ax.set_xlim(0, max(m["cost"] for m in models.values()) * 1.3)
-    ax.set_ylim(-12, 300)
-    ax.set_yticks(range(0, 301, 50))
+    most = 100 * len(BENCHMARKS)
+    ax.set_ylim(-0.04 * most, most)
+    ax.set_yticks(range(0, most + 1, 50))
     ax.xaxis.set_major_formatter("${x:.0f}")
     ax.set_xlabel("Total cost of the runs (US$, at API prices for subscriptions)", color=MUTED)
-    ax.set_title("Total score, out of 300. Up and to the left is better", loc="left", color=INK, fontsize=11)
+    ax.set_title(f"Total score, out of {most}. Up and to the left is better", loc="left", color=INK, fontsize=11)
     ax.grid(color=GRID, linewidth=0.8)
     ax.tick_params(length=0, colors=MUTED)
     ax.spines[:].set_visible(False)
@@ -92,5 +94,5 @@ def draw(models: dict[str, dict], path: Path) -> None:
 if __name__ == "__main__":
     models = totals()
     for key, m in sorted(models.items(), key=lambda item: -item[1]["score"]):
-        print(f"{NAMES[key][0]}: {m['score']:.0f} of 300 ({m['kept']:.0f} with failed designs' marks), ${m['cost']:.2f}, {', '.join(m['benchmarks'])}")
+        print(f"{NAMES[key][0]}: {m['score']:.0f} of {100 * len(BENCHMARKS)} ({m['kept']:.0f} with failed designs' marks), ${m['cost']:.2f}, {', '.join(m['benchmarks'])}")
     draw(models, Path(__file__).with_name("overall-score-vs-cost.png"))

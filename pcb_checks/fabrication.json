@@ -18,8 +18,13 @@
       "date": "2026-12-28",
       "layers": {
         "2": {"fixed": 9.10, "quotes": [[300, 2.50], [750, 6.10]], "note": "8.00 engineering and 1.10 edge rounding, which JLCPCB selects for boards this small. Film is in the quotes. 30 x 20 and 60 x 25 mm"},
-        "4": {"fixed": 26.10, "quotes": [[750, 9.30]], "note": "25.00 engineering and 1.10 edge rounding. 60 x 25 mm only"}
+        "4": {"fixed": 26.10, "quotes": [[750, 9.30], [1008, 12.50]], "note": "25.00 engineering and 1.10 edge rounding, which the 56 x 36 mm quote didn't have. 60 x 25 and 56 x 36 mm",
+              "small_holes": [
+                {"below_mm": 0.245, "adds": 51.08, "note": "0.2 mm: the fee for 2 layers, as it wasn't quoted for 4"},
+                {"below_mm": 0.295, "adds": 39.90, "note": "0.25 mm, quoted 2027-01-01: 18.21 for the holes, 17.88 for Kelvin test, 3.81 for TG155"}
+              ]}
       },
+      "heavy_copper": {"above_um": 40, "adds": 39.80, "note": "2 oz outer copper, the same on 2 and 4 layers. 56 x 36 mm, quoted 2027-01-01"},
       "small_holes": [
         {"below_mm": 0.295, "adds": 51.08, "note": "0.2 mm on 2 layers, 60 x 25 mm: 18.40 for the holes, 17.53 for Kelvin test, 15.15 for plugged vias. Also used for 0.25 mm, which wasn't quoted"}
       ]

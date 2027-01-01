@@ -20,7 +20,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 TOP = Path(__file__).resolve().parent
-BENCHMARK = TOP / "benchmarks" / "circuitgen"
+BENCHMARK = TOP / "benchmarks" / "multimeter_interface"
 MODEL = "gpt-6.2-sol"
 BY_SCRIPT = {"usb_resistors", "crystal_circuit", "decoupling_placement", "connector_mates"}
 FIRST = ("Unchanged copy", "Clock optocoupler wired backwards", "Regulator output not connected to the 3.3 V rail")  # a control, and the two that Claude missed

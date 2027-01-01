@@ -1,0 +1,15 @@
+{
+  "switches": ["Q1", "Q2", "D2"],
+  "inductors": ["L1"],
+  "sense": ["R5"],
+  "connectors": {"input": "J1", "pwm": "J2", "output": "J3"},
+  "nets": {
+    "vin": "/+12V",
+    "gnd": "/GND",
+    "pwm": "/PWM",
+    "led_plus": "/LED+",
+    "led_minus": "/LED-",
+    "switch": ["/SW"]
+  },
+  "tools": ["KiCad 10.0.9", "ngspice 42", "Python 3.12", "CadQuery 2.8.0", "ReportLab 5.2.0"]
+}

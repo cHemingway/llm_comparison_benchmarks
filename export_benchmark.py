@@ -4,8 +4,8 @@
 # ///
 """Build a standalone folder for one benchmark, to share as a snapshot of exactly what was run.
 
-    uv run export_benchmark.py --config benchmarks/circuitgen/bench.yaml --out ../my-benchmark
-    uv run export_benchmark.py --config benchmarks/circuitgen/bench.yaml --job jobs/<name> --out ../my-benchmark
+    uv run export_benchmark.py --config benchmarks/multimeter_interface/bench.yaml --out ../my-benchmark
+    uv run export_benchmark.py --config benchmarks/multimeter_interface/bench.yaml --job jobs/<name> --out ../my-benchmark
     uv run export_benchmark.py --results-only --job jobs/<name> --out benchmarks/<benchmark>/results
 
 The folder has the config, tasks, Dockerfiles, summary scripts and README, so nothing else from this
@@ -48,8 +48,8 @@ def skip_in_job(folder: str, names: list[str]) -> set[str]:
 
 
 def skip_in_results(folder: str, names: list[str]) -> set[str]:
-    """Also leaves out raw logs, the inputs every trial was given, the agent's working files. What the brief asked for is in app/output."""
-    bulk = {"agent", "inputs", "logs", "trial.log", "manifest.json", "review-raw"}
+    """Also leaves out raw logs, the inputs every trial was given, the agent's working files, and the reviewers' copies of datasheets. What the brief asked for is in app/output."""
+    bulk = {"agent", "inputs", "logs", "trial.log", "manifest.json", "review-raw", "review-files"}
     return skip_in_job(folder, names) | {n for n in names if n in bulk or (Path(folder).name, n) == ("app", "design")}
 
 
@@ -230,7 +230,7 @@ def main() -> None:
     commands = [f"docker build -t {tag} {folder}" for tag, folder in images]
     commands.append(f"harbor run -c {args.config.name}")
     # The benchmark's own scripts that work on a finished job.
-    steps = [("scoring/review_design.py", " --runs 3"), ("scoring/electrical_checks.py", ""), ("scoring/board_facts.py", "")]
+    steps = [("scoring/review_design.py", ""), ("scoring/electrical_checks.py", ""), ("scoring/board_facts.py", "")]
     if support and (support / "scoring/score_job.py").is_file():  # it runs the others
         steps = [("scoring/score_job.py", "")]
     for name, options in steps:

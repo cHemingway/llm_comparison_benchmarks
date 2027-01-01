@@ -15,7 +15,7 @@ LED_MA = 0.3  # far below what any isolator here needs to switch
 @dataclasses.dataclass(frozen=True)
 class Parts:
     """Pinouts of the parts that signals and power are followed through. Each table's rows start with a pattern for the BOM's value and part
-    number. A chip in none of them is listed as unknown. benchmarks/circuitgen/scoring/known_parts.py shows the form of each."""
+    number. A chip in none of them is listed as unknown. benchmarks/multimeter_interface/scoring/known_parts.py shows the form of each."""
     gates: tuple = ()
     registers_in: tuple = ()  # shift registers that read
     registers_out: tuple = ()  # and that drive

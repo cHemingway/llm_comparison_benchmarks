@@ -1,0 +1,41 @@
+{
+  "function": {
+    "delivers_current": {
+      "value": "41–48 mA",
+      "goal": "≥50 mA",
+      "evidence": "f20894cd5544"
+    },
+    "output_voltage": {
+      "value": "4.80–5.44 V",
+      "goal": "4.5–5.5 V",
+      "evidence": "f0fce8adab08"
+    }
+  },
+  "safety": {
+    "fuse": {
+      "value": "250 V",
+      "goal": "≥250 V AC",
+      "evidence": "d7cbee4b13bb"
+    },
+    "surge_clamp": {
+      "value": "266 V AC",
+      "goal": "≥275 V AC",
+      "evidence": "61b3f782c6aa"
+    },
+    "surge_survival": {
+      "value": "113–128%",
+      "goal": "≤100% of rating",
+      "evidence": "8e77c088aa87"
+    },
+    "voltage_ratings": {
+      "value": "101%",
+      "goal": "≤90% of rating",
+      "evidence": "3296d2eeaf3e"
+    },
+    "board_spacing": {
+      "value": "0.68 mm",
+      "goal": "≥0.67 mm",
+      "evidence": "1f5be8a0369a"
+    }
+  }
+}

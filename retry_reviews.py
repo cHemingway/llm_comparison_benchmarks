@@ -34,6 +34,7 @@ def benchmark(trial: Path) -> str:
 def ask(trial: Path, out: Path, model: str, files: Path | None, losses: bool, only_prepare: bool) -> None:
     name = benchmark(trial)
     sys.path[:0] = [str(TOP), str(TOP / "benchmarks" / name / "scoring")]
+    from pcb_checks import headlines
     from pcb_checks import review as reviewing
 
     if name == "mains_psu":
@@ -65,7 +66,7 @@ def ask(trial: Path, out: Path, model: str, files: Path | None, losses: bool, on
         target, rules = out / f"review-{kind}-codex.json", load(trial / f"rules-{kind}.json")
         if target.is_file() or not items:
             continue
-        lines = "\n".join(f"- {i['id']}: {i['rule']}" for i in rules["items"] if i["id"] in items)
+        lines = "\n".join(f"- {i['id']}: {i['rule']}{headlines.asked(i)}" for i in rules["items"] if i["id"] in items)
         reply = reviewing.ask("codex", model, SYSTEM, f"{board}\n\nFiles: {listing}\n\n{rules['notes']}\n\nChecklist:\n{lines}", folder)
         answers = reviewing.read_reply(reply, items)
         target.write_text(json.dumps({"reviewer": "codex", "model": model, "items": answers}, indent=2, ensure_ascii=False), encoding="utf-8")

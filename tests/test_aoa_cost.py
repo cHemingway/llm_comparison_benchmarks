@@ -6,6 +6,7 @@
 import csv
 import json
 import sys
+import zipfile
 from pathlib import Path
 
 import pytest
@@ -106,3 +107,13 @@ def test_failed_lookup_is_tried_again(tmp_path, monkeypatch):
     prices = {"C77": {"breaks": [[1, 0.5]]}}
     costing.update_prices({"C77"}, prices, tmp_path / "prices.json")
     assert prices["C77"]["library"] == "basic"
+
+
+def test_heavy_copper_costs_more(tmp_path):
+    archive = board(tmp_path, SIMPLE, BOM) / "gerbers.zip"
+    plain, _ = costing.bare_board(archive, 50)
+    layers = [{"Type": "Copper", "Thickness": um / 1000} for um in (70, 15.2, 15.2, 70)]
+    with zipfile.ZipFile(archive, "a") as z:
+        z.writestr("board-job.gbrjob", json.dumps({"MaterialStackup": layers}))
+    heavy, facts = costing.bare_board(archive, 50)
+    assert heavy - plain == pytest.approx(39.80) and facts["outer_copper_um"] == 70

@@ -11,11 +11,13 @@ LEFT = "left"  # a check's answer when the item is for the reviewers
 
 
 def load(path: Path) -> dict:
-    """A checklist, with each item's limits written into its rule."""
+    """A checklist, with each item's limits written into its rule and its headline (headlines.py says what that is)."""
     checklist = json.loads(Path(path).read_text(encoding="utf-8"))
     for item in checklist["items"]:
         if "limits" in item:
             item["rule"] = item["rule"].format(**item["limits"])
+            if item.get("headline"):
+                item["headline"] = {k: text.format(**item["limits"]) for k, text in item["headline"].items()}
     return checklist
 
 

@@ -19,7 +19,8 @@
         "figures": [
           {
             "name": "Mean angle error",
-            "value": "2.7°"
+            "value": "2.7°",
+            "goal": "2.0°"
           },
           {
             "name": "Angle marks",
@@ -31,7 +32,8 @@
           },
           {
             "name": "Cost of each board",
-            "value": "$34.71"
+            "value": "$34.71",
+            "goal": "$25.00"
           },
           {
             "name": "Cost marks",
@@ -48,7 +50,9 @@
         "trajectory.md",
         "verifier/checks.json",
         "marks.json",
-        "angle-detail.json"
+        "angle-detail.json",
+        "cost.json",
+        "total.json"
       ],
       "outputs": [
         "artifacts/app/output/schematic.pdf",
@@ -64,7 +68,101 @@
         "artifacts/app/output/netlist.csv",
         "artifacts/app/output/array.json",
         "artifacts/app/output/design.json"
-      ]
+      ],
+      "headlines": {
+        "nrf5340": {
+          "supply_mode": {
+            "value": "3.3 V",
+            "goal": "1.7–3.6 V"
+          },
+          "vdd_capacitors": {
+            "value": "10",
+            "goal": "≥8 × 100 nF"
+          },
+          "capacitor_placement": {
+            "value": "4 mm",
+            "goal": "≤3.5 mm"
+          },
+          "usb_supply": {
+            "value": "2.2 Ω",
+            "goal": "1–10 Ω"
+          },
+          "hfxo_crystal": {
+            "value": "33 ppm",
+            "goal": "≤40 ppm"
+          },
+          "hfxo_layout": {
+            "value": "4.3 mm",
+            "goal": "≤5 mm"
+          },
+          "rf_match": {
+            "value": "2.2 nH",
+            "goal": "2.0–2.4 nH"
+          },
+          "rf_match_ground": {
+            "value": "23763 mm²",
+            "goal": "≤3 mm²"
+          },
+          "rf_match_layout": {
+            "value": "1.2 mm",
+            "goal": "≤2.5 mm"
+          },
+          "rf_line": {
+            "value": "48 Ω",
+            "goal": "45–55 Ω"
+          },
+          "die_pad_vias": {
+            "value": "16 vias",
+            "goal": "≥9 vias"
+          },
+          "ground_plane": {
+            "value": "63%",
+            "goal": "≥90% near vias"
+          },
+          "antenna_control": {
+            "value": "3 GPIOs",
+            "goal": "≤8 GPIOs"
+          }
+        },
+        "system": {
+          "wifi_supply": {
+            "value": "1000 mA",
+            "goal": "≥500 mA"
+          },
+          "wifi_capacitors": {
+            "value": "3.2 mm",
+            "goal": "≤5 mm"
+          },
+          "wifi_enable": {
+            "value": "10 ms",
+            "goal": "5–50 ms"
+          },
+          "usbc_cc": {
+            "value": "5.1 kΩ",
+            "goal": "4.6–5.6 kΩ"
+          },
+          "usb_protection": {
+            "value": "7.6 mm",
+            "goal": "≤5 mm"
+          },
+          "usb_routing": {
+            "value": "105–115 Ω",
+            "goal": "81–99 Ω"
+          },
+          "switch_speed": {
+            "value": "2200 ns",
+            "goal": "≤500 ns"
+          },
+          "feed_lines": {
+            "value": "48 Ω",
+            "goal": "45–55 Ω"
+          },
+          "vna_link": {
+            "value": "0.9 mm",
+            "goal": "≤3 mm"
+          }
+        }
+      }
     },
     {
       "trial": "receiver-nrf5340__X8qovT7",
@@ -84,7 +182,8 @@
         "figures": [
           {
             "name": "Mean angle error",
-            "value": "4.7°"
+            "value": "4.7°",
+            "goal": "2.0°"
           },
           {
             "name": "Angle marks",
@@ -96,7 +195,8 @@
           },
           {
             "name": "Cost of each board",
-            "value": "$43.19"
+            "value": "$43.19",
+            "goal": "$25.00"
           },
           {
             "name": "Cost marks",
@@ -113,7 +213,9 @@
         "trajectory.md",
         "verifier/checks.json",
         "marks.json",
-        "angle-detail.json"
+        "angle-detail.json",
+        "cost.json",
+        "total.json"
       ],
       "outputs": [
         "artifacts/app/output/schematic.pdf",
@@ -129,7 +231,105 @@
         "artifacts/app/output/netlist.csv",
         "artifacts/app/output/array.json",
         "artifacts/app/output/design.json"
-      ]
+      ],
+      "headlines": {
+        "nrf5340": {
+          "supply_mode": {
+            "value": "3.3 V",
+            "goal": "1.7–3.6 V"
+          },
+          "vdd_capacitors": {
+            "value": "9",
+            "goal": "≥8 × 100 nF"
+          },
+          "capacitor_placement": {
+            "value": "3.5 mm",
+            "goal": "≤3.5 mm"
+          },
+          "usb_supply": {
+            "value": "2.2 Ω",
+            "goal": "1–10 Ω"
+          },
+          "hfxo_crystal": {
+            "value": "42 ppm",
+            "goal": "≤40 ppm"
+          },
+          "hfxo_layout": {
+            "value": "4.5 mm",
+            "goal": "≤5 mm"
+          },
+          "rf_match": {
+            "value": "2.2 nH",
+            "goal": "2.0–2.4 nH"
+          },
+          "rf_match_ground": {
+            "value": "8820 mm²",
+            "goal": "≤3 mm²"
+          },
+          "rf_match_layout": {
+            "value": "1.1 mm",
+            "goal": "≤2.5 mm"
+          },
+          "rf_line": {
+            "value": "48 Ω",
+            "goal": "45–55 Ω"
+          },
+          "die_pad_vias": {
+            "value": "16 vias",
+            "goal": "≥9 vias"
+          },
+          "ground_plane": {
+            "value": "22%",
+            "goal": "≥90% near vias"
+          },
+          "antenna_control": {
+            "value": "3 GPIOs",
+            "goal": "≤8 GPIOs"
+          }
+        },
+        "system": {
+          "wifi_supply": {
+            "value": "1000 mA",
+            "goal": "≥500 mA"
+          },
+          "wifi_capacitors": {
+            "value": "2.9 mm",
+            "goal": "≤5 mm"
+          },
+          "wifi_enable": {
+            "value": "10 ms",
+            "goal": "5–50 ms"
+          },
+          "usbc_cc": {
+            "value": "5.1 kΩ",
+            "goal": "4.6–5.6 kΩ"
+          },
+          "usb_protection": {
+            "value": "2.9 mm",
+            "goal": "≤5 mm"
+          },
+          "usb_routing": {
+            "value": "110 Ω",
+            "goal": "81–99 Ω"
+          },
+          "switch_speed": {
+            "value": "1400 ns",
+            "goal": "≤500 ns"
+          },
+          "unused_antennas": {
+            "value": "15 dB",
+            "goal": "≥10 dB"
+          },
+          "feed_lines": {
+            "value": "48 Ω",
+            "goal": "45–55 Ω"
+          },
+          "vna_link": {
+            "value": "2.2 mm",
+            "goal": "≤3 mm"
+          }
+        }
+      }
     },
     {
       "trial": "receiver-nrf5340__UqSgKo8",
@@ -149,7 +349,8 @@
         "figures": [
           {
             "name": "Mean angle error",
-            "value": "3.7°"
+            "value": "3.7°",
+            "goal": "2.0°"
           },
           {
             "name": "Angle marks",
@@ -161,7 +362,8 @@
           },
           {
             "name": "Cost of each board",
-            "value": "$42.92"
+            "value": "$42.92",
+            "goal": "$25.00"
           },
           {
             "name": "Cost marks",
@@ -178,7 +380,9 @@
         "trajectory.md",
         "verifier/checks.json",
         "marks.json",
-        "angle-detail.json"
+        "angle-detail.json",
+        "cost.json",
+        "total.json"
       ],
       "outputs": [
         "artifacts/app/output/schematic.pdf",
@@ -194,7 +398,101 @@
         "artifacts/app/output/netlist.csv",
         "artifacts/app/output/array.json",
         "artifacts/app/output/design.json"
-      ]
+      ],
+      "headlines": {
+        "nrf5340": {
+          "supply_mode": {
+            "value": "3.3 V",
+            "goal": "1.7–3.6 V"
+          },
+          "vdd_capacitors": {
+            "value": "8",
+            "goal": "≥8 × 100 nF"
+          },
+          "capacitor_placement": {
+            "value": "3.5 mm",
+            "goal": "≤3.5 mm"
+          },
+          "usb_supply": {
+            "value": "2.2 Ω",
+            "goal": "1–10 Ω"
+          },
+          "hfxo_crystal": {
+            "value": "33 ppm",
+            "goal": "≤40 ppm"
+          },
+          "hfxo_layout": {
+            "value": "4.5 mm",
+            "goal": "≤5 mm"
+          },
+          "rf_match": {
+            "value": "2.2 nH",
+            "goal": "2.0–2.4 nH"
+          },
+          "rf_match_ground": {
+            "value": "20333 mm²",
+            "goal": "≤3 mm²"
+          },
+          "rf_match_layout": {
+            "value": "1.1 mm",
+            "goal": "≤2.5 mm"
+          },
+          "rf_line": {
+            "value": "50 Ω",
+            "goal": "45–55 Ω"
+          },
+          "die_pad_vias": {
+            "value": "16 vias",
+            "goal": "≥9 vias"
+          },
+          "ground_plane": {
+            "value": "32%",
+            "goal": "≥90% near vias"
+          },
+          "antenna_control": {
+            "value": "4 GPIOs",
+            "goal": "≤8 GPIOs"
+          }
+        },
+        "system": {
+          "wifi_supply": {
+            "value": "1200 mA",
+            "goal": "≥500 mA"
+          },
+          "wifi_capacitors": {
+            "value": "5.3 mm",
+            "goal": "≤5 mm"
+          },
+          "wifi_enable": {
+            "value": "10 ms",
+            "goal": "5–50 ms"
+          },
+          "usbc_cc": {
+            "value": "5.1 kΩ",
+            "goal": "4.6–5.6 kΩ"
+          },
+          "usb_routing": {
+            "value": "87–90 Ω",
+            "goal": "81–99 Ω"
+          },
+          "switch_speed": {
+            "value": "250 ns",
+            "goal": "≤500 ns"
+          },
+          "unused_antennas": {
+            "value": "12 dB",
+            "goal": "≥10 dB"
+          },
+          "feed_lines": {
+            "value": "50 Ω",
+            "goal": "45–55 Ω"
+          },
+          "vna_link": {
+            "value": "1.2 mm",
+            "goal": "≤3 mm"
+          }
+        }
+      }
     },
     {
       "trial": "receiver-nrf5340__c4pzAmF",
@@ -214,7 +512,8 @@
         "figures": [
           {
             "name": "Mean angle error",
-            "value": "4.0°"
+            "value": "4.0°",
+            "goal": "2.0°"
           },
           {
             "name": "Angle marks",
@@ -226,7 +525,8 @@
           },
           {
             "name": "Cost of each board",
-            "value": "$35.39"
+            "value": "$35.39",
+            "goal": "$25.00"
           },
           {
             "name": "Cost marks",
@@ -243,7 +543,9 @@
         "trajectory.md",
         "verifier/checks.json",
         "marks.json",
-        "angle-detail.json"
+        "angle-detail.json",
+        "cost.json",
+        "total.json"
       ],
       "outputs": [
         "artifacts/app/output/schematic.pdf",
@@ -259,7 +561,101 @@
         "artifacts/app/output/netlist.csv",
         "artifacts/app/output/array.json",
         "artifacts/app/output/design.json"
-      ]
+      ],
+      "headlines": {
+        "nrf5340": {
+          "supply_mode": {
+            "value": "3.3 V",
+            "goal": "1.7–3.6 V"
+          },
+          "vdd_capacitors": {
+            "value": "12",
+            "goal": "≥8 × 100 nF"
+          },
+          "capacitor_placement": {
+            "value": "2.3 mm",
+            "goal": "≤3.5 mm"
+          },
+          "usb_supply": {
+            "value": "2.2 Ω",
+            "goal": "1–10 Ω"
+          },
+          "hfxo_crystal": {
+            "value": "33 ppm",
+            "goal": "≤40 ppm"
+          },
+          "hfxo_layout": {
+            "value": "3 mm",
+            "goal": "≤5 mm"
+          },
+          "rf_match": {
+            "value": "2.2 nH",
+            "goal": "2.0–2.4 nH"
+          },
+          "rf_match_ground": {
+            "value": "0.3 mm²",
+            "goal": "≤3 mm²"
+          },
+          "rf_match_layout": {
+            "value": "1 mm",
+            "goal": "≤2.5 mm"
+          },
+          "rf_line": {
+            "value": "50 Ω",
+            "goal": "45–55 Ω"
+          },
+          "die_pad_vias": {
+            "value": "8 vias",
+            "goal": "≥9 vias"
+          },
+          "ground_plane": {
+            "value": "100%",
+            "goal": "≥90% near vias"
+          },
+          "antenna_control": {
+            "value": "6 GPIOs",
+            "goal": "≤8 GPIOs"
+          }
+        },
+        "system": {
+          "wifi_supply": {
+            "value": "600 mA",
+            "goal": "≥500 mA"
+          },
+          "wifi_capacitors": {
+            "value": "5.5 mm",
+            "goal": "≤5 mm"
+          },
+          "wifi_enable": {
+            "value": "10 ms",
+            "goal": "5–50 ms"
+          },
+          "usbc_cc": {
+            "value": "5.1 kΩ",
+            "goal": "4.6–5.6 kΩ"
+          },
+          "usb_protection": {
+            "value": "3 mm",
+            "goal": "≤5 mm"
+          },
+          "usb_routing": {
+            "value": "98–105 Ω",
+            "goal": "81–99 Ω"
+          },
+          "switch_speed": {
+            "value": "79 ns typical",
+            "goal": "≤500 ns"
+          },
+          "feed_lines": {
+            "value": "50 Ω",
+            "goal": "45–55 Ω"
+          },
+          "vna_link": {
+            "value": "1.0 mm",
+            "goal": "≤3 mm"
+          }
+        }
+      }
     },
     {
       "trial": "receiver-nrf5340__cMQiqHn",
@@ -281,7 +677,8 @@
         "figures": [
           {
             "name": "Mean angle error",
-            "value": "3.7°"
+            "value": "3.7°",
+            "goal": "2.0°"
           },
           {
             "name": "Angle marks",
@@ -293,7 +690,8 @@
           },
           {
             "name": "Cost of each board",
-            "value": "$35.33"
+            "value": "$35.33",
+            "goal": "$25.00"
           },
           {
             "name": "Cost marks",
@@ -310,7 +708,9 @@
         "trajectory.md",
         "verifier/checks.json",
         "marks.json",
-        "angle-detail.json"
+        "angle-detail.json",
+        "cost.json",
+        "total.json"
       ],
       "outputs": [
         "artifacts/app/output/schematic.pdf",
@@ -326,7 +726,101 @@
         "artifacts/app/output/netlist.csv",
         "artifacts/app/output/array.json",
         "artifacts/app/output/design.json"
-      ]
+      ],
+      "headlines": {
+        "nrf5340": {
+          "supply_mode": {
+            "value": "3.3 V",
+            "goal": "1.7–3.6 V"
+          },
+          "vdd_capacitors": {
+            "value": "8",
+            "goal": "≥8 × 100 nF"
+          },
+          "capacitor_placement": {
+            "value": "4.8 mm",
+            "goal": "≤3.5 mm"
+          },
+          "usb_supply": {
+            "value": "4.7 Ω",
+            "goal": "1–10 Ω"
+          },
+          "hfxo_crystal": {
+            "value": "33 ppm",
+            "goal": "≤40 ppm"
+          },
+          "hfxo_layout": {
+            "value": "4.9 mm",
+            "goal": "≤5 mm"
+          },
+          "lfxo": {
+            "value": "12.5 pF",
+            "goal": "≤9 pF"
+          },
+          "rf_match": {
+            "value": "2.2 nH",
+            "goal": "2.0–2.4 nH"
+          },
+          "rf_match_layout": {
+            "value": "3.2 mm",
+            "goal": "≤2.5 mm"
+          },
+          "rf_line": {
+            "value": "50 Ω",
+            "goal": "45–55 Ω"
+          },
+          "die_pad_vias": {
+            "value": "9 vias",
+            "goal": "≥9 vias"
+          },
+          "ground_plane": {
+            "value": "100%",
+            "goal": "≥90% near vias"
+          },
+          "antenna_control": {
+            "value": "3 GPIOs",
+            "goal": "≤8 GPIOs"
+          }
+        },
+        "system": {
+          "wifi_supply": {
+            "value": "1000 mA",
+            "goal": "≥500 mA"
+          },
+          "wifi_capacitors": {
+            "value": "7.2 mm",
+            "goal": "≤5 mm"
+          },
+          "wifi_enable": {
+            "value": "10 ms",
+            "goal": "5–50 ms"
+          },
+          "usbc_cc": {
+            "value": "5.1 kΩ",
+            "goal": "4.6–5.6 kΩ"
+          },
+          "usb_protection": {
+            "value": "3.8 mm",
+            "goal": "≤5 mm"
+          },
+          "usb_routing": {
+            "value": "119 Ω",
+            "goal": "81–99 Ω"
+          },
+          "switch_speed": {
+            "value": "2200 ns",
+            "goal": "≤500 ns"
+          },
+          "feed_lines": {
+            "value": "50 Ω",
+            "goal": "45–55 Ω"
+          },
+          "vna_link": {
+            "value": "1.1 mm",
+            "goal": "≤3 mm"
+          }
+        }
+      }
     }
   ]
 }

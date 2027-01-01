@@ -39,7 +39,7 @@ def answering(answers: dict, asked: list):
 def test_preparing_asks_nobody(board, tmp_path, monkeypatch):
     monkeypatch.setattr(review, "ask", lambda *_: pytest.fail("a reviewer was asked"))
     monkeypatch.setattr(sys, "argv", ["review_supply.py", str(board), "--results", str(tmp_path / "r"), "--prepare"])
-    review_supply.main()
+    review.command(review_supply.__doc__, review_supply.review)
     files = tmp_path / "r" / "review-files"
     assert {"facts.md", "bodies.png", "calculations.txt", "notes.txt", "near-RV1-top.png", "schematic-1.png"} >= {p.name for p in files.iterdir()} - {"board-top.png", "board-bottom.png"}
     facts = (files / "facts.md").read_text(encoding="utf-8")

@@ -1,3 +1,3 @@
-FROM bench-mains-psu:local
+FROM bench-kicad:local
 
 WORKDIR /app

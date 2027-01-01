@@ -1,0 +1,33 @@
+{
+  "losses": {
+    "kind": "buck",
+    "high_ohm": 0.0048,
+    "low_ohm": 0.0047,
+    "hz": 315000,
+    "inductor": {
+      "h": 2.2e-05,
+      "ohm": 0.0325
+    },
+    "sense_ohm": 0.025,
+    "input_ohm": 0,
+    "output_ohm": 0,
+    "supply_a": 0.0079,
+    "gate_c": 2e-08
+  },
+  "sources": {
+    "kind": "Schematic: TPS92640 synchronous buck with Q1 and Q2 switching L1, and D2 in parallel with Q2.",
+    "high_ohm": "Estimate from the TDM3458 datasheet (Q1). Typical RDS(on) is 6.7 mΩ at VGS = 4.5 V and 4.5 mΩ at 10 V. The gate sees about 8.2 V: VCC of 8.5 V (TPS92640 datasheet) less the drop across D1. The value is interpolated, allowing for the curve flattening at higher VGS.",
+    "low_ohm": "Same TDM3458 data for Q2, with VGS about equal to VCC = 8.5 V (interpolated estimate). D2 barely conducts outside the dead time, because Q2 drops only about 23 mV.",
+    "hz": "Calculated, not the designer's 322 or 341 kHz. On-time = R6·C6·ln(VIN/(VIN−VOUT pin)) + 25 ns delay (TPS92640 tD-ON). R6 = 8.2 kΩ, C6 = 1 nF and VOUT pin = 6.12 V × 10/28 (R8, R7) = 2.19 V, giving 1.67 µs. Duty is about 0.526, including the R5, L1, FET and dead-time drops. Frequency = duty / on-time.",
+    "inductor": "Bourns SRP1265A-220M datasheet (L1): 22 µH, 32.5 mΩ typical DCR.",
+    "sense_ohm": "R5, HoLR2512-25mR-1%, from the parts list and datasheet: 25 mΩ.",
+    "input_ohm": "Schematic: J1 connects directly to the capacitors and Q1, with no fuse, protection FET or filter. Connector contacts are left out, like tracks; the JST VH datasheet gives only a maximum (10 mΩ initial), no typical value.",
+    "output_ohm": "Schematic: nothing is in series with the LED apart from L1 and R5. R18 is in series with C11 only. J3 contacts are left out for the same reason as J1.",
+    "supply_a": "Sum at 12 V in. U1 quiescent current: 2.0 mA (TPS92640 datasheet). R17 from VCC (8.5 V) to the TL431 reference (2.495 V), which also feeds the dividers: 2.73 mA. R6 timing current, drawn from VIN and dumped by the RON pulldown: 1.39 mA. U2: about 0.23 mA (TL331B typical is 0.21 mA at 5 V; value at 12 V estimated). R11 and R12 gate pull resistors: about 0.08 mA. R13 bleeder (2.73 mA) and R7/R8 divider (0.22 mA) are fed from the output, so they are converted to input current by power: about 1.47 mA.",
+    "gate_c": "Estimate for Q1 plus Q2, about 10 nC each at about 8.5 V gate drive. The TDM3458 datasheet tabulates only 5.8 nC typical at VGS = 4.5 V (Qgs 3 nC, Qgd 1.5 nC). It was extrapolated at about 0.9 to 1 nC/V; its gate charge graph was not readable in the text copy. A web search turned up no other tabulated value (https://datasheet.lcsc.com/lcsc/1912111437_Techcode-Semicon-TDM3458_C232915.pdf)."
+  },
+  "efficiency": {
+    "efficiency": 0.9347,
+    "mark": 0.898
+  }
+}

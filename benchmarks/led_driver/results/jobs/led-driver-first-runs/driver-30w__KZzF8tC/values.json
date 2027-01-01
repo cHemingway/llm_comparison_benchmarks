@@ -1,0 +1,91 @@
+{
+  "design": {
+    "input_loop": {
+      "value": "2.6 mm",
+      "goal": "≤8 mm",
+      "evidence": "f7b92374ea20"
+    },
+    "input_capacitors": {
+      "value": "0.23–0.3 V",
+      "goal": "≤0.5 V",
+      "evidence": "95f44c15ba79"
+    },
+    "inductor_choice": {
+      "value": "49.8%",
+      "goal": "30–50%",
+      "evidence": "fe1e29993654"
+    },
+    "chip_circuit": {
+      "value": "3.3 mm",
+      "goal": "≤3.5 mm",
+      "evidence": "6c3b22d82143"
+    },
+    "sense_connection": {
+      "value": "0.6%",
+      "goal": "≤3%",
+      "evidence": "d27703792fb2"
+    },
+    "capacitor_life": {
+      "value": "24,000–28,000 h",
+      "goal": "≥30,000 h",
+      "evidence": "9cc3bcf48ad8"
+    },
+    "screw_space": {
+      "value": "4 mm",
+      "goal": "≥3 mm",
+      "evidence": "ed8beaf77dbf"
+    },
+    "loop_stability": {
+      "value": "55–80°",
+      "goal": "≥45° margin",
+      "evidence": "db7748bf74e4"
+    },
+    "soft_start": {
+      "value": "<1%",
+      "goal": "≤10% over",
+      "evidence": "7cd37aed6bca"
+    }
+  },
+  "function": {
+    "board_fit": {
+      "value": "56.0 × 36.0 mm",
+      "goal": "56 × 36 mm",
+      "evidence": "f7b328d876c3"
+    },
+    "led_current": {
+      "value": "4.60–4.98 A",
+      "goal": "4.5–5.1 A",
+      "evidence": "8b50358bb276"
+    },
+    "power_stage": {
+      "value": "7.8 A",
+      "goal": ">6.8 A peak",
+      "evidence": "459fff7c6a44"
+    },
+    "dimming": {
+      "value": "51%",
+      "goal": "40–60%",
+      "evidence": "d2a76d8e1ec6"
+    },
+    "off_at_zero": {
+      "value": "<1 mA",
+      "goal": "<1 mA",
+      "evidence": "ce985d1515cf"
+    },
+    "ratings": {
+      "value": "95%",
+      "goal": "≤90% of rating",
+      "evidence": "0ea54f127343"
+    },
+    "temperatures": {
+      "value": "3–8 °C",
+      "goal": "≥10 °C spare",
+      "evidence": "ce2084ddd416"
+    },
+    "led_ripple": {
+      "value": "0.3–0.5 A",
+      "goal": "≤1 A",
+      "evidence": "d73f6ba99996"
+    }
+  }
+}

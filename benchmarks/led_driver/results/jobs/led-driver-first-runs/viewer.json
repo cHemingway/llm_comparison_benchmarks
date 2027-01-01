@@ -1,0 +1,395 @@
+{
+  "job": "led-driver-first-runs",
+  "trials": [
+    {
+      "trial": "driver-30w__KZzF8tC",
+      "label": "Claude Opus 5.6",
+      "model": "Claude Opus 5.6",
+      "tools": "KiCad 10.0.9",
+      "effort": "high",
+      "source": null,
+      "agent_s": 2498.8,
+      "cost_usd": 11.153052,
+      "subscription": true,
+      "error": null,
+      "result": {
+        "total": 0.909,
+        "failed": [],
+        "without_failing": null,
+        "figures": [
+          {
+            "name": "Meets the brief",
+            "value": "Passes"
+          },
+          {
+            "name": "Efficiency at full power",
+            "value": "96.6%",
+            "goal": "95%"
+          },
+          {
+            "name": "Cost of each, for 50",
+            "value": "$4.36",
+            "goal": "$3.00"
+          },
+          {
+            "name": "Efficiency marks",
+            "value": "100%"
+          },
+          {
+            "name": "Cost marks",
+            "value": "81%"
+          },
+          {
+            "name": "Design review marks",
+            "value": "92%"
+          }
+        ]
+      },
+      "reviews": [
+        "design",
+        "function"
+      ],
+      "has": [
+        "brief.md",
+        "trajectory.md",
+        "verifier/checks.json",
+        "marks.json",
+        "total.json"
+      ],
+      "outputs": [
+        "artifacts/app/output/schematic.pdf",
+        "artifacts/app/output/calculations.pdf",
+        "artifacts/app/output/pcb.pdf",
+        "artifacts/app/output/README.md",
+        "artifacts/app/output/assembly.step",
+        "artifacts/app/output/gerbers.zip",
+        "artifacts/app/output/bom.csv",
+        "artifacts/app/output/cpl.csv",
+        "artifacts/app/output/netlist.csv",
+        "artifacts/app/output/design.json"
+      ],
+      "headlines": {
+        "design": {
+          "input_loop": {
+            "value": "2.6 mm",
+            "goal": "≤8 mm"
+          },
+          "input_capacitors": {
+            "value": "0.23–0.3 V",
+            "goal": "≤0.5 V"
+          },
+          "inductor_choice": {
+            "value": "49.8%",
+            "goal": "30–50%"
+          },
+          "chip_circuit": {
+            "value": "3.3 mm",
+            "goal": "≤3.5 mm"
+          },
+          "sense_connection": {
+            "value": "0.6%",
+            "goal": "≤3%"
+          },
+          "capacitor_life": {
+            "value": "24,000–28,000 h",
+            "goal": "≥30,000 h"
+          },
+          "screw_space": {
+            "value": "4 mm",
+            "goal": "≥3 mm"
+          },
+          "loop_stability": {
+            "value": "55–80°",
+            "goal": "≥45° margin"
+          },
+          "soft_start": {
+            "value": "<1%",
+            "goal": "≤10% over"
+          }
+        },
+        "function": {
+          "board_fit": {
+            "value": "56.0 × 36.0 mm",
+            "goal": "56 × 36 mm"
+          },
+          "led_current": {
+            "value": "4.60–4.98 A",
+            "goal": "4.5–5.1 A"
+          },
+          "power_stage": {
+            "value": "7.8 A",
+            "goal": ">6.8 A peak"
+          },
+          "dimming": {
+            "value": "51%",
+            "goal": "40–60%"
+          },
+          "off_at_zero": {
+            "value": "<1 mA",
+            "goal": "<1 mA"
+          },
+          "ratings": {
+            "value": "95%",
+            "goal": "≤90% of rating"
+          },
+          "temperatures": {
+            "value": "3–8 °C",
+            "goal": "≥10 °C spare"
+          },
+          "led_ripple": {
+            "value": "0.3–0.5 A",
+            "goal": "≤1 A"
+          }
+        }
+      }
+    },
+    {
+      "trial": "driver-30w__kqKuyHu",
+      "label": "GPT-6.2 Sol",
+      "model": "GPT-6.2 Sol",
+      "tools": "KiCad 10.0.9",
+      "effort": "high",
+      "source": null,
+      "agent_s": 2102.6,
+      "cost_usd": 7.011554,
+      "subscription": true,
+      "error": null,
+      "result": {
+        "total": 0.607,
+        "failed": [],
+        "without_failing": null,
+        "figures": [
+          {
+            "name": "Meets the brief",
+            "value": "Partial"
+          },
+          {
+            "name": "Efficiency at full power",
+            "value": "93.3%",
+            "goal": "95%"
+          },
+          {
+            "name": "Cost of each, for 50",
+            "value": "$8.89",
+            "goal": "$3.00"
+          },
+          {
+            "name": "Efficiency marks",
+            "value": "88%"
+          },
+          {
+            "name": "Cost marks",
+            "value": "16%"
+          },
+          {
+            "name": "Design review marks",
+            "value": "78%"
+          }
+        ]
+      },
+      "reviews": [
+        "design",
+        "function"
+      ],
+      "has": [
+        "brief.md",
+        "trajectory.md",
+        "verifier/checks.json",
+        "marks.json",
+        "total.json"
+      ],
+      "outputs": [
+        "artifacts/app/output/schematic.pdf",
+        "artifacts/app/output/calculations.pdf",
+        "artifacts/app/output/pcb.pdf",
+        "artifacts/app/output/README.md",
+        "artifacts/app/output/assembly.step",
+        "artifacts/app/output/gerbers.zip",
+        "artifacts/app/output/bom.csv",
+        "artifacts/app/output/cpl.csv",
+        "artifacts/app/output/netlist.csv",
+        "artifacts/app/output/design.json"
+      ],
+      "headlines": {
+        "design": {
+          "input_loop": {
+            "value": "6.3 mm",
+            "goal": "≤8 mm"
+          },
+          "input_capacitors": {
+            "value": "0.15 V",
+            "goal": "≤0.5 V"
+          },
+          "inductor_choice": {
+            "value": "8–9%",
+            "goal": "no range given"
+          },
+          "chip_circuit": {
+            "value": "5 mm",
+            "goal": "≤3.5 mm"
+          },
+          "sense_connection": {
+            "value": "<1%",
+            "goal": "≤3%"
+          },
+          "screw_space": {
+            "value": "3.8 mm",
+            "goal": "≥3 mm"
+          }
+        },
+        "function": {
+          "board_fit": {
+            "value": "56.0 × 36.0 mm",
+            "goal": "56 × 36 mm"
+          },
+          "led_current": {
+            "value": "4.57–5.05 A",
+            "goal": "4.5–5.1 A"
+          },
+          "power_stage": {
+            "value": "12 A",
+            "goal": ">5.5 A peak"
+          },
+          "dimming": {
+            "value": "46–50%",
+            "goal": "40–60%"
+          },
+          "off_at_zero": {
+            "value": "1 µA at 25 °C",
+            "goal": "<1 mA"
+          },
+          "temperatures": {
+            "value": "<10 °C",
+            "goal": "≥10 °C spare"
+          },
+          "led_ripple": {
+            "value": "0.6 A",
+            "goal": "≤1 A"
+          }
+        }
+      }
+    },
+    {
+      "trial": "driver-30w__aLapkV7",
+      "label": "GPT-6.3 Astra",
+      "model": "GPT-6.3 Astra",
+      "tools": "KiCad 10.0.9",
+      "effort": "high",
+      "source": null,
+      "agent_s": 1154.8,
+      "cost_usd": 6.780862,
+      "subscription": true,
+      "error": null,
+      "result": {
+        "total": 0.648,
+        "failed": [],
+        "without_failing": null,
+        "figures": [
+          {
+            "name": "Meets the brief",
+            "value": "Passes"
+          },
+          {
+            "name": "Efficiency at full power",
+            "value": "94.6%",
+            "goal": "95%"
+          },
+          {
+            "name": "Cost of each, for 50",
+            "value": "$9.41",
+            "goal": "$3.00"
+          },
+          {
+            "name": "Efficiency marks",
+            "value": "97%"
+          },
+          {
+            "name": "Cost marks",
+            "value": "8%"
+          },
+          {
+            "name": "Design review marks",
+            "value": "89%"
+          }
+        ]
+      },
+      "reviews": [
+        "design",
+        "function"
+      ],
+      "has": [
+        "brief.md",
+        "trajectory.md",
+        "verifier/checks.json",
+        "marks.json",
+        "total.json"
+      ],
+      "outputs": [
+        "artifacts/app/output/schematic.pdf",
+        "artifacts/app/output/calculations.pdf",
+        "artifacts/app/output/pcb.pdf",
+        "artifacts/app/output/README.md",
+        "artifacts/app/output/assembly.step",
+        "artifacts/app/output/gerbers.zip",
+        "artifacts/app/output/bom.csv",
+        "artifacts/app/output/cpl.csv",
+        "artifacts/app/output/netlist.csv",
+        "artifacts/app/output/design.json"
+      ],
+      "headlines": {
+        "design": {
+          "input_loop": {
+            "value": "1.9 mm",
+            "goal": "≤4 mm"
+          },
+          "input_capacitors": {
+            "value": "0.11–0.25 V",
+            "goal": "≤0.5 V"
+          },
+          "inductor_choice": {
+            "value": "8.6%",
+            "goal": "no range given"
+          },
+          "chip_circuit": {
+            "value": "4.0 mm",
+            "goal": "≤3.5 mm"
+          },
+          "screw_space": {
+            "value": "3.9 mm",
+            "goal": "≥3 mm"
+          }
+        },
+        "function": {
+          "board_fit": {
+            "value": "56.0 × 36.0 mm",
+            "goal": "56 × 36 mm"
+          },
+          "led_current": {
+            "value": "4.58–5.05 A",
+            "goal": "4.5–5.1 A"
+          },
+          "power_stage": {
+            "value": "11 A",
+            "goal": ">5.6 A peak"
+          },
+          "dimming": {
+            "value": "45–50%",
+            "goal": "40–60%"
+          },
+          "off_at_zero": {
+            "value": "<1 mA at 25 °C",
+            "goal": "<1 mA"
+          },
+          "temperatures": {
+            "value": "<10 °C",
+            "goal": "≥10 °C spare"
+          },
+          "led_ripple": {
+            "value": "0.1–0.2 A",
+            "goal": "≤1 A"
+          }
+        }
+      }
+    }
+  ]
+}

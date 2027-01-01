@@ -11,9 +11,13 @@ from collections import Counter
 from pathlib import Path
 from urllib.parse import quote
 
+from pcb_checks import headlines
 from transcripts import load
 
 MAX_LINKS = 10
+# What earns full marks, shown beside what a design got. These are in benchmarks/aoa (score.py and cost.py) and benchmarks/mains_psu/scoring/limits.json too.
+GOALS = {"Mean angle error": "2.0\u00b0", "Cost of each board": "$25.00",
+         "Size": "3.0 cm\u00b3", "Cost of each, for 50": "$1.50", "Input power with no load": "40 mW", "Efficiency at 20 mA": "60%", "Efficiency at 50 mA": "70%"}
 VIEWER = "viewer/?job=../jobs/"  # works in summary.md through a local web server. export_benchmark.py makes it a public link.
 SUBSCRIPTION = {"CLAUDE_FORCE_OAUTH", "CODEX_FORCE_AUTH_JSON"}
 # Five colours that stay distinct in every pairing, also for colour-blind readers.
@@ -406,7 +410,7 @@ def review_section(job: Path, rows: list[dict], kind: str, title_of: str) -> lis
     lines += [[title(name)] + [shown(found.get(name)) for found in answers]
               for name in dict.fromkeys(name for found in answers for name in found)]
     parts = [f"## {title_of}: {reviewed[0][1]['title']}",
-             f"Checked by {reviewed[0][1]['model']} against: {reviewed[0][1]['source']}. The score is weighted and leaves out "
+             f"Checked by {' or '.join(dict.fromkeys(v['model'] for _, v in reviewed))} against: {reviewed[0][1]['source']}. The score is weighted and leaves out "
              "anything unclear or not applicable. " + ("Each board was reviewed more than once: the score is the mean, and the table "
              "shows the commonest answer, with how many reviews gave it if they disagreed. " if repeated else "")
              + "Open the evidence below it for the reasons.",
@@ -432,7 +436,7 @@ def parts_section(job: Path, rows: list[dict]) -> list[str]:
                  ("Total", "Without D-sub", "Parts", "Different parts"))
     return ["## Parts cost", "Estimated from the BOM for one board, at single-board quantities and mostly at LCSC prices. The same part costs the "
             "same on every board. The bare board, assembly, shipping and minimum order quantities are left out. Prices and their "
-            "sources are in `benchmarks/circuitgen/scoring/prices.json`.", body]
+            "sources are in `benchmarks/multimeter_interface/scoring/prices.json`.", body]
 
 
 def stage_section(rows: list[dict], stage_rows: list[dict]) -> list[str]:
@@ -486,9 +490,15 @@ def file_section(rows: list[dict]) -> list[str]:
     return ["## Files", "\n".join(lines)] if lines else []
 
 
+def shown_figures(figures: list[tuple]) -> list[dict]:
+    return [{"name": n, "value": percent(v) if isinstance(v, float | int) else v, **({"goal": GOALS[n]} if n in GOALS else {})} for n, v in figures if v is not None]
+
+
 def overall_result(folder: Path) -> dict | None:
-    """A trial's total and what it was measured at, for viewer/, from the total.json that the AoA and mains benchmarks write."""
+    """A trial's total and what it was measured at, for viewer/, from the total.json that its benchmark wrote, if it writes one."""
     found = load(folder / "total.json")
+    if "viewer" in found:  # the benchmark has made it already
+        return found["viewer"]
     if "labels" in found:
         return supply_result(found)
     if "without_failing" not in found:
@@ -498,7 +508,7 @@ def overall_result(folder: Path) -> dict | None:
     figures = [("Mean angle error", None if error is None else f"{error:.1f}\u00b0"), ("Angle marks", parts.get("angle")),
                ("Design review marks", parts.get("review")), ("Cost of each board", None if each is None else money(each)), ("Cost marks", parts.get("cost"))]
     return {"total": found["total"], "failed": found["failed"], "without_failing": found["without_failing"],
-            "figures": [{"name": n, "value": percent(v) if isinstance(v, float | int) else v} for n, v in figures if v is not None]}
+            "figures": shown_figures(figures)}
 
 
 def supply_result(found: dict) -> dict:
@@ -514,7 +524,12 @@ def supply_result(found: dict) -> dict:
                ("Efficiency at 20 mA", power.get("efficiency_20ma")), ("Efficiency at 50 mA", power.get("efficiency_50ma")),
                ("Efficiency marks", power["mark"])]
     return {"total": found["score"], "failed": failed, "without_failing": None,
-            "figures": [{"name": n, "value": percent(v) if isinstance(v, float | int) else v} for n, v in figures if v is not None]}
+            "figures": shown_figures(figures)}
+
+
+def review_headlines(folder: Path, kinds: list[str]) -> dict[str, dict]:
+    """Each check's result and goal, for the answers that the viewer shows."""
+    return {k: headlines.of_review(folder, k, agreed(load(folder / f"review-{k}.json").get("runs", []))) for k in kinds}
 
 
 def viewer_index(job: Path, rows: list[dict]) -> dict:
@@ -524,12 +539,14 @@ def viewer_index(job: Path, rows: list[dict]) -> dict:
     def trial(r: dict) -> dict:
         folder = job / r["trial"]
         inside = [p.split(f"{job.name}/{r['trial']}/", 1)[-1] for p in (r["artifacts"] or "").split(";") if p]
+        reviews = [k for k in reviews_in(rows) if (folder / f"review-{k}.json").is_file()]
         return {
             "trial": r["trial"], "label": r["label"], "model": r["name"], "tools": r["tooling"], "effort": r["effort"],
             "source": r["source"] or None, "agent_s": r["agent_s"], "cost_usd": r["cost_usd"], "subscription": r["trial"] in subscription,
             "error": r["error"] or None, "result": overall_result(folder),
-            "reviews": [k for k in reviews_in(rows) if (folder / f"review-{k}.json").is_file()],
-            "has": [n for n in ("brief.md", "trajectory.md", "verifier/checks.json", "electrical.json", "marks.json", "angle-detail.json") if (folder / n).is_file()],
+            "reviews": reviews, "headlines": review_headlines(folder, reviews),
+            "has": [n for n in ("brief.md", "trajectory.md", "verifier/checks.json", "electrical.json", "marks.json", "angle-detail.json",
+                                "cost.json", "board-facts.json", "total.json") if (folder / n).is_file()],
             "outputs": [p for p in inside if "/output/" in p],
         }
 

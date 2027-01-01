@@ -1,0 +1,66 @@
+{
+  "guide": {
+    "decoupling_count": {
+      "value": "11",
+      "goal": "≥11",
+      "evidence": "7895d1709178"
+    },
+    "decoupling_placement": {
+      "value": "10 of 11",
+      "goal": "≥8 within 3.5 mm",
+      "evidence": "e0c3097b0909"
+    },
+    "crystal_circuit": {
+      "value": "15 pF",
+      "goal": "14 ± 4 pF",
+      "evidence": "4d874e6e1064"
+    },
+    "crystal_layout": {
+      "value": "6.9 mm",
+      "goal": "≤5 mm",
+      "evidence": "0c409cf7766f"
+    },
+    "usb_resistors": {
+      "value": "1.5 mm",
+      "goal": "≤10 mm",
+      "evidence": "e65a4bd150b8"
+    },
+    "usb_routing": {
+      "value": "18 mm",
+      "goal": "≤50 mm",
+      "evidence": "e32a19d33805"
+    },
+    "ground": {
+      "value": "0",
+      "goal": "≥5 vias in pad",
+      "evidence": "c22cd132f9d8"
+    },
+    "usb_protection": {
+      "value": "11.6 mm",
+      "goal": "≤5 mm",
+      "evidence": "39f9a0a09c50"
+    }
+  },
+  "interface": {
+    "outputs_read": {
+      "value": "36",
+      "goal": "36 pins",
+      "evidence": "2cc958f5564b"
+    },
+    "commands_driven": {
+      "value": "11",
+      "goal": "11 pins",
+      "evidence": "b7147f1d7953"
+    },
+    "command_levels": {
+      "value": "<0.1 V",
+      "goal": "≤0.5 V",
+      "evidence": "af06b1aa4dce"
+    },
+    "connector_mates": {
+      "value": "61.1 mm apart",
+      "goal": "61.1 ± 0.5 mm",
+      "evidence": "da28913da898"
+    }
+  }
+}

@@ -15,7 +15,7 @@ kept in review-files/.
 Writes to the trial's folder, or to --results:
 - script.json: what check_design.py settled
 - review-<checklist>-<reviewer>.json: one reviewer's answers, with evidence
-- review-<checklist>.json: the finished review, in the same format as the circuitgen benchmark's, with every answer. It adds
+- review-<checklist>.json: the finished review, in the same format as the multimeter interface benchmark's, with every answer. It adds
   "fatal", the faults that fail the board, "settle", the items that a person has to decide, and "final", if there are none
 - rules-<checklist>.json: the checklist that it was scored on
 It also reads settled.json there: a person's answers to items that the reviewers couldn't agree on, such as
@@ -33,8 +33,8 @@ sys.path[:0] = [str(HERE), str(HERE.parents[2])]
 import check_design  # noqa: E402
 from pcb_checks import checklist  # noqa: E402
 from pcb_checks import review as reviewing  # noqa: E402
-from pcb_checks.review import REVIEWERS  # noqa: E402
 
+REVIEWERS = reviewing.REVIEWERS | {"codex": "gpt-6.2-sol"}  # 36 of its 38 answers on three boards matched gpt-6.3-astra's, for less
 SYSTEM = reviewing.SYSTEM.format(
     intro="""You are an experienced RF and electronics engineer checking a finished board: a Bluetooth angle-of-arrival
 receiver with a Nordic radio chip, an antenna array behind RF switches, and an ESP32-C3 WiFi module.""",

@@ -1,4 +1,8 @@
-"""Work out what is really connected on a board from its Gerber and drill files."""
+"""Work out what is really connected on a board from its Gerber and drill files.
+
+This file is in pcb_checks/, with a copy in the tests/ folder of each task that needs it: Harbor gives a task's scoring container only that folder.
+Change the one in pcb_checks/ and copy it to the others. tests/test_pcb_checks.py checks that they match.
+"""
 
 import math
 import re

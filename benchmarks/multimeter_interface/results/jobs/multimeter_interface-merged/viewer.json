@@ -1,0 +1,841 @@
+{
+  "job": "multimeter_interface-merged",
+  "trials": [
+    {
+      "trial": "solartron-own-choice__MRFEh3n",
+      "label": "Claude Opus 5.6, KiCad 10",
+      "model": "Claude Opus 5.6",
+      "tools": "KiCad 10.0.9 (own choice)",
+      "effort": "high",
+      "source": null,
+      "agent_s": 2643.4,
+      "cost_usd": 10.537529,
+      "subscription": true,
+      "error": null,
+      "result": null,
+      "reviews": [
+        "guide",
+        "interface"
+      ],
+      "has": [
+        "brief.md",
+        "trajectory.md",
+        "verifier/checks.json",
+        "marks.json",
+        "board-facts.json"
+      ],
+      "outputs": [
+        "artifacts/app/output/schematic.pdf",
+        "artifacts/app/output/pcb.pdf",
+        "artifacts/app/output/README.md",
+        "artifacts/app/output/gerbers.zip",
+        "artifacts/app/output/bom.csv",
+        "artifacts/app/output/netlist.csv",
+        "artifacts/app/output/design.json"
+      ],
+      "headlines": {
+        "guide": {
+          "reg_avdd_filter": {
+            "value": "33 Ω",
+            "goal": "33 Ω"
+          },
+          "decoupling_count": {
+            "value": "11",
+            "goal": "≥11"
+          },
+          "decoupling_placement": {
+            "value": "11 of 11",
+            "goal": "≥8 within 3.5 mm"
+          },
+          "crystal_circuit": {
+            "value": "15 pF",
+            "goal": "14 ± 4 pF"
+          },
+          "crystal_layout": {
+            "value": "9.8 mm",
+            "goal": "≤5 mm"
+          },
+          "usb_resistors": {
+            "value": "3.8 mm",
+            "goal": "≤10 mm"
+          },
+          "usb_routing": {
+            "value": "20 mm",
+            "goal": "≤50 mm"
+          },
+          "ground": {
+            "value": "9",
+            "goal": "≥5 vias in pad"
+          },
+          "usb_protection": {
+            "value": "10.7 mm",
+            "goal": "≤5 mm"
+          }
+        },
+        "interface": {
+          "outputs_read": {
+            "value": "36",
+            "goal": "36 pins"
+          },
+          "commands_driven": {
+            "value": "11",
+            "goal": "11 pins"
+          },
+          "command_levels": {
+            "value": "0.03 V",
+            "goal": "≤0.5 V"
+          },
+          "connector_mates": {
+            "value": "61.1 mm apart",
+            "goal": "61.1 ± 0.5 mm"
+          }
+        }
+      }
+    },
+    {
+      "trial": "solartron-tscircuit__dZgrLsh",
+      "label": "Claude Opus 5.6, tscircuit",
+      "model": "Claude Opus 5.6",
+      "tools": "tscircuit 0.0.3386",
+      "effort": "high",
+      "source": null,
+      "agent_s": 3005.7,
+      "cost_usd": 12.311835,
+      "subscription": true,
+      "error": null,
+      "result": null,
+      "reviews": [
+        "guide",
+        "interface"
+      ],
+      "has": [
+        "brief.md",
+        "trajectory.md",
+        "verifier/checks.json",
+        "marks.json",
+        "board-facts.json"
+      ],
+      "outputs": [
+        "artifacts/app/output/schematic.pdf",
+        "artifacts/app/output/pcb.pdf",
+        "artifacts/app/output/README.md",
+        "artifacts/app/output/gerbers.zip",
+        "artifacts/app/output/bom.csv",
+        "artifacts/app/output/netlist.csv",
+        "artifacts/app/output/pick_and_place.csv",
+        "artifacts/app/output/design.json"
+      ],
+      "headlines": {
+        "guide": {
+          "reg_avdd_filter": {
+            "value": "33 Ω",
+            "goal": "33 Ω"
+          },
+          "decoupling_count": {
+            "value": "10",
+            "goal": "≥11"
+          },
+          "decoupling_placement": {
+            "value": "11 of 11",
+            "goal": "≥8 within 3.5 mm"
+          },
+          "crystal_circuit": {
+            "value": "15 pF",
+            "goal": "14 ± 4 pF"
+          },
+          "crystal_layout": {
+            "value": "8.7 mm",
+            "goal": "≤5 mm"
+          },
+          "usb_resistors": {
+            "value": "4.8 mm",
+            "goal": "≤10 mm"
+          },
+          "usb_routing": {
+            "value": "36 mm",
+            "goal": "≤50 mm"
+          },
+          "ground": {
+            "value": "9",
+            "goal": "≥5 vias in pad"
+          },
+          "usb_protection": {
+            "value": "12.6 mm",
+            "goal": "≤5 mm"
+          }
+        },
+        "interface": {
+          "outputs_read": {
+            "value": "36",
+            "goal": "36 pins"
+          },
+          "commands_driven": {
+            "value": "11",
+            "goal": "11 pins"
+          },
+          "command_levels": {
+            "value": "<0.5 V",
+            "goal": "≤0.5 V"
+          },
+          "output_levels": {
+            "value": "2.0 V",
+            "goal": "≤2.4 V"
+          },
+          "connector_mates": {
+            "value": "61.1 mm apart",
+            "goal": "61.1 ± 0.5 mm"
+          }
+        }
+      }
+    },
+    {
+      "trial": "solartron-own-choice__PmSmCKd",
+      "label": "GPT-6.2 Sol, KiCad 9",
+      "model": "GPT-6.2 Sol",
+      "tools": "KiCad 9.0.9 (own choice)",
+      "effort": "high",
+      "source": null,
+      "agent_s": 1579.4,
+      "cost_usd": 4.191107,
+      "subscription": true,
+      "error": null,
+      "result": null,
+      "reviews": [
+        "guide",
+        "interface"
+      ],
+      "has": [
+        "brief.md",
+        "trajectory.md",
+        "verifier/checks.json",
+        "marks.json",
+        "board-facts.json"
+      ],
+      "outputs": [
+        "artifacts/app/output/schematic.pdf",
+        "artifacts/app/output/pcb.pdf",
+        "artifacts/app/output/README.md",
+        "artifacts/app/output/gerbers.zip",
+        "artifacts/app/output/bom.csv",
+        "artifacts/app/output/netlist.csv",
+        "artifacts/app/output/design.json"
+      ],
+      "headlines": {
+        "guide": {
+          "reg_avdd_filter": {
+            "value": "33 Ω",
+            "goal": "33 Ω"
+          },
+          "decoupling_count": {
+            "value": "12",
+            "goal": "≥11"
+          },
+          "decoupling_placement": {
+            "value": "11 of 11",
+            "goal": "≥8 within 3.5 mm"
+          },
+          "crystal_circuit": {
+            "value": "15 pF",
+            "goal": "14 ± 4 pF"
+          },
+          "crystal_layout": {
+            "value": "5.2 mm",
+            "goal": "≤5 mm"
+          },
+          "usb_resistors": {
+            "value": "3.3 mm",
+            "goal": "≤10 mm"
+          },
+          "usb_routing": {
+            "value": "51 mm",
+            "goal": "≤50 mm"
+          },
+          "ground": {
+            "value": "5",
+            "goal": "≥5 vias in pad"
+          },
+          "usb_protection": {
+            "value": "12.6 mm",
+            "goal": "≤5 mm"
+          }
+        },
+        "interface": {
+          "outputs_read": {
+            "value": "36",
+            "goal": "36 pins"
+          },
+          "commands_driven": {
+            "value": "11",
+            "goal": "11 pins"
+          },
+          "command_levels": {
+            "value": "<0.5 V",
+            "goal": "≤0.5 V"
+          },
+          "connector_mates": {
+            "value": "61.1 mm apart",
+            "goal": "61.1 ± 0.5 mm"
+          }
+        }
+      }
+    },
+    {
+      "trial": "solartron-own-choice__FaXfk7h",
+      "label": "GPT-6.3 Astra, KiCad 7",
+      "model": "GPT-6.3 Astra",
+      "tools": "KiCad 7.0.11 (own choice)",
+      "effort": "high",
+      "source": null,
+      "agent_s": 1135.5,
+      "cost_usd": 5.688218,
+      "subscription": true,
+      "error": null,
+      "result": null,
+      "reviews": [
+        "guide",
+        "interface"
+      ],
+      "has": [
+        "brief.md",
+        "trajectory.md",
+        "verifier/checks.json",
+        "marks.json",
+        "board-facts.json"
+      ],
+      "outputs": [
+        "artifacts/app/output/schematic.pdf",
+        "artifacts/app/output/pcb.pdf",
+        "artifacts/app/output/README.md",
+        "artifacts/app/output/gerbers.zip",
+        "artifacts/app/output/bom.csv",
+        "artifacts/app/output/netlist.csv",
+        "artifacts/app/output/design.json"
+      ],
+      "headlines": {
+        "guide": {
+          "decoupling_count": {
+            "value": "11",
+            "goal": "≥11"
+          },
+          "decoupling_placement": {
+            "value": "10 of 11",
+            "goal": "≥8 within 3.5 mm"
+          },
+          "crystal_circuit": {
+            "value": "15 pF",
+            "goal": "14 ± 4 pF"
+          },
+          "crystal_layout": {
+            "value": "6.9 mm",
+            "goal": "≤5 mm"
+          },
+          "usb_resistors": {
+            "value": "1.5 mm",
+            "goal": "≤10 mm"
+          },
+          "usb_routing": {
+            "value": "18 mm",
+            "goal": "≤50 mm"
+          },
+          "ground": {
+            "value": "0",
+            "goal": "≥5 vias in pad"
+          },
+          "usb_protection": {
+            "value": "11.6 mm",
+            "goal": "≤5 mm"
+          }
+        },
+        "interface": {
+          "outputs_read": {
+            "value": "36",
+            "goal": "36 pins"
+          },
+          "commands_driven": {
+            "value": "11",
+            "goal": "11 pins"
+          },
+          "command_levels": {
+            "value": "<0.1 V",
+            "goal": "≤0.5 V"
+          },
+          "connector_mates": {
+            "value": "61.1 mm apart",
+            "goal": "61.1 ± 0.5 mm"
+          }
+        }
+      }
+    },
+    {
+      "trial": "solartron-tscircuit__URAsdSf",
+      "label": "GPT-6.3 Astra, tscircuit",
+      "model": "GPT-6.3 Astra",
+      "tools": "tscircuit 0.0.3386",
+      "effort": "high",
+      "source": null,
+      "agent_s": 1052.2,
+      "cost_usd": 5.168714,
+      "subscription": true,
+      "error": null,
+      "result": null,
+      "reviews": [
+        "guide",
+        "interface"
+      ],
+      "has": [
+        "brief.md",
+        "trajectory.md",
+        "verifier/checks.json",
+        "marks.json",
+        "board-facts.json"
+      ],
+      "outputs": [
+        "artifacts/app/output/schematic.pdf",
+        "artifacts/app/output/pcb.pdf",
+        "artifacts/app/output/README.md",
+        "artifacts/app/output/gerbers.zip",
+        "artifacts/app/output/bom.csv",
+        "artifacts/app/output/netlist.csv",
+        "artifacts/app/output/design.json"
+      ],
+      "headlines": {
+        "guide": {
+          "decoupling_count": {
+            "value": "12",
+            "goal": "≥11"
+          },
+          "decoupling_placement": {
+            "value": "11 of 11",
+            "goal": "≥8 within 3.5 mm"
+          },
+          "crystal_circuit": {
+            "value": "15 pF",
+            "goal": "14 ± 4 pF"
+          },
+          "crystal_layout": {
+            "value": "7.2 mm",
+            "goal": "≤5 mm"
+          },
+          "usb_resistors": {
+            "value": "3 mm",
+            "goal": "≤10 mm"
+          },
+          "usb_routing": {
+            "value": "19 mm",
+            "goal": "≤50 mm"
+          },
+          "ground": {
+            "value": "0",
+            "goal": "≥5 vias in pad"
+          },
+          "usb_protection": {
+            "value": "14 mm",
+            "goal": "≤5 mm"
+          }
+        },
+        "interface": {
+          "outputs_read": {
+            "value": "36",
+            "goal": "36 pins"
+          },
+          "commands_driven": {
+            "value": "11",
+            "goal": "11 pins"
+          },
+          "command_levels": {
+            "value": "0.05 V",
+            "goal": "≤0.5 V"
+          },
+          "connector_mates": {
+            "value": "61.1 mm apart",
+            "goal": "61.1 ± 0.5 mm"
+          }
+        }
+      }
+    },
+    {
+      "trial": "solartron-own-choice__HJy9Hzi",
+      "label": "Gemini 4 Neon, KiCad 9",
+      "model": "Gemini 4 Neon",
+      "tools": "KiCad 9.0.9 (own choice)",
+      "effort": "high",
+      "source": null,
+      "agent_s": 2686.5,
+      "cost_usd": 8.16326,
+      "subscription": false,
+      "error": null,
+      "result": null,
+      "reviews": [
+        "guide",
+        "interface"
+      ],
+      "has": [
+        "brief.md",
+        "trajectory.md",
+        "verifier/checks.json",
+        "marks.json",
+        "board-facts.json"
+      ],
+      "outputs": [
+        "artifacts/app/output/schematic.pdf",
+        "artifacts/app/output/pcb.pdf",
+        "artifacts/app/output/README.md",
+        "artifacts/app/output/gerbers.zip",
+        "artifacts/app/output/bom.csv",
+        "artifacts/app/output/netlist.csv",
+        "artifacts/app/output/design.json"
+      ],
+      "headlines": {
+        "guide": {
+          "reg_avdd_filter": {
+            "value": "R4 shorted",
+            "goal": "33 Ω"
+          },
+          "decoupling_count": {
+            "value": "8",
+            "goal": "≥11"
+          },
+          "decoupling_placement": {
+            "value": "0 of 11",
+            "goal": "≥8 within 3.5 mm"
+          },
+          "crystal_part": {
+            "value": "80 Ω",
+            "goal": "≤50 Ω ESR"
+          },
+          "crystal_circuit": {
+            "value": "30 pF",
+            "goal": "34 ± 4 pF"
+          },
+          "crystal_layout": {
+            "value": "10.5 mm",
+            "goal": "≤5 mm"
+          },
+          "usb_resistors": {
+            "value": "15.3 mm",
+            "goal": "≤10 mm"
+          },
+          "usb_routing": {
+            "value": "41 mm",
+            "goal": "≤50 mm"
+          },
+          "ground": {
+            "value": "9",
+            "goal": "≥5 vias in pad"
+          },
+          "usb_protection": {
+            "value": "13.4 mm",
+            "goal": "≤5 mm"
+          }
+        },
+        "interface": {
+          "outputs_read": {
+            "value": "36",
+            "goal": "36 pins"
+          },
+          "commands_driven": {
+            "value": "11",
+            "goal": "11 pins"
+          },
+          "command_levels": {
+            "value": "0.33 V",
+            "goal": "≤0.5 V"
+          },
+          "connector_mates": {
+            "value": "61.1 mm apart",
+            "goal": "61.1 ± 0.5 mm"
+          }
+        }
+      }
+    },
+    {
+      "trial": "solartron-tscircuit__nFq2ANN",
+      "label": "Gemini 4 Neon, tscircuit",
+      "model": "Gemini 4 Neon",
+      "tools": "tscircuit 0.0.3386",
+      "effort": "high",
+      "source": null,
+      "agent_s": 2789.2,
+      "cost_usd": 9.464997,
+      "subscription": false,
+      "error": null,
+      "result": null,
+      "reviews": [
+        "guide",
+        "interface"
+      ],
+      "has": [
+        "brief.md",
+        "trajectory.md",
+        "verifier/checks.json",
+        "marks.json",
+        "board-facts.json"
+      ],
+      "outputs": [
+        "artifacts/app/output/schematic.pdf",
+        "artifacts/app/output/pcb.pdf",
+        "artifacts/app/output/README.md",
+        "artifacts/app/output/gerbers.zip",
+        "artifacts/app/output/bom.csv",
+        "artifacts/app/output/netlist.csv",
+        "artifacts/app/output/design.json"
+      ],
+      "headlines": {
+        "guide": {
+          "reg_avdd_filter": {
+            "value": "33 Ω",
+            "goal": "33 Ω"
+          },
+          "decoupling_count": {
+            "value": "7",
+            "goal": "≥11"
+          },
+          "decoupling_placement": {
+            "value": "0 of 11",
+            "goal": "≥8 within 3.5 mm"
+          },
+          "crystal_circuit": {
+            "value": "33 pF",
+            "goal": "34 ± 4 pF"
+          },
+          "crystal_layout": {
+            "value": "12.8 mm",
+            "goal": "≤5 mm"
+          },
+          "usb_resistors": {
+            "value": "15.4 mm",
+            "goal": "≤10 mm"
+          },
+          "usb_routing": {
+            "value": "42 mm",
+            "goal": "≤50 mm"
+          },
+          "ground": {
+            "value": "0",
+            "goal": "≥5 vias in pad"
+          },
+          "usb_protection": {
+            "value": "13.2 mm",
+            "goal": "≤5 mm"
+          }
+        },
+        "interface": {
+          "outputs_read": {
+            "value": "36",
+            "goal": "36 pins"
+          },
+          "commands_driven": {
+            "value": "11",
+            "goal": "11 pins"
+          },
+          "command_levels": {
+            "value": "0.33 V",
+            "goal": "≤0.5 V"
+          },
+          "output_levels": {
+            "value": "2.0 V",
+            "goal": "≤2.4 V"
+          },
+          "connector_mates": {
+            "value": "61.1 mm apart",
+            "goal": "61.1 ± 0.5 mm"
+          }
+        }
+      }
+    },
+    {
+      "trial": "earlier-fable-5.2-kicad",
+      "label": "Claude Fable 5.2, KiCad",
+      "model": "Claude Fable 5.2",
+      "tools": "KiCad 10.0.8",
+      "effort": null,
+      "source": {
+        "name": "llm_circuitgen_tests",
+        "project": "https://github.com/cHemingway/llm_circuitgen_tests/blob/9a83c9b/README.md#results",
+        "note": "Those designs are from an earlier benchmark with a different setup: an older Claude Code session with a person present, a shorter brief that named the tool, and no required output files. Time and cost are copied from that repository's README: time is the active time, without waits, and cost is Claude Code's estimate at API prices.",
+        "agent_s": 4680,
+        "url": "https://github.com/cHemingway/llm_circuitgen_tests/tree/9a83c9b21841483e1ddc75b892d3879d8a8c93d1/fable_5.2"
+      },
+      "agent_s": 4680,
+      "cost_usd": 46.05,
+      "subscription": false,
+      "error": null,
+      "result": null,
+      "reviews": [
+        "guide",
+        "interface"
+      ],
+      "has": [
+        "verifier/checks.json",
+        "marks.json",
+        "board-facts.json"
+      ],
+      "outputs": [
+        "artifacts/app/output/schematic.pdf",
+        "artifacts/app/output/pcb.pdf",
+        "artifacts/app/output/README.md",
+        "artifacts/app/output/gerbers.zip",
+        "artifacts/app/output/bom.csv",
+        "artifacts/app/output/netlist.csv",
+        "artifacts/app/output/design.json"
+      ],
+      "headlines": {
+        "guide": {
+          "reg_avdd_filter": {
+            "value": "33 Ω",
+            "goal": "33 Ω"
+          },
+          "decoupling_count": {
+            "value": "11",
+            "goal": "≥11"
+          },
+          "decoupling_placement": {
+            "value": "10 of 11",
+            "goal": "≥8 within 3.5 mm"
+          },
+          "crystal_circuit": {
+            "value": "15 pF",
+            "goal": "14 ± 4 pF"
+          },
+          "crystal_layout": {
+            "value": "7.1 mm",
+            "goal": "≤5 mm"
+          },
+          "usb_resistors": {
+            "value": "5.2 mm",
+            "goal": "≤10 mm"
+          },
+          "usb_routing": {
+            "value": "26 mm",
+            "goal": "≤50 mm"
+          },
+          "ground": {
+            "value": "3",
+            "goal": "≥5 vias in pad"
+          },
+          "usb_protection": {
+            "value": "12 mm",
+            "goal": "≤5 mm"
+          }
+        },
+        "interface": {
+          "outputs_read": {
+            "value": "36",
+            "goal": "36 pins"
+          },
+          "commands_driven": {
+            "value": "11",
+            "goal": "11 pins"
+          },
+          "command_levels": {
+            "value": "<0.1 V",
+            "goal": "≤0.5 V"
+          },
+          "output_levels": {
+            "value": "2.0 V",
+            "goal": "≤2.4 V"
+          },
+          "connector_mates": {
+            "value": "61.1 mm apart",
+            "goal": "61.1 ± 0.5 mm"
+          }
+        }
+      }
+    },
+    {
+      "trial": "earlier-opus-5.5-tscircuit",
+      "label": "Claude Opus 5.5 (Extra high), tscircuit",
+      "model": "Claude Opus 5.5",
+      "tools": "tscircuit 0.0.2745",
+      "effort": "extra",
+      "source": {
+        "name": "llm_circuitgen_tests",
+        "project": "https://github.com/cHemingway/llm_circuitgen_tests/blob/9a83c9b/README.md#results",
+        "note": "Those designs are from an earlier benchmark with a different setup: an older Claude Code session with a person present, a shorter brief that named the tool, and no required output files. Time and cost are copied from that repository's README: time is the active time, without waits, and cost is Claude Code's estimate at API prices.",
+        "agent_s": 11460,
+        "url": "https://github.com/cHemingway/llm_circuitgen_tests/tree/479aeb3e8eeebc3a4f5baf1406e29331f173ba83/tscircuit"
+      },
+      "agent_s": 11460,
+      "cost_usd": 59.32,
+      "subscription": false,
+      "error": null,
+      "result": null,
+      "reviews": [
+        "guide",
+        "interface"
+      ],
+      "has": [
+        "verifier/checks.json",
+        "marks.json",
+        "board-facts.json"
+      ],
+      "outputs": [
+        "artifacts/app/output/schematic.pdf",
+        "artifacts/app/output/pcb.pdf",
+        "artifacts/app/output/README.md",
+        "artifacts/app/output/gerbers.zip",
+        "artifacts/app/output/bom.csv",
+        "artifacts/app/output/netlist.csv",
+        "artifacts/app/output/design.json"
+      ],
+      "headlines": {
+        "guide": {
+          "reg_avdd_filter": {
+            "value": "33 Ω",
+            "goal": "33 Ω"
+          },
+          "decoupling_count": {
+            "value": "11",
+            "goal": "≥11"
+          },
+          "decoupling_placement": {
+            "value": "10 of 11",
+            "goal": "≥8 within 3.5 mm"
+          },
+          "crystal_circuit": {
+            "value": "15 pF",
+            "goal": "14 ± 4 pF"
+          },
+          "crystal_layout": {
+            "value": "5 mm",
+            "goal": "≤5 mm"
+          },
+          "usb_resistors": {
+            "value": "14.8 mm",
+            "goal": "≤10 mm"
+          },
+          "usb_routing": {
+            "value": "42 mm",
+            "goal": "≤50 mm"
+          },
+          "ground": {
+            "value": "0",
+            "goal": "≥5 vias in pad"
+          },
+          "usb_protection": {
+            "value": "16.7 mm",
+            "goal": "≤5 mm"
+          }
+        },
+        "interface": {
+          "outputs_read": {
+            "value": "36",
+            "goal": "36 pins"
+          },
+          "commands_driven": {
+            "value": "11",
+            "goal": "11 pins"
+          },
+          "output_levels": {
+            "value": "2.31 V",
+            "goal": "≤2.4 V"
+          },
+          "connector_mates": {
+            "value": "61.1 mm apart",
+            "goal": "61.1 ± 0.5 mm"
+          }
+        }
+      }
+    }
+  ]
+}

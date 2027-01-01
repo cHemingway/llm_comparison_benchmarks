@@ -4,7 +4,7 @@ import math
 import re
 from pathlib import Path
 
-from shapely.geometry import Point
+from shapely.geometry import Point, Polygon
 
 from .copper import ARC_ERROR, MM, Board, GerberFile, flatten, layer_role
 from .files import gerber_texts
@@ -34,13 +34,18 @@ def read_tracks(archive: Path) -> list[tuple]:
     return found
 
 
-def board_size(archive: Path, board: Board) -> tuple[float, float, float]:
-    """The board's width and height in mm, and the area inside its edge in mm2."""
+def board_edge(archive: Path, board: Board) -> Polygon:
+    """The board's shape. Its edge is the middle of the drawn line, and board.outline is measured to the outside of that line."""
     width = 0.0
     for name, text in gerber_texts(archive):
         if text and layer_role(name, text) == "outline":
             width = max((i.aperture.equivalent_width(MM) for i in GerberFile.from_string(text).objects if hasattr(i, "aperture")), default=0.0)
-    edge = board.outline.buffer(-width / 2, join_style="mitre")  # the edge is the middle of the drawn line
+    return board.outline.buffer(-width / 2, join_style="mitre")
+
+
+def board_size(archive: Path, board: Board) -> tuple[float, float, float]:
+    """The board's width and height in mm, and the area inside its edge in mm2."""
+    edge = board_edge(archive, board)
     x0, y0, x1, y1 = edge.bounds
     return x1 - x0, y1 - y0, edge.area
 
