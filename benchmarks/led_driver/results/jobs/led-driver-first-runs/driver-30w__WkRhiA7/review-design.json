@@ -1,0 +1,224 @@
+{
+  "model": "claude-sonnet-5-6 and gpt-6.2-sol",
+  "title": "LED driver design review",
+  "source": "TI's application notes and LED driver datasheets, the benchmark's brief and the datasheets of the parts used",
+  "runs": [
+    {
+      "model": "claude-sonnet-5-6",
+      "score": 0.789,
+      "items": [
+        {
+          "id": "input_loop",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "C22 (22 uF X5R) is 2.6 mm from Q1's +12 V pad on top-layer pour with no via in that leg. inner2 is an unbroken ground plane under Q1/Q2, with vias beside C22's ground pad (18.5, 32) and under Q2's source pins (y = 18.5), so only the input-pin distance counts, although C22's ground is 13.3 mm from Q2's.",
+          "value": "2.6 mm",
+          "goal": "≤4 mm"
+        },
+        {
+          "id": "input_capacitors",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "C1-C3 and C22 (about 9 uF each at 12 V, estimated) carry nearly all of the 2.4 A RMS, about 0.6 A each; Samsung's limit is 20 °C self-heating (CL31A226KAHNNNE spec), which this is far below. C4 takes under about 0.1 A against 100 mA at 120 Hz × 1.4 = 140 mA (ROQANG table, p.2; its ESR is assumed), and ripple is 4.8 × 0.25 / (290 kHz × 36 uF) ≈ 0.12 V.",
+          "value": "0.12 V"
+        },
+        {
+          "id": "inductor_choice",
+          "weight": 1,
+          "answer": "partial",
+          "evidence": "L1's ripple at 12 V to 6 V is 2.2 A p-p (4.7 uH, 290 kHz), 46% of 4.8 A, while the MP9928 datasheet says to choose about 30% (it is also above the 15-45% fallback). L1 is a molded, shielded part rated 13.5 A for heating and 28 A saturation (p.2).",
+          "value": "46%",
+          "goal": "about 30% (MP9928 datasheet)"
+        },
+        {
+          "id": "chip_circuit",
+          "weight": 2,
+          "answer": "no",
+          "evidence": "There is no SENSE+/SENSE- filter capacitor, which the MP9928 datasheet shows (10 nF) and says to place close to the IC. VCC2 has only 100 nF (C21; typical circuit 1 uF), and decoupling is too far: C21 is 6.4 mm from pin 1, C6 6.5 mm from BST pin 18 (through R4) and C7 4.2 mm from IN pin 19 (datasheet via r.jina.ai/https://www.mouser.com/datasheet/2/277/MP9928-1384532.pdf).",
+          "value": "6.5 mm"
+        },
+        {
+          "id": "sense_connection",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "The SENSE+ and SENSE- nets, shared by U1 and U2, leave from the inner edges of R5's own pads as thin tracks carrying no LED current, so no shared copper adds to the 5 mOhm. They stay about 3 mm or more from L1 and the switch-node copper.",
+          "value": "0%"
+        },
+        {
+          "id": "switch_node",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "SW is a compact 70 mm² top pour, essentially Q1's source pads, Q2's drain pad and L1 pad 1, running directly to the inductor. The only extra SW copper is the thin bootstrap return to C6, which is about 2.5 mm from the nearest sense parts and is needed."
+        },
+        {
+          "id": "current_copper",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "+12 V and LED+ each have top pours paralleled by wide inner3 pours; the narrow top necks (about 0.8 mm for +12 V, 1.2 mm for LED+) are covered by the inner layer, and the SW and R5 pours are several mm wide. Layer-change vias stay at about 1 A or less; the tightest is Q2's source, with three adjacent vias plus a fourth nearby for about 3.4 A RMS (4.8 A peak)."
+        },
+        {
+          "id": "ground",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "inner2 and bottom are solid ground planes with only via and pad clearances, so the return from J3 to the input capacitors is uncut. Vias join the layers beside Q2's source pins and each input capacitor's ground pad."
+        },
+        {
+          "id": "heat_copper",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "No part loses more than 0.5 W: Q1 about 0.2 W, Q2 about 0.17 W, L1 about 0.25-0.4 W, R5 0.12 W and U1 under 0.1 W. The power parts sit on large pours, and C4 is about 12 mm from Q1."
+        },
+        {
+          "id": "capacitor_life",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "C4 is rated 2000 h at 105 °C (ROQANG RVT, p.1), and no life formula is given. At an estimated 62 °C (40 °C ambient, about 20 °C board rise from about 1 W, small self-heating), the 10 °C doubling rule gives about 39,000 h.",
+          "value": "39,000 h"
+        },
+        {
+          "id": "screw_space",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "The nearest part to any hole centre is R12, about 5 mm from (3, 3); J1's body is about 5.4 mm from (3, 33). Only ground copper is near the holes.",
+          "value": "5.1 mm"
+        },
+        {
+          "id": "markings",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "Top silkscreen has +12V and GND at J1, PWM and GND at J2, and LED+ and LED- at J3, each next to the correct pin and outside the connector outlines."
+        },
+        {
+          "id": "calculations",
+          "weight": 1,
+          "answer": "no",
+          "evidence": "The loop section uses 6.7 A/V from COMP to inductor current, but the datasheet gives 1/(12 × RSENSE) = 16.7 A/V. So the claimed 25 kHz crossover and over 75° margin are wrong (about 50 kHz, about 65°, with only about 7 dB gain margin), which would change the compensation. Smaller errors include C4's rating (93 mA against 100 mA) and the 0% setpoint (-19 mV against about -2 mV)."
+        },
+        {
+          "id": "loop_stability",
+          "weight": 1,
+          "answer": "partial",
+          "evidence": "With gm 500 uA/V, R3/C9/C10, 16.7 A/V, R5 × 50, U2's 48 kHz pole, an FB ratio of 0.405 (C19 shorts the dimming node) and sampling poles at 145 kHz (Q assumed 0.5-1), crossover is about 47-52 kHz with about 60-74° phase margin. Gain margin is only about 7-9 dB, under 10 dB; LED resistance and input voltage barely matter because R5 senses inductor current.",
+          "value": "60°"
+        },
+        {
+          "id": "soft_start",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "After a long 0%, C8 = 10 nF gives about 2 ms soft-start (4 uA) and the R8-R10/C18/C19 filter ramps the setpoint with about 1 ms time constant. After a few ms at 0%, EN is still held by C20/R13 and the same filter ramps the current smoothly, much slower than the loop, so no LED or input surge is expected and L1 stays far below 28 A.",
+          "value": "0%"
+        }
+      ]
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "score": 0.684,
+      "items": [
+        {
+          "id": "input_loop",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "C22 is a 22 µF X5R ceramic with a direct, wide top-copper connection to Q1 VIN. The pad centres are 2.6 mm apart, with about 1.3 mm between pad edges, and vias within about 1.5 mm of C22 GND and Q2’s source pads close the return on the continuous inner2 ground plane.",
+          "value": "2.6 mm",
+          "goal": "≤4 mm"
+        },
+        {
+          "id": "input_capacitors",
+          "weight": 1,
+          "answer": "partial",
+          "evidence": "Samsung’s CL31A226KAHNNNE plots 3, 4 and 6 give about 5.5 µF per part at 12 V and roughly 5 °C rise at 2 A RMS near the switching frequency, so C1–C3 and C22 can each carry about 0.6 A RMS and give approximately 0.19 V p-p at 290 kHz. ROQANG’s RVT table, row 72, gives C4 93 mA at 120 Hz, or about 130 mA using the 1.40 factor on page 1 of the supplied sheet. Impedance sharing gives C4 about 95 mA if its ESR is 0.6 Ω, but it needs roughly 0.45 Ω or more and the manufacturer leaves the high-frequency ESR field blank. [Samsung characteristic sheet](https://pdf.aiema.com/cl31a226kahnnne-x5Xap1Se-NjvXNg8wq.pdf) [ROQANG RVT table](https://file.elecfans.com/web2/M00/76/B6/poYBAGNhi--AZdTQAAn1zRBvpDg791.pdf#page=5)",
+          "value": "≈0.19 V p-p"
+        },
+        {
+          "id": "inductor_choice",
+          "weight": 1,
+          "answer": "partial",
+          "evidence": "R1 = 68 kΩ sets 290 kHz by the MP9928 equation on page 19, giving L1 = 4.7 µH a ripple of 2.20 A p-p at 12 V in and 6 V out. MPS recommends about 30% on page 20, while MetalLions pages 1–2 identify L1 as molded magnetic powder with a 13.5 A heating rating at 40 °C rise and a 28 A saturation rating at 30% inductance drop. [MP9928 datasheet](https://www.monolithicpower.com/en/documentview/productdocument/index/version/2/document_type/Datasheet/lang/en/sku/MP9928/document_id/193/#page=19)",
+          "value": "46%",
+          "goal": "≈30%"
+        },
+        {
+          "id": "chip_circuit",
+          "weight": 2,
+          "answer": "no",
+          "evidence": "U1’s C5 is about 3.0 mm from VCC1, but C7 is 4.2 mm from IN, C21 is 6.4 mm from VCC2, and bootstrap C6 is about 6.6 mm from BST. C5’s return reaches PGND through the plane instead of the direct connection specified in the MP9928 pin table, and U1 lacks the local differential sense filter shown in the layout guidance and example circuit. [MP9928 datasheet, pp. 13–16 and 21–23](https://www.monolithicpower.com/en/documentview/productdocument/index/version/2/document_type/Datasheet/lang/en/sku/MP9928/document_id/193/#page=13)",
+          "value": "≈6.6 mm"
+        },
+        {
+          "id": "sense_connection",
+          "weight": 1,
+          "answer": "partial",
+          "evidence": "The U1 and U2 sense branches tap the inner corners of R5’s 5 mΩ pads, with the L1 and LED+ power pours leaving in other directions, so the layout shows no shared narrow power trace. The routes split around U2 and the U1 sense routing passes within roughly 1–2 mm of the SW return near C6 and U1.",
+          "value": "≈0% from shared track"
+        },
+        {
+          "id": "switch_node",
+          "weight": 1,
+          "answer": "partial",
+          "evidence": "The 70 mm² top island directly joins Q1’s sources, Q2’s drain and L1’s switch pad, with the device lands accounting for much of that area. The narrow C6-to-U1 SW return changes layers and runs within roughly 1–2 mm of the sense routing, while the 4.8 A switch-to-inductor path stays on top."
+        },
+        {
+          "id": "current_copper",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "The 3.2 A input and 4.8 A switch paths use pours wider than 1.22 mm and 1.82 mm respectively, and the return uses the ground planes. The roughly 1.2 mm top LED+ neck is paralleled by about 5.8 mm of inner3 copper at half the outer copper thickness, fed by five vias in the output-capacitor area and connected at J3’s plated pin. The narrow LED+ and SW traces outside these pours serve sensing, bias or gate drive."
+        },
+        {
+          "id": "ground",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "Inner2 and bottom give J3 ground a continuous return under the converter to C1–C3 and C22. Three vias sit about 1.3 mm from Q2’s source-pad centres, and each input ceramic has a nearby ground via into the same plane."
+        },
+        {
+          "id": "heat_copper",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "At 4.8 A, R5 dissipates about 0.12 W, L1 copper about 0.20–0.23 W warm before core loss, and each MOSFET is estimated below 0.35 W using AOS page 2 and the MP9928’s 60 ns typical dead time. Q1 has drain vias into the inner3 VIN pour, Q2 spreads heat through its top drain island and stitched source copper, and C4 is about 6 mm from Q1’s body. [MP9928 gate-driver table, p. 6](https://www.monolithicpower.com/en/documentview/productdocument/index/version/2/document_type/Datasheet/lang/en/sku/MP9928/document_id/193/#page=6)"
+        },
+        {
+          "id": "capacitor_life",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "ROQANG specifies C4 at 2,000 h at 105 °C on page 1. About 0.9 W spread over both faces of the 56 × 36 mm board gives a roughly 19 °C rise in still air assuming 12 W/m²·K, and estimated C4 ripple heating is only a few milliwatts at 0.6 Ω ESR. A roughly 60 °C can temperature at 40 °C ambient gives about 45,000 h using the 10 °C doubling rule."
+        },
+        {
+          "id": "screw_space",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "All four 3 mm clearance circles contain only ground copper or the hole itself on all four layers. The nearest fitted body is J1, whose housing edge is about 5.5 mm from the upper-left hole centre at (3, 33) mm."
+        },
+        {
+          "id": "markings",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "Top silkscreen labels J1 +12V and GND, J2 PWM and GND, and J3 LED+ and LED−. All six labels sit outside the fitted connector body outlines."
+        },
+        {
+          "id": "calculations",
+          "weight": 1,
+          "answer": "no",
+          "evidence": "Page 2 uses 9 µF per input ceramic at 12 V, while Samsung’s bias plots give about 5.5 µF, and page 4 uses 6.7 A/V for the inner stage, while the MP9928 page 20 expression gives 16.7 A/V with the fitted 5 mΩ shunt. The calculations also omit the long-off and short-off PWM restart peaks, including the 100 µs averaged input-current check. [Samsung characteristic sheet](https://pdf.aiema.com/cl31a226kahnnne-x5Xap1Se-NjvXNg8wq.pdf) [MP9928 datasheet, p. 20](https://www.monolithicpower.com/en/documentview/productdocument/index/version/2/document_type/Datasheet/lang/en/sku/MP9928/document_id/193/#page=20)"
+        },
+        {
+          "id": "loop_stability",
+          "weight": 1,
+          "answer": "partial",
+          "evidence": "Using the MP9928’s 500 µA/V error amplifier and 16.7 A/V current-stage gain, U2’s 48 kHz pole (TP181 page 3), the R3/C9/C10 compensation, the R6–R10/C18/C19 feedback loading and an assumed half-cycle delay gives a crossover near 52 kHz, about 63° and 6.5 dB at 290 kHz, and about 55° and 5 dB at 232 kHz. In this averaged model R5 senses total inductor current ahead of C12–C14, so the 0.05–0.6 Ω LED load changes the split between LED and capacitor current without inserting its output pole into the sensed-current path. Duty spans about 43–60% at 10–14 V, and MPS confirms internal slope compensation but gives no slope magnitude to verify the sampled-loop margins across that range. [MP9928 datasheet, pp. 5, 16, 20–21](https://www.monolithicpower.com/en/documentview/productdocument/index/version/2/document_type/Datasheet/lang/en/sku/MP9928/document_id/193/#page=20)",
+          "value": "≈55° estimated"
+        },
+        {
+          "id": "soft_start",
+          "weight": 1,
+          "answer": "partial",
+          "evidence": "After a long off interval, C8 gives a 2.0 ms nominal soft-start ramp, about 1.2–4.4 ms with capacitor and charge-current tolerance, and the 60 mV maximum current-limit setting corresponds to about 12.1 A peak versus L1’s 28 A saturation rating. After a few milliseconds off, C20/R13 can keep U1 enabled, so restart relies on the filtered command, whose two time constants are about 0.31 and 0.87 ms. Those ramps make a large surge unlikely, but the first AAM pulses are uncharacterized and the files establish neither the 10% LED peak nor the 25% input-current limit over 100 µs. [MP9928 datasheet, pp. 5 and 16–18](https://www.monolithicpower.com/en/documentview/productdocument/index/version/2/document_type/Datasheet/lang/en/sku/MP9928/document_id/193/#page=17)"
+        }
+      ]
+    }
+  ],
+  "score": 0.737,
+  "fatal": [],
+  "settle": {},
+  "final": true,
+  "agreement": 0.733,
+  "settled": {}
+}

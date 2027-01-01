@@ -402,13 +402,119 @@
       "cost_usd": 19.094415,
       "subscription": false,
       "error": null,
-      "result": null,
-      "reviews": [],
-      "headlines": {},
+      "result": {
+        "total": 0.719,
+        "failed": [],
+        "without_failing": null,
+        "figures": [
+          {
+            "name": "Meets the brief",
+            "value": "Passes"
+          },
+          {
+            "name": "Efficiency at full power",
+            "value": "96.8%",
+            "goal": "95%"
+          },
+          {
+            "name": "Cost of each, for 50",
+            "value": "$7.06",
+            "goal": "$3.00"
+          },
+          {
+            "name": "Efficiency marks",
+            "value": "100%"
+          },
+          {
+            "name": "Cost marks",
+            "value": "42%"
+          },
+          {
+            "name": "Design review marks",
+            "value": "74%"
+          }
+        ]
+      },
+      "reviews": [
+        "design",
+        "function"
+      ],
+      "headlines": {
+        "design": {
+          "input_loop": {
+            "value": "2.6 mm",
+            "goal": "≤4 mm"
+          },
+          "input_capacitors": {
+            "value": "≈0.19 V p-p",
+            "goal": "≤0.5 V"
+          },
+          "inductor_choice": {
+            "value": "46%",
+            "goal": "about 30% (MP9928 datasheet)"
+          },
+          "chip_circuit": {
+            "value": "6.5 mm",
+            "goal": "≤3.5 mm"
+          },
+          "sense_connection": {
+            "value": "≈0% from shared track",
+            "goal": "≤3%"
+          },
+          "capacitor_life": {
+            "value": "39,000 h",
+            "goal": "≥30,000 h"
+          },
+          "screw_space": {
+            "value": "5.1 mm",
+            "goal": "≥3 mm"
+          },
+          "loop_stability": {
+            "value": "60°",
+            "goal": "≥45° margin"
+          }
+        },
+        "function": {
+          "board_fit": {
+            "value": "56.0 × 36.0 mm",
+            "goal": "56 × 36 mm"
+          },
+          "led_current": {
+            "value": "≈4.37–5.06 A",
+            "goal": "4.5–5.1 A"
+          },
+          "power_stage": {
+            "value": "7.9 A",
+            "goal": ">6.8 A"
+          },
+          "dimming": {
+            "value": "50%",
+            "goal": "40–60%"
+          },
+          "off_at_zero": {
+            "value": "<0.01 mA",
+            "goal": "<1 mA"
+          },
+          "ratings": {
+            "value": "85%",
+            "goal": "≤90%"
+          },
+          "temperatures": {
+            "value": "20 °C",
+            "goal": "≥10 °C"
+          },
+          "led_ripple": {
+            "value": "0.7 A",
+            "goal": "≤1 A"
+          }
+        }
+      },
       "has": [
         "brief.md",
         "trajectory.md",
-        "verifier/checks.json"
+        "verifier/checks.json",
+        "marks.json",
+        "total.json"
       ],
       "outputs": [
         "artifacts/app/output/schematic.pdf",

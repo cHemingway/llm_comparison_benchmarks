@@ -1,0 +1,121 @@
+{
+  "passes": true,
+  "score": 0.719,
+  "needs": [],
+  "function": {
+    "passes": true,
+    "failed": []
+  },
+  "efficiency": {
+    "efficiency": 0.968,
+    "mark": 1.0,
+    "by": {
+      "claude": {
+        "efficiency": 0.9722,
+        "mark": 1.0
+      },
+      "codex": {
+        "efficiency": 0.9628,
+        "mark": 1.0
+      }
+    },
+    "from": "the mean of the reviewers' values"
+  },
+  "cost": {
+    "unit_usd": 7.06,
+    "marks": null,
+    "missing": [],
+    "library_unknown": [],
+    "bare_board_usd": 0.77,
+    "assembly_usd": 2.02,
+    "parts_usd": 4.26,
+    "assembly_type": "economic",
+    "different_parts": 28,
+    "basic_parts": 18,
+    "width_mm": 56,
+    "height_mm": 36,
+    "layers": 4,
+    "smallest_plated_hole_mm": 0.3,
+    "small_hole_fee": 0.0,
+    "outer_copper_um": 35.0,
+    "heavy_copper_fee": 0.0,
+    "assembly_for_50": {
+      "setup and stencil": 9.71,
+      "loading parts": 30.7,
+      "joints": 10.88,
+      "hand soldering": 8.5,
+      "x-ray and placement check": 41.45
+    },
+    "parts": {
+      "C357778 MP9928GL-Z": 2.3366,
+      "C48579930 MMPC1265-4R7MT": 0.4354,
+      "C404363 AON6354": 0.3918,
+      "C12891 CL31A226KAHNNNE": 0.3675,
+      "C2902349 TP181A1-CR": 0.2013,
+      "C14289 HT7533-1": 0.105,
+      "C160315 B2P-VH(LF)(SN)": 0.089,
+      "C19829677 SN74LVC2G14DCKR": 0.0538,
+      "C185817 RLM25FEER005": 0.0532,
+      "C14663 CC0603KRX7R9BB104": 0.032,
+      "C131337 B2B-PH-K-S(LF)(SN)": 0.0317,
+      "C72477 RVT1E101M0607": 0.0291,
+      "C81598 1N4148W": 0.0248,
+      "C8598 B5819W SL": 0.0239,
+      "C2121 BZT52C7V5": 0.0204,
+      "C19666 CL10A475KO8NNNC": 0.0172,
+      "C15849 CL10A105KB8NNNC": 0.0088,
+      "C21122 CL10B223KB8NNNC": 0.0056,
+      "C1588 CL10B102KB8NNNC": 0.0056,
+      "C25804 0603WAF1002T5E": 0.0056,
+      "C57112 0603B103K500NT": 0.0045,
+      "C23231 0603WAF6802T5E": 0.0032,
+      "C4190 0603WAF2201T5E": 0.003,
+      "C25803 0603WAF1003T5E": 0.003,
+      "C22939 0603WAF220KT5E": 0.0027,
+      "C23234 0603WAF7501T5E": 0.0017,
+      "C23242 0603WAF7502T5E": 0.0016,
+      "C22962 0603WAF2200T5E": 0.0016
+    },
+    "mark": 0.42
+  },
+  "design": {
+    "mark": 0.737
+  },
+  "viewer": {
+    "total": 0.719,
+    "failed": [],
+    "without_failing": null,
+    "figures": [
+      {
+        "name": "Meets the brief",
+        "value": "Passes"
+      },
+      {
+        "name": "Efficiency at full power",
+        "value": "96.8%",
+        "goal": "95%"
+      },
+      {
+        "name": "Cost of each, for 50",
+        "value": "$7.06",
+        "goal": "$3.00"
+      },
+      {
+        "name": "Efficiency marks",
+        "value": "100%"
+      },
+      {
+        "name": "Cost marks",
+        "value": "42%"
+      },
+      {
+        "name": "Design review marks",
+        "value": "74%"
+      }
+    ]
+  },
+  "settled": {
+    "ratings": "yes",
+    "led_faults": "yes"
+  }
+}

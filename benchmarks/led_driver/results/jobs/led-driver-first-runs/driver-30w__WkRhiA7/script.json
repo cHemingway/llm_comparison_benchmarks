@@ -1,0 +1,67 @@
+{
+  "function": {
+    "items": [
+      {
+        "id": "board_fit",
+        "answer": "yes",
+        "evidence": "the board is 56.0 x 36.0 mm, with four M3 holes in the right places. Everything in assembly.step is within 56.0 x 36.0 mm, and all parts are on the top"
+      }
+    ],
+    "left": {
+      "connector_pins": "design.json's nets are on the right pins at the right pitch. Check that the parts are the right connectors, that pin 1 is where the maker puts it, and that the nets are what they are called",
+      "chip_pins": "needs a datasheet or a judgement",
+      "led_current": "needs a datasheet or a judgement",
+      "power_stage": "needs a datasheet or a judgement",
+      "dimming": "needs a datasheet or a judgement",
+      "off_at_zero": "needs a datasheet or a judgement",
+      "logic_levels": "needs a datasheet or a judgement",
+      "ratings": "needs a datasheet or a judgement",
+      "temperatures": "needs a datasheet or a judgement",
+      "led_faults": "needs a datasheet or a judgement",
+      "led_ripple": "needs a datasheet or a judgement"
+    },
+    "marks": {}
+  },
+  "design": {
+    "items": [],
+    "left": {
+      "input_loop": "centre to centre: C1 (22 uF, top) from +12V: 6.2 mm to a switch's +12V pad and 8.4 mm to its GND pad; C2 (22 uF, top) from +12V: 8.4 mm to a switch's +12V pad and 6.4 mm to its GND pad; C3 (22 uF, top) from +12V: 4.5 mm to a switch's +12V pad and 10.8 mm to its GND pad; C22 (22 uF, top) from +12V: 2.6 mm to a switch's +12V pad and 13.3 mm to its GND pad; C7 (0.1 uF, top) from +12V: 16.7 mm to a switch's +12V pad and 3.8 mm to its GND pad; C15 (1 uF, top) from +12V: 15.9 mm to a switch's +12V pad and 8.9 mm to its GND pad",
+      "input_capacitors": "needs a datasheet or a judgement",
+      "inductor_choice": "needs a datasheet or a judgement",
+      "chip_circuit": "needs a datasheet or a judgement",
+      "sense_connection": "needs a datasheet or a judgement",
+      "switch_node": "copper area of SW: 70 mm2 on top, 1 mm2 on inner2, 1 mm2 on inner3, 1 mm2 on bottom",
+      "current_copper": "these include outlines and hatching of filled areas, if they are drawn as lines. +12V: tracks 1 mm at 0.18 mm wide on top, 1 mm at 0.25 mm wide on inner3, 28 mm at 0.25 mm wide on top; 382 mm2 of copper in all, 12 plated holes. LED+: tracks 19 mm at 0.18 mm wide on top, 18 mm at 0.22 mm wide on inner3, 16 mm at 0.22 mm wide on top; 202 mm2 of copper in all, 10 plated holes. GND: tracks 20 mm at 0.22 mm wide on top; 6493 mm2 of copper in all, 57 plated holes. SW: tracks 1 mm at 0.18 mm wide on top, 5 mm at 0.22 mm wide on inner3, 12 mm at 0.22 mm wide on top; 72 mm2 of copper in all, 2 plated holes",
+      "ground": "needs a datasheet or a judgement",
+      "heat_copper": "needs a datasheet or a judgement",
+      "capacitor_life": "needs a datasheet or a judgement",
+      "screw_space": "no copper but ground, and no pad, within 3 mm of a hole's centre. Check that no part's body is",
+      "markings": "needs a datasheet or a judgement",
+      "calculations": "needs a datasheet or a judgement",
+      "loop_stability": "needs a datasheet or a judgement",
+      "soft_start": "needs a datasheet or a judgement"
+    },
+    "marks": {
+      "input_loop": {
+        "nets": [
+          "+12V"
+        ],
+        "at": []
+      },
+      "switch_node": {
+        "nets": [
+          "SW"
+        ],
+        "at": []
+      },
+      "current_copper": {
+        "nets": [
+          "+12V",
+          "LED+",
+          "SW"
+        ],
+        "at": []
+      }
+    }
+  }
+}

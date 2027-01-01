@@ -1,0 +1,33 @@
+{
+  "losses": {
+    "kind": "buck",
+    "high_ohm": 0.0039,
+    "low_ohm": 0.0038,
+    "hz": 290000,
+    "inductor": {
+      "h": 4.7e-06,
+      "ohm": 0.007
+    },
+    "sense_ohm": 0.005,
+    "input_ohm": 0,
+    "output_ohm": 0,
+    "supply_a": 0.00051,
+    "gate_c": 2.15e-08
+  },
+  "sources": {
+    "kind": "Schematic: synchronous buck with controller U1 (MP9928GL-Z), high-side Q1, low-side Q2, L1 and shunt R5.",
+    "high_ohm": "Q1 AON6354 (datasheet-Q1.txt): typical 4.0 mΩ at VGS = 4.5 V and 2.75 mΩ at 10 V. Interpolated to about 4.75 V of bootstrap drive (5 V VCC1, assumed, less the drop of D1). The interpolation is my estimate.",
+    "low_ohm": "Q2 AON6354 (datasheet-Q1.txt), interpolated in the same way to about 5 V of gate drive. The interpolation and the 5 V VCC1 level are my estimates.",
+    "hz": "R1 = 68 kΩ on FREQ, using fs[kHz] = 20000 / (RFREQ[kΩ] + 1) = 290 kHz. The formula is as quoted in calculations.txt. It agrees with the MP9928 datasheet example found by web search (39 kΩ gives 500 kHz): https://www.mouser.com/datasheet/2/277/MP9928-1384532.pdf. I could not open the datasheet text to check the formula itself.",
+    "inductor": "L1 MMPC1265-4R7MT (datasheet-L1.txt): 4.7 µH, 7.0 mΩ typical DCR.",
+    "sense_ohm": "R5 RLM25FEER005, 5 mΩ, between L1 and LED+ (parts list; RLM series datasheet-R5.txt).",
+    "input_ohm": "Schematic: J1 connects straight to +12V, with no fuse, reverse-polarity part or filter inductor. Connector and track resistance are not counted.",
+    "output_ohm": "Schematic: nothing else is in series with the LED. Dimming is analog, through FB and EN.",
+    "supply_a": "Estimate of current referred to the 12 V input, at 100% PWM. U1: about 25 µA into IN with VCC2 bias, plus about 0.75 mA into VCC2 from LED+ (about 6 V), which is about 0.38 mA at the input. These U1 figures come from web search summaries of the MP9928 datasheet (https://www.mouser.com/datasheet/2/277/MP9928-2946297.pdf). The full table could not be read, and applying 0.75 mA to VCC2 is my assumption. U2: 120 µA typical (datasheet-U2.txt) plus about 40 µA into the FB network, both fed from VCC1 and so from LED+, about 80 µA at the input. U3: 2.5 µA (datasheet-U3.txt). EN_SYNC path through R12, D2 and R13: about 28 µA from 3.3 V. U4 static current and leakages are neglected.",
+    "gate_c": "Q1 and Q2 AON6354 (datasheet-Q1.txt): Qg is 10 nC typical at 4.5 V and 20 nC at 10 V. Interpolated to about 10.5 nC for Q1 and 11 nC for Q2 at their drive voltages. This is the physical charge, not adjusted for bias. The gate driver is actually fed from LED+ (about 6 V) through VCC2, so a model that charges it at 12 V will overstate this loss by about half of its figure."
+  },
+  "efficiency": {
+    "efficiency": 0.9722,
+    "mark": 1.0
+  }
+}

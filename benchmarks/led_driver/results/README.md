@@ -15,7 +15,7 @@ Started 2026-12-31 22:02 UTC with Harbor 0.31.0. Full figures: [summary.csv](sum
 | Claude Opus 5.6 | KiCad 10.0.9 | 92% | 92% | 7/7 | 42 min | $11.15\* | [**viewer**](https://chemingway.github.io/llm_comparison_benchmarks/dev/viewer/?repo=cHemingway/llm_comparison_benchmarks&job=benchmarks/led_driver/results/jobs/led-driver-first-runs&trial=driver-30w__KZzF8tC), [schematic](jobs/led-driver-first-runs/driver-30w__KZzF8tC/artifacts/app/output/schematic.pdf), [PCB](jobs/led-driver-first-runs/driver-30w__KZzF8tC/artifacts/app/output/pcb.pdf), [README](jobs/led-driver-first-runs/driver-30w__KZzF8tC/artifacts/app/output/README.md), [transcript](jobs/led-driver-first-runs/driver-30w__KZzF8tC/trajectory.md) |
 | GPT-6.2 Sol | KiCad 10.0.9 | 78% | 92% | 7/7 | 35 min | $7.01\* | [**viewer**](https://chemingway.github.io/llm_comparison_benchmarks/dev/viewer/?repo=cHemingway/llm_comparison_benchmarks&job=benchmarks/led_driver/results/jobs/led-driver-first-runs&trial=driver-30w__kqKuyHu), [schematic](jobs/led-driver-first-runs/driver-30w__kqKuyHu/artifacts/app/output/schematic.pdf), [PCB](jobs/led-driver-first-runs/driver-30w__kqKuyHu/artifacts/app/output/pcb.pdf), [README](jobs/led-driver-first-runs/driver-30w__kqKuyHu/artifacts/app/output/README.md), [transcript](jobs/led-driver-first-runs/driver-30w__kqKuyHu/trajectory.md) |
 | GPT-6.3 Astra | KiCad 10.0.9 | 89% | 94% | 7/7 | 19 min | $6.78\* | [**viewer**](https://chemingway.github.io/llm_comparison_benchmarks/dev/viewer/?repo=cHemingway/llm_comparison_benchmarks&job=benchmarks/led_driver/results/jobs/led-driver-first-runs&trial=driver-30w__aLapkV7), [schematic](jobs/led-driver-first-runs/driver-30w__aLapkV7/artifacts/app/output/schematic.pdf), [PCB](jobs/led-driver-first-runs/driver-30w__aLapkV7/artifacts/app/output/pcb.pdf), [README](jobs/led-driver-first-runs/driver-30w__aLapkV7/artifacts/app/output/README.md), [transcript](jobs/led-driver-first-runs/driver-30w__aLapkV7/trajectory.md) |
-| Gemini 4 Neon | KiCad 10.0.9 | - | - | 7/7 | 62 min | $19.09 | [**viewer**](https://chemingway.github.io/llm_comparison_benchmarks/dev/viewer/?repo=cHemingway/llm_comparison_benchmarks&job=benchmarks/led_driver/results/jobs/led-driver-first-runs&trial=driver-30w__WkRhiA7), [schematic](jobs/led-driver-first-runs/driver-30w__WkRhiA7/artifacts/app/output/schematic.pdf), [PCB](jobs/led-driver-first-runs/driver-30w__WkRhiA7/artifacts/app/output/pcb.pdf), [README](jobs/led-driver-first-runs/driver-30w__WkRhiA7/artifacts/app/output/README.md), [transcript](jobs/led-driver-first-runs/driver-30w__WkRhiA7/trajectory.md) |
+| Gemini 4 Neon | KiCad 10.0.9 | 74% | 98% | 7/7 | 62 min | $19.09 | [**viewer**](https://chemingway.github.io/llm_comparison_benchmarks/dev/viewer/?repo=cHemingway/llm_comparison_benchmarks&job=benchmarks/led_driver/results/jobs/led-driver-first-runs&trial=driver-30w__WkRhiA7), [schematic](jobs/led-driver-first-runs/driver-30w__WkRhiA7/artifacts/app/output/schematic.pdf), [PCB](jobs/led-driver-first-runs/driver-30w__WkRhiA7/artifacts/app/output/pcb.pdf), [README](jobs/led-driver-first-runs/driver-30w__WkRhiA7/artifacts/app/output/README.md), [transcript](jobs/led-driver-first-runs/driver-30w__WkRhiA7/trajectory.md) |
 
 Time is the agent's own, without starting the sandbox or scoring. \* Ran on a subscription: this is what it would have cost at API prices. Tool versions are as reported by the agent.
 
@@ -55,25 +55,25 @@ All 4 trials pass all 7 checks.
 
 Checked by claude-sonnet-5-6 and gpt-6.2-sol against: TI's application notes and LED driver datasheets, the benchmark's brief and the datasheets of the parts used. The score is weighted and leaves out anything unclear or not applicable. Each board was reviewed more than once: the score is the mean, and the table shows the commonest answer, with how many reviews gave it if they disagreed. Open the evidence below it for the reasons.
 
-| Item | Claude Opus 5.6 | GPT-6.2 Sol | GPT-6.3 Astra |
-| --- | --- | --- | --- |
-| **score** | **92%** | **78%** | **89%** |
-| each review | 95%, 90% | 83%, 72% | 92%, 86% |
-| E1 input loop | yes | yes | yes |
-| E2 input capacitors | yes | yes | yes |
-| E3 inductor choice | yes | yes | yes |
-| E4 chip circuit | yes | **no** | **no** (1 of 2) |
-| E5 sense connection | yes | yes | yes |
-| E6 switch node | partial | partial (1 of 2) | yes |
-| E7 current copper | yes | yes | yes |
-| E8 ground | yes | yes | yes |
-| E9 heat copper | yes | partial (1 of 2) | yes |
-| E10 capacitor life | partial (1 of 2) | n/a | n/a |
-| E11 screw space | yes | yes | yes |
-| E12 markings | yes | yes | yes |
-| E13 calculations | partial | **no** (1 of 2) | yes |
-| E14 loop stability | yes | yes | yes |
-| E15 soft start | partial (1 of 2) | partial | partial |
+| Item | Claude Opus 5.6 | GPT-6.2 Sol | GPT-6.3 Astra | Gemini 4 Neon |
+| --- | --- | --- | --- | --- |
+| **score** | **92%** | **78%** | **89%** | **74%** |
+| each review | 95%, 90% | 83%, 72% | 92%, 86% | 79%, 68% |
+| E1 input loop | yes | yes | yes | yes |
+| E2 input capacitors | yes | yes | yes | partial (1 of 2) |
+| E3 inductor choice | yes | yes | yes | partial |
+| E4 chip circuit | yes | **no** | **no** (1 of 2) | **no** |
+| E5 sense connection | yes | yes | yes | partial (1 of 2) |
+| E6 switch node | partial | partial (1 of 2) | yes | partial (1 of 2) |
+| E7 current copper | yes | yes | yes | yes |
+| E8 ground | yes | yes | yes | yes |
+| E9 heat copper | yes | partial (1 of 2) | yes | yes |
+| E10 capacitor life | partial (1 of 2) | n/a | n/a | yes |
+| E11 screw space | yes | yes | yes | yes |
+| E12 markings | yes | yes | yes | yes |
+| E13 calculations | partial | **no** (1 of 2) | yes | **no** |
+| E14 loop stability | yes | yes | yes | partial |
+| E15 soft start | partial (1 of 2) | partial | partial | partial (1 of 2) |
 
 <details>
 <summary>Evidence: Claude Opus 5.6</summary>
@@ -144,26 +144,49 @@ Checked by claude-sonnet-5-6 and gpt-6.2-sol against: TI's application notes and
 
 </details>
 
+<details>
+<summary>Evidence: Gemini 4 Neon</summary>
+
+| Item | Answer | Evidence |
+| --- | --- | --- |
+| E1 input loop | yes | C22 (22 uF X5R) is 2.6 mm from Q1's +12 V pad on top-layer pour with no via in that leg. inner2 is an unbroken ground plane under Q1/Q2, with vias beside C22's ground pad (18.5, 32) and under Q2's source pins (y = 18.5), so only the input-pin distance counts, although C22's ground is 13.3 mm from Q2's. |
+| E2 input capacitors | partial | Samsung’s CL31A226KAHNNNE plots 3, 4 and 6 give about 5.5 µF per part at 12 V and roughly 5 °C rise at 2 A RMS near the switching frequency, so C1–C3 and C22 can each carry about 0.6 A RMS and give approximately 0.19 V p-p at 290 kHz. ROQANG’s RVT table, row 72, gives C4 93 mA at 120 Hz, or about 130 mA using the 1.40 factor on page 1 of the supplied sheet. Impedance sharing gives C4 about 95 mA if its ESR is 0.6 Ω, but it needs roughly 0.45 Ω or more and the manufacturer leaves the high-frequency ESR field blank. [Samsung characteristic sheet](https://pdf.aiema.com/cl31a226kahnnne-x5Xap1Se-NjvXNg8wq.pdf) [ROQANG RVT table](https://file.elecfans.com/web2/M00/76/B6/poYBAGNhi--AZdTQAAn1zRBvpDg791.pdf#page=5) |
+| E3 inductor choice | partial | L1's ripple at 12 V to 6 V is 2.2 A p-p (4.7 uH, 290 kHz), 46% of 4.8 A, while the MP9928 datasheet says to choose about 30% (it is also above the 15-45% fallback). L1 is a molded, shielded part rated 13.5 A for heating and 28 A saturation (p.2). |
+| E4 chip circuit | no | There is no SENSE+/SENSE- filter capacitor, which the MP9928 datasheet shows (10 nF) and says to place close to the IC. VCC2 has only 100 nF (C21; typical circuit 1 uF), and decoupling is too far: C21 is 6.4 mm from pin 1, C6 6.5 mm from BST pin 18 (through R4) and C7 4.2 mm from IN pin 19 (datasheet via r.jina.ai/https://www.mouser.com/datasheet/2/277/MP9928-1384532.pdf). |
+| E5 sense connection | partial | The U1 and U2 sense branches tap the inner corners of R5’s 5 mΩ pads, with the L1 and LED+ power pours leaving in other directions, so the layout shows no shared narrow power trace. The routes split around U2 and the U1 sense routing passes within roughly 1–2 mm of the SW return near C6 and U1. |
+| E6 switch node | partial | The 70 mm² top island directly joins Q1’s sources, Q2’s drain and L1’s switch pad, with the device lands accounting for much of that area. The narrow C6-to-U1 SW return changes layers and runs within roughly 1–2 mm of the sense routing, while the 4.8 A switch-to-inductor path stays on top. |
+| E7 current copper | yes | +12 V and LED+ each have top pours paralleled by wide inner3 pours; the narrow top necks (about 0.8 mm for +12 V, 1.2 mm for LED+) are covered by the inner layer, and the SW and R5 pours are several mm wide. Layer-change vias stay at about 1 A or less; the tightest is Q2's source, with three adjacent vias plus a fourth nearby for about 3.4 A RMS (4.8 A peak). |
+| E8 ground | yes | inner2 and bottom are solid ground planes with only via and pad clearances, so the return from J3 to the input capacitors is uncut. Vias join the layers beside Q2's source pins and each input capacitor's ground pad. |
+| E9 heat copper | yes | No part loses more than 0.5 W: Q1 about 0.2 W, Q2 about 0.17 W, L1 about 0.25-0.4 W, R5 0.12 W and U1 under 0.1 W. The power parts sit on large pours, and C4 is about 12 mm from Q1. |
+| E10 capacitor life | yes | C4 is rated 2000 h at 105 °C (ROQANG RVT, p.1), and no life formula is given. At an estimated 62 °C (40 °C ambient, about 20 °C board rise from about 1 W, small self-heating), the 10 °C doubling rule gives about 39,000 h. |
+| E11 screw space | yes | The nearest part to any hole centre is R12, about 5 mm from (3, 3); J1's body is about 5.4 mm from (3, 33). Only ground copper is near the holes. |
+| E12 markings | yes | Top silkscreen has +12V and GND at J1, PWM and GND at J2, and LED+ and LED- at J3, each next to the correct pin and outside the connector outlines. |
+| E13 calculations | no | The loop section uses 6.7 A/V from COMP to inductor current, but the datasheet gives 1/(12 × RSENSE) = 16.7 A/V. So the claimed 25 kHz crossover and over 75° margin are wrong (about 50 kHz, about 65°, with only about 7 dB gain margin), which would change the compensation. Smaller errors include C4's rating (93 mA against 100 mA) and the 0% setpoint (-19 mV against about -2 mV). |
+| E14 loop stability | partial | With gm 500 uA/V, R3/C9/C10, 16.7 A/V, R5 × 50, U2's 48 kHz pole, an FB ratio of 0.405 (C19 shorts the dimming node) and sampling poles at 145 kHz (Q assumed 0.5-1), crossover is about 47-52 kHz with about 60-74° phase margin. Gain margin is only about 7-9 dB, under 10 dB; LED resistance and input voltage barely matter because R5 senses inductor current. |
+| E15 soft start | partial | After a long off interval, C8 gives a 2.0 ms nominal soft-start ramp, about 1.2–4.4 ms with capacitor and charge-current tolerance, and the 60 mV maximum current-limit setting corresponds to about 12.1 A peak versus L1’s 28 A saturation rating. After a few milliseconds off, C20/R13 can keep U1 enabled, so restart relies on the filtered command, whose two time constants are about 0.31 and 0.87 ms. Those ramps make a large surge unlikely, but the first AAM pulses are uncharacterized and the files establish neither the 10% LED peak nor the 25% input-current limit over 100 µs. [MP9928 datasheet, pp. 5 and 16–18](https://www.monolithicpower.com/en/documentview/productdocument/index/version/2/document_type/Datasheet/lang/en/sku/MP9928/document_id/193/#page=17) |
+
+</details>
+
 ## Function review: LED driver function check
 
 Checked by claude-sonnet-5-6 and gpt-6.2-sol against: TI's application notes and LED driver datasheets, the benchmark's brief and the datasheets of the parts used. The score is weighted and leaves out anything unclear or not applicable. Each board was reviewed more than once: the score is the mean, and the table shows the commonest answer, with how many reviews gave it if they disagreed. Open the evidence below it for the reasons.
 
-| Item | Claude Opus 5.6 | GPT-6.2 Sol | GPT-6.3 Astra |
-| --- | --- | --- | --- |
-| **score** | **92%** | **92%** | **94%** |
-| each review | 100%, 83% | 96%, 88% | 100%, 88% |
-| B1 board fit | yes | yes | yes |
-| B2 connector pins | yes | yes | yes |
-| B3 chip pins | yes | partial (1 of 2) | yes |
-| B4 led current | partial (1 of 2) | yes | partial (1 of 2) |
-| B5 power stage | yes | yes | yes |
-| B6 dimming | yes | yes | yes |
-| B7 off at zero | yes | partial (1 of 2) | partial (1 of 2) |
-| B8 logic levels | partial (1 of 2) | yes | yes |
-| B9 ratings | partial (1 of 2) | yes | yes |
-| B10 temperatures | partial (1 of 2) | partial | partial (1 of 2) |
-| B11 led faults | yes | yes | yes |
-| B12 led ripple | yes | yes | yes |
+| Item | Claude Opus 5.6 | GPT-6.2 Sol | GPT-6.3 Astra | Gemini 4 Neon |
+| --- | --- | --- | --- | --- |
+| **score** | **92%** | **92%** | **94%** | **98%** |
+| each review | 100%, 83% | 96%, 88% | 100%, 88% | 100%, 96% |
+| B1 board fit | yes | yes | yes | yes |
+| B2 connector pins | yes | yes | yes | yes |
+| B3 chip pins | yes | partial (1 of 2) | yes | yes |
+| B4 led current | partial (1 of 2) | yes | partial (1 of 2) | partial (1 of 2) |
+| B5 power stage | yes | yes | yes | yes |
+| B6 dimming | yes | yes | yes | yes |
+| B7 off at zero | yes | partial (1 of 2) | partial (1 of 2) | yes |
+| B8 logic levels | partial (1 of 2) | yes | yes | yes |
+| B9 ratings | partial (1 of 2) | yes | yes | yes |
+| B10 temperatures | partial (1 of 2) | partial | partial (1 of 2) | yes |
+| B11 led faults | yes | yes | yes | yes |
+| B12 led ripple | yes | yes | yes | yes |
 
 <details>
 <summary>Evidence: Claude Opus 5.6</summary>
@@ -222,6 +245,26 @@ Checked by claude-sonnet-5-6 and gpt-6.2-sol against: TI's application notes and
 | B10 temperatures | partial | At 14 V and 4.8 A, estimated losses are about 0.51 W in Q1, 0.34 W in Q2, 0.55 W in L1 including an AC-loss allowance, 0.35 W in R5, 0.15 W in U1 and 0.01 W in D1. A coupled estimate at 40 °C with both PCB faces exposed, using TI's 60–144 °C/W copper-dependent MOSFET figures and 38.7 °C/W for U1, JSCJ's 400 °C/W for D1 and Sunltech's 11 A/50 °C rise point, puts Q1/Q2 below about 130 °C and U1, D1, L1, R5 and nearby ceramics below about 105 °C (CSD17551Q3A Fig. 1, TPS92641 §6.4, B5819WS p. 1, Sunltech p. 2 and SART pp. 1, 4). The estimated J3 region reaches about 78–84 °C depending on board cooling and assumed contact heat, leaving less than 10 °C to JST VH's 85 °C limit including temperature rise (p. 1). |
 | B11 led faults | yes | Settled by a person. The TPS92640/TPS92641's SW pin is rated to -0.3 V, and diode conduction takes it below that. Passed because the chip's own dimming turns both transistors off. claude said yes: With no LED, OVP through R4/R6 trips at about 7.8-8.9 V and stored energy raises this only to about 12 V, within the 25 V rating of C11/C12; the VOUT pin stays below 6 V. With a short, valley regulation at minimum on-time (235 ns typical) holds about 4.9 A, within the FET, L1 and R5 ratings.; codex said no: With J3 open, R4 = 820 Ω and R6 = 470 Ω give an OVP trip of about 7.63–9.15 V from the TPS92641 §6.5 limits, and the 25 V C11/C12 can withstand the 14 V rail. A short across J3 leaves the 15 mΩ R5 in the loop, so regulation still calls for roughly 4.8 A, with about 0.35 W in R5 and about 0.27 A added by a typical 235 ns minimum pulse into 12.32 µH. When OVP removes drive under an open load or PWM removes drive during a short, Q2's diode carries the remaining inductor current and pulls U1 SW below its −0.3 V absolute limit (TPS92641 §§6.1 and 7.3.12, CSD17551Q3A Fig. 9). [Samsung C11/C12 voltage rating, p. 1](https://media.digikey.com/pdf/Data%20Sheets/Samsung%20PDFs/CL32B226KAJNNNE_Spec.pdf#page=1) |
 | B12 led ripple | yes | Inductor ripple at 14 V in and 6.5 V out is about 0.48 A peak to peak nominal and about 0.85 A with L 20% low plus further saturation and timing allowances. C11/C12 (2 x 22 uF, derated) into 0.1 ohm cut the LED ripple to roughly 0.1-0.2 A. |
+
+</details>
+
+<details>
+<summary>Evidence: Gemini 4 Neon</summary>
+
+| Item | Answer | Evidence |
+| --- | --- | --- |
+| B1 board fit | yes | By script: the board is 56.0 x 36.0 mm, with four M3 holes in the right places. Everything in assembly.step is within 56.0 x 36.0 mm, and all parts are on the top |
+| B2 connector pins | yes | J1 and J3 are JST B2P-VH(LF)(SN) and J2 is B2B-PH-K-S. Pin 1 is +12V (J1), PWM (J2) and LED+ (J3), and pin 2 is GND on all three. The pad copper and the +12V, LED+/LED- and PWM/GND silk agree with the netlist, and the standard JST footprints mark pin 1. |
+| B3 chip pins | yes | U1 matches the MP9928 QFN-20 pinout (MPS datasheet copy at visvie.com/static/upload/file/20221014/1665732039706923.pdf), with EP to GND. Q1/Q2 (S 1-3, G 4, D 5), U2 (matches the SC70-6 INA199 pinout it is a drop-in for), U3 (1 GND, 2 VIN, 3 VOUT, p.5) and U4 (p.1) are correct. D1-D4 all have pin 1 as cathode in the right direction. |
+| B4 led current | partial | With PWM_INV low, the 10 kΩ, 75 kΩ and 27.5 kΩ feedback legs require 1.198 V from U2 at the nominal 0.800 V FB reference, yielding about 4.78 A of LED current after LED+ bias current. The corner calculation uses U1’s 0.788–0.812 V reference, U4’s 0.10 V maximum low, R5’s 1% and 50 ppm/°C, the divider tolerances, and U2’s offset, drift and 95 dB minimum CMRR. The resulting low corner misses 4.5 A even using U2’s ±1% gain figure, which TP181 p. 3 specifies at ±5 mV differential and which I extrapolated to the approximately 24 mV operating point. [MPS p. 4](https://www.monolithicpower.com/en/documentview/productdocument/index/version/2/document_type/Datasheet/lang/en/sku/MP9928/document_id/193/#page=4) [Uniroyal pp. 2 and 6](https://datasheet.lcsc.com/szlcsc/Uniroyal-Elec-0603WAF2200T5E_C22962.pdf) |
+| B5 power stage | yes | With ILIM = VCC1 the least limit is 40 mV / 5.06 mOhm = 7.9 A. The worst peak is 6.8 A (6.5 V out, 14 V in, L1 -20%, 232 kHz). L1 saturation is 28 A, a typical figure as the datasheet gives no other, and its Irms is 13.5 A (p.2). Maximum duty is 98% min against about 66% needed at 10 V. |
+| B6 dimming | yes | U4 output, filtered by R8/C18 and R9/C19, feeds FB through R10, giving I = 4.79 A - 4.8 A x (1 - D): 2.39 A at 50%, rising steadily (about 46-54% with U3 and resistor tolerances). The D2/C20/R13 peak detector (10 ms) keeps EN above its 1.28 V maximum threshold between 2 kHz pulses down to about 1% duty, so the converter is not chopped. |
+| B7 off at zero | yes | With PWM low or open, U4 2Y is low and R13 discharges EN/SYNC below its 1.03 V minimum falling threshold, so U1 shuts down. Even U4's 5 uA leakage into R11 (0.5 V) is below VT-. What remains is Q1 leakage (5 uA max at 55 C) and U1 leakage, and the 3.3 V front end cannot drive a roughly 6 V LED. |
+| B8 logic levels | yes | U4 (TECH PUBLIC p.3), on 3.20-3.40 V from U3, has VT+ max of about 2.65 V (below 3.0 V) and VT- min of about 0.65 V (above 0.4 V). EN/SYNC then gets about 2.6 V, above its 1.28 V maximum threshold. 5.25 V on U4's input is within its 6.5 V absolute maximum and 5.5 V recommended limit. |
+| B9 ratings | yes | Settled by a person. The MP9928's SW pin is rated to -0.3 V, or -4 V for under 20 ns, and diode conduction in the dead time takes it below that. Passed because the other three boards passed with the same kind of limit. claude said yes: The highest is U1 BST-SW: about 5.5 V (VCC1 5 V - D1 drop + Q2 body diode) of 6.5 V. U4's input is 81% at 5.25 V, Q1/Q2 with an estimated 22 V spike are about 73% of 30 V, C4 ripple (estimated under 100 mA of 140 mA, ESR not given) is about 70% or less, and R5 is 6%. SW's usual dead-time dip to about -0.8 V, against U1's -0.3 V table limit, is inherent to this controller and I have not counted it.; codex said no: At 14 V and 4.8 A, Q2’s body diode pulls SW to approximately −0.75 V during commutation, using AOS Fig. 6 at the roughly 3–7 A inductor current. U1 specifies 60 ns typical gate dead time with a 3.3 nF test load and allows SW below −0.3 V only for pulses under 20 ns, so the expected body-diode interval exceeds the negative SW rating even before layout ringing is added. Separately, C4’s 93 mA at 120 Hz becomes about 130 mA at switching frequency, and with only about 15–18 µF effective input ceramic capacitance the ripple calculation needs roughly 0.6–0.8 Ω of C4 impedance to stay under that limit, a figure the ROQANG data leave unspecified. [MPS pp. 3 and 6](https://www.monolithicpower.com/en/documentview/productdocument/index/version/2/document_type/Datasheet/lang/en/sku/MP9928/document_id/193/) [AOS p. 3](https://www.aosmd.com/sites/default/files/res/datasheets/AON6354.pdf#page=3) [ROQANG p. 5](https://xonstorage.blob.core.windows.net/pdf/dmbj_rvt1v470m0605_apr22_xonlink.pdf#page=5) |
+| B10 temperatures | yes | Estimated loss is about 0.95 W at 14 V on a 4-layer 56 x 36 mm board at about 25 K/W, so the board is near 65 C and L1, Q1 and Q2 near 65-70 C. The tightest parts are the X5R capacitors C1-C3 and C22 beside the FETs (85 C), with about 20 C spare. Semiconductors, L1 (125 C), R5 and C4 (105 C) have far more. |
+| B11 led faults | yes | Settled by a person. The MP9928's SW pin is rated to -0.3 V, or -4 V for under 20 ns, and diode conduction in the dead time takes it below that. Passed because the other three boards passed with the same kind of limit. claude said yes: Open: D4/D3/R15 lift FB and hold LED+ at about 8.5-10 V (U1 OVP also acts), within the 25 V capacitors, VCC2's 15 V and SENSE's 28 V ratings. Short: the R5/U2 loop with AAM pulse skipping regulates about 4.8 A, backed by the 7.9-12 A cycle-by-cycle limit, well below L1's 28 A saturation. VCC1 falls back to IN, and survival does not depend on thermal shutdown.; codex said no: At 14 V with the LED open, D4/D3/R14/R15 feed back the rising output, with an estimated clamp below 10 V before transient overshoot, against 25 V for C12–C14 and 15 V absolute for U1 VCC2. In a short, the 60 mV upper current-limit figure and low-corner R5 give about 12.2 A before propagation overshoot, below L1’s 28 A typical saturation current and about 0.74 W in the 2 W shunt even if held at that current. The short still commutates through Q2’s body diode, taking U1 SW to about −0.75 V for a dead-time interval longer than the permitted 20 ns. [MPS pp. 3, 5–6 and 17–18](https://www.monolithicpower.com/en/documentview/productdocument/index/version/2/document_type/Datasheet/lang/en/sku/MP9928/document_id/193/) [AOS Fig. 6](https://www.aosmd.com/sites/default/files/res/datasheets/AON6354.pdf#page=3) |
+| B12 led ripple | yes | Worst inductor ripple is 4.0 A p-p (L1 -20%, 232 kHz, 14 V in, 6.5 V out). With C12-C14 assumed to fall to about 33 uF at 6 V bias (no DC-bias figure used from the datasheet) and a 0.1 ohm LED, the LED ripple is about 0.7 A p-p (about 0.2 A nominal). It stays under 1 A even at 25 uF. |
 
 </details>
 
