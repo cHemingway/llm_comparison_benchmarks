@@ -33,6 +33,14 @@
     "lm73605": {
       "name": "TI LM73605 5 A buck converter datasheet, layout guidelines",
       "url": "https://ti.com/document-viewer/LM73605/datasheet/layout-guidelines-x9674"
+    },
+    "margin": {
+      "name": "TI, Loop Stability Analysis of Voltage Mode Buck Regulator, SLVA301",
+      "url": "https://www.ti.com/lit/pdf/slva301"
+    },
+    "current_mode": {
+      "name": "TI, Understanding and Applying Current-Mode Control Theory, SNVA555",
+      "url": "https://www.ti.com/lit/pdf/snva555"
     }
   },
   "read_on": "2026-12-31",
@@ -49,6 +57,8 @@
     {"id": "capacitor_life", "ref": "E10", "weight": 1, "sources": ["part"], "check": "reviewer", "rule": "Each electrolytic or polymer capacitor lasts at least {hours} hours at 40 C ambient, by its maker's life formula, with its ripple current and the heat of the parts beside it. If the maker gives no formula, a wet electrolytic's rated life doubles for each 10 C below its rated temperature, and a polymer one's grows ten times for each 20 C. Partial from half of that. No if less. n/a if there are none.", "limits": {"hours": 30000}, "our_numbers": "The hours, which is about three and a half years of continuous use."},
     {"id": "screw_space", "ref": "E11", "weight": 1, "sources": ["brief"], "check": "script", "rule": "Within 3 mm of each mounting hole's centre there is no part and no copper except ground, on both sides, so that a screw's head can't touch anything. No if there is any.", "our_numbers": "None."},
     {"id": "markings", "ref": "E12", "weight": 1, "sources": ["brief"], "check": "reviewer", "rule": "The board is marked at every connector pin: +12 V and GND, PWM and GND, LED+ and LED-. The marks can be read with the connectors fitted. Partial if they are only on the bottom, or one is missing. No otherwise.", "our_numbers": "The partial level."},
-    {"id": "calculations", "ref": "E13", "weight": 1, "sources": ["brief"], "check": "reviewer", "rule": "calculations.pdf covers everything that the brief lists, its component values match the BOM, and its results are right where you check them. Partial if one topic is missing, or one result is wrong in a way that doesn't change the design. No otherwise.", "our_numbers": "The partial level."}
+    {"id": "calculations", "ref": "E13", "weight": 1, "sources": ["brief"], "check": "reviewer", "rule": "calculations.pdf covers everything that the brief lists, its component values match the BOM, and its results are right where you check them. Partial if one topic is missing, or one result is wrong in a way that doesn't change the design. No otherwise.", "our_numbers": "The partial level."},
+    {"id": "loop_stability", "ref": "E14", "weight": 1, "sources": ["margin", "current_mode", "part"], "check": "reviewer", "rule": "The current loop is stable with margin. Work out its gain with every amplifier and filter that the design puts in it, at 10 to 14 V in and for an LED resistance of 0.05 to 0.6 ohm: at least {phase_deg} degrees of phase margin and {gain_db} dB of gain margin. Peak current control that can go past 50% duty has the slope compensation that its datasheet asks for. If the chip's datasheet doesn't say enough to work out the margins, or its control has none, such as hysteretic control, judge the conditions that the datasheet gives for stability instead, such as the range of the compensation capacitor. Partial if the phase margin is at least {partial_deg} degrees but one of these is missed. No if it is less, or a condition in the datasheet isn't met.", "limits": {"phase_deg": 45, "gain_db": 10, "partial_deg": 30}, "our_numbers": "TI gives 45 degrees as the usual minimum. The gain margin is near that of TI's own examples. The range of LED resistance, and the partial level."},
+    {"id": "soft_start", "ref": "E15", "weight": 1, "sources": ["brief", "part"], "check": "reviewer", "rule": "When the PWM input goes from 0 to 100%, after a long time at 0% and after a few milliseconds, there is no surge. With its ripple, the LED's current stays within {led_percent}% of its settled peak, and the input current, averaged over a switching cycle, within {input_percent}% of what it is at full power. The inductor doesn't saturate. A fast rise is fine if it doesn't overshoot. Leave out the charging of the input capacitors when the supply is first connected. Partial if it is likely to stay within these, but the chip's datasheet and the design's files don't show what limits the first pulses. No if it goes over, or nothing limits it.", "limits": {"led_percent": 10, "input_percent": 25}, "our_numbers": "Both limits, and the partial level."}
   ]
 }
