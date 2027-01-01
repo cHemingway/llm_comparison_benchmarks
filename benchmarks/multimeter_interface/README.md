@@ -29,8 +29,7 @@ unit (SKB). The first version didn't, and Astra designed for the multimeter's ow
 
 **[Read the report](results/README.md)**, with graphs, checks, reviews and links to every board's schematic, layout and transcript, or
 [open the boards in the viewer](https://chemingway.github.io/llm_comparison_benchmarks/dev/viewer/?repo=cHemingway/llm_comparison_benchmarks&job=benchmarks/multimeter_interface/results/jobs/multimeter_interface-merged).
-The agents' working files (`/app/design`) aren't scored, so they are only in the earlier home of these results,
-[circuitgen_benchmarks](https://github.com/cHemingway/circuitgen_benchmarks).
+The agents' working files (`/app/design`) aren't scored, so they aren't published.
 
 ## Scoring
 
