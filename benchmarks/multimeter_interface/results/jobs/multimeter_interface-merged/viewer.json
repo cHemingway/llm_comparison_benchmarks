@@ -21,7 +21,8 @@
         "brief.md",
         "trajectory.md",
         "verifier/checks.json",
-        "marks.json"
+        "marks.json",
+        "board-facts.json"
       ],
       "outputs": [
         "artifacts/app/output/schematic.pdf",
@@ -53,7 +54,8 @@
         "brief.md",
         "trajectory.md",
         "verifier/checks.json",
-        "marks.json"
+        "marks.json",
+        "board-facts.json"
       ],
       "outputs": [
         "artifacts/app/output/schematic.pdf",
@@ -86,7 +88,8 @@
         "brief.md",
         "trajectory.md",
         "verifier/checks.json",
-        "marks.json"
+        "marks.json",
+        "board-facts.json"
       ],
       "outputs": [
         "artifacts/app/output/schematic.pdf",
@@ -118,7 +121,8 @@
         "brief.md",
         "trajectory.md",
         "verifier/checks.json",
-        "marks.json"
+        "marks.json",
+        "board-facts.json"
       ],
       "outputs": [
         "artifacts/app/output/schematic.pdf",
@@ -150,7 +154,8 @@
         "brief.md",
         "trajectory.md",
         "verifier/checks.json",
-        "marks.json"
+        "marks.json",
+        "board-facts.json"
       ],
       "outputs": [
         "artifacts/app/output/schematic.pdf",
@@ -182,7 +187,8 @@
         "brief.md",
         "trajectory.md",
         "verifier/checks.json",
-        "marks.json"
+        "marks.json",
+        "board-facts.json"
       ],
       "outputs": [
         "artifacts/app/output/schematic.pdf",
@@ -214,7 +220,8 @@
         "brief.md",
         "trajectory.md",
         "verifier/checks.json",
-        "marks.json"
+        "marks.json",
+        "board-facts.json"
       ],
       "outputs": [
         "artifacts/app/output/schematic.pdf",
@@ -250,7 +257,8 @@
       ],
       "has": [
         "verifier/checks.json",
-        "marks.json"
+        "marks.json",
+        "board-facts.json"
       ],
       "outputs": [
         "artifacts/app/output/schematic.pdf",
@@ -286,7 +294,8 @@
       ],
       "has": [
         "verifier/checks.json",
-        "marks.json"
+        "marks.json",
+        "board-facts.json"
       ],
       "outputs": [
         "artifacts/app/output/schematic.pdf",

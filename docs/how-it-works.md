@@ -116,6 +116,8 @@ it opens the circuit benchmark's results.
   Names in a review's evidence are links to them, and its markdown links to web pages work.
   A net is followed through the Gerbers' own copper and plated holes, so a break or a short shows up whatever the netlist says.
   `gerber.js` reads what the usual PCB tools export, and names any file it can't draw. Test it with `node --test tests/test_board.mjs`.
+- The BOM tab adds each part's price, from `cost.json`, `total.json` or `board-facts.json`. If the model's `cost.csv` prices a part on a line of
+  its own, that is shown too, and the row is red if the two are far apart. The AI reviewers aren't asked about prices. Test it with `node --test tests/test_prices.mjs`.
 - The Fabrication tab (`&show=pcb`) is the model's `pcb.pdf`.
 - Every check has a short ID, such as G4 (design guide) or A2 (automatic checks), which the report shows too. The
   reviews' IDs are each item's `ref` in the checklist: give a new item the next number, and don't reuse or renumber old ones. The automatic
