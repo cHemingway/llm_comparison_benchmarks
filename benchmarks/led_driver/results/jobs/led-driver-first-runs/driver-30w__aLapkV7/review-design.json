@@ -5,13 +5,13 @@
   "runs": [
     {
       "model": "claude-sonnet-5-6",
-      "score": 0.861,
+      "score": 0.917,
       "items": [
         {
           "id": "input_loop",
           "weight": 2,
-          "answer": "partial",
-          "evidence": "C13 (1 uF X7R) has its +12V pad 1.9 mm from Q1's input pad and 6.6 mm from Q2's ground pad, 8.5 mm in total, which is over the 8 mm limit. Its ground side also has no top-layer path to Q2's source: it drops through vias at about (30.9, 21.9) and (32.8, 21.9) into the planes and comes back up at Q2's source vias."
+          "answer": "yes",
+          "evidence": "C13 (1 uF 25 V X7R, top) shares the top +12V pour with Q1's drain pads, 1.9 mm centre to centre with no via in the way. Its direct ground distance gives 1.9 + 6.6 = 8.5 mm, over 8 mm, but the plane route applies: inner2 is unbroken ground under Q1 and Q2, with vias at both sides of C13's ground pad (about 1 mm) and a row about 1.2 mm from Q2's source pins, so only the 1.9 mm counts (limit 4 mm)."
         },
         {
           "id": "input_capacitors",
@@ -103,13 +103,13 @@
     },
     {
       "model": "gpt-6.2-sol",
-      "score": 0.806,
+      "score": 0.861,
       "items": [
         {
           "id": "input_loop",
           "weight": 2,
-          "answer": "partial",
-          "evidence": "C13 is a 1 µF, 25 V X7R ceramic on the same side as Q1 and Q2 (Samsung CL10B105KA8NNNC data sheet, p. 1). Its +12 V pad is 1.9 mm from Q1 and its ground pad is 6.6 mm from Q2, for 8.5 mm total, and the return passes through vias into the ground plane."
+          "answer": "yes",
+          "evidence": "C13 is a top-side 1 µF, 25 V X7R ceramic capacitor, as decoded by Samsung’s Part Numbering System table in datasheet-C13.txt, page 4. Its +12V pad is 1.9 mm centre to centre from Q1’s +12V pad and joins it through broad, via-free top copper. C13’s ground pad is 6.6 mm from Q2’s source pads, with two vias beside C13 and a via row beside the Q2 sources connecting to continuous inner2 ground directly beneath the switches, so only the 1.9 mm input distance counts against the 4 mm limit."
         },
         {
           "id": "input_capacitors",
@@ -200,7 +200,7 @@
       ]
     }
   ],
-  "score": 0.833,
+  "score": 0.889,
   "fatal": [],
   "settle": {},
   "final": true,

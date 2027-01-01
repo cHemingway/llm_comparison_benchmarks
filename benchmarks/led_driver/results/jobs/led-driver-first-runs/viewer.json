@@ -281,7 +281,7 @@
       "subscription": true,
       "error": null,
       "result": {
-        "total": 0.629,
+        "total": 0.648,
         "failed": [],
         "without_failing": null,
         "figures": [
@@ -309,7 +309,7 @@
           },
           {
             "name": "Design review marks",
-            "value": "83%"
+            "value": "89%"
           }
         ]
       },
@@ -339,8 +339,8 @@
       "headlines": {
         "design": {
           "input_loop": {
-            "value": "8.5 mm",
-            "goal": "≤8 mm"
+            "value": "1.9 mm",
+            "goal": "≤4 mm"
           },
           "input_capacitors": {
             "value": "0.11–0.25 V",

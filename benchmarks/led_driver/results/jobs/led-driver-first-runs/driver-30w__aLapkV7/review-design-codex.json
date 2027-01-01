@@ -4,8 +4,8 @@
   "items": [
     {
       "id": "input_loop",
-      "answer": "partial",
-      "evidence": "C13 is a 1 µF, 25 V X7R ceramic on the same side as Q1 and Q2 (Samsung CL10B105KA8NNNC data sheet, p. 1). Its +12 V pad is 1.9 mm from Q1 and its ground pad is 6.6 mm from Q2, for 8.5 mm total, and the return passes through vias into the ground plane."
+      "answer": "yes",
+      "evidence": "C13 is a top-side 1 µF, 25 V X7R ceramic capacitor, as decoded by Samsung’s Part Numbering System table in datasheet-C13.txt, page 4. Its +12V pad is 1.9 mm centre to centre from Q1’s +12V pad and joins it through broad, via-free top copper. C13’s ground pad is 6.6 mm from Q2’s source pads, with two vias beside C13 and a via row beside the Q2 sources connecting to continuous inner2 ground directly beneath the switches, so only the 1.9 mm input distance counts against the 4 mm limit."
     },
     {
       "id": "input_capacitors",

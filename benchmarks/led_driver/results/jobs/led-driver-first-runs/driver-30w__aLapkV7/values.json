@@ -1,9 +1,9 @@
 {
   "design": {
     "input_loop": {
-      "value": "8.5 mm",
-      "goal": "≤8 mm",
-      "evidence": "8897ae7d71a9"
+      "value": "1.9 mm",
+      "goal": "≤4 mm",
+      "evidence": "1e4d8618bb3a"
     },
     "input_capacitors": {
       "value": "0.11–0.25 V",
