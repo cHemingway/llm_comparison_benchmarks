@@ -74,7 +74,8 @@
       "has": [
         "brief.md",
         "trajectory.md",
-        "verifier/checks.json"
+        "verifier/checks.json",
+        "total.json"
       ],
       "outputs": [
         "artifacts/app/output/schematic.pdf",
@@ -162,7 +163,8 @@
       "has": [
         "brief.md",
         "trajectory.md",
-        "verifier/checks.json"
+        "verifier/checks.json",
+        "total.json"
       ],
       "outputs": [
         "artifacts/app/output/schematic.pdf",
@@ -253,7 +255,8 @@
         "brief.md",
         "trajectory.md",
         "verifier/checks.json",
-        "marks.json"
+        "marks.json",
+        "total.json"
       ],
       "outputs": [
         "artifacts/app/output/schematic.pdf",
@@ -339,7 +342,8 @@
       "has": [
         "brief.md",
         "trajectory.md",
-        "verifier/checks.json"
+        "verifier/checks.json",
+        "total.json"
       ],
       "outputs": [
         "artifacts/app/output/schematic.pdf",
@@ -427,7 +431,8 @@
       "has": [
         "brief.md",
         "trajectory.md",
-        "verifier/checks.json"
+        "verifier/checks.json",
+        "total.json"
       ],
       "outputs": [
         "artifacts/app/output/schematic.pdf",
@@ -518,7 +523,8 @@
         "brief.md",
         "trajectory.md",
         "verifier/checks.json",
-        "marks.json"
+        "marks.json",
+        "total.json"
       ],
       "outputs": [
         "artifacts/app/output/schematic.pdf",
