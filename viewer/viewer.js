@@ -614,14 +614,15 @@ async function comparison() {
 
   // Shown on a phone, where there is no room for a column each.
   const perBoard = (values) => el("ul", { class: "each" }, ...boards.map((t, b) => el("li", {}, el("span", {}, t.label), " ", values[b] || "-")));
-  const width = boards.length + 1, holder = el("div", { class: "compare" }), bodies = [];
+  const width = boards.length + 1, holder = el("div", { class: "compare" });
+  const figureRow = (name, values) => el("tr", {}, el("th", { scope: "row" }, name, perBoard(values)),
+    ...boards.map((t, b) => el("td", { class: "cell", "data-board": t.trial }, values[b] || "-")));
+  const bodies = [el("tbody", {}, figureRow("Time", boards.map((t) => t.agent_s && minutes(t.agent_s))),
+    figureRow("API cost", boards.map((t) => t.cost_usd && `$${t.cost_usd.toFixed(2)}`)))];
   for (const { title, scores, figures, checks } of groups.values()) {
     const body = el("tbody", {}, el("tr", { class: "title" }, el("th", { scope: "rowgroup" }, title, perBoard(scores)),
       ...boards.map((t, b) => el("td", { class: "cell", "data-board": t.trial }, scores[b] || "-"))));
-    for (const [name, values] of figures) {
-      body.append(el("tr", {}, el("th", { scope: "row" }, name, perBoard(values)),
-        ...boards.map((t, b) => el("td", { class: "cell", "data-board": t.trial }, values[b] || "-"))));
-    }
+    for (const [name, values] of figures) body.append(figureRow(name, values));
     for (const { check, answers } of checks.values()) body.append(...compareRow(check, answers, boards, width));
     bodies.push(body);
   }
