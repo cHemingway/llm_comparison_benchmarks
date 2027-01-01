@@ -1,0 +1,2952 @@
+{
+  "nrf5340": {
+    "items": [
+      {
+        "id": "supply_mode",
+        "answer": "yes",
+        "evidence": "normal voltage mode, VDD and VDDH on +3V3, 3.3 V"
+      },
+      {
+        "id": "vregh_load",
+        "answer": "n/a",
+        "evidence": "not in high voltage mode"
+      },
+      {
+        "id": "dec_pins",
+        "answer": "yes",
+        "evidence": "all 5 internal supplies have the right capacitors"
+      },
+      {
+        "id": "dcdc",
+        "answer": "yes",
+        "evidence": "DCC open; DCCD open; DCCH open"
+      },
+      {
+        "id": "vdd_capacitors",
+        "answer": "yes",
+        "evidence": "8 x 100 nF and 2 of 1 uF or more near the chip"
+      },
+      {
+        "id": "capacitor_placement",
+        "answer": "no",
+        "evidence": "furthest from its capacitor: DECA, 6.9 mm; supply pins: 5.8, 5.8, 5.9, 5.9, 6.1, 6.4, 6.5, 6.5, 6.5, 6.5, 6.5, 6.6, 8.1, 9.6, 10.3, 11.2, 11.8 mm"
+      },
+      {
+        "id": "usb_supply",
+        "answer": "yes",
+        "evidence": "series resistor 2.2 ohm, 4.7 uF at the pin"
+      },
+      {
+        "id": "usb_data",
+        "answer": "yes",
+        "evidence": "contacts joined: 2 for D+, 2 for D-"
+      },
+      {
+        "id": "hfxo_load",
+        "answer": "yes",
+        "evidence": "no external capacitors"
+      },
+      {
+        "id": "hfxo_layout",
+        "answer": "no",
+        "evidence": "Y1 is 7.0 mm from the pins; its tracks are 9.8 and 6.0 mm long"
+      },
+      {
+        "id": "lfxo",
+        "answer": "partial",
+        "evidence": "Y2 [Y2 32.768kHz_12.5pF Q13FC13500004 C32346 Crystal:Crystal_SMD_3215-2Pin_3.2x1.5mm] is on XL1 and XL2 with 0 and 0 pF, but its load is over 9 pF"
+      },
+      {
+        "id": "rf_match",
+        "answer": "partial",
+        "evidence": "from ANT: C1, L1, capacitor missing, with 0.8 pF, 2.2 nH, 0 pF"
+      },
+      {
+        "id": "rf_match_ground",
+        "answer": "no",
+        "evidence": "C1's ground doesn't join J31 on the chip's layer"
+      },
+      {
+        "id": "rf_match_layout",
+        "answer": "partial",
+        "evidence": "steps of 2.0, 1.3 mm, 0 vias, no last place"
+      },
+      {
+        "id": "rf_clear_below",
+        "answer": "yes",
+        "evidence": "unbroken ground on inner3, and nothing crosses above it"
+      },
+      {
+        "id": "rf_line",
+        "answer": "partial",
+        "evidence": "48 mm, middle value 52 ohm, 100% within the limits, 0.0 mm without ground below, 0% with ground and vias on both sides"
+      },
+      {
+        "id": "die_pad_vias",
+        "answer": "yes",
+        "evidence": "16 vias in the die pad"
+      },
+      {
+        "id": "nc_pins",
+        "answer": "no",
+        "evidence": "not on ground: A25, B12, B26, G1, H2, J31"
+      },
+      {
+        "id": "ground_plane",
+        "answer": "partial",
+        "evidence": "inner3 covers 100% of the area; vias are close enough in 35% of the ground areas"
+      },
+      {
+        "id": "debug_port",
+        "answer": "yes",
+        "evidence": "J4 has SWDCLK, SWDIO and ground and VDD"
+      },
+      {
+        "id": "antenna_control",
+        "answer": "yes",
+        "evidence": "4 GPIOs drive 4 control lines"
+      }
+    ],
+    "left": {
+      "hfxo_crystal": "Y1 [Y1 32MHz_8pF XL7KI-111-32M C20617556 Crystal:Crystal_SMD_2016-4Pin_2.0x1.6mm] is connected correctly: read its load, tolerance and resistance from the datasheet"
+    },
+    "marks": {
+      "capacitor_placement": {
+        "nets": [],
+        "at": [
+          {
+            "text": "DECN: 6.9 mm to its nearest capacitor",
+            "layer": 3,
+            "points": [
+              [
+                114.6,
+                47.2
+              ]
+            ]
+          },
+          {
+            "text": "DECA: 6.9 mm to its nearest capacitor",
+            "layer": 3,
+            "points": [
+              [
+                116.6,
+                47.2
+              ]
+            ]
+          },
+          {
+            "text": "DECD: 3.8 mm to its nearest capacitor",
+            "layer": 3,
+            "points": [
+              [
+                116.2,
+                47.2
+              ]
+            ]
+          },
+          {
+            "text": "DECR: 3.7 mm to its nearest capacitor",
+            "layer": 3,
+            "points": [
+              [
+                113.8,
+                47.2
+              ]
+            ]
+          },
+          {
+            "text": "DECUSB: 4.2 mm to its nearest capacitor",
+            "layer": 3,
+            "points": [
+              [
+                118.0,
+                46.8
+              ]
+            ]
+          },
+          {
+            "text": "supply pin A19: 10.3 mm to its nearest capacitor",
+            "layer": 3,
+            "points": [
+              [
+                115.4,
+                47.2
+              ]
+            ]
+          },
+          {
+            "text": "supply pin B8: 8.1 mm to its nearest capacitor",
+            "layer": 3,
+            "points": [
+              [
+                117.6,
+                46.8
+              ]
+            ]
+          },
+          {
+            "text": "supply pin B28: 11.8 mm to its nearest capacitor",
+            "layer": 3,
+            "points": [
+              [
+                113.6,
+                46.8
+              ]
+            ]
+          },
+          {
+            "text": "supply pin C1: 6.5 mm to its nearest capacitor",
+            "layer": 3,
+            "points": [
+              [
+                119.2,
+                46.6
+              ]
+            ]
+          },
+          {
+            "text": "supply pin E31: 11.2 mm to its nearest capacitor",
+            "layer": 3,
+            "points": [
+              [
+                112.8,
+                46.2
+              ]
+            ]
+          },
+          {
+            "text": "supply pin L1: 6.5 mm to its nearest capacitor",
+            "layer": 3,
+            "points": [
+              [
+                119.2,
+                45.0
+              ]
+            ]
+          },
+          {
+            "text": "supply pin N31: 9.6 mm to its nearest capacitor",
+            "layer": 3,
+            "points": [
+              [
+                112.8,
+                44.6
+              ]
+            ]
+          },
+          {
+            "text": "supply pin U1: 6.6 mm to its nearest capacitor",
+            "layer": 3,
+            "points": [
+              [
+                119.2,
+                43.8
+              ]
+            ]
+          },
+          {
+            "text": "supply pin AC1: 6.5 mm to its nearest capacitor",
+            "layer": 3,
+            "points": [
+              [
+                119.2,
+                42.6
+              ]
+            ]
+          },
+          {
+            "text": "supply pin AG1: 6.5 mm to its nearest capacitor",
+            "layer": 3,
+            "points": [
+              [
+                119.2,
+                41.8
+              ]
+            ]
+          },
+          {
+            "text": "supply pin AJ31: 6.4 mm to its nearest capacitor",
+            "layer": 3,
+            "points": [
+              [
+                112.8,
+                41.4
+              ]
+            ]
+          },
+          {
+            "text": "supply pin AL3: 5.9 mm to its nearest capacitor",
+            "layer": 3,
+            "points": [
+              [
+                118.6,
+                40.8
+              ]
+            ]
+          },
+          {
+            "text": "supply pin AL7: 5.8 mm to its nearest capacitor",
+            "layer": 3,
+            "points": [
+              [
+                117.8,
+                40.8
+              ]
+            ]
+          },
+          {
+            "text": "supply pin AL11: 5.8 mm to its nearest capacitor",
+            "layer": 3,
+            "points": [
+              [
+                117.0,
+                40.8
+              ]
+            ]
+          },
+          {
+            "text": "supply pin AL17: 6.1 mm to its nearest capacitor",
+            "layer": 3,
+            "points": [
+              [
+                115.8,
+                40.8
+              ]
+            ]
+          },
+          {
+            "text": "supply pin AL25: 5.9 mm to its nearest capacitor",
+            "layer": 3,
+            "points": [
+              [
+                114.2,
+                40.8
+              ]
+            ]
+          },
+          {
+            "text": "supply pin E1: 6.5 mm to its nearest capacitor",
+            "layer": 3,
+            "points": [
+              [
+                119.2,
+                46.2
+              ]
+            ]
+          }
+        ]
+      },
+      "usb_data": {
+        "nets": [
+          "USB_DP",
+          "USB_DM"
+        ],
+        "at": []
+      },
+      "hfxo_layout": {
+        "nets": [
+          "XC1",
+          "XC2"
+        ],
+        "at": [
+          {
+            "text": "7.02 mm from XC1, over 5 mm",
+            "layer": 3,
+            "points": [
+              [
+                112.8,
+                46.6
+              ],
+              [
+                108.5,
+                52.15
+              ]
+            ]
+          },
+          {
+            "text": "5.38 mm from XC2, over 5 mm",
+            "layer": 3,
+            "points": [
+              [
+                113.2,
+                46.8
+              ],
+              [
+                109.9,
+                51.05
+              ]
+            ]
+          }
+        ]
+      },
+      "rf_match": {
+        "nets": [
+          "NRF_ANT",
+          "/nRF5340 Radio & SWD/RF_NRF_50"
+        ],
+        "at": []
+      },
+      "rf_match_ground": {
+        "nets": [
+          "NRF_ANT"
+        ],
+        "at": [
+          {
+            "text": "C1's ground should join J31 here, and little else",
+            "layer": 3,
+            "points": [
+              [
+                110.8,
+                44.02
+              ]
+            ]
+          }
+        ]
+      },
+      "rf_match_layout": {
+        "nets": [
+          "NRF_ANT",
+          "/nRF5340 Radio & SWD/RF_NRF_50"
+        ],
+        "at": []
+      },
+      "rf_clear_below": {
+        "nets": [
+          "NRF_ANT",
+          "/nRF5340 Radio & SWD/RF_NRF_50",
+          "Net-(C2-Pad1)",
+          "RF_SW_COM"
+        ],
+        "at": []
+      },
+      "rf_line": {
+        "nets": [
+          "/nRF5340 Radio & SWD/RF_NRF_50",
+          "Net-(C2-Pad1)",
+          "RF_SW_COM"
+        ],
+        "at": [
+          {
+            "text": "52 ohm, without ground and vias close by on both sides, for 25.5 mm",
+            "layer": 3,
+            "points": [
+              [
+                83.0,
+                70.5
+              ],
+              [
+                83.0,
+                70.0
+              ],
+              [
+                83.0,
+                69.5
+              ],
+              [
+                83.0,
+                69.0
+              ],
+              [
+                83.0,
+                68.5
+              ],
+              [
+                83.0,
+                68.0
+              ],
+              [
+                83.0,
+                67.5
+              ],
+              [
+                83.0,
+                67.0
+              ],
+              [
+                83.0,
+                66.5
+              ],
+              [
+                83.0,
+                66.0
+              ],
+              [
+                83.0,
+                65.5
+              ],
+              [
+                83.0,
+                65.0
+              ],
+              [
+                83.0,
+                64.5
+              ],
+              [
+                83.0,
+                64.0
+              ],
+              [
+                83.0,
+                63.5
+              ],
+              [
+                83.0,
+                63.0
+              ],
+              [
+                83.0,
+                62.5
+              ],
+              [
+                83.0,
+                62.0
+              ],
+              [
+                83.0,
+                61.5
+              ],
+              [
+                83.0,
+                61.0
+              ],
+              [
+                83.0,
+                60.5
+              ],
+              [
+                83.0,
+                60.0
+              ],
+              [
+                83.0,
+                59.5
+              ],
+              [
+                83.0,
+                59.0
+              ],
+              [
+                83.0,
+                58.5
+              ],
+              [
+                83.0,
+                58.0
+              ],
+              [
+                83.0,
+                57.5
+              ],
+              [
+                83.0,
+                57.0
+              ],
+              [
+                83.0,
+                56.5
+              ],
+              [
+                83.0,
+                56.0
+              ],
+              [
+                83.0,
+                55.5
+              ],
+              [
+                83.0,
+                55.0
+              ],
+              [
+                83.0,
+                54.5
+              ],
+              [
+                83.0,
+                54.0
+              ],
+              [
+                83.0,
+                53.5
+              ],
+              [
+                83.0,
+                53.0
+              ],
+              [
+                83.0,
+                52.5
+              ],
+              [
+                83.0,
+                52.0
+              ],
+              [
+                83.0,
+                51.5
+              ],
+              [
+                83.0,
+                51.0
+              ],
+              [
+                83.0,
+                50.5
+              ],
+              [
+                83.0,
+                50.0
+              ],
+              [
+                83.0,
+                49.5
+              ],
+              [
+                83.0,
+                49.0
+              ],
+              [
+                83.0,
+                48.5
+              ],
+              [
+                83.0,
+                48.0
+              ],
+              [
+                83.0,
+                47.5
+              ],
+              [
+                83.0,
+                47.0
+              ],
+              [
+                83.0,
+                46.5
+              ],
+              [
+                83.0,
+                46.0
+              ],
+              [
+                83.0,
+                45.5
+              ],
+              [
+                83.0,
+                45.0
+              ]
+            ]
+          },
+          {
+            "text": "52 ohm, without ground and vias close by on both sides, for 22.5 mm",
+            "layer": 3,
+            "points": [
+              [
+                83.0,
+                45.0
+              ],
+              [
+                83.5,
+                45.0
+              ],
+              [
+                84.001,
+                45.0
+              ],
+              [
+                84.501,
+                45.0
+              ],
+              [
+                85.001,
+                45.0
+              ],
+              [
+                85.501,
+                45.0
+              ],
+              [
+                86.002,
+                45.0
+              ],
+              [
+                86.502,
+                45.0
+              ],
+              [
+                87.002,
+                45.0
+              ],
+              [
+                87.503,
+                45.0
+              ],
+              [
+                88.003,
+                45.0
+              ],
+              [
+                88.503,
+                45.0
+              ],
+              [
+                89.004,
+                45.0
+              ],
+              [
+                89.504,
+                45.0
+              ],
+              [
+                90.004,
+                45.0
+              ],
+              [
+                90.504,
+                45.0
+              ],
+              [
+                91.005,
+                45.0
+              ],
+              [
+                91.505,
+                45.0
+              ],
+              [
+                92.005,
+                45.0
+              ],
+              [
+                92.506,
+                45.0
+              ],
+              [
+                93.006,
+                45.0
+              ],
+              [
+                93.506,
+                45.0
+              ],
+              [
+                94.006,
+                45.0
+              ],
+              [
+                94.507,
+                45.0
+              ],
+              [
+                95.007,
+                45.0
+              ],
+              [
+                95.507,
+                45.0
+              ],
+              [
+                96.008,
+                45.0
+              ],
+              [
+                96.508,
+                45.0
+              ],
+              [
+                97.008,
+                45.0
+              ],
+              [
+                97.509,
+                45.0
+              ],
+              [
+                98.009,
+                45.0
+              ],
+              [
+                98.509,
+                45.0
+              ],
+              [
+                99.009,
+                45.0
+              ],
+              [
+                99.51,
+                45.0
+              ],
+              [
+                100.01,
+                45.0
+              ],
+              [
+                100.51,
+                45.0
+              ],
+              [
+                101.011,
+                45.0
+              ],
+              [
+                101.511,
+                45.0
+              ],
+              [
+                102.011,
+                45.0
+              ],
+              [
+                102.511,
+                45.0
+              ],
+              [
+                103.012,
+                45.0
+              ],
+              [
+                103.512,
+                45.0
+              ],
+              [
+                104.012,
+                45.0
+              ],
+              [
+                104.513,
+                45.0
+              ],
+              [
+                105.013,
+                45.0
+              ],
+              [
+                105.513,
+                45.0
+              ]
+            ]
+          }
+        ]
+      },
+      "ground_plane": {
+        "nets": [],
+        "at": [
+          {
+            "text": "the nearest ground via is 8.8 mm away",
+            "layer": 2,
+            "points": [
+              [
+                0.925,
+                0.925
+              ]
+            ]
+          },
+          {
+            "text": "the nearest ground via is 4.2 mm away",
+            "layer": 2,
+            "points": [
+              [
+                0.925,
+                12.925
+              ]
+            ]
+          },
+          {
+            "text": "the nearest ground via is 9.5 mm away",
+            "layer": 2,
+            "points": [
+              [
+                0.925,
+                24.925
+              ]
+            ]
+          },
+          {
+            "text": "the nearest ground via is 7.7 mm away",
+            "layer": 2,
+            "points": [
+              [
+                0.925,
+                36.925
+              ]
+            ]
+          },
+          {
+            "text": "the nearest ground via is 5.8 mm away",
+            "layer": 2,
+            "points": [
+              [
+                0.925,
+                48.925
+              ]
+            ]
+          },
+          {
+            "text": "the nearest ground via is 9.5 mm away",
+            "layer": 2,
+            "points": [
+              [
+                0.925,
+                60.925
+              ]
+            ]
+          },
+          {
+            "text": "the nearest ground via is 7.7 mm away",
+            "layer": 2,
+            "points": [
+              [
+                0.925,
+                72.925
+              ]
+            ]
+          },
+          {
+            "text": "the nearest ground via is 5.8 mm away",
+            "layer": 2,
+            "points": [
+              [
+                0.925,
+                84.925
+              ]
+            ]
+          },
+          {
+            "text": "the nearest ground via is 9.5 mm away",
+            "layer": 2,
+            "points": [
+              [
+                0.925,
+                96.925
+              ]
+            ]
+          },
+          {
+            "text": "the nearest ground via is 7.7 mm away",
+            "layer": 2,
+            "points": [
+              [
+                0.925,
+                108.925
+              ]
+            ]
+          },
+          {
+            "text": "the nearest ground via is 5.8 mm away",
+            "layer": 2,
+            "points": [
+              [
+                0.925,
+                120.925
+              ]
+            ]
+          },
+          {
+            "text": "the nearest ground via is 9.1 mm away",
+            "layer": 2,
+            "points": [
+              [
+                0.925,
+                130.925
+              ]
+            ]
+          },
+          {
+            "text": "the nearest ground via is 7.7 mm away",
+            "layer": 2,
+            "points": [
+              [
+                0.925,
+                142.925
+              ]
+            ]
+          },
+          {
+            "text": "the nearest ground via is 5.8 mm away",
+            "layer": 2,
+            "points": [
+              [
+                0.925,
+                154.925
+              ]
+            ]
+          },
+          {
+            "text": "the nearest ground via is 5.0 mm away",
+            "layer": 2,
+            "points": [
+              [
+                10.925,
+                158.925
+              ]
+            ]
+          },
+          {
+            "text": "the nearest ground via is 3.6 mm away",
+            "layer": 2,
+            "points": [
+              [
+                12.925,
+                0.925
+              ]
+            ]
+          },
+          {
+            "text": "the nearest ground via is 4.1 mm away",
+            "layer": 2,
+            "points": [
+              [
+                12.925,
+                12.925
+              ]
+            ]
+          },
+          {
+            "text": "the nearest ground via is 4.1 mm away",
+            "layer": 2,
+            "points": [
+              [
+                12.925,
+                24.925
+              ]
+            ]
+          },
+          {
+            "text": "the nearest ground via is 4.1 mm away",
+            "layer": 2,
+            "points": [
+              [
+                12.925,
+                36.925
+              ]
+            ]
+          },
+          {
+            "text": "the nearest ground via is 4.1 mm away",
+            "layer": 2,
+            "points": [
+              [
+                12.925,
+                48.925
+              ]
+            ]
+          }
+        ]
+      },
+      "antenna_control": {
+        "nets": [
+          "SW_BANK",
+          "SW_V1",
+          "SW_V2",
+          "SW_V3"
+        ],
+        "at": []
+      }
+    }
+  },
+  "system": {
+    "items": [
+      {
+        "id": "wifi_capacitors",
+        "answer": "no",
+        "evidence": "nearest 10 uF is 6.5 mm away, nearest 100 nF to 1 uF is 7.9 mm"
+      },
+      {
+        "id": "wifi_enable",
+        "answer": "yes",
+        "evidence": "10000 ohm and 1 uF, 10 ms"
+      },
+      {
+        "id": "wifi_boot",
+        "answer": "yes",
+        "evidence": "GPIO9, GPIO8 and GPIO2 are pulled up, and GPIO9 can be pulled low"
+      },
+      {
+        "id": "wifi_programming",
+        "answer": "yes",
+        "evidence": "U0TXD and U0RXD reach a connector"
+      },
+      {
+        "id": "wifi_link",
+        "answer": "yes",
+        "evidence": "joined by IO10, IO3, IO4, IO5, IO6, IO7; supplies 3.3 V and 3.3 V"
+      },
+      {
+        "id": "usbc_cc",
+        "answer": "yes",
+        "evidence": "to ground: 5100.0 and 5100.0 ohm"
+      },
+      {
+        "id": "usb_protection",
+        "answer": "partial",
+        "evidence": "D5 on D+ is 8.5 mm from the connector, in line; D5 on D- is 10.1 mm from the connector, in line"
+      },
+      {
+        "id": "usb_routing",
+        "answer": "no",
+        "evidence": "from the connector to U1, D+ is 230 mm and D- is 169 mm along the tracks, without branches; 236 mm of D+ and 173 mm of D- track in all, branches included; away from its pads, D+ is 95 mm long and beside D- for 2% of that, at 101 ohm (middle value, by field solution with solder mask and side ground), 0% of it within 81 to 99 ohm, with 0.8 mm of that over no ground; the connector is 77 mm away"
+      },
+      {
+        "id": "feed_lines",
+        "answer": "yes",
+        "evidence": "1886 mm, middle value 52 ohm, 100% within the limits, 1.1 mm without ground below"
+      },
+      {
+        "id": "tuning_parts",
+        "answer": "yes",
+        "evidence": "all 16 have a series part and one to ground"
+      },
+      {
+        "id": "vna_link",
+        "answer": "yes",
+        "evidence": "R2 or R3 chooses the path; the stub is 2.7 mm"
+      },
+      {
+        "id": "usb_bulk",
+        "answer": "partial",
+        "evidence": "14.8 uF on the USB 5 V: 4.7 uF damped (C8) and 10.1 uF of plain ceramic. The nRF5340's VBUS pin, on NRF_VBUS_FILT, is only rated for 5.5 V"
+      }
+    ],
+    "left": {
+      "wifi_supply": "3V3 is on +3V3 with U1 [U1 nRF5340-QKAA-R nRF5340-QKAA-R C3015611 Package_DFN_QFN:Nordic_AQFN-94-1EP_7x7mm_P0.4mm], U2 [U2 SKY13418_ROOT SKY13418-485LF C150871 AoA_Lib:SKY13418-485LF_QFN-14-1EP_2x2mm_P0.4mm], U3 [U3 SKY13418_LEFT SKY13418-485LF C150871 AoA_Lib:SKY13418-485LF_QFN-14-1EP_2x2mm_P0.4mm], U4 [U4 SKY13418_RIGHT SKY13418-485LF C150871 AoA_Lib:SKY13418-485LF_QFN-14-1EP_2x2mm_P0.4mm], U6 [U6 AP2112K-3.3 AP2112K-3.3TRG1 C51118 Package_TO_SOT_SMD:SOT-23-5]: compare the regulator's rating with 500 mA plus the rest",
+      "wifi_antenna": "needs a datasheet or a judgement",
+      "two_supplies": "USB 5 V goes to D1, D5, U1; the external input to D2: does each block current flowing back?",
+      "regulator_circuit": "needs a datasheet or a judgement",
+      "switch_ratings": "needs a datasheet or a judgement",
+      "switch_speed": "needs a datasheet or a judgement",
+      "switch_dc": "needs a datasheet or a judgement",
+      "unused_antennas": "U2 [U2 SKY13418_ROOT SKY13418-485LF C150871 AoA_Lib:SKY13418-485LF_QFN-14-1EP_2x2mm_P0.4mm] has no antennas and is joined to U3, U4; U3 [U3 SKY13418_LEFT SKY13418-485LF C150871 AoA_Lib:SKY13418-485LF_QFN-14-1EP_2x2mm_P0.4mm] has A1, A2, A5, A6, A9, A10, A13, A14 and is joined to U2; U4 [U4 SKY13418_RIGHT SKY13418-485LF C150871 AoA_Lib:SKY13418-485LF_QFN-14-1EP_2x2mm_P0.4mm] has A3, A4, A7, A8, A11, A12, A15, A16 and is joined to U2: what do the unselected ports of each do?",
+      "manual_select": "all 4 control lines reach a jumper or pad: can each be set high and low without a clash?"
+    },
+    "marks": {
+      "usb_protection": {
+        "nets": [
+          "USB_DP",
+          "USB_DM"
+        ],
+        "at": []
+      },
+      "usb_routing": {
+        "nets": [
+          "USB_DP",
+          "USB_DM"
+        ],
+        "at": [
+          {
+            "text": "not beside D-, for 17.0 mm",
+            "layer": 3,
+            "points": [
+              [
+                136.8,
+                13.4
+              ],
+              [
+                136.976,
+                13.576
+              ],
+              [
+                137.153,
+                13.753
+              ],
+              [
+                137.329,
+                13.929
+              ],
+              [
+                137.506,
+                14.106
+              ],
+              [
+                137.682,
+                14.282
+              ],
+              [
+                137.859,
+                14.459
+              ],
+              [
+                138.035,
+                14.635
+              ],
+              [
+                138.212,
+                14.812
+              ],
+              [
+                138.388,
+                14.988
+              ],
+              [
+                138.565,
+                15.165
+              ],
+              [
+                138.741,
+                15.341
+              ],
+              [
+                138.918,
+                15.518
+              ],
+              [
+                139.094,
+                15.694
+              ],
+              [
+                139.271,
+                15.871
+              ],
+              [
+                139.447,
+                16.047
+              ],
+              [
+                139.624,
+                16.224
+              ],
+              [
+                139.8,
+                16.4
+              ],
+              [
+                139.976,
+                16.576
+              ],
+              [
+                140.153,
+                16.753
+              ],
+              [
+                140.329,
+                16.929
+              ],
+              [
+                140.506,
+                17.106
+              ],
+              [
+                140.682,
+                17.282
+              ],
+              [
+                140.859,
+                17.459
+              ],
+              [
+                141.035,
+                17.635
+              ],
+              [
+                141.212,
+                17.812
+              ],
+              [
+                141.388,
+                17.988
+              ],
+              [
+                141.565,
+                18.165
+              ],
+              [
+                141.741,
+                18.341
+              ],
+              [
+                141.918,
+                18.518
+              ],
+              [
+                142.094,
+                18.694
+              ],
+              [
+                142.271,
+                18.871
+              ],
+              [
+                142.447,
+                19.047
+              ],
+              [
+                142.624,
+                19.224
+              ],
+              [
+                142.8,
+                19.4
+              ],
+              [
+                142.976,
+                19.576
+              ],
+              [
+                143.153,
+                19.753
+              ],
+              [
+                143.329,
+                19.929
+              ],
+              [
+                143.506,
+                20.106
+              ],
+              [
+                143.682,
+                20.282
+              ],
+              [
+                143.859,
+                20.459
+              ],
+              [
+                144.035,
+                20.635
+              ],
+              [
+                144.212,
+                20.812
+              ],
+              [
+                144.388,
+                20.988
+              ],
+              [
+                144.565,
+                21.165
+              ],
+              [
+                144.741,
+                21.341
+              ],
+              [
+                144.918,
+                21.518
+              ],
+              [
+                145.094,
+                21.694
+              ],
+              [
+                145.271,
+                21.871
+              ],
+              [
+                145.447,
+                22.047
+              ],
+              [
+                145.624,
+                22.224
+              ],
+              [
+                145.8,
+                22.4
+              ],
+              [
+                145.976,
+                22.576
+              ],
+              [
+                146.153,
+                22.753
+              ],
+              [
+                146.329,
+                22.929
+              ],
+              [
+                146.506,
+                23.106
+              ],
+              [
+                146.682,
+                23.282
+              ],
+              [
+                146.859,
+                23.459
+              ],
+              [
+                147.035,
+                23.635
+              ],
+              [
+                147.212,
+                23.812
+              ],
+              [
+                147.388,
+                23.988
+              ],
+              [
+                147.565,
+                24.165
+              ],
+              [
+                147.741,
+                24.341
+              ],
+              [
+                147.918,
+                24.518
+              ],
+              [
+                148.094,
+                24.694
+              ],
+              [
+                148.271,
+                24.871
+              ],
+              [
+                148.447,
+                25.047
+              ],
+              [
+                148.624,
+                25.224
+              ],
+              [
+                148.8,
+                25.4
+              ]
+            ]
+          },
+          {
+            "text": "not beside D-, for 16.0 mm",
+            "layer": 3,
+            "points": [
+              [
+                134.4,
+                70.2
+              ],
+              [
+                134.15,
+                70.2
+              ],
+              [
+                133.9,
+                70.2
+              ],
+              [
+                133.65,
+                70.2
+              ],
+              [
+                133.4,
+                70.2
+              ],
+              [
+                133.15,
+                70.2
+              ],
+              [
+                132.9,
+                70.2
+              ],
+              [
+                132.65,
+                70.2
+              ],
+              [
+                132.4,
+                70.2
+              ],
+              [
+                132.15,
+                70.2
+              ],
+              [
+                131.9,
+                70.2
+              ],
+              [
+                131.65,
+                70.2
+              ],
+              [
+                131.4,
+                70.2
+              ],
+              [
+                131.15,
+                70.2
+              ],
+              [
+                130.9,
+                70.2
+              ],
+              [
+                130.65,
+                70.2
+              ],
+              [
+                130.4,
+                70.2
+              ],
+              [
+                130.15,
+                70.2
+              ],
+              [
+                129.9,
+                70.2
+              ],
+              [
+                129.65,
+                70.2
+              ],
+              [
+                129.4,
+                70.2
+              ],
+              [
+                129.15,
+                70.2
+              ],
+              [
+                128.9,
+                70.2
+              ],
+              [
+                128.65,
+                70.2
+              ],
+              [
+                128.4,
+                70.2
+              ],
+              [
+                128.15,
+                70.2
+              ],
+              [
+                127.9,
+                70.2
+              ],
+              [
+                127.65,
+                70.2
+              ],
+              [
+                127.4,
+                70.2
+              ],
+              [
+                127.15,
+                70.2
+              ],
+              [
+                126.9,
+                70.2
+              ],
+              [
+                126.65,
+                70.2
+              ],
+              [
+                126.4,
+                70.2
+              ],
+              [
+                126.15,
+                70.2
+              ],
+              [
+                125.9,
+                70.2
+              ],
+              [
+                125.65,
+                70.2
+              ],
+              [
+                125.4,
+                70.2
+              ],
+              [
+                125.15,
+                70.2
+              ],
+              [
+                124.9,
+                70.2
+              ],
+              [
+                124.65,
+                70.2
+              ],
+              [
+                124.4,
+                70.2
+              ],
+              [
+                124.15,
+                70.2
+              ],
+              [
+                123.9,
+                70.2
+              ],
+              [
+                123.65,
+                70.2
+              ],
+              [
+                123.4,
+                70.2
+              ],
+              [
+                123.15,
+                70.2
+              ],
+              [
+                122.9,
+                70.2
+              ],
+              [
+                122.65,
+                70.2
+              ],
+              [
+                122.4,
+                70.2
+              ],
+              [
+                122.15,
+                70.2
+              ],
+              [
+                121.9,
+                70.2
+              ],
+              [
+                121.65,
+                70.2
+              ],
+              [
+                121.4,
+                70.2
+              ],
+              [
+                121.15,
+                70.2
+              ],
+              [
+                120.9,
+                70.2
+              ],
+              [
+                120.65,
+                70.2
+              ],
+              [
+                120.4,
+                70.2
+              ],
+              [
+                120.15,
+                70.2
+              ],
+              [
+                119.9,
+                70.2
+              ],
+              [
+                119.65,
+                70.2
+              ],
+              [
+                119.4,
+                70.2
+              ],
+              [
+                119.15,
+                70.2
+              ],
+              [
+                118.9,
+                70.2
+              ],
+              [
+                118.65,
+                70.2
+              ],
+              [
+                118.4,
+                70.2
+              ]
+            ]
+          },
+          {
+            "text": "not beside D-, for 15.0 mm",
+            "layer": 3,
+            "points": [
+              [
+                119.8,
+                12.4
+              ],
+              [
+                120.05,
+                12.4
+              ],
+              [
+                120.3,
+                12.4
+              ],
+              [
+                120.55,
+                12.4
+              ],
+              [
+                120.8,
+                12.4
+              ],
+              [
+                121.05,
+                12.4
+              ],
+              [
+                121.3,
+                12.4
+              ],
+              [
+                121.55,
+                12.4
+              ],
+              [
+                121.8,
+                12.4
+              ],
+              [
+                122.05,
+                12.4
+              ],
+              [
+                122.3,
+                12.4
+              ],
+              [
+                122.55,
+                12.4
+              ],
+              [
+                122.8,
+                12.4
+              ],
+              [
+                123.05,
+                12.4
+              ],
+              [
+                123.3,
+                12.4
+              ],
+              [
+                123.55,
+                12.4
+              ],
+              [
+                123.8,
+                12.4
+              ],
+              [
+                124.05,
+                12.4
+              ],
+              [
+                124.3,
+                12.4
+              ],
+              [
+                124.55,
+                12.4
+              ],
+              [
+                124.8,
+                12.4
+              ],
+              [
+                125.05,
+                12.4
+              ],
+              [
+                125.3,
+                12.4
+              ],
+              [
+                125.55,
+                12.4
+              ],
+              [
+                125.8,
+                12.4
+              ],
+              [
+                126.05,
+                12.4
+              ],
+              [
+                126.3,
+                12.4
+              ],
+              [
+                126.55,
+                12.4
+              ],
+              [
+                126.8,
+                12.4
+              ],
+              [
+                127.05,
+                12.4
+              ],
+              [
+                127.3,
+                12.4
+              ],
+              [
+                127.55,
+                12.4
+              ],
+              [
+                127.8,
+                12.4
+              ],
+              [
+                128.05,
+                12.4
+              ],
+              [
+                128.3,
+                12.4
+              ],
+              [
+                128.55,
+                12.4
+              ],
+              [
+                128.8,
+                12.4
+              ],
+              [
+                129.05,
+                12.4
+              ],
+              [
+                129.3,
+                12.4
+              ],
+              [
+                129.55,
+                12.4
+              ],
+              [
+                129.8,
+                12.4
+              ],
+              [
+                130.05,
+                12.4
+              ],
+              [
+                130.3,
+                12.4
+              ],
+              [
+                130.55,
+                12.4
+              ],
+              [
+                130.8,
+                12.4
+              ],
+              [
+                131.05,
+                12.4
+              ],
+              [
+                131.3,
+                12.4
+              ],
+              [
+                131.55,
+                12.4
+              ],
+              [
+                131.8,
+                12.4
+              ],
+              [
+                132.05,
+                12.4
+              ],
+              [
+                132.3,
+                12.4
+              ],
+              [
+                132.55,
+                12.4
+              ],
+              [
+                132.8,
+                12.4
+              ],
+              [
+                133.05,
+                12.4
+              ],
+              [
+                133.3,
+                12.4
+              ],
+              [
+                133.55,
+                12.4
+              ],
+              [
+                133.8,
+                12.4
+              ],
+              [
+                134.05,
+                12.4
+              ],
+              [
+                134.3,
+                12.4
+              ],
+              [
+                134.55,
+                12.4
+              ],
+              [
+                134.8,
+                12.4
+              ]
+            ]
+          },
+          {
+            "text": "not beside D-, for 13.0 mm",
+            "layer": 3,
+            "points": [
+              [
+                151.0,
+                50.4
+              ],
+              [
+                150.823,
+                50.577
+              ],
+              [
+                150.646,
+                50.754
+              ],
+              [
+                150.469,
+                50.931
+              ],
+              [
+                150.292,
+                51.108
+              ],
+              [
+                150.115,
+                51.285
+              ],
+              [
+                149.938,
+                51.462
+              ],
+              [
+                149.762,
+                51.638
+              ],
+              [
+                149.585,
+                51.815
+              ],
+              [
+                149.408,
+                51.992
+              ],
+              [
+                149.231,
+                52.169
+              ],
+              [
+                149.054,
+                52.346
+              ],
+              [
+                148.877,
+                52.523
+              ],
+              [
+                148.7,
+                52.7
+              ],
+              [
+                148.523,
+                52.877
+              ],
+              [
+                148.346,
+                53.054
+              ],
+              [
+                148.169,
+                53.231
+              ],
+              [
+                147.992,
+                53.408
+              ],
+              [
+                147.815,
+                53.585
+              ],
+              [
+                147.638,
+                53.762
+              ],
+              [
+                147.462,
+                53.938
+              ],
+              [
+                147.285,
+                54.115
+              ],
+              [
+                147.108,
+                54.292
+              ],
+              [
+                146.931,
+                54.469
+              ],
+              [
+                146.754,
+                54.646
+              ],
+              [
+                146.577,
+                54.823
+              ],
+              [
+                146.4,
+                55.0
+              ],
+              [
+                146.223,
+                55.177
+              ],
+              [
+                146.046,
+                55.354
+              ],
+              [
+                145.869,
+                55.531
+              ],
+              [
+                145.692,
+                55.708
+              ],
+              [
+                145.515,
+                55.885
+              ],
+              [
+                145.338,
+                56.062
+              ],
+              [
+                145.162,
+                56.238
+              ],
+              [
+                144.985,
+                56.415
+              ],
+              [
+                144.808,
+                56.592
+              ],
+              [
+                144.631,
+                56.769
+              ],
+              [
+                144.454,
+                56.946
+              ],
+              [
+                144.277,
+                57.123
+              ],
+              [
+                144.1,
+                57.3
+              ],
+              [
+                143.923,
+                57.477
+              ],
+              [
+                143.746,
+                57.654
+              ],
+              [
+                143.569,
+                57.831
+              ],
+              [
+                143.392,
+                58.008
+              ],
+              [
+                143.215,
+                58.185
+              ],
+              [
+                143.038,
+                58.362
+              ],
+              [
+                142.862,
+                58.538
+              ],
+              [
+                142.685,
+                58.715
+              ],
+              [
+                142.508,
+                58.892
+              ],
+              [
+                142.331,
+                59.069
+              ],
+              [
+                142.154,
+                59.246
+              ],
+              [
+                141.977,
+                59.423
+              ],
+              [
+                141.8,
+                59.6
+              ]
+            ]
+          },
+          {
+            "text": "not beside D-, for 9.3 mm",
+            "layer": 3,
+            "points": [
+              [
+                141.0,
+                63.6
+              ],
+              [
+                140.822,
+                63.778
+              ],
+              [
+                140.643,
+                63.957
+              ],
+              [
+                140.465,
+                64.135
+              ],
+              [
+                140.286,
+                64.314
+              ],
+              [
+                140.108,
+                64.492
+              ],
+              [
+                139.93,
+                64.67
+              ],
+              [
+                139.751,
+                64.849
+              ],
+              [
+                139.573,
+                65.027
+              ],
+              [
+                139.395,
+                65.205
+              ],
+              [
+                139.216,
+                65.384
+              ],
+              [
+                139.038,
+                65.562
+              ],
+              [
+                138.859,
+                65.741
+              ],
+              [
+                138.681,
+                65.919
+              ],
+              [
+                138.503,
+                66.097
+              ],
+              [
+                138.324,
+                66.276
+              ],
+              [
+                138.146,
+                66.454
+              ],
+              [
+                137.968,
+                66.632
+              ],
+              [
+                137.789,
+                66.811
+              ],
+              [
+                137.611,
+                66.989
+              ],
+              [
+                137.432,
+                67.168
+              ],
+              [
+                137.254,
+                67.346
+              ],
+              [
+                137.076,
+                67.524
+              ],
+              [
+                136.897,
+                67.703
+              ],
+              [
+                136.719,
+                67.881
+              ],
+              [
+                136.541,
+                68.059
+              ],
+              [
+                136.362,
+                68.238
+              ],
+              [
+                136.184,
+                68.416
+              ],
+              [
+                136.005,
+                68.595
+              ],
+              [
+                135.827,
+                68.773
+              ],
+              [
+                135.649,
+                68.951
+              ],
+              [
+                135.47,
+                69.13
+              ],
+              [
+                135.292,
+                69.308
+              ],
+              [
+                135.114,
+                69.486
+              ],
+              [
+                134.935,
+                69.665
+              ],
+              [
+                134.757,
+                69.843
+              ],
+              [
+                134.578,
+                70.022
+              ],
+              [
+                134.4,
+                70.2
+              ]
+            ]
+          },
+          {
+            "text": "not beside D-, for 9.0 mm",
+            "layer": 3,
+            "points": [
+              [
+                151.2,
+                41.0
+              ],
+              [
+                151.2,
+                41.25
+              ],
+              [
+                151.2,
+                41.5
+              ],
+              [
+                151.2,
+                41.75
+              ],
+              [
+                151.2,
+                42.0
+              ],
+              [
+                151.2,
+                42.25
+              ],
+              [
+                151.2,
+                42.5
+              ],
+              [
+                151.2,
+                42.75
+              ],
+              [
+                151.2,
+                43.0
+              ],
+              [
+                151.2,
+                43.25
+              ],
+              [
+                151.2,
+                43.5
+              ],
+              [
+                151.2,
+                43.75
+              ],
+              [
+                151.2,
+                44.0
+              ],
+              [
+                151.2,
+                44.25
+              ],
+              [
+                151.2,
+                44.5
+              ],
+              [
+                151.2,
+                44.75
+              ],
+              [
+                151.2,
+                45.0
+              ],
+              [
+                151.2,
+                45.25
+              ],
+              [
+                151.2,
+                45.5
+              ],
+              [
+                151.2,
+                45.75
+              ],
+              [
+                151.2,
+                46.0
+              ],
+              [
+                151.2,
+                46.25
+              ],
+              [
+                151.2,
+                46.5
+              ],
+              [
+                151.2,
+                46.75
+              ],
+              [
+                151.2,
+                47.0
+              ],
+              [
+                151.2,
+                47.25
+              ],
+              [
+                151.2,
+                47.5
+              ],
+              [
+                151.2,
+                47.75
+              ],
+              [
+                151.2,
+                48.0
+              ],
+              [
+                151.2,
+                48.25
+              ],
+              [
+                151.2,
+                48.5
+              ],
+              [
+                151.2,
+                48.75
+              ],
+              [
+                151.2,
+                49.0
+              ],
+              [
+                151.2,
+                49.25
+              ],
+              [
+                151.2,
+                49.5
+              ],
+              [
+                151.2,
+                49.75
+              ],
+              [
+                151.2,
+                50.0
+              ]
+            ]
+          },
+          {
+            "text": "not beside D-, for 4.2 mm",
+            "layer": 3,
+            "points": [
+              [
+                116.8,
+                15.4
+              ],
+              [
+                116.976,
+                15.224
+              ],
+              [
+                117.153,
+                15.047
+              ],
+              [
+                117.329,
+                14.871
+              ],
+              [
+                117.506,
+                14.694
+              ],
+              [
+                117.682,
+                14.518
+              ],
+              [
+                117.859,
+                14.341
+              ],
+              [
+                118.035,
+                14.165
+              ],
+              [
+                118.212,
+                13.988
+              ],
+              [
+                118.388,
+                13.812
+              ],
+              [
+                118.565,
+                13.635
+              ],
+              [
+                118.741,
+                13.459
+              ],
+              [
+                118.918,
+                13.282
+              ],
+              [
+                119.094,
+                13.106
+              ],
+              [
+                119.271,
+                12.929
+              ],
+              [
+                119.447,
+                12.753
+              ],
+              [
+                119.624,
+                12.576
+              ],
+              [
+                119.8,
+                12.4
+              ]
+            ]
+          },
+          {
+            "text": "not beside D-, for 3.6 mm",
+            "layer": 3,
+            "points": [
+              [
+                141.8,
+                59.6
+              ],
+              [
+                141.8,
+                59.857
+              ],
+              [
+                141.8,
+                60.114
+              ],
+              [
+                141.8,
+                60.371
+              ],
+              [
+                141.8,
+                60.629
+              ],
+              [
+                141.8,
+                60.886
+              ],
+              [
+                141.8,
+                61.143
+              ],
+              [
+                141.8,
+                61.4
+              ],
+              [
+                141.8,
+                61.657
+              ],
+              [
+                141.8,
+                61.914
+              ],
+              [
+                141.8,
+                62.171
+              ],
+              [
+                141.8,
+                62.429
+              ],
+              [
+                141.8,
+                62.686
+              ],
+              [
+                141.8,
+                62.943
+              ],
+              [
+                141.8,
+                63.2
+              ]
+            ]
+          },
+          {
+            "text": "not beside D-, for 1.0 mm",
+            "layer": 3,
+            "points": [
+              [
+                39.25,
+                10.2
+              ],
+              [
+                39.5,
+                10.2
+              ],
+              [
+                39.75,
+                10.2
+              ],
+              [
+                40.0,
+                10.2
+              ],
+              [
+                40.25,
+                10.2
+              ]
+            ]
+          },
+          {
+            "text": "101 ohm, outside 81 to 99 ohm, for 0.8 mm",
+            "layer": 3,
+            "points": [
+              [
+                41.4,
+                12.0
+              ],
+              [
+                41.4,
+                11.733
+              ],
+              [
+                41.4,
+                11.467
+              ],
+              [
+                41.4,
+                11.2
+              ]
+            ]
+          },
+          {
+            "text": "not beside D-, for 0.6 mm",
+            "layer": 3,
+            "points": [
+              [
+                141.8,
+                63.2
+              ],
+              [
+                141.6,
+                63.4
+              ],
+              [
+                141.4,
+                63.6
+              ]
+            ]
+          },
+          {
+            "text": "not beside D-, for 0.5 mm",
+            "layer": 3,
+            "points": [
+              [
+                39.25,
+                9.689
+              ],
+              [
+                39.25,
+                9.944
+              ],
+              [
+                39.25,
+                10.2
+              ]
+            ]
+          },
+          {
+            "text": "no ground below, for 0.5 mm",
+            "layer": 3,
+            "points": [
+              [
+                40.25,
+                10.2
+              ],
+              [
+                40.25,
+                9.944
+              ],
+              [
+                40.25,
+                9.689
+              ]
+            ]
+          },
+          {
+            "text": "not beside D-, for 0.5 mm",
+            "layer": 3,
+            "points": [
+              [
+                134.8,
+                12.4
+              ],
+              [
+                135.0,
+                12.6
+              ],
+              [
+                135.2,
+                12.6
+              ]
+            ]
+          },
+          {
+            "text": "not beside D-, for 0.4 mm",
+            "layer": 3,
+            "points": [
+              [
+                141.4,
+                63.6
+              ],
+              [
+                141.2,
+                63.6
+              ],
+              [
+                141.0,
+                63.6
+              ]
+            ]
+          },
+          {
+            "text": "not beside D-, for 0.3 mm",
+            "layer": 3,
+            "points": [
+              [
+                135.2,
+                12.6
+              ],
+              [
+                135.4,
+                12.8
+              ]
+            ]
+          },
+          {
+            "text": "not beside D-, for 0.3 mm",
+            "layer": 3,
+            "points": [
+              [
+                151.4,
+                40.8
+              ],
+              [
+                151.2,
+                41.0
+              ]
+            ]
+          },
+          {
+            "text": "not beside D-, for 0.3 mm",
+            "layer": 3,
+            "points": [
+              [
+                135.6,
+                12.8
+              ],
+              [
+                135.8,
+                13.0
+              ]
+            ]
+          },
+          {
+            "text": "no ground below, for 0.3 mm",
+            "layer": 3,
+            "points": [
+              [
+                40.0,
+                10.4
+              ],
+              [
+                39.8,
+                10.2
+              ]
+            ]
+          },
+          {
+            "text": "103 ohm, outside 81 to 99 ohm, for 0.3 mm",
+            "layer": 3,
+            "points": [
+              [
+                41.4,
+                11.2
+              ],
+              [
+                41.6,
+                11.0
+              ]
+            ]
+          }
+        ]
+      },
+      "feed_lines": {
+        "nets": [
+          "Net-(AE1-FEED)",
+          "SW_ANT1",
+          "Net-(AE2-FEED)",
+          "SW_ANT2",
+          "Net-(AE3-FEED)",
+          "SW_ANT3",
+          "Net-(AE4-FEED)",
+          "SW_ANT4",
+          "Net-(AE5-FEED)",
+          "SW_ANT5",
+          "Net-(AE6-FEED)",
+          "SW_ANT6",
+          "Net-(AE7-FEED)",
+          "SW_ANT7",
+          "Net-(AE8-FEED)",
+          "SW_ANT8",
+          "Net-(AE9-FEED)",
+          "SW_ANT9",
+          "Net-(AE10-FEED)",
+          "SW_ANT10",
+          "Net-(AE11-FEED)",
+          "SW_ANT11",
+          "Net-(AE12-FEED)",
+          "SW_ANT12",
+          "Net-(AE13-FEED)",
+          "SW_ANT13",
+          "Net-(AE14-FEED)",
+          "SW_ANT14",
+          "Net-(AE15-FEED)",
+          "SW_ANT15",
+          "Net-(AE16-FEED)",
+          "SW_ANT16"
+        ],
+        "at": [
+          {
+            "text": "no ground below, for 0.6 mm",
+            "layer": 3,
+            "points": [
+              [
+                99.0,
+                47.0
+              ],
+              [
+                98.6,
+                47.4
+              ]
+            ]
+          },
+          {
+            "text": "no ground below, for 0.5 mm",
+            "layer": 3,
+            "points": [
+              [
+                97.036,
+                47.364
+              ],
+              [
+                97.4,
+                47.0
+              ]
+            ]
+          }
+        ]
+      },
+      "tuning_parts": {
+        "nets": [
+          "Net-(AE1-FEED)",
+          "SW_ANT1",
+          "Net-(AE2-FEED)",
+          "SW_ANT2",
+          "Net-(AE3-FEED)",
+          "SW_ANT3",
+          "Net-(AE4-FEED)",
+          "SW_ANT4",
+          "Net-(AE5-FEED)",
+          "SW_ANT5",
+          "Net-(AE6-FEED)",
+          "SW_ANT6",
+          "Net-(AE7-FEED)",
+          "SW_ANT7",
+          "Net-(AE8-FEED)",
+          "SW_ANT8",
+          "Net-(AE9-FEED)",
+          "SW_ANT9",
+          "Net-(AE10-FEED)",
+          "SW_ANT10",
+          "Net-(AE11-FEED)",
+          "SW_ANT11",
+          "Net-(AE12-FEED)",
+          "SW_ANT12",
+          "Net-(AE13-FEED)",
+          "SW_ANT13",
+          "Net-(AE14-FEED)",
+          "SW_ANT14",
+          "Net-(AE15-FEED)",
+          "SW_ANT15",
+          "Net-(AE16-FEED)",
+          "SW_ANT16"
+        ],
+        "at": []
+      },
+      "vna_link": {
+        "nets": [
+          "NRF_ANT",
+          "/nRF5340 Radio & SWD/RF_NRF_50",
+          "Net-(C2-Pad1)",
+          "RF_SW_COM",
+          "Net-(J3-In)"
+        ],
+        "at": []
+      },
+      "manual_select": {
+        "nets": [
+          "SW_BANK",
+          "SW_V1",
+          "SW_V2",
+          "SW_V3"
+        ],
+        "at": []
+      },
+      "usb_bulk": {
+        "nets": [
+          "VBUS_USB",
+          "/V5_SYS"
+        ],
+        "at": []
+      }
+    }
+  }
+}

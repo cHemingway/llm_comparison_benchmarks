@@ -1,0 +1,17 @@
+{
+  "mcu": "U1",
+  "wifi": "U5",
+  "usb": "J1",
+  "power_input": "J2",
+  "vna": "J3",
+  "switches": [
+    "U2",
+    "U3",
+    "U4"
+  ],
+  "tools": [
+    "KiCad 10.0.9 (kicad-cli and pcbnew Python API)",
+    "openEMS v0.37.0 (GPU FDTD engine, CSXCAD v0.8.0)",
+    "Python 3.12 (gerbonara, shapely, numpy, scipy)"
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "reviewer": "claude",
+  "model": "claude-sonnet-5-6",
+  "items": [
+    {
+      "id": "wifi_supply",
+      "answer": "yes",
+      "evidence": "U6 AP2112K-3.3 gives 3.3 V ±1.5%, inside the module's 3.0–3.6 V, and is rated 600 mA minimum (datasheet p.1 and p.8). The nRF5340, LEDs, switches (50 µA each) and control dividers need well under the 100 mA left after 500 mA (my estimate for the nRF5340 is a few tens of mA). The 500 mA module figure (IVDD min 0.5 A, Table 6-2) is from a web search summary.",
+      "value": "600 mA",
+      "goal": "≥500 mA"
+    },
+    {
+      "id": "wifi_antenna",
+      "answer": "yes",
+      "evidence": "U5 pin 1 is at y=8.0 and the antenna end lies 7.1 mm beyond it (KiCad footprint), at y≈0.9, which is 0.9–1.0 mm from the board edge. No layer has copper in x 66–94, y 0–6.9. That area matches the KiCad footprint's 28 mm-wide keep-out; I could not view the datasheet's own keep-out figure."
+    },
+    {
+      "id": "two_supplies",
+      "answer": "yes",
+      "evidence": "USB VBUS reaches /V5_SYS only through D1 (SS34, anode on VBUS_USB), and J2's /V5_EXT only through D2 (SS34, anode on /V5_EXT). Both block current flowing back, and no other path joins the two inputs."
+    },
+    {
+      "id": "regulator_circuit",
+      "answer": "yes",
+      "evidence": "U6 is a fixed 3.3 V part with C3 10 µF + C4 100 nF on the input and C5, C6 10 µF + C7 100 nF on the output (minimum 1 µF each), and EN tied to VIN. At 4.75 V less about 0.5 V across the SS34, VIN is about 4.25 V, above the roughly 3.75 V needed (3.35 V output plus 0.4 V maximum dropout)."
+    },
+    {
+      "id": "switch_ratings",
+      "answer": "yes",
+      "evidence": "SKY13418 covers 0.1–6 GHz and takes VDD 2.5–4.8 V (3.3 V used), with VDD on pin 4 and the ground paddle (pin 15) on GND for U2–U4. The 1k + 3.3k / 4.7k dividers give 1.72 V high from the MCU (1.94 V with SW4 closed) and 0 V low, against VIH 1.35–2.70 V and VIL ≤0.3 V (Tables 1 and 3)."
+    },
+    {
+      "id": "switch_speed",
+      "answer": "no",
+      "evidence": "Table 3 (p.4) gives turn-on switching time tON of 1.5 µs typical and 2.2 µs maximum, over the 1 µs limit even before any delay on the control lines. The lines have series and shunt resistors but no capacitors, so the added delay is small.",
+      "value": "2200 ns",
+      "goal": "≤500 ns"
+    },
+    {
+      "id": "switch_dc",
+      "answer": "yes",
+      "evidence": "The datasheet (p.1 and p.3) needs no blocking capacitors unless DC is applied externally. The antenna ports go only through 0R links to probe-fed patches, U2–U3/U4 are switch-to-switch, and the common port is blocked from the radio and VNA path by C2 (15 pF)."
+    },
+    {
+      "id": "unused_antennas",
+      "answer": "no",
+      "evidence": "The SKY13418 datasheet only calls unselected paths 'high isolation' and gives no termination or return loss for them, and the board switches no 50 Ω resistor onto any antenna. U3 and U4 share V1–V3, so the matching antenna on the unused bank stays selected and ends at U2's unselected port; the other 14 sit on unselected, unloaded ports."
+    },
+    {
+      "id": "manual_select",
+      "answer": "yes",
+      "evidence": "All four lines (V1, V2, V3 for U3/U4, and BANK on U2 V3) reach a position of DIP switch SW4, which ties Net-(R14..R17-Pad2) to +3V3. On gives 3.3 V × 4.7/(3.3+4.7) = 1.94 V, and off lets R22–R25 pull the line to 0 V with the nRF5340 pins at their reset high-impedance state; both meet SKY13418 Table 3, p.4 (high 1.35–2.7 V, low ≤0.3 V). R14–R17 (1 k) limit the current to about 3.3 mA if firmware drives a pin low against a closed switch, so nothing is shorted (the silkscreen shows only 'SW4', not which position is which line)."
+    }
+  ]
+}

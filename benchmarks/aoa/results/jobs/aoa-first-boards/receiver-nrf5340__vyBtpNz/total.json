@@ -1,0 +1,13 @@
+{
+  "total": 0.0,
+  "failed": [
+    "mean angle error 13.7 degrees"
+  ],
+  "without_failing": 0.387,
+  "parts": {
+    "angle": 0.0886,
+    "review": 0.7795,
+    "cost": 0.245
+  },
+  "angle_from": "verifier-feeds"
+}

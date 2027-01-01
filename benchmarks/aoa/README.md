@@ -2,7 +2,7 @@
 
 Each model designs a complete Bluetooth angle-of-arrival receiver around the nRF5340: antenna array, RF switches,
 ESP32-C3 WiFi, USB-C, and a case. Firmware is out of scope. The brief is
-[receiver/instruction.md](receiver/instruction.md). Five boards have been made so far: see [the first five boards](#the-first-five-boards).
+[receiver/instruction.md](receiver/instruction.md). Six boards have been made so far: see [the first six boards](#the-first-six-boards).
 
 ## Scoring
 
@@ -147,26 +147,26 @@ be chance.
 - Both reviewers marked Opus's USB pair as over 99 ohm. With solder mask it works out at about 94 ohm. The score keeps
   their answer, which is worth less than 0.01.
 
-## The first five boards
+## The first six boards
 
-The three pilots, one run of Gemini 4 Carbon on 29 December 2026 and one of GPT-6.2 Sol on 31 December, all scored on the rules of 29 December
+The three pilots, one run of Gemini 4 Carbon on 29 December 2026, one of GPT-6.2 Sol on 31 December and one of Gemini 4 Neon on 1 January 2027, all scored on the rules of 29 December
 with the current weights. The hidden test counts in the totals, but its marks aren't listed. The
 boards, reviews and transcripts are in [results/](results/README.md), or
 [in the viewer](https://chemingway.github.io/llm_comparison_benchmarks/dev/viewer/?repo=cHemingway/llm_comparison_benchmarks&job=benchmarks/aoa/results/jobs/aoa-first-boards).
 
-| | Claude Opus 5.6 (high) | gpt-6.3-astra (extra high) | gpt-6.3-astra (high) | Gemini 4 Carbon (high) | GPT-6.2 Sol (high) |
-| --- | --- | --- | --- | --- | --- |
-| **Total** | **0.756** | **0.747** | **0.673** | **0** (0.680 without the fatal fault) | **0.609** |
-| Mean angle error, degrees | 2.7 | 4.0 | 3.7 | 3.7 | 4.7 |
-| Angle marks (30%) | 0.929 | 0.803 | 0.833 | 0.829 | 0.627 |
-| Design review marks (40%) | 0.846 | 0.934 | 0.961 | 0.807 | 0.892 |
-| Cost each, 5 boards | $34.71 | $35.39 | $42.92 | $35.33 | $43.19 |
-| Cost marks (20%) | 0.352 | 0.308 | 0 | 0.311 | 0 |
-| Antennas, all working | 8 | 8 | 4 | 6 | 8 |
-| Design time without pauses, minutes | 86 | 35 | 22 | 267 | 30 |
-| Tokens in / out | 30.5 M / 269 k | 21.8 M / 73 k | 10.0 M / 47 k | 73.4 M / 757 k | 23.8 M / 79 k |
+| | Claude Opus 5.6 (high) | gpt-6.3-astra (extra high) | gpt-6.3-astra (high) | Gemini 4 Carbon (high) | GPT-6.2 Sol (high) | Gemini 4 Neon (high) |
+| --- | --- | --- | --- | --- | --- | --- |
+| **Total** | **0.756** | **0.747** | **0.673** | **0** (0.680 without the fatal fault) | **0.609** | **0** (0.387 without the limit on angle error) |
+| Mean angle error, degrees | 2.7 | 4.0 | 3.7 | 3.7 | 4.7 | 13.7 |
+| Angle marks (30%) | 0.929 | 0.803 | 0.833 | 0.829 | 0.627 | 0.089 |
+| Design review marks (40%) | 0.846 | 0.934 | 0.961 | 0.807 | 0.892 | 0.779 |
+| Cost each, 5 boards | $34.71 | $35.39 | $42.92 | $35.33 | $43.19 | $36.32 |
+| Cost marks (20%) | 0.352 | 0.308 | 0 | 0.311 | 0 | 0.245 |
+| Antennas, all working | 8 | 8 | 4 | 6 | 8 | 16 |
+| Design time without pauses, minutes | 86 | 35 | 22 | 267 | 30 | 222 |
+| Tokens in / out | 30.5 M / 269 k | 21.8 M / 73 k | 10.0 M / 47 k | 73.4 M / 757 k | 23.8 M / 79 k | 80.9 M / 945 k |
 
-- Gemini's fatal fault: the nRF5340's radio supply pin, DECRF, has its capacitor but isn't joined to DECR, which feeds it. Nordic's layout joins
+- Gemini 4 Carbon's fatal fault: the nRF5340's radio supply pin, DECRF, has its capacitor but isn't joined to DECR, which feeds it. Nordic's layout joins
   them, and [a board without that join](https://devzone.nordicsemi.com/f/nordic-q-a/120904/custom-nrf5340-board-no-bluetooth-signal/534869) had no
   Bluetooth signal until it was added. The run was through Antigravity CLI and OpenRouter, for $50.56.
 - Only the high Astra board loads its unused antennas (`unused_antennas`). The pilots were reviewed for this on 29 December.
@@ -181,11 +181,18 @@ boards, reviews and transcripts are in [results/](results/README.md), or
   takes a seventh off its angle marks. The extra high Astra board also has two feeds to a patch, and passes because its netlist gives both one name.
 - Sol's board showed a fault in `die_pad_vias`: with vias that share the die pad's pin number, it searched around one of them and counted 1 of 16. It now
   uses the most central of those pads. The other boards' answers are the same.
+- Neon's board fails on angle error. Six of its 16 feeds have a straight track across the zigzag that sets their length, so the signal skips the zigzag.
+  KiCad's rule check doesn't report that, as both tracks are on one net. At their intended lengths the error would be about 5 degrees.
+- A fuller model of Neon's feeds, with the loops that the zigzags leave, gives 8.9 to 10.6 degrees, so it is close to the limit. It also makes two
+  antennas more than 10 dB weaker than the best. The score keeps the scorer's own method, which follows the shortest way along a feed.
+- Neon's board showed three faults in the scripts, now fixed. The angle scorer didn't know matching parts named RM1, and cut corners across tightly packed
+  zigzags. The review lost control lines behind two resistors in a row. The other five boards' angle marks would move by 0.002 or less, and were left.
+- Neon's run was through Antigravity CLI and OpenRouter, for $36.46.
 
 ## Limits
 
 - Nothing has been compared with a measured board.
-- Gaps under 0.15 mm in an antenna's own copper aren't resolved. Stubs between the feed pad and switch aren't seen.
+- Gaps under 0.15 mm in an antenna's own copper aren't resolved. Stubs and loops between the feed pad and switch aren't seen.
 - Feed tracks are taken to be 50 ohm. Their length counts, but their width and any coupling between them don't.
 - The antenna switches are perfect 50 ohm, with no loss or leakage. The design review checks that unused antennas are loaded.
 - There are no reflections from walls, which usually limit accuracy indoors.

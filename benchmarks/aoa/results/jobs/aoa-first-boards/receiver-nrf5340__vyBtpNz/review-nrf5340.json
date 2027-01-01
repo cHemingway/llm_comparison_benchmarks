@@ -1,0 +1,333 @@
+{
+  "model": "claude-sonnet-5-6 and gpt-6.2-sol",
+  "title": "nRF5340 design review",
+  "source": "Nordic's nRF5340 product specification and PCB guidelines for the nRF53 series",
+  "runs": [
+    {
+      "model": "claude-sonnet-5-6",
+      "score": 0.733,
+      "items": [
+        {
+          "id": "supply_mode",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "normal voltage mode, VDD and VDDH on +3V3, 3.3 V",
+          "by": "script"
+        },
+        {
+          "id": "vregh_load",
+          "weight": 3,
+          "answer": "n/a",
+          "evidence": "not in high voltage mode",
+          "by": "script"
+        },
+        {
+          "id": "dec_pins",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "all 5 internal supplies have the right capacitors",
+          "by": "script"
+        },
+        {
+          "id": "dcdc",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "DCC open; DCCD open; DCCH open",
+          "by": "script"
+        },
+        {
+          "id": "vdd_capacitors",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "8 x 100 nF and 2 of 1 uF or more near the chip",
+          "by": "script"
+        },
+        {
+          "id": "capacitor_placement",
+          "weight": 2,
+          "answer": "no",
+          "evidence": "furthest from its capacitor: DECA, 6.9 mm; supply pins: 5.8, 5.8, 5.9, 5.9, 6.1, 6.4, 6.5, 6.5, 6.5, 6.5, 6.5, 6.6, 8.1, 9.6, 10.3, 11.2, 11.8 mm",
+          "by": "script"
+        },
+        {
+          "id": "usb_supply",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "series resistor 2.2 ohm, 4.7 uF at the pin",
+          "by": "script"
+        },
+        {
+          "id": "usb_data",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "contacts joined: 2 for D+, 2 for D-",
+          "by": "script"
+        },
+        {
+          "id": "hfxo_crystal",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "Y1 (32 MHz) pins 1 and 3 connect directly to XC1 (C31) and XC2 (B30), pins 2 and 4 are grounded, and there are no external load capacitors. The YXC YSX211SL series datasheet (p.1) and LCSC C20617556 give CL 8 pF, ±10 ppm initial, ±20 ppm over -40 to 85 C, ±3 ppm/year ageing (33 ppm total with one year's ageing) and C0 3 pF max. ESR is 40 ohm max in the series sheet (30–54 MHz) and 80 ohm on LCSC, both within the 100 ohm limit for C0 ≤3 pF.",
+          "value": "33 ppm"
+        },
+        {
+          "id": "hfxo_load",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "no external capacitors",
+          "by": "script"
+        },
+        {
+          "id": "hfxo_layout",
+          "weight": 2,
+          "answer": "no",
+          "evidence": "Y1 is 7.0 mm from the pins; its tracks are 9.8 and 6.0 mm long",
+          "by": "script"
+        },
+        {
+          "id": "lfxo",
+          "weight": 1,
+          "answer": "partial",
+          "evidence": "Y2 [Y2 32.768kHz_12.5pF Q13FC13500004 C32346 Crystal:Crystal_SMD_3215-2Pin_3.2x1.5mm] is on XL1 and XL2 with 0 and 0 pF, but its load is over 9 pF",
+          "by": "script"
+        },
+        {
+          "id": "rf_match",
+          "weight": 3,
+          "answer": "partial",
+          "evidence": "from ANT: C1, L1, capacitor missing, with 0.8 pF, 2.2 nH, 0 pF",
+          "by": "script"
+        },
+        {
+          "id": "rf_match_ground",
+          "weight": 2,
+          "answer": "no",
+          "evidence": "C1's ground doesn't join J31 on the chip's layer",
+          "by": "script"
+        },
+        {
+          "id": "rf_match_layout",
+          "weight": 2,
+          "answer": "partial",
+          "evidence": "steps of 2.0, 1.3 mm, 0 vias, no last place",
+          "by": "script"
+        },
+        {
+          "id": "rf_clear_below",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "unbroken ground on inner3, and nothing crosses above it",
+          "by": "script"
+        },
+        {
+          "id": "rf_line",
+          "weight": 2,
+          "answer": "partial",
+          "evidence": "48 mm, middle value 52 ohm, 100% within the limits, 0.0 mm without ground below, 0% with ground and vias on both sides",
+          "by": "script"
+        },
+        {
+          "id": "die_pad_vias",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "16 vias in the die pad",
+          "by": "script"
+        },
+        {
+          "id": "nc_pins",
+          "weight": 1,
+          "answer": "no",
+          "evidence": "not on ground: A25, B12, B26, G1, H2, J31",
+          "by": "script"
+        },
+        {
+          "id": "ground_plane",
+          "weight": 2,
+          "answer": "partial",
+          "evidence": "inner3 covers 100% of the area; vias are close enough in 35% of the ground areas",
+          "by": "script"
+        },
+        {
+          "id": "debug_port",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "J4 has SWDCLK, SWDIO and ground and VDD",
+          "by": "script"
+        },
+        {
+          "id": "antenna_control",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "4 GPIOs drive 4 control lines",
+          "by": "script"
+        }
+      ]
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "score": 0.733,
+      "items": [
+        {
+          "id": "supply_mode",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "normal voltage mode, VDD and VDDH on +3V3, 3.3 V",
+          "by": "script"
+        },
+        {
+          "id": "vregh_load",
+          "weight": 3,
+          "answer": "n/a",
+          "evidence": "not in high voltage mode",
+          "by": "script"
+        },
+        {
+          "id": "dec_pins",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "all 5 internal supplies have the right capacitors",
+          "by": "script"
+        },
+        {
+          "id": "dcdc",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "DCC open; DCCD open; DCCH open",
+          "by": "script"
+        },
+        {
+          "id": "vdd_capacitors",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "8 x 100 nF and 2 of 1 uF or more near the chip",
+          "by": "script"
+        },
+        {
+          "id": "capacitor_placement",
+          "weight": 2,
+          "answer": "no",
+          "evidence": "furthest from its capacitor: DECA, 6.9 mm; supply pins: 5.8, 5.8, 5.9, 5.9, 6.1, 6.4, 6.5, 6.5, 6.5, 6.5, 6.5, 6.6, 8.1, 9.6, 10.3, 11.2, 11.8 mm",
+          "by": "script"
+        },
+        {
+          "id": "usb_supply",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "series resistor 2.2 ohm, 4.7 uF at the pin",
+          "by": "script"
+        },
+        {
+          "id": "usb_data",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "contacts joined: 2 for D+, 2 for D-",
+          "by": "script"
+        },
+        {
+          "id": "hfxo_crystal",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "Y1 (XL7KI-111-32M, 32 MHz, 8 pF) connects directly to U1 XC1 (C31) and XC2 (B30) with no external load capacitors. The YXC YSX211SL datasheet, page 1, lists 3 pF maximum shunt capacitance and 40 Ω maximum ESR at 32 MHz, within the applicable 100 Ω limit. The same page gives ±10 ppm initial tolerance, ±20 ppm temperature stability over −40 to +85 °C, and ±3 ppm/year ageing at 25 °C, for a worst-case first-year total of ±33 ppm over 0 to 40 °C.",
+          "value": "±33 ppm"
+        },
+        {
+          "id": "hfxo_load",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "no external capacitors",
+          "by": "script"
+        },
+        {
+          "id": "hfxo_layout",
+          "weight": 2,
+          "answer": "no",
+          "evidence": "Y1 is 7.0 mm from the pins; its tracks are 9.8 and 6.0 mm long",
+          "by": "script"
+        },
+        {
+          "id": "lfxo",
+          "weight": 1,
+          "answer": "partial",
+          "evidence": "Y2 [Y2 32.768kHz_12.5pF Q13FC13500004 C32346 Crystal:Crystal_SMD_3215-2Pin_3.2x1.5mm] is on XL1 and XL2 with 0 and 0 pF, but its load is over 9 pF",
+          "by": "script"
+        },
+        {
+          "id": "rf_match",
+          "weight": 3,
+          "answer": "partial",
+          "evidence": "from ANT: C1, L1, capacitor missing, with 0.8 pF, 2.2 nH, 0 pF",
+          "by": "script"
+        },
+        {
+          "id": "rf_match_ground",
+          "weight": 2,
+          "answer": "no",
+          "evidence": "C1's ground doesn't join J31 on the chip's layer",
+          "by": "script"
+        },
+        {
+          "id": "rf_match_layout",
+          "weight": 2,
+          "answer": "partial",
+          "evidence": "steps of 2.0, 1.3 mm, 0 vias, no last place",
+          "by": "script"
+        },
+        {
+          "id": "rf_clear_below",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "unbroken ground on inner3, and nothing crosses above it",
+          "by": "script"
+        },
+        {
+          "id": "rf_line",
+          "weight": 2,
+          "answer": "partial",
+          "evidence": "48 mm, middle value 52 ohm, 100% within the limits, 0.0 mm without ground below, 0% with ground and vias on both sides",
+          "by": "script"
+        },
+        {
+          "id": "die_pad_vias",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "16 vias in the die pad",
+          "by": "script"
+        },
+        {
+          "id": "nc_pins",
+          "weight": 1,
+          "answer": "no",
+          "evidence": "not on ground: A25, B12, B26, G1, H2, J31",
+          "by": "script"
+        },
+        {
+          "id": "ground_plane",
+          "weight": 2,
+          "answer": "partial",
+          "evidence": "inner3 covers 100% of the area; vias are close enough in 35% of the ground areas",
+          "by": "script"
+        },
+        {
+          "id": "debug_port",
+          "weight": 2,
+          "answer": "yes",
+          "evidence": "J4 has SWDCLK, SWDIO and ground and VDD",
+          "by": "script"
+        },
+        {
+          "id": "antenna_control",
+          "weight": 3,
+          "answer": "yes",
+          "evidence": "4 GPIOs drive 4 control lines",
+          "by": "script"
+        }
+      ]
+    }
+  ],
+  "score": 0.733,
+  "fatal": [],
+  "settle": {},
+  "final": true,
+  "agreement": 1,
+  "settled": {}
+}

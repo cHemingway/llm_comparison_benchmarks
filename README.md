@@ -36,7 +36,7 @@ Costs marked \* ran on a subscription, and are what they would have cost at API 
 | Claude Opus 5.6 | 4 of 4 | **260** | 345 | $54.48\* |
 | GPT-6.3 Astra | 4 of 4 | **246** | 246 | $29.17\* |
 | GPT-6.2 Sol | 4 of 4 | **208** | 235 | $18.56\* |
-| Gemini 4 Neon | 3 of 4 | **146** | 193 | $46.94 |
+| Gemini 4 Neon | 4 of 4 | **146** | 232 | $83.40 |
 | Gemini 4 Carbon | 2 of 4 | **0** | 105 | $84.25 |
 
 The total adds up each model's scores below, out of 400, from its runs on high effort. A design that fails outright counts as 0: Opus's, Sol's and
@@ -77,6 +77,7 @@ This is an interesting mix of RF and embedded, though my RF isn't quite good eno
 | GPT-6.3 Astra (high) | **67%** | 3.7° | $42.92 | 22 min | $7.09\* |
 | GPT-6.2 Sol (high) | **61%** | 4.7° | $43.19 | 30 min | $4.62\* |
 | Gemini 4 Carbon (high) | **0%** | 3.7° | $35.33 | 267 min | $50.56 |
+| Gemini 4 Neon (high) | **0%** | 13.7° | $36.32 | 222 min | $36.46 |
 
 Gemini's board scores 0 because the nRF5340's radio supply pin isn't connected to its supply, so its Bluetooth wouldn't work. Without that fault it would get 68%.
 Gemini and Sol had later versions of the brief.
