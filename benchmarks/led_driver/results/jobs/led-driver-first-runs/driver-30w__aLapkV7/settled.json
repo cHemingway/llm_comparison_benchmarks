@@ -11,5 +11,10 @@
     "answer": "yes",
     "evidence": "The TPS92641's SW pin is rated to -0.3 V and diode conduction takes it below that. A person passed both boards that use this chip family, because its own dimming method turns both transistors off.",
     "overrule": true
+  },
+  "inductor_choice": {
+    "answer": "yes",
+    "evidence": "The inductor is shielded, which one reviewer couldn't confirm from its datasheet.",
+    "overrule": true
   }
 }

@@ -109,6 +109,7 @@
   "settled": {
     "led_faults": "yes",
     "ratings": "yes",
-    "calculations": "yes"
+    "calculations": "yes",
+    "inductor_choice": "yes"
   }
 }
