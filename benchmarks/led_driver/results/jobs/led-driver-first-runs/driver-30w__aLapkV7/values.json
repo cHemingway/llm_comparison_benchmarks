@@ -1,0 +1,66 @@
+{
+  "design": {
+    "input_loop": {
+      "value": "8.5 mm",
+      "goal": "≤8 mm",
+      "evidence": "8897ae7d71a9"
+    },
+    "input_capacitors": {
+      "value": "0.11–0.25 V",
+      "goal": "≤0.5 V",
+      "evidence": "dd265a2bcc8b"
+    },
+    "inductor_choice": {
+      "value": "8.6%",
+      "goal": "no range given",
+      "evidence": "88e3cc9669e5"
+    },
+    "chip_circuit": {
+      "value": "4.0 mm",
+      "goal": "≤3.5 mm",
+      "evidence": "80f706d1cec9"
+    },
+    "screw_space": {
+      "value": "3.9 mm",
+      "goal": "≥3 mm",
+      "evidence": "92406eb1d883"
+    }
+  },
+  "function": {
+    "board_fit": {
+      "value": "56.0 × 36.0 mm",
+      "goal": "56 × 36 mm",
+      "evidence": "f7b328d876c3"
+    },
+    "led_current": {
+      "value": "4.58–5.05 A",
+      "goal": "4.5–5.1 A",
+      "evidence": "4c3a2d3b54b2"
+    },
+    "power_stage": {
+      "value": "11 A",
+      "goal": ">5.6 A peak",
+      "evidence": "070e6a4353b2"
+    },
+    "dimming": {
+      "value": "45–50%",
+      "goal": "40–60%",
+      "evidence": "cbd0d12ccc8c"
+    },
+    "off_at_zero": {
+      "value": "<1 mA at 25 °C",
+      "goal": "<1 mA",
+      "evidence": "a912d24af6f3"
+    },
+    "temperatures": {
+      "value": "<10 °C",
+      "goal": "≥10 °C spare",
+      "evidence": "ece84336ea23"
+    },
+    "led_ripple": {
+      "value": "0.1–0.2 A",
+      "goal": "≤1 A",
+      "evidence": "88836f87d38e"
+    }
+  }
+}

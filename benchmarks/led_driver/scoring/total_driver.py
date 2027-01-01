@@ -84,17 +84,18 @@ def total(output: Path, results: Path, prices: dict) -> dict:
 
 
 def finish(function: dict, parts: dict[str, dict]) -> dict:
-    """viewer: what report.py passes on to the web page."""
+    """viewer: what report.py passes on to the web page. A figure's goal is what earns full marks."""
     points = scoring.combine(LIMITS["weights"], {k: v["mark"] for k, v in parts.items()})
     state = "Partial" if function.get("partial") else {True: "Passes", False: "Fails", None: "Not settled"}[function["passes"]]
     power, each = parts["efficiency"].get("efficiency"), parts["cost"].get("unit_usd")
-    figures = [("Meets the brief", state), ("Efficiency at full power", None if power is None else f"{power:.1%}"),
-               (f"Cost of each, for {LIMITS['boards']}", None if each is None else f"${each:.2f}")]
-    figures += [(f"{NAMES[k]} marks", None if v["mark"] is None else f"{v['mark']:.0%}") for k, v in parts.items()]
+    goals = {name: ends[0] for name, ends in LIMITS["marks"].items() if name != "note"}
+    figures = [("Meets the brief", state, None), ("Efficiency at full power", None if power is None else f"{power:.1%}", f"{goals['efficiency']:.0%}"),
+               (f"Cost of each, for {LIMITS['boards']}", None if each is None else f"${each:.2f}", f"${goals['cost_usd']:.2f}")]
+    figures += [(f"{NAMES[k]} marks", None if v["mark"] is None else f"{v['mark']:.0%}", None) for k, v in parts.items()]
     return {"passes": function["passes"], "score": points, "needs": [f"{k}: {v['needs']}" for k, v in ({"function": function} | parts).items() if v.get("needs")],
             "function": function, **parts,
             "viewer": {"total": points, "failed": [f.split(":")[0] for f in function["failed"]], "without_failing": None,
-                       "figures": [{"name": n, "value": v} for n, v in figures if v is not None]}}
+                       "figures": [{"name": n, "value": v, **({"goal": g} if g else {})} for n, v, g in figures if v is not None]}}
 
 
 def failed(why: str) -> dict:

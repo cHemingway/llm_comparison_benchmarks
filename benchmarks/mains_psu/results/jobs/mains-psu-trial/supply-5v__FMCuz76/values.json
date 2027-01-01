@@ -1,0 +1,51 @@
+{
+  "function": {
+    "delivers_current": {
+      "value": "70 mA",
+      "goal": "≥50 mA",
+      "evidence": "1bd35945623b"
+    },
+    "output_voltage": {
+      "value": "4.80–5.20 V",
+      "goal": "4.5–5.5 V",
+      "evidence": "68d40f9060a1"
+    },
+    "capacitor_life": {
+      "value": ">90,000 h",
+      "goal": "≥30,000 h",
+      "evidence": "e210368a5331"
+    }
+  },
+  "safety": {
+    "surge_clamp": {
+      "value": "275 V AC",
+      "goal": "≥275 V AC",
+      "evidence": "0c50ed673f7c"
+    },
+    "surge_survival": {
+      "value": "94%",
+      "goal": "≤100% of rating",
+      "evidence": "5523631605f2"
+    },
+    "voltage_ratings": {
+      "value": "92%",
+      "goal": "≤90% of rating",
+      "evidence": "dace81d1e110"
+    },
+    "board_spacing": {
+      "value": "0.79 mm",
+      "goal": "≥0.78 mm",
+      "evidence": "22a140893ad4"
+    },
+    "body_spacing": {
+      "value": "1.03 mm",
+      "goal": "≥0.5 mm",
+      "evidence": "568f9d8f1d49"
+    },
+    "temperatures": {
+      "value": "93 °C",
+      "goal": "≤125 °C",
+      "evidence": "fb50337fefd1"
+    }
+  }
+}

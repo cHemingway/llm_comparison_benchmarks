@@ -138,6 +138,11 @@ it opens the circuit benchmark's results.
   mark at each place. The review scripts write it from what a check passes to `d.about(net)` and `d.mark(text, layer, (x, y))` in `pcb_checks`,
   so call these in a new check. To add it to a finished review, with no model and no change to the answers, use `check_design.py <output> --marks <trial>`
   for AoA, or `review_design.py jobs/<name> --marks` for the multimeter interface, then `summarise.py`.
+- Each check shows its result beside its goal, such as "4.6–5.0 A / 4.5–5.1 A". Every checklist item has a `headline` for this, with the one
+  `result` that sums it up and the `goal` that earns a yes, or `null` if no number can. Fill it in for each item of a new benchmark:
+  `tests/test_headlines.py` fails without it. `pcb_checks/headlines.py` has the format, and how the number is read from a script's answer.
+  Reviewers give theirs with their evidence. For boards reviewed before 1 January 2027, `values.json` has the numbers, which Claude read from the
+  saved evidence without a new review. A figure under Total can have a `goal` too: what earns full marks.
 - Two optional checklist fields help it: an item's `show` lists pins to mark besides those in the evidence, such as `mcu.21`, and `pins_of`
   says whose pins "VREG_AVDD (pin 46)" means. `mcu`, `dsub` and `usb` are the parts named in `design.json`.
 - LaTeX maths in a README, brief or transcript is drawn: `$...$`, `$$...$$`, `\(...\)` and `\[...\]`. `maths.js` has the rules that keep prices and shell

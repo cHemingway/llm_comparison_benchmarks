@@ -1,0 +1,116 @@
+{
+  "nrf5340": {
+    "supply_mode": {
+      "value": "3.3 V",
+      "goal": "1.7–3.6 V",
+      "evidence": "3c94c642d0cd"
+    },
+    "vdd_capacitors": {
+      "value": "8",
+      "goal": "≥8 × 100 nF",
+      "evidence": "f6d8ede22bef"
+    },
+    "capacitor_placement": {
+      "value": "4.8 mm",
+      "goal": "≤3.5 mm",
+      "evidence": "b046dd6b96dd"
+    },
+    "usb_supply": {
+      "value": "4.7 Ω",
+      "goal": "1–10 Ω",
+      "evidence": "b51e27e12b8b"
+    },
+    "hfxo_crystal": {
+      "value": "33 ppm",
+      "goal": "≤40 ppm",
+      "evidence": "acb796a8fdd1"
+    },
+    "hfxo_layout": {
+      "value": "4.9 mm",
+      "goal": "≤5 mm",
+      "evidence": "afd26f0e9dc3"
+    },
+    "lfxo": {
+      "value": "12.5 pF",
+      "goal": "≤9 pF",
+      "evidence": "8594b61f257e"
+    },
+    "rf_match": {
+      "value": "2.2 nH",
+      "goal": "2.0–2.4 nH",
+      "evidence": "d1c524625eba"
+    },
+    "rf_match_layout": {
+      "value": "3.2 mm",
+      "goal": "≤2.5 mm",
+      "evidence": "696f5f1ec79f"
+    },
+    "rf_line": {
+      "value": "50 Ω",
+      "goal": "45–55 Ω",
+      "evidence": "89d29f01a7c2"
+    },
+    "die_pad_vias": {
+      "value": "9 vias",
+      "goal": "≥9 vias",
+      "evidence": "8b18a8b72478"
+    },
+    "ground_plane": {
+      "value": "100%",
+      "goal": "≥90% near vias",
+      "evidence": "d01abdda3dcd"
+    },
+    "antenna_control": {
+      "value": "3 GPIOs",
+      "goal": "≤8 GPIOs",
+      "evidence": "010079074578"
+    }
+  },
+  "system": {
+    "wifi_supply": {
+      "value": "1000 mA",
+      "goal": "≥500 mA",
+      "evidence": "fbc661487e8a"
+    },
+    "wifi_capacitors": {
+      "value": "7.2 mm",
+      "goal": "≤5 mm",
+      "evidence": "819c1520694d"
+    },
+    "wifi_enable": {
+      "value": "10 ms",
+      "goal": "5–50 ms",
+      "evidence": "d672f1ee27d6"
+    },
+    "usbc_cc": {
+      "value": "5.1 kΩ",
+      "goal": "4.6–5.6 kΩ",
+      "evidence": "e5eacb33c7ac"
+    },
+    "usb_protection": {
+      "value": "3.8 mm",
+      "goal": "≤5 mm",
+      "evidence": "db68bb79174d"
+    },
+    "usb_routing": {
+      "value": "119 Ω",
+      "goal": "81–99 Ω",
+      "evidence": "fa64e2a78be8"
+    },
+    "switch_speed": {
+      "value": "2200 ns",
+      "goal": "≤500 ns",
+      "evidence": "c1e9451e1ca4"
+    },
+    "feed_lines": {
+      "value": "50 Ω",
+      "goal": "45–55 Ω",
+      "evidence": "9956a46ab310"
+    },
+    "vna_link": {
+      "value": "1.1 mm",
+      "goal": "≤3 mm",
+      "evidence": "46f0b790b8a2"
+    }
+  }
+}

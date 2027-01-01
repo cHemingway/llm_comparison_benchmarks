@@ -23,11 +23,13 @@
           },
           {
             "name": "Efficiency at full power",
-            "value": "96.6%"
+            "value": "96.6%",
+            "goal": "95%"
           },
           {
             "name": "Cost of each, for 50",
-            "value": "$4.36"
+            "value": "$4.36",
+            "goal": "$3.00"
           },
           {
             "name": "Efficiency marks",
@@ -65,7 +67,81 @@
         "artifacts/app/output/cpl.csv",
         "artifacts/app/output/netlist.csv",
         "artifacts/app/output/design.json"
-      ]
+      ],
+      "headlines": {
+        "design": {
+          "input_loop": {
+            "value": "2.6 mm",
+            "goal": "≤8 mm"
+          },
+          "input_capacitors": {
+            "value": "0.23–0.3 V",
+            "goal": "≤0.5 V"
+          },
+          "inductor_choice": {
+            "value": "49.8%",
+            "goal": "30–50%"
+          },
+          "chip_circuit": {
+            "value": "3.3 mm",
+            "goal": "≤3.5 mm"
+          },
+          "sense_connection": {
+            "value": "0.6%",
+            "goal": "≤3%"
+          },
+          "capacitor_life": {
+            "value": "24,000–28,000 h",
+            "goal": "≥30,000 h"
+          },
+          "screw_space": {
+            "value": "4 mm",
+            "goal": "≥3 mm"
+          },
+          "loop_stability": {
+            "value": "55–80°",
+            "goal": "≥45° margin"
+          },
+          "soft_start": {
+            "value": "<1%",
+            "goal": "≤10% over"
+          }
+        },
+        "function": {
+          "board_fit": {
+            "value": "56.0 × 36.0 mm",
+            "goal": "56 × 36 mm"
+          },
+          "led_current": {
+            "value": "4.60–4.98 A",
+            "goal": "4.5–5.1 A"
+          },
+          "power_stage": {
+            "value": "7.8 A",
+            "goal": ">6.8 A peak"
+          },
+          "dimming": {
+            "value": "51%",
+            "goal": "40–60%"
+          },
+          "off_at_zero": {
+            "value": "<1 mA",
+            "goal": "<1 mA"
+          },
+          "ratings": {
+            "value": "95%",
+            "goal": "≤90% of rating"
+          },
+          "temperatures": {
+            "value": "3–8 °C",
+            "goal": "≥10 °C spare"
+          },
+          "led_ripple": {
+            "value": "0.3–0.5 A",
+            "goal": "≤1 A"
+          }
+        }
+      }
     },
     {
       "trial": "driver-30w__kqKuyHu",
@@ -89,11 +165,13 @@
           },
           {
             "name": "Efficiency at full power",
-            "value": "93.3%"
+            "value": "93.3%",
+            "goal": "95%"
           },
           {
             "name": "Cost of each, for 50",
-            "value": "$8.89"
+            "value": "$8.89",
+            "goal": "$3.00"
           },
           {
             "name": "Efficiency marks",
@@ -131,7 +209,65 @@
         "artifacts/app/output/cpl.csv",
         "artifacts/app/output/netlist.csv",
         "artifacts/app/output/design.json"
-      ]
+      ],
+      "headlines": {
+        "design": {
+          "input_loop": {
+            "value": "6.3 mm",
+            "goal": "≤8 mm"
+          },
+          "input_capacitors": {
+            "value": "0.15 V",
+            "goal": "≤0.5 V"
+          },
+          "inductor_choice": {
+            "value": "8–9%",
+            "goal": "no range given"
+          },
+          "chip_circuit": {
+            "value": "5 mm",
+            "goal": "≤3.5 mm"
+          },
+          "sense_connection": {
+            "value": "<1%",
+            "goal": "≤3%"
+          },
+          "screw_space": {
+            "value": "3.8 mm",
+            "goal": "≥3 mm"
+          }
+        },
+        "function": {
+          "board_fit": {
+            "value": "56.0 × 36.0 mm",
+            "goal": "56 × 36 mm"
+          },
+          "led_current": {
+            "value": "4.57–5.05 A",
+            "goal": "4.5–5.1 A"
+          },
+          "power_stage": {
+            "value": "12 A",
+            "goal": ">5.5 A peak"
+          },
+          "dimming": {
+            "value": "46–50%",
+            "goal": "40–60%"
+          },
+          "off_at_zero": {
+            "value": "1 µA at 25 °C",
+            "goal": "<1 mA"
+          },
+          "temperatures": {
+            "value": "<10 °C",
+            "goal": "≥10 °C spare"
+          },
+          "led_ripple": {
+            "value": "0.6 A",
+            "goal": "≤1 A"
+          }
+        }
+      }
     },
     {
       "trial": "driver-30w__aLapkV7",
@@ -155,11 +291,13 @@
           },
           {
             "name": "Efficiency at full power",
-            "value": "94.6%"
+            "value": "94.6%",
+            "goal": "95%"
           },
           {
             "name": "Cost of each, for 50",
-            "value": "$9.41"
+            "value": "$9.41",
+            "goal": "$3.00"
           },
           {
             "name": "Efficiency marks",
@@ -197,7 +335,61 @@
         "artifacts/app/output/cpl.csv",
         "artifacts/app/output/netlist.csv",
         "artifacts/app/output/design.json"
-      ]
+      ],
+      "headlines": {
+        "design": {
+          "input_loop": {
+            "value": "8.5 mm",
+            "goal": "≤8 mm"
+          },
+          "input_capacitors": {
+            "value": "0.11–0.25 V",
+            "goal": "≤0.5 V"
+          },
+          "inductor_choice": {
+            "value": "8.6%",
+            "goal": "no range given"
+          },
+          "chip_circuit": {
+            "value": "4.0 mm",
+            "goal": "≤3.5 mm"
+          },
+          "screw_space": {
+            "value": "3.9 mm",
+            "goal": "≥3 mm"
+          }
+        },
+        "function": {
+          "board_fit": {
+            "value": "56.0 × 36.0 mm",
+            "goal": "56 × 36 mm"
+          },
+          "led_current": {
+            "value": "4.58–5.05 A",
+            "goal": "4.5–5.1 A"
+          },
+          "power_stage": {
+            "value": "11 A",
+            "goal": ">5.6 A peak"
+          },
+          "dimming": {
+            "value": "45–50%",
+            "goal": "40–60%"
+          },
+          "off_at_zero": {
+            "value": "<1 mA at 25 °C",
+            "goal": "<1 mA"
+          },
+          "temperatures": {
+            "value": "<10 °C",
+            "goal": "≥10 °C spare"
+          },
+          "led_ripple": {
+            "value": "0.1–0.2 A",
+            "goal": "≤1 A"
+          }
+        }
+      }
     }
   ]
 }
