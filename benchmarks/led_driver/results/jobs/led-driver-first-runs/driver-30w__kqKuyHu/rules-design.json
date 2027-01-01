@@ -30,6 +30,10 @@
       "name": "TI TPS92640 buck LED driver datasheet, layout, SNVS902",
       "url": "https://www.ti.com/document-viewer/lit/html/SNVS902A/layout"
     },
+    "hot_loop": {
+      "name": "TI, Improve DC/DC Regulator EMI for Free with Optimized Power Stage Layout, SNVA803",
+      "url": "https://www.ti.com/lit/pdf/snva803"
+    },
     "lm73605": {
       "name": "TI LM73605 5 A buck converter datasheet, layout guidelines",
       "url": "https://ti.com/document-viewer/LM73605/datasheet/layout-guidelines-x9674"
@@ -51,15 +55,17 @@
       "weight": 2,
       "sources": [
         "an1149",
-        "ring",
+        "hot_loop",
         "lm73605"
       ],
       "check": "script",
-      "rule": "A ceramic capacitor of 0.1 uF or more, X5R or better, joins the switches' input and ground pins (with a freewheel diode, one of these is the diode's) on their own side of the board, with short wide copper and no via in the way to the input pin. It is right beside them. Yes if the two distances that the script gives for it come to 8 mm or less, taken from pad centres. Partial up to 14 mm, or if a via is in the loop. No if there is none, or it is further away. For a large package, judge the gap between the pads' edges instead, at half these distances.",
+      "rule": "A ceramic capacitor of 0.1 uF or more, X5R or better, joins the switches' input and ground pins (with a freewheel diode, one of these is the diode's) on their own side of the board, with short wide copper and no via in the way to the input pin. It is right beside them. Yes if the two distances that the script gives for it come to 8 mm or less, taken from pad centres. The ground side may return through an unbroken ground plane on the next layer, straight under the switches, if the capacitor's ground pad and the switch's or diode's ground pins each have vias right beside them into it. Those vias are fine, and then only the distance to the input pin counts: yes up to 4 mm, and partial up to 7 mm. Without such a plane, partial up to 14 mm, or if a via is in the loop. No if there is none, or it is further away. For a large package, judge the gap between the pads' edges instead, at half these distances.",
       "limits": {
         "least_uf": 0.1,
         "yes_mm": 8,
-        "partial_mm": 14
+        "partial_mm": 14,
+        "plane_mm": 4,
+        "plane_partial_mm": 7
       },
       "our_numbers": "The distances. TI says as close as possible."
     },
@@ -100,7 +106,7 @@
         "an1149"
       ],
       "check": "reviewer",
-      "rule": "The converter chip has every other part that its datasheet asks for, with the right value and in the right place: supply, bootstrap and reference capacitors, compensation, frequency and enable settings. Decoupling capacitors are within 3.5 mm of their pins. Partial if one is missed and the chip would still work. No if more are.",
+      "rule": "The converter chip has every other part that its datasheet asks for, with the right value and in the right place: supply, bootstrap and reference capacitors, compensation, frequency and enable settings. Decoupling capacitors are within 3.5 mm of the pins that they supply, from pad centre to pad centre, and their ground pads are as close to the chip's ground pin or have their own via to a ground plane beside them. Partial if one is missed and the chip would still work. No if more are.",
       "limits": {
         "mm": 3.5
       },

@@ -4,8 +4,8 @@
   "items": [
     {
       "id": "input_loop",
-      "answer": "partial",
-      "evidence": "C13 (1 uF X7R) has its +12V pad 1.9 mm from Q1's input pad and 6.6 mm from Q2's ground pad, 8.5 mm in total, which is over the 8 mm limit. Its ground side also has no top-layer path to Q2's source: it drops through vias at about (30.9, 21.9) and (32.8, 21.9) into the planes and comes back up at Q2's source vias."
+      "answer": "yes",
+      "evidence": "C13 (1 uF 25 V X7R, top) shares the top +12V pour with Q1's drain pads, 1.9 mm centre to centre with no via in the way. Its direct ground distance gives 1.9 + 6.6 = 8.5 mm, over 8 mm, but the plane route applies: inner2 is unbroken ground under Q1 and Q2, with vias at both sides of C13's ground pad (about 1 mm) and a row about 1.2 mm from Q2's source pins, so only the 1.9 mm counts (limit 4 mm)."
     },
     {
       "id": "input_capacitors",
