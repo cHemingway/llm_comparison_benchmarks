@@ -1,7 +1,7 @@
 // A PCB as a solid, drawn from its Gerbers: the outline, and what each side looks like. The parts on it aren't in the Gerbers, so they are missing.
 "use strict";
 
-const Circuit = (() => {
+const Gerber3D = (() => {
   const MASK = "#12633a", COPPER = "#1c8450", BARE = "#a8975f", GOLD = "#e2b64e", SILK = "#f2f4f5";
   const LARGEST = 3072;  // pixels along the longest side, which is 19 a mm for a 160 mm board
   const TENTED = 0.5;  // mm: holes smaller than this are vias, which solder mask covers

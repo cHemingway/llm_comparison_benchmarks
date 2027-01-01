@@ -175,7 +175,7 @@ async function inside(path) {
   const at = await json(fileUrl(PLACED));
   if (at.model !== path) return null;
   const zip = await (await get(fileUrl(output("gerbers.zip")))).arrayBuffer();
-  return { ...Circuit.read(await Gerber.read(zip)), at };
+  return { ...Gerber3D.read(await Gerber.read(zip)), at };
 }
 
 // A STEP file in 3D, with a choice if there are more.

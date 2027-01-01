@@ -68,7 +68,7 @@ class Solid {
     });
   }
 
-  // pcb: what Circuit.read() gives, with at: where its Gerbers' origin is in the STEP file, as {x, y, z, thickness}. z is its underside.
+  // pcb: what Gerber3D.read() gives, with at: where its Gerbers' origin is in the STEP file, as {x, y, z, thickness}. z is its underside.
   constructor(meshes, pcb) {
     this.low = [Infinity, Infinity, Infinity];
     this.high = [-Infinity, -Infinity, -Infinity];
