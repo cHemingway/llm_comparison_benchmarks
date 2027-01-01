@@ -1,0 +1,75 @@
+{
+  "reviewer": "codex",
+  "model": "gpt-6.2-sol",
+  "items": [
+    {
+      "id": "connector_pins",
+      "answer": "yes",
+      "evidence": "J1 and J3 are JST B2P-VH top-entry headers at 3.96 mm pitch, and J2 is a JST B2B-PH-K-S top-entry header at 2.00 mm pitch, per the JST VH pp. 1 and 3 and PH pp. 1–2 drawings. The keyed outlines place JST circuit 1 at the upper pad of J1 and J2 and the lower pad of J3, matching +12V, PWM and LED+ respectively. All three circuit-2 pads are GND, which is also LED−."
+    },
+    {
+      "id": "chip_pins",
+      "answer": "yes",
+      "evidence": "U1’s MP9928GL QFN pinout matches all fitted nets, with PG 9 and SYNCO 11 open and exposed pad 21 grounded, per MPS pp. 3 and 13–14. U2 pins 1–6 are REF, GND, V+, IN+, IN− and OUT, U3 pins 1–3 are GND, IN and OUT, and U4 pins 1–6 are 1A, GND, 2A, 2Y, VCC and 1Y, matching the ordered packages per the TP181 p. 1, Holtek p. 4 and Tech Public p. 1 drawings. Q1 and Q2 use sources 1–3, gate 4 and drains 5–8 plus the exposed pad, represented by repeated pad 5 in the footprint, and D1–D4 all put the cathode on pad 1, per the respective p. 1 drawings. [MPS MP9928 datasheet](https://www.monolithicpower.com/en/documentview/productdocument/index/version/2/document_type/Datasheet/lang/en/sku/MP9928/document_id/193/)"
+    },
+    {
+      "id": "led_current",
+      "answer": "partial",
+      "evidence": "With PWM_INV low, the 10 kΩ, 75 kΩ and 27.5 kΩ feedback legs require 1.198 V from U2 at the nominal 0.800 V FB reference, yielding about 4.78 A of LED current after LED+ bias current. The corner calculation uses U1’s 0.788–0.812 V reference, U4’s 0.10 V maximum low, R5’s 1% and 50 ppm/°C, the divider tolerances, and U2’s offset, drift and 95 dB minimum CMRR. The resulting low corner misses 4.5 A even using U2’s ±1% gain figure, which TP181 p. 3 specifies at ±5 mV differential and which I extrapolated to the approximately 24 mV operating point. [MPS p. 4](https://www.monolithicpower.com/en/documentview/productdocument/index/version/2/document_type/Datasheet/lang/en/sku/MP9928/document_id/193/#page=4) [Uniroyal pp. 2 and 6](https://datasheet.lcsc.com/szlcsc/Uniroyal-Elec-0603WAF2200T5E_C22962.pdf)",
+      "value": "≈4.37–5.06 A",
+      "goal": "4.5–5.1 A"
+    },
+    {
+      "id": "power_stage",
+      "answer": "yes",
+      "evidence": "U1’s 40 mV minimum limit with ILIM tied to VCC1 and R5 at its high-resistance corner gives 7.9 A, versus about 6.9 A peak at 14 V in and 6.5 V out using L1’s −20% tolerance, its small DC-bias loss and approximately 230 kHz minimum switching frequency. MetalLions p. 2 gives L1 28 A saturation and 13.5 A thermal current, both typical because no minimum is listed, and U1’s 98% minimum maximum-duty figure exceeds the roughly 66% needed at 10 V including conduction drops. [MPS pp. 5–6 and 19–20](https://www.monolithicpower.com/en/documentview/productdocument/index/version/2/document_type/Datasheet/lang/en/sku/MP9928/document_id/193/)",
+      "value": "7.9 A",
+      "goal": ">6.9 A"
+    },
+    {
+      "id": "dimming",
+      "answer": "yes",
+      "evidence": "U4 inverts the PWM before R8–R10 and C18–C19, so rising duty reduces the voltage added to FB and increases the requested LED current. At 50% the mean PWM_INV is 1.65 V, giving about 2.38 A versus 4.78 A at full duty, with approximately 0.14 A peak-to-peak equivalent current command ripple from the loaded RC filter. The 10 ms C20/R13 hold time keeps EN above U1’s 1.28 V maximum rising threshold between the 50% PWM pulses. [MPS p. 4](https://www.monolithicpower.com/en/documentview/productdocument/index/version/2/document_type/Datasheet/lang/en/sku/MP9928/document_id/193/#page=4)",
+      "value": "≈50%",
+      "goal": "40–60%"
+    },
+    {
+      "id": "off_at_zero",
+      "answer": "yes",
+      "evidence": "R11 holds an open input below about 0.51 V at U4’s 5 µA maximum input leakage, below its 0.60 V minimum falling threshold in the 3 V table, and a held-low input also drives U4 pin 4 low. D2 then stops charging C20, and R13 discharges EN below U1’s 1.03 V minimum falling threshold. After shutdown settles, even assigning all current through the 27.5 kΩ dimming leg to LED leakage gives about 0.13 mA, plus Q1’s 5 µA leakage limit at 55 °C and U1’s 3 µA shutdown-current limit. [MPS p. 4](https://www.monolithicpower.com/en/documentview/productdocument/index/version/2/document_type/Datasheet/lang/en/sku/MP9928/document_id/193/#page=4) [AOS p. 2](https://www.aosmd.com/sites/default/files/res/datasheets/AON6354.pdf#page=2)",
+      "value": "≤0.14 mA",
+      "goal": "<1 mA"
+    },
+    {
+      "id": "logic_levels",
+      "answer": "yes",
+      "evidence": "Holtek p. 7 puts U3 near 3.3 V, and the worst-temperature thresholds in Tech Public p. 3 give approximately 2.6 V maximum rising and at least 0.6 V minimum falling over that rail range, with margin to 3.0 V and 0.4 V respectively. U4 pin 1 accepts 5.25 V within its 5.5 V operating and 6.5 V absolute input limits in p. 2, and U4 pin 4 can charge D2/C20 above U1’s 1.28 V maximum enable threshold through R12."
+    },
+    {
+      "id": "ratings",
+      "answer": "no",
+      "evidence": "At 14 V and 4.8 A, Q2’s body diode pulls SW to approximately −0.75 V during commutation, using AOS Fig. 6 at the roughly 3–7 A inductor current. U1 specifies 60 ns typical gate dead time with a 3.3 nF test load and allows SW below −0.3 V only for pulses under 20 ns, so the expected body-diode interval exceeds the negative SW rating even before layout ringing is added. Separately, C4’s 93 mA at 120 Hz becomes about 130 mA at switching frequency, and with only about 15–18 µF effective input ceramic capacitance the ripple calculation needs roughly 0.6–0.8 Ω of C4 impedance to stay under that limit, a figure the ROQANG data leave unspecified. [MPS pp. 3 and 6](https://www.monolithicpower.com/en/documentview/productdocument/index/version/2/document_type/Datasheet/lang/en/sku/MP9928/document_id/193/) [AOS p. 3](https://www.aosmd.com/sites/default/files/res/datasheets/AON6354.pdf#page=3) [ROQANG p. 5](https://xonstorage.blob.core.windows.net/pdf/dmbj_rvt1v470m0605_apr22_xonlink.pdf#page=5)",
+      "value": "≈250%",
+      "goal": "≤90% of rating"
+    },
+    {
+      "id": "temperatures",
+      "answer": "yes",
+      "evidence": "At 4.8 A the loss estimate gives about 0.35 W in Q1, 0.24 W in Q2, 0.22 W of L1 winding loss, 0.12 W in R5, and under 0.1 W in U1 and the auxiliary chips and diodes, using AOS pp. 1–3, MPS pp. 3–6 and MetalLions p. 2. With 55 °C/W for each FET, 48 °C/W for U1, and shared heating on the 56 × 36 mm board including an allowance for L1 core loss and approximately half the heat from the mating contacts, the FETs are estimated below 85 °C and the nearby 85 °C X5R capacitors at roughly 73 °C. The least margin is an estimate for still air because the L1 datasheet gives DC heating data and the board files provide no measured thermal coupling. [AOS thermal data](https://www.aosmd.com/sites/default/files/res/datasheets/AON6354.pdf#page=1) [MPS thermal data](https://www.monolithicpower.com/en/documentview/productdocument/index/version/2/document_type/Datasheet/lang/en/sku/MP9928/document_id/193/#page=3) [Samsung temperature rating](https://product.samsungsem.com/mlcc/CL31A226KAHNNN.do)",
+      "value": "≈12 °C",
+      "goal": "≥10 °C spare"
+    },
+    {
+      "id": "led_faults",
+      "answer": "no",
+      "evidence": "At 14 V with the LED open, D4/D3/R14/R15 feed back the rising output, with an estimated clamp below 10 V before transient overshoot, against 25 V for C12–C14 and 15 V absolute for U1 VCC2. In a short, the 60 mV upper current-limit figure and low-corner R5 give about 12.2 A before propagation overshoot, below L1’s 28 A typical saturation current and about 0.74 W in the 2 W shunt even if held at that current. The short still commutates through Q2’s body diode, taking U1 SW to about −0.75 V for a dead-time interval longer than the permitted 20 ns. [MPS pp. 3, 5–6 and 17–18](https://www.monolithicpower.com/en/documentview/productdocument/index/version/2/document_type/Datasheet/lang/en/sku/MP9928/document_id/193/) [AOS Fig. 6](https://www.aosmd.com/sites/default/files/res/datasheets/AON6354.pdf#page=3)"
+    },
+    {
+      "id": "led_ripple",
+      "answer": "yes",
+      "evidence": "At 14 V in and 6.5 V out, nominal L1 and 290 kHz switching give about 2.6 A peak-to-peak inductor ripple. The Samsung part-specific p. 1 bias and small-signal curves put C12–C14 at about 28 µF combined in operation, and splitting the triangular ripple between that bank with about 3 mΩ effective series resistance and the specified 0.1 Ω LED gives about 0.4 A peak to peak. [Samsung characteristic curves](https://pdf.aiema.com/cl31a226kahnnne-x5Xap1Se-NjvXNg8wq.pdf#page=1) [MPS pp. 19–20](https://www.monolithicpower.com/en/documentview/productdocument/index/version/2/document_type/Datasheet/lang/en/sku/MP9928/document_id/193/#page=19)",
+      "value": "≈0.4 A peak to peak",
+      "goal": "≤1 A"
+    }
+  ]
+}

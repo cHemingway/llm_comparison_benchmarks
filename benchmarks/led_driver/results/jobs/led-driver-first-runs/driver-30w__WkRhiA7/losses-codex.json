@@ -1,0 +1,34 @@
+{
+  "losses": {
+    "kind": "buck",
+    "high_ohm": 0.004,
+    "low_ohm": 0.0037,
+    "hz": 289855,
+    "inductor": {
+      "h": 4.7e-06,
+      "ohm": 0.007
+    },
+    "sense_ohm": 0.005,
+    "input_ohm": 0.01,
+    "output_ohm": 0.01,
+    "supply_a": 0.00065,
+    "gate_c": 2.1e-08
+  },
+  "sources": {
+    "kind": "schematic-1.png shows Q1 connecting +12 V to SW, Q2 providing synchronous freewheeling, and L1 feeding the LED through R5.",
+    "high_ohm": "datasheet-Q1.txt, page 2. AOS AON6354 typical 25 °C on-resistance is 4.0 mΩ at 4.5 V gate drive, the closest tabulated point for Q1's 5 V rail with the D1 bootstrap drop.",
+    "low_ohm": "Estimated 3.7 mΩ at 25 °C and 5 V gate drive from the AOS AON6354 typical curves and electrical characteristics. Q2 is driven from U1's 5 V VCC1 rail. [AOS AON6354 datasheet](https://www.aosmd.com/res/datasheets/AON6354.pdf#page=3)",
+    "hz": "Calculated from the fitted 68 kΩ R1 and the MPS frequency-setting equation, f in kHz = 20000/(68 + 1). [MPS MP9928 datasheet, page 19](https://www.monolithicpower.com/en/documentview/productdocument/index/version/2/document_type/Datasheet/lang/en/sku/MP9928/document_id/193/#page=19)",
+    "inductor.h": "datasheet-L1.txt, page 2. MetalLions MMPC1265-4R7MT nominal inductance is 4.70 µH.",
+    "inductor.ohm": "datasheet-L1.txt, page 2. MetalLions MMPC1265-4R7MT typical DCR is 7.00 mΩ at 25 °C.",
+    "sense_ohm": "The fitted TA-I RLM25FEER005 is 5 mΩ, as decoded from the R005 suffix using datasheet-R5.txt, page 1. The schematic places R5 in series with the LED.",
+    "input_ohm": "Estimated 5 mΩ per mated J1 contact, summed over +12 V and return. JST specifies a 10 mΩ initial maximum per contact in datasheet-J1.txt. J1 is the only additional series input element shown.",
+    "output_ohm": "Estimated 5 mΩ per mated J3 contact, summed over LED+ and return. JST specifies a 10 mΩ initial maximum per contact in datasheet-J1.txt. J3 is the only additional series output element beyond L1 and R5.",
+    "supply_a": "Estimated 12 V input-equivalent bias current at full power. U1 draws 25 µA directly from VIN. With VCC2 tied to the 6 V LED+ rail, the estimate uses the MPS 800 µA active-mode VCC2 typical as a proxy and adds sense-input bias, U2's 120 µA supply current, and its feedback-network load. These 6 V loads are referred to the 12 V input by the voltage ratio. The direct 12 V load also includes U3's 2.5 µA quiescent current, U4's 0.1 µA quiescent current, and about 30 µA for the enable network. Gate charging is accounted for in gate_c. Sources include datasheet-U2.txt, datasheet-U3.txt, datasheet-U4-3.png, and [MPS MP9928 electrical characteristics](https://www.monolithicpower.com/en/documentview/productdocument/index/version/2/document_type/Datasheet/lang/en/sku/MP9928/document_id/193/#page=4).",
+    "gate_c": "Approximately 10 nC for bootstrapped Q1 using the 4.5 V typical value in datasheet-Q1.txt, plus approximately 11 nC for Q2 read at its 5 V drive from the typical gate-charge curve. [AOS AON6354 datasheet, Figure 7](https://www.aosmd.com/res/datasheets/AON6354.pdf#page=4)"
+  },
+  "efficiency": {
+    "efficiency": 0.9628,
+    "mark": 1.0
+  }
+}

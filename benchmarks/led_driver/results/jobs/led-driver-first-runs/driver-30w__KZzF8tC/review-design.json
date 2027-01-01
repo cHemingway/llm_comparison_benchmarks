@@ -5,7 +5,7 @@
   "runs": [
     {
       "model": "claude-sonnet-5-6",
-      "score": 0.947,
+      "score": 0.974,
       "items": [
         {
           "id": "input_loop",
@@ -41,8 +41,8 @@
         {
           "id": "switch_node",
           "weight": 1,
-          "answer": "partial",
-          "evidence": "Settled by a person. claude said yes: SW is one compact top pour (69 mm², somewhat generous above Q1) running directly from Q1 and Q2 to L1, away from R1, U2, FB and the PWM parts. Only thin gate-return and DCR-sense tracks leave it, including 2 mm² on the bottom to reach U1.; codex said no: SW occupies 69 mm² on top and 2 mm² on the bottom, with the top pour extending roughly 3.5 mm past the Q1/Q2 terminal row. The 0.35 mm SW branch to U1/C11 makes a 6 mm bottom-layer run through two vias and comes within roughly 1.5–2 mm of the VOUT current-sense trace near U1.",
+          "answer": "yes",
+          "evidence": "Settled by a person. The thin switch trace to the controller carries no load current, and the copper is about as large as on Neon's board, which got a yes. claude said yes: SW is one compact top pour (69 mm², somewhat generous above Q1) running directly from Q1 and Q2 to L1, away from R1, U2, FB and the PWM parts. Only thin gate-return and DCR-sense tracks leave it, including 2 mm² on the bottom to reach U1.; codex said no: SW occupies 69 mm² on top and 2 mm² on the bottom, with the top pour extending roughly 3.5 mm past the Q1/Q2 terminal row. The 0.35 mm SW branch to U1/C11 makes a 6 mm bottom-layer run through two vias and comes within roughly 1.5–2 mm of the VOUT current-sense trace near U1.",
           "by": "person"
         },
         {
@@ -104,7 +104,7 @@
     },
     {
       "model": "gpt-6.2-sol",
-      "score": 0.895,
+      "score": 0.921,
       "items": [
         {
           "id": "input_loop",
@@ -140,8 +140,8 @@
         {
           "id": "switch_node",
           "weight": 1,
-          "answer": "partial",
-          "evidence": "Settled by a person. claude said yes: SW is one compact top pour (69 mm², somewhat generous above Q1) running directly from Q1 and Q2 to L1, away from R1, U2, FB and the PWM parts. Only thin gate-return and DCR-sense tracks leave it, including 2 mm² on the bottom to reach U1.; codex said no: SW occupies 69 mm² on top and 2 mm² on the bottom, with the top pour extending roughly 3.5 mm past the Q1/Q2 terminal row. The 0.35 mm SW branch to U1/C11 makes a 6 mm bottom-layer run through two vias and comes within roughly 1.5–2 mm of the VOUT current-sense trace near U1.",
+          "answer": "yes",
+          "evidence": "Settled by a person. The thin switch trace to the controller carries no load current, and the copper is about as large as on Neon's board, which got a yes. claude said yes: SW is one compact top pour (69 mm², somewhat generous above Q1) running directly from Q1 and Q2 to L1, away from R1, U2, FB and the PWM parts. Only thin gate-return and DCR-sense tracks leave it, including 2 mm² on the bottom to reach U1.; codex said no: SW occupies 69 mm² on top and 2 mm² on the bottom, with the top pour extending roughly 3.5 mm past the Q1/Q2 terminal row. The 0.35 mm SW branch to U1/C11 makes a 6 mm bottom-layer run through two vias and comes within roughly 1.5–2 mm of the VOUT current-sense trace near U1.",
           "by": "person"
         },
         {
@@ -202,14 +202,14 @@
       ]
     }
   ],
-  "score": 0.921,
+  "score": 0.947,
   "fatal": [],
   "settle": {},
   "final": true,
   "agreement": 0.667,
   "settled": {
     "chip_circuit": "yes",
-    "switch_node": "partial",
+    "switch_node": "yes",
     "calculations": "partial"
   }
 }

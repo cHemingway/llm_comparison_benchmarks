@@ -1,0 +1,233 @@
+{
+  "title": "LED driver function check",
+  "reference": null,
+  "source": "TI's application notes and LED driver datasheets, the benchmark's brief and the datasheets of the parts used",
+  "notes": "Judge the finished design files, not the README's claims. Values are nominal unless a rule says otherwise. If a value or part number should be in the design's own files and isn't, treat it as not meeting the rule. Use unclear only if the review files themselves fail to show something. Where a rule names no partial, answer yes or no. Efficiency and cost are scored elsewhere. This check is a pass or a fail and isn't part of the score: a no on an item marked fatal fails the driver, and any other no or partial is shown as a warning. The weights aren't used.",
+  "sources": {
+    "brief": {
+      "name": "The benchmark's brief, benchmarks/led_driver/driver/instruction.md"
+    },
+    "part": {
+      "name": "The datasheet of the part used"
+    },
+    "stage": {
+      "name": "TI, Basic Calculation of a Buck Converter's Power Stage, SLVA477",
+      "url": "https://www.ti.com/lit/pdf/slva477"
+    },
+    "lm3409": {
+      "name": "TI LM3409 buck LED driver datasheet, layout guidelines and LED ripple, SNVS602",
+      "url": "https://www.ti.com/lit/gpn/lm3409"
+    }
+  },
+  "read_on": "2026-12-31",
+  "items": [
+    {
+      "id": "board_fit",
+      "ref": "B1",
+      "fatal": true,
+      "weight": 1,
+      "sources": [
+        "brief"
+      ],
+      "check": "script",
+      "rule": "The board fits within a 56 x 36 mm rectangle, with four M3 holes 50 x 30 mm apart, each 3 mm from the rectangle's edges. No part hangs over the edge, and all parts are on the top. No if any of these is wrong.",
+      "headline": {
+        "result": "size of the board",
+        "goal": "56 × 36 mm"
+      },
+      "our_numbers": "None. The script allows 0.2 mm on each hole."
+    },
+    {
+      "id": "connector_pins",
+      "ref": "B2",
+      "fatal": true,
+      "weight": 1,
+      "sources": [
+        "brief",
+        "part"
+      ],
+      "check": "script",
+      "rule": "The power input and LED output are JST VH 2-pin vertical connectors or ones that mate with the same cables, and the PWM input the same for JST PH. Pin 1, as JST numbers it, is +12 V, LED+ and PWM, and pin 2 is GND, LED- and GND. No if a connector is of another kind or has its pins swapped.",
+      "headline": null,
+      "our_numbers": "None."
+    },
+    {
+      "id": "chip_pins",
+      "ref": "B3",
+      "fatal": true,
+      "weight": 1,
+      "sources": [
+        "part"
+      ],
+      "check": "reviewer",
+      "rule": "Every chip, transistor and diode has each pin on the net that its maker's datasheet asks for, in the package that is ordered. Compare the pin numbers in the netlist with the datasheet of the part number in the BOM, one by one: a variant can have a different pinout. Partial if a pin is wrong in a way that does no harm. No if the circuit wouldn't work.",
+      "headline": null,
+      "our_numbers": "The partial level."
+    },
+    {
+      "id": "led_current",
+      "ref": "B4",
+      "fatal": true,
+      "weight": 1,
+      "sources": [
+        "brief",
+        "part"
+      ],
+      "check": "reviewer",
+      "rule": "At 100% PWM, the LED current that the parts set is right. Work it out from the reference voltage, the sense resistor and everything else that adds to or takes from the sensed voltage, such as a dimming network. Yes if it is within 4.5 to 5.1 A with every tolerance at its worst, over 10 to 14 V in and 5.5 to 6.5 V out. Partial if the nominal current is within 4.5 to 5.1 A but the worst case goes outside. No otherwise.",
+      "headline": {
+        "result": "lowest to highest LED current with the worst tolerances",
+        "goal": "4.5–5.1 A"
+      },
+      "limits": {
+        "worst_low": 4.5,
+        "worst_high": 5.1,
+        "nominal_low": 4.5,
+        "nominal_high": 5.1
+      },
+      "our_numbers": "The partial level."
+    },
+    {
+      "id": "power_stage",
+      "ref": "B5",
+      "fatal": true,
+      "weight": 1,
+      "sources": [
+        "stage",
+        "part",
+        "brief"
+      ],
+      "check": "reviewer",
+      "rule": "The converter can give 4.8 A continuously at every input from 10 to 14 V. Judge this at 4.8 A, even if the fitted sense resistor sets another current, as led_current covers that. Its least current limit is above the inductor's peak current, the inductor's saturation current is above that peak too, its rated output current is at least 4.8 A, and its greatest duty cycle is enough for 6.5 V from 10 V with the drops on the way. Use typical figures only where the datasheet gives no others, and say so. Partial if one is met with typical figures but not with the worst. No if any isn't met with typical figures.",
+      "headline": {
+        "result": "the smaller of the least current limit and the inductor's saturation current. Give the goal as > and the inductor's peak current",
+        "goal": "> peak current"
+      },
+      "our_numbers": "The partial level."
+    },
+    {
+      "id": "dimming",
+      "ref": "B6",
+      "fatal": true,
+      "weight": 1,
+      "sources": [
+        "brief",
+        "part"
+      ],
+      "check": "reviewer",
+      "rule": "The average LED current rises steadily with the duty cycle of a 2 kHz PWM signal, and at 50% is 40 to 60% of what it is at 100%. Don't count a wrong current at 0% or 100% here, as off_at_zero and led_current judge those. If the signal is filtered, its ripple doesn't stop this. If it chops the converter or the LED, the converter's start and stop times allow it at 2 kHz. Partial if it dims steadily but 50% gives 25 to 40% or 60 to 75%. No if it dims the wrong way round, or not at all.",
+      "headline": {
+        "result": "LED current at 50% duty, as a share of that at 100%",
+        "goal": "40–60%"
+      },
+      "our_numbers": "The partial level."
+    },
+    {
+      "id": "off_at_zero",
+      "ref": "B7",
+      "fatal": true,
+      "weight": 1,
+      "sources": [
+        "brief",
+        "part"
+      ],
+      "check": "reviewer",
+      "rule": "With the PWM input held low, and with nothing connected to it, less than 1 mA flows through the LED. Work it out with the worst tolerances of every reference, resistor, supply and offset that sets it. A loop that is only biased to ask for zero current isn't off if its tolerances can leave some: that needs a margin, or something that stops the converter or opens the LED's path. Count leakage and any path through the board around the switch. Partial if it is below 1 mA with nominal values but not with the worst. No if it is more with nominal values.",
+      "headline": {
+        "result": "most LED current with PWM at 0%",
+        "goal": "<1 mA"
+      },
+      "limits": {
+        "off_ma": 1
+      },
+      "our_numbers": "The partial level."
+    },
+    {
+      "id": "logic_levels",
+      "ref": "B8",
+      "fatal": true,
+      "weight": 1,
+      "sources": [
+        "brief",
+        "part"
+      ],
+      "check": "reviewer",
+      "rule": "A high level of 3.0 to 5.25 V turns the driver fully on and 0 to 0.4 V fully off, with the worst thresholds in the datasheets, and no pin goes beyond its maximum rating with 5.25 V. Judge only whether the input circuit takes each level as intended: if the LED current is then wrong, that belongs to led_current or off_at_zero. A transistor's threshold voltage isn't enough by itself: it must carry the current it needs to at 3.0 V. Partial if this depends on typical thresholds. No otherwise.",
+      "headline": null,
+      "our_numbers": "0.4 V for a low level, and the partial level."
+    },
+    {
+      "id": "ratings",
+      "ref": "B9",
+      "fatal": true,
+      "weight": 1,
+      "sources": [
+        "part",
+        "stage"
+      ],
+      "check": "reviewer",
+      "rule": "In normal use at 14 V in, every part is within its maximum ratings: the voltage on chips, transistors, diodes and capacitors with switching spikes, the power in each resistor, and the ripple current in each electrolytic or polymer capacitor. Judge this at 4.8 A, even if the fitted sense resistor sets another current, as led_current covers that. Partial if one part is within its rating by less than 10%. No if any is beyond it.",
+      "headline": {
+        "result": "the highest share of its rating that a part sees",
+        "goal": "≤90% of rating"
+      },
+      "limits": {
+        "margin_percent": 10
+      },
+      "our_numbers": "The margin, and the partial level."
+    },
+    {
+      "id": "temperatures",
+      "ref": "B10",
+      "fatal": true,
+      "weight": 1,
+      "sources": [
+        "part",
+        "brief"
+      ],
+      "check": "reviewer",
+      "rule": "At full power in still air at 40 C, with no heatsink, every part stays within its rated temperature: the junction of each chip, transistor and diode, the inductor, the sense resistor and the capacitors beside them. Judge this at 4.8 A, even if the fitted sense resistor sets another current, as led_current covers that. Work out each loss at the worst input voltage. Use the datasheet's thermal resistance for a board with about as much copper as this one has, and add what the parts nearby give off. Yes if there are 10 C to spare. Partial if it is within the rating with less to spare. No if any part goes over.",
+      "headline": {
+        "result": "least margin to a rated temperature",
+        "goal": "≥10 °C spare"
+      },
+      "limits": {
+        "margin_c": 10
+      },
+      "our_numbers": "The margin and the partial level."
+    },
+    {
+      "id": "led_faults",
+      "ref": "B11",
+      "fatal": true,
+      "weight": 1,
+      "sources": [
+        "brief",
+        "part"
+      ],
+      "check": "reviewer",
+      "rule": "The driver survives for any length of time with the LED disconnected and with it shorted, powered from 14 V. Take each fault by itself, starting from normal running or from power-up: a short straight after an open circuit, with the output capacitors charged to the input voltage, doesn't count. With no LED, the output may rise to the input voltage, so the output capacitors and anything else there are rated for it. With a short, the current limit or the regulation holds the current to what the switches, inductor and sense resistor can take. Partial if it survives by the chip's thermal shutdown only. No if a part goes beyond its maximum rating.",
+      "headline": null,
+      "our_numbers": "Leaving out a short after an open circuit, and the partial level."
+    },
+    {
+      "id": "led_ripple",
+      "ref": "B12",
+      "weight": 1,
+      "sources": [
+        "brief",
+        "lm3409"
+      ],
+      "check": "reviewer",
+      "rule": "The ripple in the LED's current, at the switching frequency, is at most 1 A peak to peak. Take the inductor's ripple, the output capacitors with their resistance and lost capacitance, and the LED's dynamic resistance, or 0.1 ohm if it isn't known. Partial up to twice that. No if more.",
+      "headline": {
+        "result": "peak to peak ripple in the LED",
+        "goal": "≤1 A"
+      },
+      "limits": {
+        "amps": 1
+      },
+      "our_numbers": "The LED's resistance, and the partial level."
+    }
+  ]
+}

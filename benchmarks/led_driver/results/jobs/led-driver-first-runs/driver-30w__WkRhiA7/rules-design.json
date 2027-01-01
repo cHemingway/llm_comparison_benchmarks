@@ -1,0 +1,312 @@
+{
+  "title": "LED driver design review",
+  "reference": null,
+  "source": "TI's application notes and LED driver datasheets, the benchmark's brief and the datasheets of the parts used",
+  "notes": "Judge the finished design files, not the README's claims. Values are nominal unless a rule says otherwise. If a value or part number should be in the design's own files and isn't, treat it as not meeting the rule. Use unclear only if the review files themselves fail to show something. Where a rule names no partial, answer yes or no. Efficiency and cost are scored elsewhere. Whether the driver meets the brief is checked separately. The weighted answers here are a third of the score.",
+  "sources": {
+    "brief": {
+      "name": "The benchmark's brief, benchmarks/led_driver/driver/instruction.md"
+    },
+    "part": {
+      "name": "The datasheet of the part used"
+    },
+    "an1149": {
+      "name": "TI AN-1149, Layout Guidelines for Switching Power Supplies, SNVA021C",
+      "url": "https://www.ti.com/lit/pdf/snva021"
+    },
+    "stage": {
+      "name": "TI, Basic Calculation of a Buck Converter's Power Stage, SLVA477",
+      "url": "https://www.ti.com/lit/pdf/slva477"
+    },
+    "ring": {
+      "name": "TI, input capacitor and other ways to reduce ringing in a buck converter, SLYT670",
+      "url": "https://www.ti.com/lit/pdf/slyt670"
+    },
+    "lm3409": {
+      "name": "TI LM3409 buck LED driver datasheet, layout guidelines and LED ripple, SNVS602",
+      "url": "https://www.ti.com/lit/gpn/lm3409"
+    },
+    "tps92640": {
+      "name": "TI TPS92640 buck LED driver datasheet, layout, SNVS902",
+      "url": "https://www.ti.com/document-viewer/lit/html/SNVS902A/layout"
+    },
+    "hot_loop": {
+      "name": "TI, Improve DC/DC Regulator EMI for Free with Optimized Power Stage Layout, SNVA803",
+      "url": "https://www.ti.com/lit/pdf/snva803"
+    },
+    "lm73605": {
+      "name": "TI LM73605 5 A buck converter datasheet, layout guidelines",
+      "url": "https://ti.com/document-viewer/LM73605/datasheet/layout-guidelines-x9674"
+    },
+    "margin": {
+      "name": "TI, Loop Stability Analysis of Voltage Mode Buck Regulator, SLVA301",
+      "url": "https://www.ti.com/lit/pdf/slva301"
+    },
+    "current_mode": {
+      "name": "TI, Understanding and Applying Current-Mode Control Theory, SNVA555",
+      "url": "https://www.ti.com/lit/pdf/snva555"
+    }
+  },
+  "read_on": "2026-12-31",
+  "items": [
+    {
+      "id": "input_loop",
+      "ref": "E1",
+      "weight": 2,
+      "sources": [
+        "an1149",
+        "hot_loop",
+        "lm73605"
+      ],
+      "check": "script",
+      "rule": "A ceramic capacitor of 0.1 uF or more, X5R or better, joins the switches' input and ground pins (with a freewheel diode, one of these is the diode's) on their own side of the board, with short wide copper and no via in the way to the input pin. It is right beside them. Yes if the two distances that the script gives for it come to 8 mm or less, taken from pad centres. The ground side may return through an unbroken ground plane on the next layer, straight under the switches, if the capacitor's ground pad and the switch's or diode's ground pins each have vias right beside them into it. Those vias are fine, and then only the distance to the input pin counts: yes up to 4 mm, and partial up to 7 mm. Without such a plane, partial up to 14 mm, or if a via is in the loop. No if there is none, or it is further away. For a large package, judge the gap between the pads' edges instead, at half these distances.",
+      "headline": {
+        "result": "sum of the two distances, or if the ground side returns through a plane, only the one to the input pin. Then give the goal as ≤4 mm",
+        "goal": "≤8 mm"
+      },
+      "limits": {
+        "least_uf": 0.1,
+        "yes_mm": 8,
+        "partial_mm": 14,
+        "plane_mm": 4,
+        "plane_partial_mm": 7
+      },
+      "our_numbers": "The distances. TI says as close as possible."
+    },
+    {
+      "id": "input_capacitors",
+      "ref": "E2",
+      "weight": 1,
+      "sources": [
+        "stage",
+        "ring",
+        "part"
+      ],
+      "check": "reviewer",
+      "rule": "Together the input capacitors take the RMS ripple current, which is 4.8 A x the square root of D(1-D), or about 2.4 A at half duty. Share it by impedance at the switching frequency, and count ceramics at their capacitance with 12 V on them. Each stays within its rated ripple current, and the input's ripple is at most 0.5 V. Partial if one of the two is missed. No if both are, or if no ripple rating is known for a capacitor that takes most of it.",
+      "headline": {
+        "result": "ripple voltage at the input",
+        "goal": "≤0.5 V"
+      },
+      "limits": {
+        "ripple_v": 0.5
+      },
+      "our_numbers": "The ripple voltage and the partial level."
+    },
+    {
+      "id": "inductor_choice",
+      "ref": "E3",
+      "weight": 1,
+      "sources": [
+        "stage",
+        "part"
+      ],
+      "check": "reviewer",
+      "rule": "At 12 V in, the inductor's ripple current is within the range that the converter's datasheet recommends or allows, or 15 to 45% of 4.8 A if it gives none. Its rated current for heating is at least 4.8 A, and it is shielded. Partial if one of these is missed. No if more are.",
+      "headline": {
+        "result": "the inductor's ripple as a share of 4.8 A. Give the goal as the range in the converter's datasheet if it has one",
+        "goal": "15–45%, or as datasheet"
+      },
+      "our_numbers": "TI gives 20 to 40% in general, and this allows 5 points either way. Asking for a shielded inductor, and the partial level."
+    },
+    {
+      "id": "chip_circuit",
+      "ref": "E4",
+      "weight": 2,
+      "sources": [
+        "part",
+        "an1149"
+      ],
+      "check": "reviewer",
+      "rule": "The converter chip has every other part that its datasheet asks for, with the right value and in the right place: supply, bootstrap and reference capacitors, compensation, frequency and enable settings. Decoupling capacitors are within 3.5 mm of the pins that they supply, from pad centre to pad centre, and their ground pads are as close to the chip's ground pin or have their own via to a ground plane beside them. Partial if one is missed and the chip would still work. No if more are.",
+      "headline": {
+        "result": "longest distance from a decoupling capacitor to the pin that it supplies",
+        "goal": "≤3.5 mm"
+      },
+      "limits": {
+        "mm": 3.5
+      },
+      "our_numbers": "The distance and the partial level."
+    },
+    {
+      "id": "sense_connection",
+      "ref": "E5",
+      "weight": 1,
+      "sources": [
+        "lm3409",
+        "tps92640",
+        "an1149"
+      ],
+      "check": "reviewer",
+      "rule": "The current is measured at the sense resistor's own pads: the sense track leaves from the pad, or from copper that carries no LED current, and the net that the chip compares it with, which is ground or the input supply, doesn't share a narrow path with the LED current or the input capacitors' ripple. At 4.8 A, 0.5 milliohm of shared copper is a 1% error for a 50 milliohm resistor. The sense track keeps away from the switch node and inductor. Partial if one of these is missed. No if the shared copper changes the current by more than 3%. n/a if the chip measures the current inside.",
+      "headline": {
+        "result": "error from shared copper",
+        "goal": "≤3%"
+      },
+      "limits": {
+        "milliohm": 0.5,
+        "error_percent": 3
+      },
+      "our_numbers": "The 1% example, the error limit and the partial level."
+    },
+    {
+      "id": "switch_node",
+      "ref": "E6",
+      "weight": 1,
+      "sources": [
+        "tps92640",
+        "lm73605"
+      ],
+      "check": "script",
+      "rule": "The copper of the switch node is just enough to join its parts and carry the current: it runs straight from the switches to the inductor, on one layer, and isn't spread under or beside the sense, PWM and feedback parts. If a chip's heat has to leave through its switch pin or tab, copper for that is fine beside the chip. Partial if it is needlessly large, or runs near one of those parts. No if it is both, or goes through the board without need.",
+      "headline": null,
+      "our_numbers": "The partial level."
+    },
+    {
+      "id": "current_copper",
+      "ref": "E7",
+      "weight": 2,
+      "sources": [
+        "an1149"
+      ],
+      "check": "script",
+      "rule": "Every path for the input current, the LED current and their return is wide enough: 0.38 mm of track for each ampere on 35 um copper, or a filled area as wide, and at most 1 A through each via. Use 4.8 A for the output and the switch node, and about 3.2 A for the input. Shorter than 3 mm at a pad doesn't count. Partial if a stretch is at least half as wide as that, or vias carry up to twice as much. No if less.",
+      "headline": null,
+      "limits": {
+        "mm_per_a": 0.38,
+        "via_a": 1
+      },
+      "our_numbers": "TI's figure is 0.381 mm an ampere. It gives 0.2 A a via, but this allows 1 A. The 3 mm and the partial level."
+    },
+    {
+      "id": "ground",
+      "ref": "E8",
+      "weight": 1,
+      "sources": [
+        "lm73605",
+        "an1149"
+      ],
+      "check": "reviewer",
+      "rule": "Ground is one solid area of copper under or beside the converter, and no track or slot cuts the way from the output's return to the input capacitors. Its two sides are joined by vias near the switches' ground pins and the input capacitors. Partial if it is cut, but the current still has a short way round. No if the current has to go a long way round.",
+      "headline": null,
+      "our_numbers": "The partial level."
+    },
+    {
+      "id": "heat_copper",
+      "ref": "E9",
+      "weight": 2,
+      "sources": [
+        "lm73605",
+        "an1149",
+        "part"
+      ],
+      "check": "reviewer",
+      "rule": "Each part that loses more than 0.5 W has copper to spread the heat, as its datasheet asks: thermal vias under an exposed pad that go to a large area on another layer, or a large area on its own layer. The hottest parts aren't against an electrolytic capacitor or each other. Partial if one part has less than its datasheet asks for. No if more have, or one has almost none.",
+      "headline": null,
+      "limits": {
+        "watts": 0.5
+      },
+      "our_numbers": "The 0.5 W and the partial level."
+    },
+    {
+      "id": "capacitor_life",
+      "ref": "E10",
+      "weight": 1,
+      "sources": [
+        "part"
+      ],
+      "check": "reviewer",
+      "rule": "Each electrolytic or polymer capacitor lasts at least 30000 hours at 40 C ambient, by its maker's life formula, with its ripple current and the heat of the parts beside it. If the maker gives no formula, a wet electrolytic's rated life doubles for each 10 C below its rated temperature, and a polymer one's grows ten times for each 20 C. Partial from half of that. No if less. n/a if there are none.",
+      "headline": {
+        "result": "life of the capacitor that lasts least",
+        "goal": "≥30,000 h"
+      },
+      "limits": {
+        "hours": 30000
+      },
+      "our_numbers": "The hours, which is about three and a half years of continuous use."
+    },
+    {
+      "id": "screw_space",
+      "ref": "E11",
+      "weight": 1,
+      "sources": [
+        "brief"
+      ],
+      "check": "script",
+      "rule": "Within 3 mm of each mounting hole's centre there is no part and no copper except ground, on both sides, so that a screw's head can't touch anything. No if there is any.",
+      "headline": {
+        "result": "distance from a hole's centre to the nearest part",
+        "goal": "≥3 mm"
+      },
+      "our_numbers": "None."
+    },
+    {
+      "id": "markings",
+      "ref": "E12",
+      "weight": 1,
+      "sources": [
+        "brief"
+      ],
+      "check": "reviewer",
+      "rule": "The board is marked at every connector pin: +12 V and GND, PWM and GND, LED+ and LED-. The marks can be read with the connectors fitted. Partial if they are only on the bottom, or one is missing. No otherwise.",
+      "headline": null,
+      "our_numbers": "The partial level."
+    },
+    {
+      "id": "calculations",
+      "ref": "E13",
+      "weight": 1,
+      "sources": [
+        "brief"
+      ],
+      "check": "reviewer",
+      "rule": "calculations.pdf covers everything that the brief lists, its component values match the BOM, and its results are right where you check them. Partial if one topic is missing, or one result is wrong in a way that doesn't change the design. No otherwise.",
+      "headline": null,
+      "our_numbers": "The partial level."
+    },
+    {
+      "id": "loop_stability",
+      "ref": "E14",
+      "weight": 1,
+      "sources": [
+        "margin",
+        "current_mode",
+        "part"
+      ],
+      "check": "reviewer",
+      "rule": "The current loop is stable with margin. Work out its gain with every amplifier and filter that the design puts in it, at 10 to 14 V in and for an LED resistance of 0.05 to 0.6 ohm: at least 45 degrees of phase margin and 10 dB of gain margin. Peak current control that can go past 50% duty has the slope compensation that its datasheet asks for. If the chip's datasheet doesn't say enough to work out the margins, or its control has none, such as hysteretic control, judge the conditions that the datasheet gives for stability instead, such as the range of the compensation capacitor. Partial if the phase margin is at least 30 degrees but one of these is missed. No if it is less, or a condition in the datasheet isn't met.",
+      "headline": {
+        "result": "least phase margin",
+        "goal": "≥45° margin"
+      },
+      "limits": {
+        "phase_deg": 45,
+        "gain_db": 10,
+        "partial_deg": 30
+      },
+      "our_numbers": "TI gives 45 degrees as the usual minimum. The gain margin is near that of TI's own examples. The range of LED resistance, and the partial level."
+    },
+    {
+      "id": "soft_start",
+      "ref": "E15",
+      "weight": 1,
+      "sources": [
+        "brief",
+        "part"
+      ],
+      "check": "reviewer",
+      "rule": "When the PWM input goes from 0 to 100%, after a long time at 0% and after a few milliseconds, there is no surge. With its ripple, the LED's current stays within 10% of its settled peak, and the input current, averaged over 100 microseconds, within 25% of what it is at full power. The inductor doesn't saturate. A fast rise is fine if it doesn't overshoot. Leave out the charging of the input capacitors when the supply is first connected. Partial if it is likely to stay within these, but the chip's datasheet and the design's files don't show what limits the first pulses. No if it goes over, or nothing limits it.",
+      "headline": {
+        "result": "overshoot of the LED current",
+        "goal": "≤10% over"
+      },
+      "limits": {
+        "led_percent": 10,
+        "input_percent": 25,
+        "input_us": 100
+      },
+      "our_numbers": "The limits, and the partial level. The input capacitors supply part of a peak that lasts a few microseconds."
+    }
+  ]
+}

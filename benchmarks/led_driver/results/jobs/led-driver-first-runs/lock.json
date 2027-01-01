@@ -262,6 +262,76 @@
                 }
             ],
             "override_error_policy": {}
+        },
+        {
+            "schema_version": 2,
+            "task": {
+                "name": "driver-30w",
+                "version": "1.0.0",
+                "type": "local",
+                "digest": "sha256:0dd61fbd3f911d1d094a597875554bb532b032a764762cb4f97dd5d4f0bccb7a",
+                "source": "driver",
+                "path": "variants\\driver\\driver-30w"
+            },
+            "install_only": false,
+            "timeout_multiplier": 1.0,
+            "agent_timeout_multiplier": 3.2,
+            "agent": {
+                "name": "antigravity-cli",
+                "model_name": "openrouter/google/gemini-4-neon",
+                "skip_model_parsing": false,
+                "skills": [],
+                "resume_trajectory": false,
+                "extra_allowed_hosts": [],
+                "kwargs": {
+                    "skip_install": true,
+                    "reasoning_effort": "high"
+                },
+                "env": {
+                    "GEMINI_API_KEY": "${OPENROUTER_API_KEY}",
+                    "GOOGLE_GEMINI_BASE_URL": "http://127.0.0.1:8377",
+                    "HARBOR_ALLOW_INSECURE_MODEL_BASE_URL": "true",
+                    "AGY_CLI_DISABLE_AUTO_UPDATE": "true"
+                },
+                "mcp_servers": []
+            },
+            "bridge_inputs": {},
+            "skills": [],
+            "environment": {
+                "type": "docker",
+                "force_build": false,
+                "delete": true,
+                "stream": false,
+                "record": false,
+                "cpu_enforcement_policy": "auto",
+                "memory_enforcement_policy": "auto",
+                "extra_docker_compose": [],
+                "kwargs": {},
+                "extra_allowed_hosts": []
+            },
+            "verifier": {
+                "disable": false,
+                "environment_mode": "separate"
+            },
+            "artifacts": [
+                {
+                    "source": "/app/output",
+                    "destination": "logs/output-copy",
+                    "exclude": []
+                },
+                {
+                    "source": "/tmp",
+                    "exclude": [
+                        "codex-secrets",
+                        "harbor-*",
+                        "claude-*",
+                        "node-compile-cache",
+                        "__pycache__",
+                        "node_modules"
+                    ]
+                }
+            ],
+            "override_error_policy": {}
         }
     ]
 }
