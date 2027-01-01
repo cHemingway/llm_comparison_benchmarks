@@ -172,7 +172,7 @@ def designers_notes(output: Path, folder: Path) -> list[str]:
 
     if (path := output / "calculations.pdf").is_file():
         with pymupdf.open(path) as document:
-            lines = ["", f"The design calculations are in {save_pdf(document, 'calculations', folder)}."]
+            lines = ["", f"The designer's calculations.pdf was handed in, and is here as {save_pdf(document, 'calculations', folder)}."]
         if (text := folder / "calculations.txt").is_file():
             text.write_text(anonymous(text.read_text(encoding="utf-8")), encoding="utf-8")
     else:
