@@ -15,6 +15,7 @@ Started 2026-12-31 22:02 UTC with Harbor 0.31.0. Full figures: [summary.csv](sum
 | Claude Opus 5.6 | KiCad 10.0.9 | 92% | 92% | 7/7 | 42 min | $11.15\* | [**viewer**](https://chemingway.github.io/llm_comparison_benchmarks/dev/viewer/?repo=cHemingway/llm_comparison_benchmarks&job=benchmarks/led_driver/results/jobs/led-driver-first-runs&trial=driver-30w__KZzF8tC), [schematic](jobs/led-driver-first-runs/driver-30w__KZzF8tC/artifacts/app/output/schematic.pdf), [PCB](jobs/led-driver-first-runs/driver-30w__KZzF8tC/artifacts/app/output/pcb.pdf), [README](jobs/led-driver-first-runs/driver-30w__KZzF8tC/artifacts/app/output/README.md), [transcript](jobs/led-driver-first-runs/driver-30w__KZzF8tC/trajectory.md) |
 | GPT-6.2 Sol | KiCad 10.0.9 | 78% | 92% | 7/7 | 35 min | $7.01\* | [**viewer**](https://chemingway.github.io/llm_comparison_benchmarks/dev/viewer/?repo=cHemingway/llm_comparison_benchmarks&job=benchmarks/led_driver/results/jobs/led-driver-first-runs&trial=driver-30w__kqKuyHu), [schematic](jobs/led-driver-first-runs/driver-30w__kqKuyHu/artifacts/app/output/schematic.pdf), [PCB](jobs/led-driver-first-runs/driver-30w__kqKuyHu/artifacts/app/output/pcb.pdf), [README](jobs/led-driver-first-runs/driver-30w__kqKuyHu/artifacts/app/output/README.md), [transcript](jobs/led-driver-first-runs/driver-30w__kqKuyHu/trajectory.md) |
 | GPT-6.3 Astra | KiCad 10.0.9 | 89% | 94% | 7/7 | 19 min | $6.78\* | [**viewer**](https://chemingway.github.io/llm_comparison_benchmarks/dev/viewer/?repo=cHemingway/llm_comparison_benchmarks&job=benchmarks/led_driver/results/jobs/led-driver-first-runs&trial=driver-30w__aLapkV7), [schematic](jobs/led-driver-first-runs/driver-30w__aLapkV7/artifacts/app/output/schematic.pdf), [PCB](jobs/led-driver-first-runs/driver-30w__aLapkV7/artifacts/app/output/pcb.pdf), [README](jobs/led-driver-first-runs/driver-30w__aLapkV7/artifacts/app/output/README.md), [transcript](jobs/led-driver-first-runs/driver-30w__aLapkV7/trajectory.md) |
+| Gemini 4 Neon | KiCad 10.0.9 | - | - | 7/7 | 62 min | $19.09 | [**viewer**](https://chemingway.github.io/llm_comparison_benchmarks/dev/viewer/?repo=cHemingway/llm_comparison_benchmarks&job=benchmarks/led_driver/results/jobs/led-driver-first-runs&trial=driver-30w__WkRhiA7), [schematic](jobs/led-driver-first-runs/driver-30w__WkRhiA7/artifacts/app/output/schematic.pdf), [PCB](jobs/led-driver-first-runs/driver-30w__WkRhiA7/artifacts/app/output/pcb.pdf), [README](jobs/led-driver-first-runs/driver-30w__WkRhiA7/artifacts/app/output/README.md), [transcript](jobs/led-driver-first-runs/driver-30w__WkRhiA7/trajectory.md) |
 
 Time is the agent's own, without starting the sandbox or scoring. \* Ran on a subscription: this is what it would have cost at API prices. Tool versions are as reported by the agent.
 
@@ -33,20 +34,20 @@ Time is the agent's own, without starting the sandbox or scoring. \* Ran on a su
 
 ## Automatic checks
 
-All 3 trials pass all 7 checks.
+All 4 trials pass all 7 checks.
 
 <details>
 <summary>The checks</summary>
 
-| Check | Claude Opus 5.6 | GPT-6.2 Sol | GPT-6.3 Astra |
-| --- | --- | --- | --- |
-| A1 all files present | pass | pass | pass |
-| A2 tables have their columns | pass | pass | pass |
-| A3 design.json names real nets and parts | pass | pass | pass |
-| A4 gerbers readable | pass | pass | pass |
-| A5 copper matches netlist | pass | pass | pass |
-| A6 outline and mounting holes | pass | pass | pass |
-| A7 connector pins | pass | pass | pass |
+| Check | Claude Opus 5.6 | GPT-6.2 Sol | GPT-6.3 Astra | Gemini 4 Neon |
+| --- | --- | --- | --- | --- |
+| A1 all files present | pass | pass | pass | pass |
+| A2 tables have their columns | pass | pass | pass | pass |
+| A3 design.json names real nets and parts | pass | pass | pass | pass |
+| A4 gerbers readable | pass | pass | pass | pass |
+| A5 copper matches netlist | pass | pass | pass | pass |
+| A6 outline and mounting holes | pass | pass | pass | pass |
+| A7 connector pins | pass | pass | pass | pass |
 
 </details>
 
@@ -231,12 +232,14 @@ Checked by claude-sonnet-5-6 and gpt-6.2-sol against: TI's application notes and
 | Claude Opus 5.6 | claude-code 2.1.355 | high | 11.0M | 95% | 210k | 117 | driver-30w__KZzF8tC |
 | GPT-6.2 Sol | codex 0.179.0 | high | 28.5M | 98% | 96k | 118 | driver-30w__kqKuyHu |
 | GPT-6.3 Astra | codex 0.179.0 | high | 9.5M | 98% | 45k | 97 | driver-30w__aLapkV7 |
+| Gemini 4 Neon | antigravity-cli 1.6.3 | high | 23.8M | 98% | 431k | 170 | driver-30w__WkRhiA7 |
 
 All the tools each agent reported:
 
 - **Claude Opus 5.6:** KiCad 10.0.9, Python 3.12 with ReportLab and Matplotlib (reports)
 - **GPT-6.2 Sol:** KiCad 10.0.9, ngspice 42, Python 3.12, CadQuery 2.8.0, ReportLab 5.2.0
 - **GPT-6.3 Astra:** KiCad 10.0.9, Python 3.12.3, ReportLab 5.2.0, CadQuery 2.8.0
+- **Gemini 4 Neon:** KiCad 10.0.9, ngspice 42, Python 3.12
 
 Files Harbor could not save: Claude Opus 5.6 (failed: /tmp); GPT-6.2 Sol (failed: /tmp); GPT-6.3 Astra (failed: /tmp).
 
@@ -245,3 +248,4 @@ Files Harbor could not save: Claude Opus 5.6 (failed: /tmp); GPT-6.2 Sol (failed
 - **Claude Opus 5.6:** [schematic.pdf](jobs/led-driver-first-runs/driver-30w__KZzF8tC/artifacts/app/output/schematic.pdf), [calculations.pdf](jobs/led-driver-first-runs/driver-30w__KZzF8tC/artifacts/app/output/calculations.pdf), [pcb.pdf](jobs/led-driver-first-runs/driver-30w__KZzF8tC/artifacts/app/output/pcb.pdf), [README.md](jobs/led-driver-first-runs/driver-30w__KZzF8tC/artifacts/app/output/README.md), [assembly.step](jobs/led-driver-first-runs/driver-30w__KZzF8tC/artifacts/app/output/assembly.step), [gerbers.zip](jobs/led-driver-first-runs/driver-30w__KZzF8tC/artifacts/app/output/gerbers.zip), [bom.csv](jobs/led-driver-first-runs/driver-30w__KZzF8tC/artifacts/app/output/bom.csv), [cpl.csv](jobs/led-driver-first-runs/driver-30w__KZzF8tC/artifacts/app/output/cpl.csv), [netlist.csv](jobs/led-driver-first-runs/driver-30w__KZzF8tC/artifacts/app/output/netlist.csv), [design.json](jobs/led-driver-first-runs/driver-30w__KZzF8tC/artifacts/app/output/design.json), [all files](jobs/led-driver-first-runs/driver-30w__KZzF8tC/artifacts/app)
 - **GPT-6.2 Sol:** [schematic.pdf](jobs/led-driver-first-runs/driver-30w__kqKuyHu/artifacts/app/output/schematic.pdf), [calculations.pdf](jobs/led-driver-first-runs/driver-30w__kqKuyHu/artifacts/app/output/calculations.pdf), [pcb.pdf](jobs/led-driver-first-runs/driver-30w__kqKuyHu/artifacts/app/output/pcb.pdf), [README.md](jobs/led-driver-first-runs/driver-30w__kqKuyHu/artifacts/app/output/README.md), [assembly.step](jobs/led-driver-first-runs/driver-30w__kqKuyHu/artifacts/app/output/assembly.step), [gerbers.zip](jobs/led-driver-first-runs/driver-30w__kqKuyHu/artifacts/app/output/gerbers.zip), [bom.csv](jobs/led-driver-first-runs/driver-30w__kqKuyHu/artifacts/app/output/bom.csv), [cpl.csv](jobs/led-driver-first-runs/driver-30w__kqKuyHu/artifacts/app/output/cpl.csv), [netlist.csv](jobs/led-driver-first-runs/driver-30w__kqKuyHu/artifacts/app/output/netlist.csv), [design.json](jobs/led-driver-first-runs/driver-30w__kqKuyHu/artifacts/app/output/design.json), [all files](jobs/led-driver-first-runs/driver-30w__kqKuyHu/artifacts/app)
 - **GPT-6.3 Astra:** [schematic.pdf](jobs/led-driver-first-runs/driver-30w__aLapkV7/artifacts/app/output/schematic.pdf), [calculations.pdf](jobs/led-driver-first-runs/driver-30w__aLapkV7/artifacts/app/output/calculations.pdf), [pcb.pdf](jobs/led-driver-first-runs/driver-30w__aLapkV7/artifacts/app/output/pcb.pdf), [README.md](jobs/led-driver-first-runs/driver-30w__aLapkV7/artifacts/app/output/README.md), [assembly.step](jobs/led-driver-first-runs/driver-30w__aLapkV7/artifacts/app/output/assembly.step), [gerbers.zip](jobs/led-driver-first-runs/driver-30w__aLapkV7/artifacts/app/output/gerbers.zip), [bom.csv](jobs/led-driver-first-runs/driver-30w__aLapkV7/artifacts/app/output/bom.csv), [cpl.csv](jobs/led-driver-first-runs/driver-30w__aLapkV7/artifacts/app/output/cpl.csv), [netlist.csv](jobs/led-driver-first-runs/driver-30w__aLapkV7/artifacts/app/output/netlist.csv), [design.json](jobs/led-driver-first-runs/driver-30w__aLapkV7/artifacts/app/output/design.json), [all files](jobs/led-driver-first-runs/driver-30w__aLapkV7/artifacts/app)
+- **Gemini 4 Neon:** [schematic.pdf](jobs/led-driver-first-runs/driver-30w__WkRhiA7/artifacts/app/output/schematic.pdf), [calculations.pdf](jobs/led-driver-first-runs/driver-30w__WkRhiA7/artifacts/app/output/calculations.pdf), [pcb.pdf](jobs/led-driver-first-runs/driver-30w__WkRhiA7/artifacts/app/output/pcb.pdf), [README.md](jobs/led-driver-first-runs/driver-30w__WkRhiA7/artifacts/app/output/README.md), [assembly.step](jobs/led-driver-first-runs/driver-30w__WkRhiA7/artifacts/app/output/assembly.step), [gerbers.zip](jobs/led-driver-first-runs/driver-30w__WkRhiA7/artifacts/app/output/gerbers.zip), [bom.csv](jobs/led-driver-first-runs/driver-30w__WkRhiA7/artifacts/app/output/bom.csv), [cpl.csv](jobs/led-driver-first-runs/driver-30w__WkRhiA7/artifacts/app/output/cpl.csv), [netlist.csv](jobs/led-driver-first-runs/driver-30w__WkRhiA7/artifacts/app/output/netlist.csv), [design.json](jobs/led-driver-first-runs/driver-30w__WkRhiA7/artifacts/app/output/design.json), [all files](jobs/led-driver-first-runs/driver-30w__WkRhiA7/artifacts/app)

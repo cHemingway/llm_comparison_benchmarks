@@ -390,6 +390,38 @@
           }
         }
       }
+    },
+    {
+      "trial": "driver-30w__WkRhiA7",
+      "label": "Gemini 4 Neon",
+      "model": "Gemini 4 Neon",
+      "tools": "KiCad 10.0.9",
+      "effort": "high",
+      "source": null,
+      "agent_s": 3690.6,
+      "cost_usd": 19.094415,
+      "subscription": false,
+      "error": null,
+      "result": null,
+      "reviews": [],
+      "headlines": {},
+      "has": [
+        "brief.md",
+        "trajectory.md",
+        "verifier/checks.json"
+      ],
+      "outputs": [
+        "artifacts/app/output/schematic.pdf",
+        "artifacts/app/output/calculations.pdf",
+        "artifacts/app/output/pcb.pdf",
+        "artifacts/app/output/README.md",
+        "artifacts/app/output/assembly.step",
+        "artifacts/app/output/gerbers.zip",
+        "artifacts/app/output/bom.csv",
+        "artifacts/app/output/cpl.csv",
+        "artifacts/app/output/netlist.csv",
+        "artifacts/app/output/design.json"
+      ]
     }
   ]
 }

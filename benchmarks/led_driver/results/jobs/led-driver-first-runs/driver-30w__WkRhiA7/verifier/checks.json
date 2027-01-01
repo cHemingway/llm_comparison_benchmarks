@@ -1,0 +1,30 @@
+{
+  "all files present": {
+    "passed": true,
+    "detail": ""
+  },
+  "tables have their columns": {
+    "passed": true,
+    "detail": ""
+  },
+  "design.json names real nets and parts": {
+    "passed": true,
+    "detail": ""
+  },
+  "gerbers readable": {
+    "passed": true,
+    "detail": "copper layers ['bottom', 'inner2', 'inner3', 'top'], 110 plated holes"
+  },
+  "copper matches netlist": {
+    "passed": true,
+    "detail": "142 pads; 0 not on copper []; open []; shorted []"
+  },
+  "outline and mounting holes": {
+    "passed": true,
+    "detail": "the board is 56.1 x 36.1 mm, with four M3 holes in the right places"
+  },
+  "connector pins": {
+    "passed": true,
+    "detail": ""
+  }
+}
