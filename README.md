@@ -11,7 +11,7 @@ Therefore the judging is tool independent, scoring looks at the Netlist/Gerbers/
 
 Tooling is using [Harbor](https://www.harborframework.com/) to ensure jobs are isolated from each other and any extra tools, and to allow me to easily measure API cost. You can easily re-run a benchmark yourself with just the Harbor file. There's a little JS viewer page as well to view the outputs and results for each model, with linking from scoring. Rules are encoded in some JSON format Claude came up with, that can link back to sources.
 
-Cost is from LCSC, as (understandably) Digikey etc block bot traffic, so it's probably relatively accurate but not absolute.
+Component cost is from LCSC, as (understandably) Digikey etc block bot traffic, and PCB cost is from JLCPCB. Assembly cost is not yet included.
 
 In the future, I might add mechanical design to this. There's some basic elements of this in "make a case" for the AoA simulation, but I am not a professional mechanical engineer so I wouldn't trust my scoring as much.
 
@@ -24,7 +24,7 @@ In the future, I might add mechanical design to this. There's some basic element
 ## Results
 
 No model wins all four benchmarks. Opus 5.6 scored highest on three, but on the mains supply only GPT-6.3 Astra's design passed both the safety and
-function checks. Most entries are a single run, so small gaps mean little. Everything was scored from the design files, by scripts, simulation and
+function checks. All entries are a single run, so small gaps mean little. Everything was scored from the design files, by scripts, simulation and
 AI reviewers. No board has been built.
 
 Gemini generally does worse, both in features and cost.
@@ -58,7 +58,7 @@ An opto-isolated USB interface for the Solartron 7075 multimeter's parallel cont
 
 These are the boards made with each model's own choice of tools. Astra and Sol had a slightly clearer brief than the other two. 
 (The 7075 has two different parallel control interfaces depending on what option card is fitted, so some models had to choose which one, while Astra/Sol just got told which interface)
-[Viewer](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&job=benchmarks/multimeter_interface/results/jobs/multimeter_interface-merged) ·
+[Viewer](https://chemingway.github.io/llm_comparison_benchmarks/dev/viewer/?repo=cHemingway/llm_comparison_benchmarks&job=benchmarks/multimeter_interface/results/jobs/multimeter_interface-merged) ·
 [Full results](benchmarks/multimeter_interface/results/README.md), with the tscircuit boards and two older models ·
 [About this benchmark](benchmarks/multimeter_interface/README.md)
 
@@ -79,7 +79,7 @@ This is an interesting mix of RF and embedded, though my RF isn't quite good eno
 
 Gemini's board scores 0 because the nRF5340's radio supply pin isn't connected to its supply, so its Bluetooth wouldn't work. Without that fault it would get 72%.
 Gemini and Sol had later versions of the brief.
-[Viewer](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&job=benchmarks/aoa/results/jobs/aoa-first-boards) ·
+[Viewer](https://chemingway.github.io/llm_comparison_benchmarks/dev/viewer/?repo=cHemingway/llm_comparison_benchmarks&job=benchmarks/aoa/results/jobs/aoa-first-boards) ·
 [Full results](benchmarks/aoa/results/README.md) ·
 [About this benchmark](benchmarks/aoa/README.md)
 
@@ -100,13 +100,14 @@ The score is 33% each for size, cost and efficiency. Safety and function are pas
 
 "Partial" means that nothing failed, but all the reviewers gave at least one essential item only part marks. It ranks as a pass.
 **These supplies are live, with no isolation. Passing here doesn't make one safe to build.**
-[Viewer](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&job=benchmarks/mains_psu/results/jobs/mains-psu-trial) ·
+[Viewer](https://chemingway.github.io/llm_comparison_benchmarks/dev/viewer/?repo=cHemingway/llm_comparison_benchmarks&job=benchmarks/mains_psu/results/jobs/mains-psu-trial) ·
 [Full results](benchmarks/mains_psu/results/README.md) ·
 [About this benchmark](benchmarks/mains_psu/README.md)
 
 ### LED driver
 
-A 30 W driver for one LED: 10 to 14 V in, a constant 4.8 A out at about 6 V, dimmed by PWM, on a 56 x 36 mm board with fixed mounting holes and connectors.
+A 30 W driver for one XHP70 LED: 12V in, 4.8 A out at ~6 V, dimmed by PWM. Fixed board dimensions and mounting holes, and specified connectors.
+This is enough power that is above a "single chip" solution and so a more complex approach is required, and the fixed dimensions prevent just straight copying a manufacturer layout entirely.
 
 The score is 33% each for efficiency, unit cost and design review. Meeting the brief is a pass or fail on the whole result.
 
@@ -119,7 +120,7 @@ The score is 33% each for efficiency, unit cost and design review. Meeting the b
 † Both use a TI controller whose switch pin dips below its -0.3 V limit for short times. Both reviewers failed Astra's board for it and one failed Sol's.
 Both were passed by hand, because the chip's own dimming method causes the dip.
 Sol's is partial because its LED connector is estimated to reach 80 to 83 °C, against a limit of 85 °C.
-[Viewer](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&job=benchmarks/led_driver/results/jobs/led-driver-first-runs) ·
+[Viewer](https://chemingway.github.io/llm_comparison_benchmarks/dev/viewer/?repo=cHemingway/llm_comparison_benchmarks&job=benchmarks/led_driver/results/jobs/led-driver-first-runs) ·
 [Full results](benchmarks/led_driver/results/README.md) ·
 [About this benchmark](benchmarks/led_driver/README.md)
 

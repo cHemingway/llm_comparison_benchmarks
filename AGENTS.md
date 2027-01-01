@@ -39,4 +39,4 @@ Steps 1 to 5 go to `dev` first.
 6. **Merge** with a pull request from `dev` to `main`, as a merge commit. Don't squash it, or the next merge conflicts. Keep `dev`.
 7. **Check what was published.** The "Publish the viewers" workflow passes, `main`'s README links to `/viewer/` and `dev`'s to `/dev/viewer/`, `main` is merged
    back into `dev`, and [both](https://chemingway.github.io/llm_comparison_benchmarks/viewer/)
-   [viewers](https://chemingway.github.io/llm_comparison_benchmarks/viewer/) open a board from each benchmark.
+   [viewers](https://chemingway.github.io/llm_comparison_benchmarks/dev/viewer/) open a board from each benchmark.
