@@ -126,6 +126,9 @@ it opens the circuit benchmark's results.
   checks are numbered in the order of `checks.json`. `&check=G4` in the link opens that check.
 - **3D** shows a design's STEP files, with the size of the box around each. Drag to turn, scroll or pinch to zoom, right-drag or use two fingers to move.
   [occt-import-js](https://github.com/kovacsv/occt-import-js) reads them in the browser (7.6 MB, loaded only when that tab is opened).
+  A case's STEP file has no PCB in it, so `gerber3d.js` draws the PCB from its Gerbers, without the parts on it, if the trial has a `pcb-in-case.json`.
+  That is written by hand: `model` is the STEP file, `x`, `y` and `z` are where the Gerbers' origin and the PCB's underside are in it, and `thickness`
+  is the PCB's, all in mm. The PCB's top has to face +z. `summarise.py` then lists the file for the viewer.
 - A file in Git LFS is read from `media.githubusercontent.com`, as GitHub gives only a pointer to it at its usual address.
 - The Compare boards tab shows every board's answer to each check, and opens to each one's reason.
 - An AoA board starts with its total, angle error and cost, which `summarise.py` takes from `total.json`, `angles.json` and `cost.json`. A mains supply
