@@ -110,6 +110,9 @@ The score is 33% each for size, cost and efficiency. Safety and function are pas
 A 30 W driver for one XHP70 LED: 12V in, 4.8 A out at ~6 V, dimmed by PWM. Fixed board dimensions and mounting holes, and specified connectors.
 This is enough power that is above a "single chip" solution and so a more complex approach is required, and the fixed dimensions prevent just straight copying a manufacturer layout entirely.
 
+![3D renders of the LED driver boards designed by Claude Opus 5.6, GPT-6.3 Astra, GPT-6.2 Sol and Gemini 4 Neon](benchmarks/led_driver/results/board-renders.png)
+*The LED driver board that each model made in KiCad, drawn to the same scale.*
+
 The score is 33% each for efficiency, unit cost and design review. Meeting the brief is a pass or fail on the whole result.
 
 | Model | Meets the brief | Score | Efficiency | Unit cost | Time | Run cost |
