@@ -13,7 +13,7 @@
     "inductor_choice": {
       "value": "8.6%",
       "goal": "no range given",
-      "evidence": "88e3cc9669e5"
+      "evidence": "e521bcc27a3d"
     },
     "chip_circuit": {
       "value": "4.0 mm",
