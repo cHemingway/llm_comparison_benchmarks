@@ -9,3 +9,4 @@
 - **The input loop rule (E1) was reworded after the runs**, to accept a ground return through an unbroken plane on the next layer, following TI's SNVA803. Only Astra's board was asked again, and both reviewers went from partial to yes. The other two already had a yes, and the change only loosens the rule.
 - **The marks for the chip's own parts (E4) rest on that rule's earlier wording**, which didn't say how to treat a capacitor's ground pad. The clearer wording applies to future runs, and no board was asked again.
 - **Gemini 4 Neon was added on 2027-01-01 and is not scored yet.** Its files and automatic checks are here, with no review, efficiency or cost marks. The notes above are about the other three.
+- **Neon's controller is priced from JLCPCB's global sourcing list**, as LCSC doesn't list it. MP9928GL-Z (C357778) is $2.34 each for 50 to 99, seen on 2027-01-01. Every other part's price is from LCSC.
