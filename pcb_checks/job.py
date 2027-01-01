@@ -18,6 +18,7 @@ def parser(doc: str) -> argparse.ArgumentParser:
     made = argparse.ArgumentParser(description=doc, formatter_class=argparse.RawDescriptionHelpFormatter)
     made.add_argument("job", type=Path, help="job folder, or one trial's folder")
     made.add_argument("--settle", action="append", default=[], metavar="TRIAL/ITEM=ANSWER")
+    made.add_argument("--overrule", action="append", default=[], metavar="TRIAL/ITEM=ANSWER: REASON", help="your answer to an item that the reviewers agreed on")
     return made
 
 
@@ -64,7 +65,7 @@ def run(asked: argparse.ArgumentParser, args: argparse.Namespace, kinds: tuple[s
     if not trials:
         asked.error(f"no trials in {args.job}")
     try:
-        settle(trials, args.settle, kinds)
+        settle(trials, args.settle, kinds, args.overrule)
     except ValueError as exc:
         asked.error(str(exc))
 

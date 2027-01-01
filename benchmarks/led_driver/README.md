@@ -40,7 +40,7 @@ In the viewer, B1 to B12 are the function check and E1 to E13 the design review.
 ## Efficiency
 
 [buck_losses.py](scoring/buck_losses.py) works it out from datasheet values, which two reviewers look up separately. The score uses their mean. If their marks are
-more than 0.1 apart, or the circuit isn't a buck converter, a person has to settle it.
+more than 0.1 apart, or the circuit isn't a buck converter, a person has to settle it. A person can also overrule an item that the reviewers agree on with `--overrule`, giving the reason, which the results show.
 
 Every design gets the same assumptions, because datasheets don't give these in a form that can be compared. They are the benchmark's own round figures, in
 `ASSUMED` in that script:
@@ -117,5 +117,4 @@ Harbor's own reward only says whether the files are complete, agree with each ot
 
 ## Still to do
 
-1. Run the `nop` check above.
-2. Get JLCPCB's quote for 50 boards of this size. The bare board's price is stretched from quotes for smaller ones, but it is only about 8% of the cost.
+- Price the board's finish and filled vias. Every board is priced with HASL and plain vias, whatever its designer asked for.
