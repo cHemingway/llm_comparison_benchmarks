@@ -38,7 +38,7 @@ Costs marked \* ran on a subscription, and are what they would have cost at API 
 | Claude Opus 5.6 | 4 of 4 | **259** | 344 | $54.48\* |
 | GPT-6.3 Astra | 4 of 4 | **246** | 246 | $29.17\* |
 | GPT-6.2 Sol | 4 of 4 | **208** | 235 | $18.56\* |
-| Gemini 4 Neon | 3 of 4 | **145** | 192 | $46.94 |
+| Gemini 4 Neon | 3 of 4 | **146** | 193 | $46.94 |
 | Gemini 4 Carbon | 2 of 4 | **0** | 105 | $84.25 |
 
 The total adds up each model's scores below, out of 400, from its runs on high effort. A design that fails outright counts as 0: Opus's, Sol's and
@@ -114,7 +114,7 @@ The score is 33% each for efficiency, unit cost and design review. Meeting the b
 | Model | Meets the brief | Score | Efficiency | Unit cost | Time | Run cost |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | Claude Opus 5.6 (high) | passes | **91%** | 96.6% | $4.36 | 42 min | $11.15\* |
-| Gemini 4 Neon (high) | passes‡ | **72%** | 96.8% | $7.06 | 62 min | $19.09 |
+| Gemini 4 Neon (high) | passes‡ | **73%** | 96.8% | $7.06 | 62 min | $19.09 |
 | GPT-6.3 Astra (high) | passes† | **65%** | 94.6% | $9.41 | 19 min | $6.78\* |
 | GPT-6.2 Sol (high) | partial† | **61%** | 93.3% | $8.89 | 35 min | $7.01\* |
 

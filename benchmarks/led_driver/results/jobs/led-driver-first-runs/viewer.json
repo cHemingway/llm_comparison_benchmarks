@@ -403,7 +403,7 @@
       "subscription": false,
       "error": null,
       "result": {
-        "total": 0.719,
+        "total": 0.728,
         "failed": [],
         "without_failing": null,
         "figures": [
@@ -431,7 +431,7 @@
           },
           {
             "name": "Design review marks",
-            "value": "74%"
+            "value": "76%"
           }
         ]
       },

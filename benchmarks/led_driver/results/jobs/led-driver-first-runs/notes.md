@@ -10,5 +10,6 @@
 - **The marks for the chip's own parts (E4) rest on that rule's earlier wording**, which didn't say how to treat a capacitor's ground pad. The clearer wording applies to future runs, and no board was asked again.
 - **Gemini 4 Neon was added on 2027-01-01** and reviewed once, on the current rules, by the same two reviewers. The notes above are about the other three.
 - **A person settled Neon's `ratings` and `led_faults` as yes**, where the reviewers disagreed. Its controller's switch pin is rated to -0.3 V, or -4 V for under 20 ns. Diode conduction in the dead time, typically 60 ns, takes it to about -0.75 V, so the limit is exceeded. It was passed because the other three boards passed with the same kind of limit. Check it on a real board.
+- **A person also answered yes to Neon's `sense_connection` and `switch_node`**, where one reviewer said yes and the other partial. Its sense tracks are Kelvin connected and fairly direct, and its longer switch trace is only for sensing.
 - **Neon's controller is priced from JLCPCB's global sourcing list**, as LCSC doesn't list it. MP9928GL-Z (C357778) is $2.34 each for 50 to 99, seen on 2027-01-01. Every other part's price is from LCSC.
 - **Neon's run cost $19.09, as charged through OpenRouter**, of which $9.44 was for 61 web searches. The other three costs are estimates at API prices.
