@@ -76,6 +76,8 @@ summary { cursor: pointer; }
 table { border-collapse: collapse; font-size: 14px; }
 .text table { display: block; overflow-x: auto; }
 th, td { text-align: left; vertical-align: top; padding: 5px 10px 5px 0; border-bottom: 1px solid var(--line); }
+.bom { font-variant-numeric: tabular-nums; }
+.bom .differs { color: var(--no); background: color-mix(in srgb, var(--no) 12%, transparent); }
 #document thead th { position: sticky; top: -16px; background: var(--panel); }
 
 h2 { font-size: 18px; margin: 0; }

@@ -203,6 +203,27 @@ function tabs() {
   return found;
 }
 
+// The BOM with what each part costs. A part is red if the model's own estimate is far from the price used in scoring.
+async function bomPage(path) {
+  const [head, ...rows] = csv(await text(fileUrl(path)));
+  const optional = (name) => (trial.has.includes(name) ? json(fileUrl(name)).catch(() => null) : null);
+  const [cost, facts, whole, estimate] = await Promise.all([optional("cost.json"), optional("board-facts.json"), optional("total.json"),
+    output("cost.csv") ? text(fileUrl(output("cost.csv"))).then((t) => objects(csv(t))).catch(() => []) : []]);
+  const { boards, total, of } = Prices.work({ bom: objects([head, ...rows]), cost: cost || whole?.cost, facts, estimate });
+  const found = rows.map((r) => of.get(r[head.findIndex((name) => name.trim() === "ref")]?.split(/[,; ]+/)[0]));
+  if (!found.some((p) => p && (p.scored !== null || p.model !== null))) return table([head, ...rows]);
+  const estimated = found.some((p) => p && p.model !== null), number = boards === 1 ? "one board" : `${boards} boards`;
+  const after = head.findIndex((name) => name.trim() === "value") + 1 || head.length;  // early on, as footprints are long enough to push it out of view
+  const priced = (cells, extra) => [...cells.slice(0, after), ...extra.slice(0, estimated ? 2 : 1), ...cells.slice(after)];
+  const page = table([priced(head, [`Price Each${boards ? ` @${boards}` : ""}`, "Model's estimate"]),
+    ...rows.map((r, i) => priced(head.map((_, c) => r[c] ?? ""), [Prices.dollars(found[i]?.scored), Prices.dollars(found[i]?.model)]))]);
+  page.classList.add("bom");
+  [...page.tBodies[0].rows].forEach((line, i) => line.classList.toggle("differs", Boolean(found[i]?.differs)));
+  return el("div", {}, el("p", {}, total === null ? "" : `Parts for each board: $${total.toFixed(2)}. `,
+    el("span", { class: "note" }, `Prices are the ones used in scoring, mostly LCSC's${boards ? `, buying for ${number}` : ""}. `,
+      estimated ? "Red: the model's own estimate is more than 20% and $0.20 a board away." : "The model gave no estimate for single parts.")), page);
+}
+
 const objects = ([head, ...rows]) => rows.map((r) => Object.fromEntries(head.map((name, i) => [name.trim(), r[i] ?? ""])));
 
 async function loadNetlist() {
@@ -262,6 +283,7 @@ async function contents(tab) {
     pages.append(bar, el("iframe", { src: `${url}#navpanes=0&view=FitH`, title: tab.label }));
     return { node: pages, blobUrl: url, full: true };
   }
+  if (tab.id === "bom") return { node: await bomPage(tab.path) };
   const source = await text(fileUrl(tab.path));
   if (tab.path.endsWith(".csv")) return { node: table(csv(source)) };
   const page = markdown(source, tab.path);

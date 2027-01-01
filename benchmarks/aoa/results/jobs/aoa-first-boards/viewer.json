@@ -48,7 +48,9 @@
         "trajectory.md",
         "verifier/checks.json",
         "marks.json",
-        "angle-detail.json"
+        "angle-detail.json",
+        "cost.json",
+        "total.json"
       ],
       "outputs": [
         "artifacts/app/output/schematic.pdf",
@@ -113,7 +115,9 @@
         "trajectory.md",
         "verifier/checks.json",
         "marks.json",
-        "angle-detail.json"
+        "angle-detail.json",
+        "cost.json",
+        "total.json"
       ],
       "outputs": [
         "artifacts/app/output/schematic.pdf",
@@ -178,7 +182,9 @@
         "trajectory.md",
         "verifier/checks.json",
         "marks.json",
-        "angle-detail.json"
+        "angle-detail.json",
+        "cost.json",
+        "total.json"
       ],
       "outputs": [
         "artifacts/app/output/schematic.pdf",
@@ -243,7 +249,9 @@
         "trajectory.md",
         "verifier/checks.json",
         "marks.json",
-        "angle-detail.json"
+        "angle-detail.json",
+        "cost.json",
+        "total.json"
       ],
       "outputs": [
         "artifacts/app/output/schematic.pdf",
@@ -310,7 +318,9 @@
         "trajectory.md",
         "verifier/checks.json",
         "marks.json",
-        "angle-detail.json"
+        "angle-detail.json",
+        "cost.json",
+        "total.json"
       ],
       "outputs": [
         "artifacts/app/output/schematic.pdf",
