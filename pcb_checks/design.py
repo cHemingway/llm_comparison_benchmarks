@@ -120,8 +120,10 @@ class Design:
         return ref in self.bom
 
     def kind(self, ref: str) -> str:
-        """The letters of its reference. A resistor array, RN, counts as R."""
+        """The letters of its reference. A resistor array, RN, counts as R, and a matching network's RM, CM and LM as R, C and L."""
         letters = re.match(r"[A-Za-z]*", ref)[0].upper()
+        if letters in ("RM", "CM", "LM") and len(self.of.get(ref, ())) == 2:  # CM with four pins is a common-mode choke
+            return letters[0]
         return "R" if letters == "RN" else letters
 
     def value(self, ref: str) -> float | None:

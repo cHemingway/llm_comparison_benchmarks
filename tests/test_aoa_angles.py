@@ -9,7 +9,7 @@ from types import SimpleNamespace
 
 import numpy as np
 import pytest
-from shapely.geometry import Point, Polygon, box
+from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
 from shapely.strtree import STRtree
 
@@ -106,6 +106,25 @@ def test_reference_antenna_that_hears_nothing_costs_little(weak):
 def test_values():
     for text, number in (("1.5pF", 1.5e-12), ("0R", 0), ("3n9", 3.9e-9), ("100nF", 1e-7), ("33", 33), ("4k7", 4700)):
         assert np.isclose(angles.value(text), number)
+
+
+@pytest.mark.parametrize("name", ["R1", "RM1"])
+def test_a_matching_part_may_be_named_for_its_network(monkeypatch, name):
+    monkeypatch.setattr(angles, "tracks", lambda *_: np.tile(np.eye(2, dtype=complex), (len(F), 1, 1)))
+    pads = [{"ref": r, "pin": p, "net": n, "side": "top"} for r, p, n in (
+        ("AE1", "1", "ANT"), (name, "1", "ANT"), (name, "2", "RF"), ("U1", "5", "RF"))]
+    circuit = angles.feed_circuit(None, [], pads, {name: "10R"}, ("AE1", "1"), ("U1", "5"), F)
+    assert np.allclose(circuit[:, 0, 1].real, 10.02)
+
+
+def test_a_feed_is_followed_round_its_meanders():
+    """0.16 mm tracks with 0.14 mm between them: going straight across would be 3 mm."""
+    points = [(0.3 * (n // 2), 5.0 * (((n + 1) // 2) % 2)) for n in range(22)]
+    track = LineString(points).buffer(0.08, cap_style="flat", join_style="mitre")
+    board = SimpleNamespace(nodes=[("bottom", track)], group=[0], holes=[])
+    ends = [{"x": x, "y": y, "side": "bottom"} for x, y in (points[0], points[-1])]
+    found = sum(angles.track_length(board, 0, *ends).values())
+    assert found == pytest.approx(LineString(points).length, rel=0.05)
 
 
 def test_part_missing_from_the_bom_is_not_fitted(monkeypatch):
