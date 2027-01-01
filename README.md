@@ -118,6 +118,7 @@ The score is 33% each for efficiency, unit cost and design review. Meeting the b
 
 † Both use a TI controller whose switch pin dips below its -0.3 V limit for short times. Both reviewers failed Astra's board for it and one failed Sol's.
 Both were passed by hand, because the chip's own dimming method causes the dip.
+Sol's is partial because its LED connector is estimated to reach 80 to 83 °C, against a limit of 85 °C.
 [Viewer](https://chemingway.github.io/llm_comparison_benchmarks/dev/viewer/?repo=cHemingway/llm_comparison_benchmarks&job=benchmarks/led_driver/results/jobs/led-driver-first-runs) ·
 [Full results](benchmarks/led_driver/results/README.md) ·
 [About this benchmark](benchmarks/led_driver/README.md)

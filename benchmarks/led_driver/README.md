@@ -3,7 +3,7 @@
 Each model designs a 30 W LED driver: 10 to 14 V in, a constant 4.8 A out at about 6 V, dimmed by a 3 to 5 V PWM signal from completely off to
 fully on. It has to fit the outline, mounting holes and connectors of a board that Chris already uses. The brief is [driver/instruction.md](driver/instruction.md).
 
-It is meant to be easier than the other circuit benchmarks. **No model has run it yet, and no reviewer has tried the checklists.**
+It is meant to be easier than the other circuit benchmarks. [Results](results/README.md) of the first three runs.
 
 ## Meets the brief: pass or fail
 
