@@ -23,7 +23,7 @@ In the future, I might add mechanical design to this. There's some basic element
 
 ## Results
 
-No model wins all three benchmarks. Opus 5.6 scored highest on two, but on the mains supply only GPT-6.3 Astra's design passed both the safety and
+No model wins all four benchmarks. Opus 5.6 scored highest on three, but on the mains supply only GPT-6.3 Astra's design passed both the safety and
 function checks. Most entries are a single run, so small gaps mean little. Everything was scored from the design files, by scripts, simulation and
 AI reviewers. No board has been built.
 
@@ -31,17 +31,17 @@ Gemini generally does worse, both in features and cost.
 
 Costs marked \* ran on a subscription, and are what they would have cost at API prices.
 
-![Scatter graph of each model's total score over the three benchmarks against the total cost of its runs, all at high effort](docs/overall-score-vs-cost.png)
+![Scatter graph of each model's total score over the four benchmarks against the total cost of its runs, all at high effort](docs/overall-score-vs-cost.png)
 
 | Model (all high effort) | Benchmarks run | Total score | If failed designs kept their marks | Total run cost |
 | --- | ---: | ---: | ---: | ---: |
-| GPT-6.3 Astra | 3 of 3 | **185** | 185 | $22.39\* |
-| Claude Opus 5.6 | 3 of 3 | **171** | 255 | $43.32\* |
-| GPT-6.2 Sol | 3 of 3 | **147** | 174 | $11.55\* |
-| Gemini 4 Neon | 2 of 3 | **73** | 120 | $27.84 |
-| Gemini 4 Carbon | 2 of 3 | **0** | 109 | $84.25 |
+| Claude Opus 5.6 | 4 of 4 | **261** | 345 | $54.48\* |
+| GPT-6.3 Astra | 4 of 4 | **247** | 247 | $29.17\* |
+| GPT-6.2 Sol | 4 of 4 | **207** | 234 | $18.56\* |
+| Gemini 4 Neon | 2 of 4 | **73** | 120 | $27.84 |
+| Gemini 4 Carbon | 2 of 4 | **0** | 109 | $84.25 |
 
-The total adds up each model's scores below, out of 300, from its runs on high effort. A design that fails outright counts as 0: Opus's, Sol's and
+The total adds up each model's scores below, out of 400, from its runs on high effort. A design that fails outright counts as 0: Opus's, Sol's and
 Gemini 4 Neon's mains supplies, and both of Gemini 4 Carbon's designs. Neither Gemini model ran every benchmark, so their totals and costs can't be
 compared directly with the others.
 
@@ -103,6 +103,24 @@ The score is 33% each for size, cost and efficiency. Safety and function are pas
 [Viewer](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&ref=dev&job=benchmarks/mains_psu/results/jobs/mains-psu-trial) ·
 [Full results](benchmarks/mains_psu/results/README.md) ·
 [About this benchmark](benchmarks/mains_psu/README.md)
+
+### LED driver
+
+A 30 W driver for one LED: 10 to 14 V in, a constant 4.8 A out at about 6 V, dimmed by PWM, on a 56 x 36 mm board with fixed mounting holes and connectors.
+
+The score is 33% each for efficiency, unit cost and design review. Meeting the brief is a pass or fail on the whole result.
+
+| Model | Meets the brief | Score | Efficiency | Unit cost | Time | Run cost |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Claude Opus 5.6 (high) | passes | **90%** | 96.6% | $4.36 | 42 min | $11.15\* |
+| GPT-6.3 Astra (high) | passes† | **62%** | 94.6% | $9.41 | 19 min | $6.78\* |
+| GPT-6.2 Sol (high) | partial† | **60%** | 93.3% | $8.89 | 35 min | $7.01\* |
+
+† Both use a TI controller whose switch pin dips below its -0.3 V limit for short times. Both reviewers failed Astra's board for it and one failed Sol's.
+Both were passed by hand, because the chip's own dimming method causes the dip.
+[Viewer](https://chemingway.github.io/llm_comparison_benchmarks/dev/viewer/?repo=cHemingway/llm_comparison_benchmarks&job=benchmarks/led_driver/results/jobs/led-driver-first-runs) ·
+[Full results](benchmarks/led_driver/results/README.md) ·
+[About this benchmark](benchmarks/led_driver/README.md)
 
 ## What is in the repository
 
@@ -169,14 +187,13 @@ uv run summarise.py
 ```
 
 The real benchmarks take hours. Each has its own image, scoring and commands:
-[multimeter interface](benchmarks/multimeter_interface/RERUN.md), [Bluetooth direction finder](benchmarks/aoa/README.md#running-it) and
-[mains power supply](benchmarks/mains_psu/README.md#running-it).
+[multimeter interface](benchmarks/multimeter_interface/RERUN.md), [Bluetooth direction finder](benchmarks/aoa/README.md#running-it),
+[mains power supply](benchmarks/mains_psu/README.md#running-it) and [LED driver](benchmarks/led_driver/README.md#running-it).
 
 Sandboxes have internet access and hold the credential of the agent running in them, so only run tasks you trust. Look through `jobs/` for secrets before
 you share it.
 
 ## TODO
-- Add an easier benchmark, a constant current (5A @ ~6V) DC/DC (12V in) PWM dimmable LED driver.
 - Flatten out more inconsistencies, e.g. the "some models had a slightly different brief" in the multimeter task.
 - Clean up some Claude leftovers, e.g. why does retry_multimeter.py live in the root folder?
 - See if we can still run benchmarks with just the Harbor bench.yaml file (and python)
