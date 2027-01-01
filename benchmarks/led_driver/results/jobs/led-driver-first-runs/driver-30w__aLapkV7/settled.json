@@ -14,7 +14,7 @@
   },
   "inductor_choice": {
     "answer": "yes",
-    "evidence": "The inductor is shielded, which one reviewer couldn't confirm from its datasheet.",
+    "evidence": "The inductor looks shielded, which was the only part that one reviewer couldn't confirm.",
     "overrule": true
   }
 }
