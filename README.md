@@ -11,7 +11,7 @@ Therefore the judging is tool independent, scoring looks at the Netlist/Gerbers/
 
 Tooling is using [Harbor](https://www.harborframework.com/) to ensure jobs are isolated from each other and any extra tools, and to allow me to easily measure API cost. You can easily re-run a benchmark yourself with just the Harbor file. There's a little JS viewer page as well to view the outputs and results for each model, with linking from scoring. Rules are encoded in some JSON format Claude came up with, that can link back to sources.
 
-Component cost is from LCSC, as (understandably) Digikey etc block bot traffic, and PCB cost is from JLCPCB. Assembly cost is not yet included.
+Component cost is from LCSC, as (understandably) Digikey etc block bot traffic, and PCB and PCB Assembly cost is from JLCPCB.
 
 In the future, I might add mechanical design to this. There's some basic elements of this in "make a case" for the AoA simulation, but I am not a professional mechanical engineer so I wouldn't trust my scoring as much.
 
