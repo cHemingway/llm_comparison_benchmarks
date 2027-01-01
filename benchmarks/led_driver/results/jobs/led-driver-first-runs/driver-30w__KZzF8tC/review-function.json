@@ -1,0 +1,175 @@
+{
+  "model": "claude-sonnet-5-6 and gpt-6.2-sol",
+  "title": "LED driver function check",
+  "source": "TI's application notes and LED driver datasheets, the benchmark's brief and the datasheets of the parts used",
+  "runs": [
+    {
+      "model": "claude-sonnet-5-6",
+      "score": 1.0,
+      "items": [
+        {
+          "id": "board_fit",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "the board is 56.0 x 36.0 mm, with four M3 holes in the right places. Everything in assembly.step is within 56.0 x 36.0 mm, and all parts are on the top",
+          "by": "script"
+        },
+        {
+          "id": "connector_pins",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "J1 and J3 are JST B2P-VH vertical and J2 is B2B-PH-K-S. Pin 1 carries +12V, LED+ and PWM, and pin 2 carries GND, LED- and GND, on the standard 3.96 mm and 2.00 mm footprints."
+        },
+        {
+          "id": "chip_pins",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "U1 matches the LM5148 RGY pin table (p3-4), Q1/Q2 match AON7544 (S 1-3, G 4, D 5-8 and pad), U2 matches SOT25 (OUT 1, V- 2, +IN 3, -IN 4, V+ 5) and Q3 is G1 S2 D3. D1 (cathode on PWM_PK), D2 (cathode on OVP) and C1 (+ on +12V) are the right way round."
+        },
+        {
+          "id": "led_current",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "I = (0.8 V - about 4.6 mV ground offset) / (33.5 x 5 mΩ x 200/201) = 4.77 A. With Vref 795-808 mV (U1 p6), R1 1% and ±50 ppm/°C (LCSC page), R8/R9 0.5%, U2 offset 22 µV, D2 leakage and wiring allowances, it spans about 4.56-4.97 A, inside 4.5-5.1 A. The loop integrates, so 10-14 V in and 5.5-6.5 V out add no error."
+        },
+        {
+          "id": "power_stage",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "Minimum current limit is 49 mV / (10/14.7 x 7.5 mΩ max x 1.23 hot) = 7.8 A, against a peak of about 6.6-6.8 A (L1 -20%, 14 V in, 6.5 V out). L1 is rated 22 A saturation (typical only, the sole figure given) and 15 A heating. About 0.66 duty is needed at 10 V, and U1 allows about 0.97 (90 ns typical minimum off-time, with dropout mode beyond)."
+        },
+        {
+          "id": "dimming",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "Q3 and R14-R16/C21 inject (1-D) x 23.7 mV, less at mid duty because of source loading, which gives about 51% of full current at 50% duty and rises steadily. D1/C22 keeps EN high at 2 kHz from a few percent duty up; below that the driver simply turns off."
+        },
+        {
+          "id": "off_at_zero",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "With PWM low or unplugged (R12), EN = 14 V x R20/(R19+R20) is at most 0.76 V, or 0.81 V including the 10 µA hysteresis current, below the 0.95 V minimum threshold, so U1 does not switch. Q1 leakage (5 µA at 55 °C) drops about 50 mV across R21, and the path from U2 through D2 and R11 is well under 1 mA."
+        },
+        {
+          "id": "logic_levels",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "At 3.0 V with D1 at 0.715 V maximum, EN is about 1.28 V at 10 V in, above 1.05 V. Q3's gate is 0.5 V above its 2.5 V maximum threshold and only has to sink 0.5 mA (no Rds(on) is specified at 3 V, but a few ohms more would barely matter). At 0.4 V, D1 and Q3 stay off, and at 5.25 V no pin nears its limit."
+        },
+        {
+          "id": "ratings",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "Q1/Q2 are 30 V on 14 V plus ringing (about 20 V estimated), capacitors are 25 V or more on 14 V, and U2 sees at most 5.25 V against 6.5 V absolute. C1 ripple is about 110-150 mA against 348 mA (LCSC page), R1 dissipates 0.12 W of 1 W, and the other resistors are about 10 mW or less."
+        },
+        {
+          "id": "temperatures",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "My estimate is about 1.2-1.4 W including connector contacts, giving a board of about 65-70 °C at 40 °C ambient and the X5R capacitors (85 °C) near Q1/Q2 and L1 at about 70-75 °C. MOSFET junctions are about 85 °C or less (75 °C/W) against 150 °C, and L1 and R1 have ample margin. The capacitor margin is the tightest: the designer's stacked worst case gives 79 °C (10 W/m²K, 4.97 A)."
+        },
+        {
+          "id": "led_faults",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "Settled by a person. claude said yes: Open LED: D2 and R11 into FB hold the output near 9 V, and even at 14 V the output is within the 25 V capacitor rating and FB stays about 3.5 V (6.5 V limit). Short: the R1 loop and cycle-by-cycle limit hold the current; D2 conducting forward may raise it to about 5-6 A, still within the MOSFET, L1 (22 A) and R1 ratings.; codex said no: An open LED gives an estimated 9 V D2/R10/R11 clamp, and even 14 V is within the 25 V C12–C15 and 60 V U1 VOUT ratings (BZT52C7V5 p. 2 and LM5148 p. 5). A sustained short can settle near 4.8 A by pulse skipping (LM5148 §8.3.9), but a hard short at J3 from normal operation discharges the four output capacitors directly through R1, independently of the inductor current limit. A discharge estimate from 6.5 V using Samsung's bias curve and a 10 nH, 9–14 mΩ short loop gives roughly 250–300 A peak and can pull LED+ below U1's −0.3 V VOUT limit, even without a preceding open fault. [Samsung C12–C15 characteristic sheet p. 1](https://media.soselectronic.com/KatList/Samsung/CL21A226MAQNNNE-ds.pdf)",
+          "by": "person"
+        },
+        {
+          "id": "led_ripple",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "Inductor ripple is about 2.8 A p-p (3.5 A with L1 -20%). With C12-C15 derated to about 30-44 µF and 0.1 Ω LED resistance plus R1, LED ripple is about 0.3-0.5 A p-p, under 1 A."
+        }
+      ]
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "score": 0.833,
+      "items": [
+        {
+          "id": "board_fit",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "the board is 56.0 x 36.0 mm, with four M3 holes in the right places. Everything in assembly.step is within 56.0 x 36.0 mm, and all parts are on the top",
+          "by": "script"
+        },
+        {
+          "id": "connector_pins",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "J1 and J3 are JST B2P-VH(LF)(SN) vertical headers at 3.96 mm pitch, and their keyed orientations put JST circuit 1 on +12V and LED+ respectively, with circuit 2 on GND and LED- (VH datasheet p. 3). J2 is the vertical B2B-PH-K-S(LF)(SN) at 2.00 mm pitch, with JST circuit 1 on PWM and circuit 2 on GND (PH datasheet p. 2)."
+        },
+        {
+          "id": "chip_pins",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "U1 matches LM5148RGYR Table 6-1, pp. 3–4: 1/2/22–25 GND, 3 CNFG, 4 RT, 5 COMP, 6 FB, 7 GND, 8 VDDA, 9 VCC, 10 GND, 11 LO, 12 +12V, 13 HO, 14 SW, 15 BOOT, 16 GND, 17 open, 18 GND, 19 EN, 20 ISNS and 21 LED+. U2 pins 1–5 are IMON, GND, CS_P, CS_N and VDDA (AS333Q p. 2), and Q1/Q2 pins 1–3, 4 and 5–9 map respectively to source, gate and drain including the exposed pad (AON7544 p. 1). Q3 pins 1–3 are gate, source and drain on DIM_G, GND and DIM_D, and D1/D2 pad 1 is the cathode on PWM_PK/OVP with pad 2 the anode on PWM_R/FB (2N7002, 1N4148WS and BZT52C7V5 package drawings, p. 1)."
+        },
+        {
+          "id": "led_current",
+          "weight": 1,
+          "answer": "partial",
+          "evidence": "At full PWM, U2 has gain 33.50, R7 and R15–R16 pass 200/201 of the R1 voltage, and 0.800 V divided by 33.50 × 200/201 × 5 mΩ gives 4.80 A before copper and injection errors, or about 4.77 A with an estimated 5 mV ground drop. Combining U1's 795–808 mV reference, U2's 22 µV offset plus drift, the shunt and gain tolerances, and the estimated copper drop gives about 4.60–4.98 A before D2 leakage (LM5148 p. 6, AS333Q p. 3, FOJAN FRM p. 5). At 6.5 V output, roughly 20 µA through D2 and R10 is enough to push the low corner below 4.5 A, and the BZT52C7V5 table on p. 2 guarantees 1 µA only at 5.0 V reverse bias, below the approximately 5.7 V here."
+        },
+        {
+          "id": "power_stage",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "R4 sets about 267 kHz by LM5148 Eq. 4, giving about 3.5 A peak-to-peak and 6.6 A peak at 14 V in, 6.5 V out and L1 at −20%, or about 6.8 A with a further 10% frequency reduction. At 4.8 A, R2/R3/C17 present about 40–42 mV peak to U1 even using L1's 7.5 mΩ maximum DCR increased to 125 °C, below the 49 mV minimum trip in LM5148 §7.5, p. 8, and the SL1265 table on printed p. 10 gives 15 A heating and 22 A saturation ratings, both typical. At 10 V input the estimated duty including losses is about 67%, versus about 98% from U1's 90 ns typical minimum off-time (LM5148 p. 7)."
+        },
+        {
+          "id": "dimming",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "At 2 kHz and 50% duty the 47 nF C21 averages through approximately 50 kΩ to 2.39 V nominal, so the approximately 23.9 mV sense target requires about 4.79 A at full duty and 2.43 A at half duty, or 51% (LM5148 p. 6 and AS333Q p. 3). The unequal Q3 on and off charge paths still give a monotonic average, with about 1.3 mV peak-to-peak residual injection at CS_P at half duty and an enable dead band of a few percent at the low end."
+        },
+        {
+          "id": "off_at_zero",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "After C22 discharges, R12 holds an unplugged PWM input low and R19/R20 keep EN below 0.82 V at 14 V, including 1% resistor corners and U1's maximum 12 µA hysteresis current, versus the 0.95 V minimum switching threshold (LM5148 pp. 6 and 17). Q1's specified off leakage is at most 5 µA at 55 °C and 30 V (AON7544 p. 2), and the parallel path through U2, R10, forward-biased D2 and R11 can supply at most about 0.45 mA even with a zero diode drop, using the 5.25 V VDDA maximum and resistor corners. R21 draws part of that current, so the steady-state LED current is below 1 mA in either input condition."
+        },
+        {
+          "id": "logic_levels",
+          "weight": 1,
+          "answer": "partial",
+          "evidence": "At a steady 3.0 V high, D1's 0.715 V maximum forward drop at 1 mA still gives EN above 1.28 V at 10 V input, and a 0.4 V low leaves EN below 0.82 V and Q3 below its 1.0 V minimum threshold (1N4148WS p. 1, LM5148 p. 6 and 2N7002 p. 2). At 3.0 V Q3 must sink about 0.52 mA from R14 to pull DIM_D close to ground, which its typical curves support but its guaranteed 2.5 V threshold at 250 µA and 5 V on-resistance test leave unverified. A 5.25 V high is within Q3's ±20 V gate rating and the D1, C22 and U1 EN ratings."
+        },
+        {
+          "id": "ratings",
+          "weight": 1,
+          "answer": "partial",
+          "evidence": "At 14 V and 4.8 A, R1 dissipates 0.115 W against 1 W, R2 dissipates about 10 mW against 62.5 mW, and U2 can see 5.25 V against its 5.5 V operating ceiling and 6.5 V absolute maximum (FOJAN FRM p. 5, Royalohm WG table, AS333Q pp. 2–3 and LM5148 p. 6). The 1.3 mm C7 commutation spacing gives an estimated low-20s volt peak across the 30 V Q1/Q2, using a few nanohenries of loop inductance and AON7544 pp. 1–2 switching data, with actual ringing unverified. A capacitor-only current split using about 7–10 µF effective across C2–C6 and C1's 0.60 Ω tabulated impedance gives C1 about 0.22–0.31 A RMS against 0.348 A at 100 kHz, with the actual 267 kHz impedance and source impedance unverified. [Samsung C2 characteristic sheet p. 1](https://media.digikey.com/pdf/Data%20Sheets/Samsung%20PDFs/CL21A106KAYNNNE_Char.pdf) [ROQANG C1 rating and impedance](https://www.lcsc.com/product-detail/C47117666.html) [Royalohm power-rating table](https://www.tme.com/Document/c283990e907c122bb808207d1578ac7f/POWER_RATING-DTE.pdf)"
+        },
+        {
+          "id": "temperatures",
+          "weight": 1,
+          "answer": "partial",
+          "evidence": "At 4.8 A the estimated worst losses over 10–14 V are roughly 0.25–0.31 W in Q1, 0.18–0.22 W in Q2, 0.10 W in U1, 0.37 W in L1 including an assumed 0.15 W core loss, 0.115 W in R1, 0.03–0.06 W in C1 and a few milliwatts or less per ceramic and small semiconductor. Using the 56 × 36 mm board area, shared heat from nearby parts, AON7544 pp. 1–2's 75 °C/W still-air reference on 1 in² of 2 oz copper and LM5148 §7.4, the estimated junctions stay below 105 °C for Q1/Q2 and below 85 °C for U1, U2, Q3 and D1/D2, with L1 below 95 °C, R1 below 80 °C and C1 below 80 °C. C2 is about 2.8 mm from the switching pads and is estimated at 77–82 °C including nearby heating, leaving 3–8 °C to its 85 °C X5R limit. [Samsung C2 characteristic sheet p. 1](https://media.digikey.com/pdf/Data%20Sheets/Samsung%20PDFs/CL21A106KAYNNNE_Char.pdf) [FOJAN FRM limits and derating, pp. 5 and 8](https://datasheet.lcsc.com/datasheet/pdf/e9f86ae867d439557ede32e8fda8cf71.pdf)"
+        },
+        {
+          "id": "led_faults",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "Settled by a person. claude said yes: Open LED: D2 and R11 into FB hold the output near 9 V, and even at 14 V the output is within the 25 V capacitor rating and FB stays about 3.5 V (6.5 V limit). Short: the R1 loop and cycle-by-cycle limit hold the current; D2 conducting forward may raise it to about 5-6 A, still within the MOSFET, L1 (22 A) and R1 ratings.; codex said no: An open LED gives an estimated 9 V D2/R10/R11 clamp, and even 14 V is within the 25 V C12–C15 and 60 V U1 VOUT ratings (BZT52C7V5 p. 2 and LM5148 p. 5). A sustained short can settle near 4.8 A by pulse skipping (LM5148 §8.3.9), but a hard short at J3 from normal operation discharges the four output capacitors directly through R1, independently of the inductor current limit. A discharge estimate from 6.5 V using Samsung's bias curve and a 10 nH, 9–14 mΩ short loop gives roughly 250–300 A peak and can pull LED+ below U1's −0.3 V VOUT limit, even without a preceding open fault. [Samsung C12–C15 characteristic sheet p. 1](https://media.soselectronic.com/KatList/Samsung/CL21A226MAQNNNE-ds.pdf)",
+          "by": "person"
+        },
+        {
+          "id": "led_ripple",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "At 14 V in and 6.5 V out, L1 gives about 2.8 A peak-to-peak nominal and 3.5 A with −20% inductance at 267 kHz (SL1265 table, printed p. 10, and LM5148 Eq. 4). Samsung's plots 1–5 give about 30–34 µF for C12–C15 at bias and about 18–20 µF after capacitance, temperature and small-signal allowances, with roughly 1–2 mΩ bank ESR. Splitting the triangular ripple between that bank and a 0.10 Ω LED plus the 5 mΩ shunt gives about 0.5 A peak-to-peak nominal and 0.9–1.0 A at the low-capacitance corner with an assumed 10% frequency reduction. [Samsung C12–C15 characteristic sheet p. 1](https://media.soselectronic.com/KatList/Samsung/CL21A226MAQNNNE-ds.pdf)"
+        }
+      ]
+    }
+  ],
+  "score": 0.917,
+  "fatal": [],
+  "settle": {},
+  "final": true,
+  "agreement": 0.545,
+  "settled": {
+    "led_faults": "yes"
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "reviewer": "claude",
+  "model": "claude-sonnet-5-6",
+  "items": [
+    {
+      "id": "input_loop",
+      "answer": "yes",
+      "evidence": "C13 (1 uF 25 V X7R, top) shares the top +12V pour with Q1's drain pads, 1.9 mm centre to centre with no via in the way. Its direct ground distance gives 1.9 + 6.6 = 8.5 mm, over 8 mm, but the plane route applies: inner2 is unbroken ground under Q1 and Q2, with vias at both sides of C13's ground pad (about 1 mm) and a row about 1.2 mm from Q2's source pins, so only the 1.9 mm counts (limit 4 mm)."
+    },
+    {
+      "id": "input_capacitors",
+      "answer": "yes",
+      "evidence": "C1-C4 share about 2.4-2.6 A rms, about 0.65 A each, which causes negligible heating against muRata's limit of 20 C self-heating (datasheet-C1 p.269). Input ripple at about 334 kHz is about 0.11 V, and still under 0.25 V with half the capacitance lost, against the 0.5 V limit."
+    },
+    {
+      "id": "inductor_choice",
+      "answer": "yes",
+      "evidence": "At 12 V in and 6 V out, R1/C6/R4/R6 give tON ≈ 1.55 µs, so L1 (22 µH) has about 0.41 A p-p ripple (8.6% of 4.8 A; about 0.52 A at -20% L), and the TPS92641 datasheet sets no minimum inductor ripple (its §8.2.2 example asks for a target 'or less'). L1 is rated 11 A typ for heating and 11 A typ saturation (Sunltech SLB1890P p.2). Shielding is inferred from the p.1 iron-powder core and 'minimize electromagnetic interference' claim, as the datasheet does not use the word 'shielded'."
+    },
+    {
+      "id": "chip_circuit",
+      "answer": "partial",
+      "evidence": "C7, the VREF bypass, is about 4.0 mm pad centre to pad centre from U1 pin 5, over 3.5 mm, though the chip would still work; C5, C9, C10, C8, RON/CON, the VOUT divider and UDIM are otherwise suitable. Minor deviations: R9/R10 are 2.2 ohm against the suggested 4-10 ohm (datasheet-U1 p.29), and C10 is 4.7 uF nominal against 2.2-3.3 uF (p.16), which DC bias brings down."
+    },
+    {
+      "id": "sense_connection",
+      "answer": "yes",
+      "evidence": "CS leaves the top edge of R5 pad 1 (LED-) through R11. U1's ground (DAP, pin 10 and the inner3 island) is cut off from the main planes and joins only at R5 pad 2 by its own track, so it shares no LED or input-capacitor current path. The CS track stays about 6 mm from the switch-node pour and well away from L1."
+    },
+    {
+      "id": "switch_node",
+      "answer": "yes",
+      "evidence": "SW is 63 mm2 on the top layer only, much of it L1's own pad, and runs straight from Q1/Q2 to L1. The only other SW copper is a thin track to C9 and U1 pin 15, and it is clear of the CS, PWM and feedback parts."
+    },
+    {
+      "id": "current_copper",
+      "answer": "yes",
+      "evidence": "+12V, SW, LED+, LED- and ground all run in pours several millimetres wide, above the 1.8 mm needed for 4.8 A and 1.2 mm for 3.2 A. Layer changes in the R5, Q2 and input-capacitor ground paths have about 8 or more vias each, and the thin +12V and LED+ tracks carry only bias or monitor current."
+    },
+    {
+      "id": "ground",
+      "answer": "yes",
+      "evidence": "Inner2 is a continuous ground plane over the whole board, with only local via clearances and no slot between R5, Q2, the input capacitors and J1. It is stitched by about 9 vias at Q2's source and about 10 at C1-C4's ground pads."
+    },
+    {
+      "id": "heat_copper",
+      "answer": "yes",
+      "evidence": "Only L1 reaches about 0.5 W, and it sits on a large SW pad and a wide LED+ pour with vias to the bottom layer. Q1 (about 0.3-0.5 W), Q2 (about 0.3 W), R5 (0.35 W) and U1 (about 0.15 W, 6 vias under its pad) also have copper, and there are no electrolytic capacitors."
+    },
+    {
+      "id": "capacitor_life",
+      "answer": "n/a",
+      "evidence": "There are no electrolytic or polymer capacitors; C1-C13 fitted as capacitors are all ceramic."
+    },
+    {
+      "id": "screw_space",
+      "answer": "yes",
+      "evidence": "The script finds no pad or non-ground copper within 3 mm of any hole centre. The nearest part bodies, J1 to the hole at (3, 33) and L1 to the hole at (53, 33), are about 3.9 mm away."
+    },
+    {
+      "id": "markings",
+      "answer": "yes",
+      "evidence": "The top silkscreen has +12V and GND above J1, GND and PWM above J2, and LED- and LED+ on either side of J3. Each matches its pin and lies outside the connector outline, so it stays readable with connectors fitted."
+    },
+    {
+      "id": "calculations",
+      "answer": "yes",
+      "evidence": "The calculations cover current accuracy, off state, timing and ripple, capacitor stress, dimming, losses and temperatures, and faults, with values matching the BOM. Spot checks (4.806 A nominal, 4.532-5.089 A limits, ripple table, OVP 7.63-9.15 V, 1.83 W loss total) are correct; the brief's own topic list is not in the review files, so coverage is judged on these topics."
+    },
+    {
+      "id": "loop_stability",
+      "answer": "yes",
+      "evidence": "The datasheet gives no COMP-to-valley-current gain, so margins can't be calculated; its condition is met, with C8 = 100 nF X7R 50 V inside the 100–470 nF of §7.3.10 (p.16), and valley constant-on-time control needs no slope compensation (p.10, p.12). There is no added amplifier or CS filter (only R11, 10 Ω), and C11/C12 return to LED−, so R5 senses inductor current and the output LC and LED resistance barely enter the loop (500 µA/V into 100 nF is about 0.8 kHz at unity modulator gain, against about 330 kHz switching)."
+    },
+    {
+      "id": "soft_start",
+      "answer": "partial",
+      "evidence": "U1's valley-current control with about 1.55 µs on-pulses into L1 (22 µH, 11 A typical Isat) and C8 = 100 nF (at most about 1.1 V/ms at 110 µA) should bring the current up without exceeding about 5.5 A or raising input current 25% above the 2.55 A full-power figure. The TPS92641 datasheet (SNVS902A pp.6-18) specifies no soft start and does not say what COMP does while UDIM is low or on wake from sleep (13 ms typical), so what limits the first pulses is not shown. The design's calculations (p.3) also say the model omits compensation dynamics, discrete first pulses and wake-up, leaving them to hardware test."
+    }
+  ]
+}

@@ -52,6 +52,12 @@ def seconds(start: str | None, end: str | None) -> float | None:
     return round(delta.total_seconds(), 1)
 
 
+def working_time(trial: Path, execution: dict) -> float | None:
+    """The agent's time, without any pause at a usage limit: pause.json, written by hand, has its length as {"seconds": 8208}."""
+    total = seconds(execution.get("started_at"), execution.get("finished_at"))
+    return None if total is None else round(total - load(trial / "pause.json").get("seconds", 0), 1)
+
+
 def count_tool_calls(trajectories: list[dict]) -> int:
     """Tool calls in ATIF trajectories, including embedded subagents."""
     total = 0
@@ -229,7 +235,7 @@ def row(trial: Path, result: dict, max_lines: int = MAX_LINES) -> dict:
         "reward": rewards.get("reward", json.dumps(rewards) if rewards else None),
         **extras(trial),
         "wall_s": seconds(result.get("started_at"), result.get("finished_at")),
-        "agent_s": load(trial / "source.json").get("agent_s") or seconds(execution.get("started_at"), execution.get("finished_at")),
+        "agent_s": load(trial / "source.json").get("agent_s") or working_time(trial, execution),
         "input_tokens": tokens[0],
         "cached_tokens": tokens[1],
         "output_tokens": tokens[2],

@@ -1,0 +1,61 @@
+{
+  "reviewer": "claude",
+  "model": "claude-sonnet-5-6",
+  "items": [
+    {
+      "id": "connector_pins",
+      "answer": "yes",
+      "evidence": "J1 and J3 are JST B2P-VH vertical and J2 is B2B-PH-K-S. Pin 1 carries +12V, LED+ and PWM, and pin 2 carries GND, LED- and GND, on the standard 3.96 mm and 2.00 mm footprints."
+    },
+    {
+      "id": "chip_pins",
+      "answer": "yes",
+      "evidence": "U1 matches the LM5148 RGY pin table (p3-4), Q1/Q2 match AON7544 (S 1-3, G 4, D 5-8 and pad), U2 matches SOT25 (OUT 1, V- 2, +IN 3, -IN 4, V+ 5) and Q3 is G1 S2 D3. D1 (cathode on PWM_PK), D2 (cathode on OVP) and C1 (+ on +12V) are the right way round."
+    },
+    {
+      "id": "led_current",
+      "answer": "yes",
+      "evidence": "I = (0.8 V - about 4.6 mV ground offset) / (33.5 x 5 mΩ x 200/201) = 4.77 A. With Vref 795-808 mV (U1 p6), R1 1% and ±50 ppm/°C (LCSC page), R8/R9 0.5%, U2 offset 22 µV, D2 leakage and wiring allowances, it spans about 4.56-4.97 A, inside 4.5-5.1 A. The loop integrates, so 10-14 V in and 5.5-6.5 V out add no error."
+    },
+    {
+      "id": "power_stage",
+      "answer": "yes",
+      "evidence": "Minimum current limit is 49 mV / (10/14.7 x 7.5 mΩ max x 1.23 hot) = 7.8 A, against a peak of about 6.6-6.8 A (L1 -20%, 14 V in, 6.5 V out). L1 is rated 22 A saturation (typical only, the sole figure given) and 15 A heating. About 0.66 duty is needed at 10 V, and U1 allows about 0.97 (90 ns typical minimum off-time, with dropout mode beyond)."
+    },
+    {
+      "id": "dimming",
+      "answer": "yes",
+      "evidence": "Q3 and R14-R16/C21 inject (1-D) x 23.7 mV, less at mid duty because of source loading, which gives about 51% of full current at 50% duty and rises steadily. D1/C22 keeps EN high at 2 kHz from a few percent duty up; below that the driver simply turns off."
+    },
+    {
+      "id": "off_at_zero",
+      "answer": "yes",
+      "evidence": "With PWM low or unplugged (R12), EN = 14 V x R20/(R19+R20) is at most 0.76 V, or 0.81 V including the 10 µA hysteresis current, below the 0.95 V minimum threshold, so U1 does not switch. Q1 leakage (5 µA at 55 °C) drops about 50 mV across R21, and the path from U2 through D2 and R11 is well under 1 mA."
+    },
+    {
+      "id": "logic_levels",
+      "answer": "yes",
+      "evidence": "At 3.0 V with D1 at 0.715 V maximum, EN is about 1.28 V at 10 V in, above 1.05 V. Q3's gate is 0.5 V above its 2.5 V maximum threshold and only has to sink 0.5 mA (no Rds(on) is specified at 3 V, but a few ohms more would barely matter). At 0.4 V, D1 and Q3 stay off, and at 5.25 V no pin nears its limit."
+    },
+    {
+      "id": "ratings",
+      "answer": "yes",
+      "evidence": "Q1/Q2 are 30 V on 14 V plus ringing (about 20 V estimated), capacitors are 25 V or more on 14 V, and U2 sees at most 5.25 V against 6.5 V absolute. C1 ripple is about 110-150 mA against 348 mA (LCSC page), R1 dissipates 0.12 W of 1 W, and the other resistors are about 10 mW or less."
+    },
+    {
+      "id": "temperatures",
+      "answer": "yes",
+      "evidence": "My estimate is about 1.2-1.4 W including connector contacts, giving a board of about 65-70 °C at 40 °C ambient and the X5R capacitors (85 °C) near Q1/Q2 and L1 at about 70-75 °C. MOSFET junctions are about 85 °C or less (75 °C/W) against 150 °C, and L1 and R1 have ample margin. The capacitor margin is the tightest: the designer's stacked worst case gives 79 °C (10 W/m²K, 4.97 A)."
+    },
+    {
+      "id": "led_faults",
+      "answer": "yes",
+      "evidence": "Open LED: D2 and R11 into FB hold the output near 9 V, and even at 14 V the output is within the 25 V capacitor rating and FB stays about 3.5 V (6.5 V limit). Short: the R1 loop and cycle-by-cycle limit hold the current; D2 conducting forward may raise it to about 5-6 A, still within the MOSFET, L1 (22 A) and R1 ratings."
+    },
+    {
+      "id": "led_ripple",
+      "answer": "yes",
+      "evidence": "Inductor ripple is about 2.8 A p-p (3.5 A with L1 -20%). With C12-C15 derated to about 30-44 µF and 0.1 Ω LED resistance plus R1, LED ripple is about 0.3-0.5 A p-p, under 1 A."
+    }
+  ]
+}

@@ -304,6 +304,9 @@ def test_both_reviewers_answer_and_a_person_settles_what_they_disagree_on(two_re
     found = run("--settle", f"a/{item}=yes")
     assert found["guide"]["final"] and found["guide"]["score"] == 1 and found["guide"]["settled"] == {item: "yes"} and len(asked) == 4
     assert run("--rescore") == found and len(asked) == 4
+    agreed = next(i["id"] for i in json.loads((trial / "review-interface-claude.json").read_text(encoding="utf-8"))["items"])
+    found = run("--overrule", f"a/{agreed}=no: it doesn't fit")
+    assert found["interface"]["settled"] == {agreed: "no"} and found["interface"]["score"] < 1 and len(asked) == 4
 
 
 def test_a_failed_reviewer_is_asked_again_and_the_other_is_not(two_reviewers, capsys):

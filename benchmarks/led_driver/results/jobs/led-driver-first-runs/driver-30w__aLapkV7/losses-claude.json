@@ -1,0 +1,33 @@
+{
+  "losses": {
+    "kind": "buck",
+    "high_ohm": 0.0083,
+    "low_ohm": 0.0082,
+    "hz": 333000,
+    "inductor": {
+      "h": 2.2e-05,
+      "ohm": 0.0146
+    },
+    "sense_ohm": 0.015,
+    "input_ohm": 0,
+    "output_ohm": 0,
+    "supply_a": 0.0066,
+    "gate_c": 2.2e-08
+  },
+  "sources": {
+    "kind": "Schematic: TPS92641 driving two N-channel MOSFETs, Q1 (high side) and Q2 (low side), with L1. This is a synchronous buck.",
+    "high_ohm": "Estimate from TI CSD17551Q3A (datasheet-Q1.txt). Typical RDS(on) is 9.6 mΩ at 4.5 V and 7.8 mΩ at 10 V. Q1's gate drive is about 8.1 V (TPS92641 VCC of 8.5 V typical, less the D1 drop). The value is interpolated, allowing for the curve flattening at higher VGS (Figure 7, which is not readable in the text copy).",
+    "low_ohm": "Estimate from the same datasheet for Q2 at a gate drive of about 8.5 V (VCC typical).",
+    "hz": "Calculated from the fitted parts R1 = 7.5 kΩ, C6 = 1 nF, R4 = 820 Ω and R6 = 470 Ω (TPS92641 controlled on-time). VOUT pin = 6.07 V x 470/1290 = 2.21 V. On-time = -R1 x C6 x ln(1 - 2.21/12) + 25 ns typical RON-to-HG delay = 1.55 µs. Duty is about 0.518, from 6 V plus the drops in the sense resistor, winding and MOSFETs and the dead time.",
+    "inductor": "Sunltech SLB1890P220MTT (datasheet-L1.txt): 22 µH, 14.6 mΩ typical DCR.",
+    "sense_ohm": "R5, SART SMF25M2FR015T, 15 mΩ, in series from LED- to GND (schematic and parts list).",
+    "input_ohm": "Schematic: nothing is in series between J1 and the capacitors or Q1. Connector contacts and tracks are not included.",
+    "output_ohm": "Schematic: nothing else is in series with the LED apart from L1 and R5. Connector contacts and tracks are not included.",
+    "supply_a": "Sum of four currents, excluding gate drive. (1) TPS92641 quiescent current, 2 mA typical (datasheet, 24 V test condition). (2) R1 on-time current from 12 V, about 1.53 mA, assuming RON is held low during the off-time. (3) VREF load through R7 + R8 (4.2 kΩ at 3.03 V), 0.72 mA. (4) R4 + R6 divider on LED+, 4.7 mA at 6.07 V, referred to the 12 V input as 2.38 mA with converter losses neglected. R2 and R3 are fed by the external PWM signal.",
+    "gate_c": "Estimate from the CSD17551Q3A datasheet. Qg is 6 nC typical at 4.5 V. Extended along Figure 4 (not readable in the text copy) to about 10.8 nC for Q1 at 8.1 V and 11.2 nC for Q2 at 8.5 V, 22 nC in total."
+  },
+  "efficiency": {
+    "efficiency": 0.9515,
+    "mark": 1.0
+  }
+}

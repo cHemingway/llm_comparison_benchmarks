@@ -1,0 +1,14 @@
+{"at": "2027-01-01T01:49:02+00:00", "model": "claude-sonnet-5-6", "in": 1584234, "cached": 1154640, "out": 31102, "cost_usd": 2.299234, "seconds": 210}
+{"at": "2027-01-01T01:49:11+00:00", "model": "claude-sonnet-5-6", "in": 817298, "cached": 543770, "out": 32950, "cost_usd": 1.8721709999999998, "seconds": 219}
+{"at": "2027-01-01T01:49:38+00:00", "model": "gpt-6.2-sol", "in": 2100874, "cached": 1966700, "out": 9617, "cost_usd": 0.561188, "seconds": 246}
+{"at": "2027-01-01T01:50:55+00:00", "model": "gpt-6.2-sol", "in": 2521039, "cached": 2376974, "out": 13219, "cost_usd": 0.658017, "seconds": 324}
+{"at": "2027-01-01T01:51:37+00:00", "model": "claude-sonnet-5-6", "in": 170795, "cached": 98820, "out": 5757, "cost_usd": 0.547821, "seconds": 42}
+{"at": "2027-01-01T01:53:25+00:00", "model": "gpt-6.2-sol", "in": 573331, "cached": 516507, "out": 3662, "cost_usd": 0.201919, "seconds": 108}
+{"at": "2027-01-01T09:49:13+00:00", "model": "claude-sonnet-5-6", "in": 336026, "cached": 189880, "out": 8705, "cost_usd": 0.622309, "seconds": 66}
+{"at": "2027-01-01T09:50:25+00:00", "model": "gpt-6.2-sol", "in": 1179403, "cached": 1084306, "out": 4405, "cost_usd": 0.342675, "seconds": 139}
+{"at": "2027-01-01T09:54:23+00:00", "model": "claude-sonnet-5-6", "in": 846435, "cached": 593279, "out": 17613, "cost_usd": 1.4205047, "seconds": 137}
+{"at": "2027-01-01T09:55:42+00:00", "model": "gpt-6.2-sol", "in": 2287855, "cached": 2157408, "out": 7566, "cost_usd": 0.552295, "seconds": 216}
+{"at": "2027-01-01T10:02:41+00:00", "model": "gpt-6.2-sol", "in": 568569, "cached": 512265, "out": 3439, "cost_usd": 0.198224, "seconds": 106}
+{"at": "2027-01-01T10:03:04+00:00", "model": "claude-sonnet-5-6", "in": 1120148, "cached": 841162, "out": 16109, "cost_usd": 1.5089856, "seconds": 129}
+{"at": "2027-01-01T10:37:55+00:00", "model": "claude-sonnet-5-6", "in": 92678, "cached": 28728, "out": 2509, "cost_usd": 0.4299354, "seconds": 20}
+{"at": "2027-01-01T10:38:19+00:00", "model": "gpt-6.2-sol", "in": 324878, "cached": 273902, "out": 1082, "cost_usd": 0.140162, "seconds": 43}

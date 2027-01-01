@@ -48,8 +48,8 @@ def skip_in_job(folder: str, names: list[str]) -> set[str]:
 
 
 def skip_in_results(folder: str, names: list[str]) -> set[str]:
-    """Also leaves out raw logs, the inputs every trial was given, the agent's working files. What the brief asked for is in app/output."""
-    bulk = {"agent", "inputs", "logs", "trial.log", "manifest.json", "review-raw"}
+    """Also leaves out raw logs, the inputs every trial was given, the agent's working files, and the reviewers' copies of datasheets. What the brief asked for is in app/output."""
+    bulk = {"agent", "inputs", "logs", "trial.log", "manifest.json", "review-raw", "review-files"}
     return skip_in_job(folder, names) | {n for n in names if n in bulk or (Path(folder).name, n) == ("app", "design")}
 
 

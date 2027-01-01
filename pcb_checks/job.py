@@ -14,10 +14,16 @@ from .review import model, settle, to_settle
 Scored = tuple[dict | None, list[str]]  # a trial's total.json, and what is still needed before it is final
 
 
+def add_answers(parser: argparse.ArgumentParser) -> None:
+    """The options for a person's answers, which review.settle saves."""
+    parser.add_argument("--settle", action="append", default=[], metavar="TRIAL/ITEM=ANSWER", help="your answer to an item that the reviewers disagreed on")
+    parser.add_argument("--overrule", action="append", default=[], metavar="TRIAL/ITEM=ANSWER: REASON", help="your answer to an item that the reviewers agreed on")
+
+
 def parser(doc: str) -> argparse.ArgumentParser:
     made = argparse.ArgumentParser(description=doc, formatter_class=argparse.RawDescriptionHelpFormatter)
     made.add_argument("job", type=Path, help="job folder, or one trial's folder")
-    made.add_argument("--settle", action="append", default=[], metavar="TRIAL/ITEM=ANSWER")
+    add_answers(made)
     return made
 
 
@@ -64,7 +70,7 @@ def run(asked: argparse.ArgumentParser, args: argparse.Namespace, kinds: tuple[s
     if not trials:
         asked.error(f"no trials in {args.job}")
     try:
-        settle(trials, args.settle, kinds)
+        settle(trials, args.settle, kinds, args.overrule)
     except ValueError as exc:
         asked.error(str(exc))
 

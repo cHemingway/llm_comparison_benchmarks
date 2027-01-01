@@ -29,6 +29,7 @@ from .scoring import NO_POINTS, POINTS, weighted_mean
 
 REVIEWERS = {"claude": "claude-sonnet-5-6", "codex": "gpt-6.3-astra"}
 SETTLED = "settled.json"  # a person's answers: {"switch_speed": "yes"}, or {"switch_speed": {"answer": "yes", "evidence": "..."}} to give the reason
+# "overrule": true there makes it count against what every reviewer said too.
 PRICES = {"gpt-6.2-sol": (2.0, 0.1, 10.0), "gpt-6.3-astra": (8.0, 0.4, 40.0)}  # US dollars per million tokens, fresh, cached and out: developers.openai.com/api/docs/pricing
 MAKERS = re.compile(r"claude|anthropic|openai|codex|chatgpt|\bgpt|gemini|\bopus\b|\bsonnet\b|\bastra\b", re.IGNORECASE)
 TIMEOUT = 1800  # seconds for one review
@@ -172,7 +173,7 @@ def designers_notes(output: Path, folder: Path) -> list[str]:
 
     if (path := output / "calculations.pdf").is_file():
         with pymupdf.open(path) as document:
-            lines = ["", f"The design calculations are in {save_pdf(document, 'calculations', folder)}."]
+            lines = ["", f"The designer's calculations.pdf was handed in, and is here as {save_pdf(document, 'calculations', folder)}."]
         if (text := folder / "calculations.txt").is_file():
             text.write_text(anonymous(text.read_text(encoding="utf-8")), encoding="utf-8")
     else:
@@ -313,7 +314,8 @@ def read_settled(folder: Path) -> dict[str, dict]:
 
 def by_person(name: str, given: dict, said: str) -> dict:
     """A person's answer to an item, with their evidence or else what the reviewers said."""
-    return {"id": name, "answer": given["answer"], "evidence": given.get("evidence") or f"Settled by a person. {said}", "by": "person"}
+    evidence = f"Overruled by a person. {given['evidence']} {said}" if given.get("overrule") else given.get("evidence") or f"Settled by a person. {said}"
+    return {"id": name, "answer": given["answer"], "evidence": evidence, "by": "person"}
 
 
 def report(checklist: dict, reviews: list[dict], script: dict, settled: dict[str, dict]) -> dict:
@@ -350,7 +352,8 @@ def finish(results: Path, checklists: dict, reviewers: dict[str, str]) -> tuple[
             lines.append(f"\n{kind}: no score until every reviewer has answered")
             continue
         reviews = [json.loads(f.read_text(encoding="utf-8")) for f in files]
-        used = {i: a for i, a in settled.items() if i in score(checklist, reviews, script[kind])["settle"]}
+        open_items, asked = score(checklist, reviews, script[kind])["settle"], {a["id"] for r in reviews for a in r["items"]}
+        used = {i: a for i, a in settled.items() if i in open_items or (a.get("overrule") and i in asked)}
         answers = {"items": script[kind]["items"] + [{"id": i, "answer": a["answer"]} for i, a in used.items()]}
         scores[kind] = score(checklist, reviews, answers) | {"agreement": agreement(reviews), "settled": {i: a["answer"] for i, a in used.items()}}
         whole = report(checklist, reviews, script[kind], used) | scores[kind]
@@ -474,11 +477,15 @@ def review(output: Path, results: Path, checklists: dict, system: str, read: Cal
 
 # ---- a job of several trials ----
 
-def settle(trials: list[Path], answers: list[str], kinds: tuple[str, ...]) -> None:
-    """Save answers given as <trial>/<item>=<answer>, after checking all of them."""
+def settle(trials: list[Path], answers: list[str], kinds: tuple[str, ...], overrule: Iterable[str] = ()) -> None:
+    """Save answers given as <trial>/<item>=<answer>, after checking all of them. overrule: answers that replace what the reviewers agreed on,
+    as <trial>/<item>=<answer>: <reason>. What the script answered can't be overruled."""
     names, checked = {t.name: t for t in trials}, []
-    for text in answers:
+    for text, overruled in [*((t, False) for t in answers), *((t, True) for t in overrule)]:
         where, _, answer = text.partition("=")
+        answer, _, reason = answer.partition(":") if overruled else (answer, "", "")
+        if overruled and not reason.strip():
+            raise ValueError(f"{text}: give the reason after a colon")
         name, _, item = where.rpartition("/")
         if not name and len(trials) == 1:
             name = trials[0].name
@@ -492,9 +499,12 @@ def settle(trials: list[Path], answers: list[str], kinds: tuple[str, ...]) -> No
             if path.is_file():
                 found = json.loads(path.read_text(encoding="utf-8"))
                 open_items |= {*found.get("settle", {}), *found.get("settled", {})}
+            if overruled:
+                for review in names[name].glob(f"review-{kind}-*.json"):
+                    open_items |= {a["id"] for a in json.loads(review.read_text(encoding="utf-8"))["items"]}
         if item not in open_items:
             raise ValueError(f"{text}: that item doesn't need settling")
-        checked.append((names[name] / SETTLED, item, answer))
+        checked.append((names[name] / SETTLED, item, {"answer": answer, "evidence": reason.strip(), "overrule": True} if overruled else answer))
     for path, item, answer in checked:
         saved = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
         path.write_text(json.dumps(saved | {item: answer}, indent=2), encoding="utf-8")

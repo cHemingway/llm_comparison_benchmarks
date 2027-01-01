@@ -3,7 +3,7 @@
 Each model designs a 30 W LED driver: 10 to 14 V in, a constant 4.8 A out at about 6 V, dimmed by a 3 to 5 V PWM signal from completely off to
 fully on. It has to fit the outline, mounting holes and connectors of a board that Chris already uses. The brief is [driver/instruction.md](driver/instruction.md).
 
-It is meant to be easier than the other circuit benchmarks. **No model has run it yet, and no reviewer has tried the checklists.**
+It is meant to be easier than the other circuit benchmarks. [Results](results/README.md) of the first three runs.
 
 ## Meets the brief: pass or fail
 
@@ -35,7 +35,8 @@ The cost marks are set around the board that Chris uses now. The same script pri
 and $0.35 for the bare board. That would earn 0.80. Full marks need about a third less, and none are given from a little over twice as much.
 
 The checklists take their rules from TI's application notes and LED driver datasheets, and each item's `our_numbers` says which limits are the benchmark's own.
-In the viewer, B1 to B12 are the function check and E1 to E13 the design review.
+In the viewer, B1 to B12 are the function check and E1 to E15 the design review. E14 (loop stability) and E15 (soft start) were added after the
+first three runs, which were reviewed again on them. The brief doesn't ask for either by name.
 
 ## Efficiency
 
@@ -117,5 +118,4 @@ Harbor's own reward only says whether the files are complete, agree with each ot
 
 ## Still to do
 
-1. Run the `nop` check above.
-2. Get JLCPCB's quote for 50 boards of this size. The bare board's price is stretched from quotes for smaller ones, but it is only about 8% of the cost.
+- Price the board's finish and filled vias. Every board is priced with HASL and plain vias, whatever its designer asked for.

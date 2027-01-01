@@ -112,6 +112,8 @@ it opens the circuit benchmark's results.
   so does the AoA one. `review-<kind>.json` has the same format in each: `runs`, with every answer, its weight and its evidence.
 - `review-usage.jsonl` in a trial has the tokens and time of each question to a reviewer, for AoA and the mains supply, whether or not it gave a usable answer.
   The multimeter interface's has only the questions that got one. The nine boards that Claude reviewed alone have the same under `usage` in `review-<kind>.json`. `in` counts cached tokens too. It also has the cost at API prices, for Claude and for the OpenAI models listed in `pcb_checks/review.py`.
+- A person's answers are in a trial's `settled.json`. `--settle` answers an item that the reviewers disagree on, and `--overrule` one that they agree on,
+  with a reason. Every benchmark's scoring script takes both, from `pcb_checks/job.py`, and the results show what the reviewers had said.
 - The PCB tab (`&show=board` in a link) draws `gerbers.zip`, with the parts, pins and nets of `netlist.csv` on top.
   Names in a review's evidence are links to them, and its markdown links to web pages work.
   A net is followed through the Gerbers' own copper and plated holes, so a break or a short shows up whatever the netlist says.

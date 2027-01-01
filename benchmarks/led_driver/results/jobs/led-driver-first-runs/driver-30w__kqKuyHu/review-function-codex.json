@@ -1,0 +1,61 @@
+{
+  "reviewer": "codex",
+  "model": "gpt-6.2-sol",
+  "items": [
+    {
+      "id": "connector_pins",
+      "answer": "yes",
+      "evidence": "J1 and J3 are vertical JST B2P-VH(LF)(SN) headers at 3.96 mm pitch, and J2 is a vertical B2B-PH-K-S(LF)(SN) at 2.00 mm pitch, per the JST VH and PH top-entry drawings on pp. 1 and 3 and p. 2, respectively. Read from the component side, JST circuit 1 is the marked left pad at approximately x = 8.5, 43.3 and 8.8 mm, respectively, and the net pairs are +12 V/GND, LED+/LED− and PWM/GND. The replacement board shows hole centers at x = 3 and 53 mm and y = 3 and 33 mm, and the original board dimensions are unavailable for a mechanical overlay."
+    },
+    {
+      "id": "chip_pins",
+      "answer": "partial",
+      "evidence": "U1 PWP pins 1–14 and exposed pad 15 match TI p. 3 in order: VIN, RON, UDIM, VOUT via /VFB, VREF, IADJ, COMP, GND, CS via /LED−, LG, VCC, BOOT, SW, HG and GND. U2 DBV pins 1–5 match IN−/GND/IN+/OUT/VCC and U3 DBZ pins 1–3 match cathode/REF/anode, per TI Tables 4-1 and 5-1, while Q1/Q2 have source on 1–3, gate on 4 and drain on 5–8 plus the exposed land, per [Techcode pp. 1 and 7](https://datasheet4u.com/pdf-down/T/D/M/TDM3458-Techcode.pdf). D1, D2 and D3 each have the correct cathode/anode nets, but D2 is ordered as SMA with a 4.70–5.30 mm terminal span and drawn on [4.30 mm-pitch SMB lands](https://raw.githubusercontent.com/KiCad/kicad-footprints/master/Diode_SMD.pretty/D_SMB.kicad_mod) whose 1.80 mm gap still permits the SMA terminals to overlap both lands. [MDD SS54, p. 1](https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2025/08/C22452.pdf#page=1)"
+    },
+    {
+      "id": "led_current",
+      "answer": "yes",
+      "evidence": "U3’s 2.495 V through R3/R4 gives 1.204 V at IADJ, so U1 regulates about 120.4 mV across R5 at 25 mΩ, yielding 4.81 A before the 2.5–3.0 mA R13 bleed and the shared-ground drop. At 5.5–6.5 V LED voltage, VFB is about 2.0–2.4 V versus U2’s 1.25 V reference, so the foldback branch is released as specified by the TL331B pin functions and §5.8. Combining U3’s ±12 mV initial and 34 mV full-temperature deviation plus a 5 mV bias allowance, divider tolerance and drift, U1’s ±0.6 mV offset, R5’s 1% and up to 75 ppm/°C, and a ±1.2 mV allowance for the shared return over the 32 mm sense route gives approximately 4.54–5.09 A. Sources are U3 §6.13, U1 §§6.5 and 7.3.3, R5 p. 2 and the [Yageo RT ordering table, p. 2](https://yageogroup.com/content/datasheet/asset/file/PYU-RT_1-TO-0-01_ROHS_L#page=2)."
+    },
+    {
+      "id": "power_stage",
+      "answer": "yes",
+      "evidence": "R6 = 8.2 kΩ and C6 = 1 nF give approximately 280–320 kHz with the R7/R8 divider, and L1’s low-inductance corner gives about 5.2 A peak at 4.8 A continuous, below its 12 A saturation and 9 A RMS ratings in the Bourns p. 1 table. With shunt, winding and FET drops, 6.5 V from 10 V takes about 69% duty versus approximately 90% available using U1’s 230 ns typical-only minimum off-time (TI §6.5 and Fig. 6). At the calculated peak, Q1’s hot on-state drop is about 70 mV or less versus TI’s only published current-limit figure of 1.28 V typical at 85 V, used here as the fallback because TI supplies no 10–14 V minimum (§7.3.11, Techcode p. 2)."
+    },
+    {
+      "id": "dimming",
+      "answer": "yes",
+      "evidence": "R1/R2 drive U1’s UDIM directly, and TI §6.5 lists 260 ns maximum turn-on and 280 ns maximum turn-off gate delays, with a shutdown timer of at least 8.5 ms versus a 500 µs PWM period. At 50%, L1 takes up to about 42 µs to rise to 4.8 A at the 10 V corner and about 20 µs to decay, giving roughly 45–52% of full-scale average current after allowing for the C11/R18 edge response. Increasing the high interval increases delivered charge as in TI Fig. 19."
+    },
+    {
+      "id": "off_at_zero",
+      "answer": "partial",
+      "evidence": "With PWM at 0 V or J2 disconnected, worst-case UDIM is about 28 mV or 303 mV, respectively, versus U1’s 1.21 V minimum switching threshold, so both gates shut off (TI §6.5 and §§7.3.6, 7.4.1). Q1’s body diode blocks VIN-to-SW current, C10 blocks steady DC through the bootstrap branch apart from leakage, and R13’s 2.2 kΩ bleeder needs 2.5–3.0 mA before LED voltage reaches 5.5–6.5 V. Techcode p. 2 gives Q1 a 1 µA maximum drain leakage at 24 V and 25 °C, which clears the nominal case, but supplies no hot leakage maximum and TI supplies no separate off-state SW leakage bound for a worst-case guarantee."
+    },
+    {
+      "id": "logic_levels",
+      "answer": "yes",
+      "evidence": "The 1 kΩ R1 and 10 kΩ R2, including their tolerances and U1’s maximum 30 µA hysteresis source, put UDIM at or above 2.72 V for a 3.0 V high, at or below 0.40 V for a 0.4 V low, and at or below 4.81 V for a 5.25 V high. These clear TI’s 1.21–1.342 V switching threshold and the UDIM 90 V absolute maximum (§§6.1 and 6.5)."
+    },
+    {
+      "id": "ratings",
+      "answer": "no",
+      "evidence": "At 14 V and 4.8 A, D2 conducts during U1’s approximately 60 ns gate dead times, putting SW near −0.4 to −0.55 V before any ringing, from the MDD SS54 p. 1 forward-voltage table and Fig. 3. U1 pin 13 is directly connected through C10’s SW pad to D2’s cathode about 5 mm away, and TI §6.1 specifies −0.3 V minimum on SW with no short-pulse voltage allowance for that pin. The input bank is 25 V ceramic, the FETs are 30 V, and R5 dissipates about 0.58 W against its 3 W rating, but the SW violation occurs during normal commutation."
+    },
+    {
+      "id": "temperatures",
+      "answer": "no",
+      "evidence": "At 14 V and 4.8 A, estimated losses are 0.54/0.17 W in Q1/Q2, 1.15 W in L1 including AC loss, 0.59 W in R5, 0.12 W in D2 and 0.13 W in U1, with U2, U3, D1, D3 and each ceramic at approximately 12 mW or less. A 40 °C still-air spreading estimate for the 56 × 36 mm four-layer board, using 26–30 W/m²K total surface heat transfer and package increments from Techcode p. 2, Bourns pp. 1 and 3, MDD p. 1 and TI’s thermal tables, gives roughly 98–103/87–92 °C for Q1/Q2, 115–120 °C for L1, 102–106 °C for R5, up to 95 °C for D2, 88 °C for U1 and about 90 °C or less for the nearby ceramics and remaining semiconductors. J3, about 9 mm from R5, is estimated at 80–83 °C with AWG 16 and JST’s 10 mΩ initial contact limit, but reaches about 97–100 °C at the specified 20 mΩ post-environmental limit, above JST VH p. 1’s 85 °C limit including self-heating."
+    },
+    {
+      "id": "led_faults",
+      "answer": "no",
+      "evidence": "With the load open, R7/R8 trip U1’s OVP at about 7.9–9.3 V, and C11 is rated 25 V against a 14 V input, but OVP shuts off both gates while L1 still carries current. D2 then holds U1’s SW pin near −0.4 to −0.55 V during the initial inductor discharge, which lasts on the order of 10 µs and exceeds U1’s −0.3 V absolute limit (TI §§6.1 and 7.3.12, MDD SS54 Fig. 3). A terminal short leaves R5 in circuit and U2/R16 reduce current to roughly 1.5–3.2 A using the TL331B §5.8 output-low limits, with about 0.26 W maximum steady shunt dissipation."
+    },
+    {
+      "id": "led_ripple",
+      "answer": "yes",
+      "evidence": "Using TI §7.3.2 and L1’s tolerance and DC-bias curve (Bourns pp. 1 and 3), approximately 16 µH effective inductance and a 1.7 µs high-side interval at 14 V give about 0.8 A peak to peak before the output filter. With a 0.1 Ω LED and C11 in series with R18’s 0.47 Ω plus ceramic ESR, the estimate is about 0.65–0.70 A peak to peak at 3.5 µF effective capacitance, and the passive RC network still bounds ripple at about 0.8 A if C11 loses all effective capacitance. The 3.5 µF value is a derating assumption from calculations.txt p. 2 because the numeric Samsung bias and ESR curves could not be read directly. [Samsung C11 characteristic sheet, p. 1](https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/3563/CL31B106KAHNNN_CharSheet.pdf#page=1)"
+    }
+  ]
+}

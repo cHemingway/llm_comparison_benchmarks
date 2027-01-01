@@ -253,6 +253,19 @@ def test_the_reference_boards_faults_fail(job, monkeypatch, capsys):
     assert sorted(result["viewer"]["failed"]) == ["led_current", "off_at_zero"] and result["score"] > 0
 
 
+def test_a_person_can_overrule_what_both_reviewers_said(job, monkeypatch):
+    asker(monkeypatch, {("claude", "ratings"): "no", ("codex", "ratings"): "no"})
+    run(monkeypatch, job / "a")
+    assert json.loads((job / "a/total.json").read_text())["function"]["passes"] is False
+    assert run(monkeypatch, job / "a", "--settle", "ratings=yes") == 2
+    assert run(monkeypatch, job / "a", "--overrule", "ratings=yes") == 2
+    run(monkeypatch, job / "a", "--overrule", "ratings=yes: the dip is brief")
+    review = json.loads((job / "a/review-function.json").read_text())
+    [item] = [i for i in review["runs"][0]["items"] if i["id"] == "ratings"]
+    assert item["answer"] == "yes" and item["evidence"].startswith("Overruled by a person. the dip is brief claude said no")
+    assert not any("ratings" in f for f in json.loads((job / "a/total.json").read_text())["function"]["failed"])
+
+
 def test_efficiencies_that_differ_need_a_person(job, monkeypatch, capsys):
     asker(monkeypatch, {}, lambda reviewer: XL9505 if reviewer == "claude" else XL9505 | {"sense_ohm": 0.2})
     assert run(monkeypatch, job / "a") == 1

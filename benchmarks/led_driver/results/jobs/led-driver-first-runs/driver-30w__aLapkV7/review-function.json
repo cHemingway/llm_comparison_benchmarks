@@ -1,0 +1,178 @@
+{
+  "model": "claude-sonnet-5-6 and gpt-6.2-sol",
+  "title": "LED driver function check",
+  "source": "TI's application notes and LED driver datasheets, the benchmark's brief and the datasheets of the parts used",
+  "runs": [
+    {
+      "model": "claude-sonnet-5-6",
+      "score": 1.0,
+      "items": [
+        {
+          "id": "board_fit",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "the board is 56.0 x 36.0 mm, with four M3 holes in the right places. Everything in assembly.step is within 56.0 x 36.0 mm, and all parts are on the top",
+          "by": "script"
+        },
+        {
+          "id": "connector_pins",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "J1 and J3 are JST B2P-VH (3.96 mm, vertical) and J2 is B2B-PH-K-S (2.0 mm), with pin 1/2 = +12V/GND, LED+/LED- and PWM/GND. Pin 1 position against the lock-wall side (J1 left with wall up, J3 and J2 right with wall down) matches KiCad's JST footprints; the JST datasheet text does not show this geometry."
+        },
+        {
+          "id": "chip_pins",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "U1 pins 1-16 and the pad match the TPS92641 16-pin table (datasheet p.3), with SDIM and SDRV correctly open. Q1 and Q2 have S=1-3, G=4, D=5-8 and pad, and D1 (SOD-323) has its cathode (pin 1) on BOOT and anode on VCC."
+        },
+        {
+          "id": "led_current",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "IADJ = 3.03 V x R8/(R7+R8), with 1 Mohm IADJ loading, gives 72.08 mV on 15 mohm = 4.81 A; the R4/R6 current bypasses R5. With VREF 2.97-3.09 V (p.6), 0.1% R7/R8, +/-600 uV offset and R5 1% plus TCR, it is about 4.60-5.03 A, and input or output voltage does not move the regulated average."
+        },
+        {
+          "id": "power_stage",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "Peak inductor current is about 5.1-5.6 A, against a current limit of 1.28 V / RDS(on), roughly 80 A or more (typical only, p.17 and p.24), and L1 Isat and Irms of 11 A (typical only). At 10 V in and 6.5 V out the on-time is about 2.0 us with 230 ns minimum off-time (typical only), giving about 90% maximum duty against about 68% needed."
+        },
+        {
+          "id": "dimming",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "PWM drives UDIM through R2/R3 and gates both FETs (260/280 ns delays), and the 500 us period is far shorter than the 8.5 ms minimum shutdown timer. Current rise of about 20-45 us and fall of about 15 us give roughly 45-50% of full current at 50% duty, rising steadily with duty."
+        },
+        {
+          "id": "off_at_zero",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "With PWM low or unplugged, R3 holds UDIM at no more than 0.33 V against a 1.21 V minimum threshold, so both FETs stop. Q1 leakage (1 uA at 25 C) and any BOOT or bias leakage into SW are shunted by R4+R6 (1.29 kohm), which keeps LED+ far below LED conduction even at several hundred uA."
+        },
+        {
+          "id": "logic_levels",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "The divider ratio is 0.718: 3.0 V gives at least 2.13 V on UDIM against 1.342 V maximum turn-on, and 0.4 V gives at most about 0.33 V including 30 uA hysteresis, against 1.21 V minimum. 5.25 V gives about 3.8 V, far below the 90 V UDIM rating."
+        },
+        {
+          "id": "ratings",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "Overruled by a person. The TPS92641's SW pin is rated to -0.3 V and diode conduction takes it below that. A person passed both boards that use this chip family, because its own dimming method turns both transistors off. claude said no: U1 pin 15 (SW) is tied directly to SW, which Q2's body diode takes to about -0.7 to -0.8 V in each 60 ns dead time and for about 15 us after each PWM turn-off, beyond the -0.3 V minimum (p.4, no pulse exception; the -1 mA line is not shown to be met). The other ratings checked have ample margin: 30 V FETs, 40 V D1, 25/50 V capacitors and resistor powers (R5 0.35 W of 2 W).; codex said no: At 14 V in and 4.8 A, Q2's body diode carries the inductor current during the 60 ns typical dead times, driving the directly connected U1 pin 15 to approximately −0.6 to −0.8 V before ringing (CSD17551Q3A Fig. 9 and TPS92641 §6.5). TPS92641 §6.1 gives SW a −0.3 V and −1 mA absolute limit, with no negative-pulse allowance for SW, and the board has no clamp or current limiter in that connection. The steady shunt and monitor-divider stresses are about 0.35 W in R5 and 21 mW in R4, and the fitted capacitors are ceramic.",
+          "by": "person"
+        },
+        {
+          "id": "temperatures",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "About 2.2 W of loss at 14 V on a 56 x 36 mm four-layer board (about 26-30 K/W of assumed convection plus radiation at 13-15 W/m2K over the faces, about 16 K/W with both faces and L1) puts the board near 75-85 C. Junctions, L1, R5 and capacitors then stay about 80-95 C against 125-170 C ratings; the JST VH headers (85 C, not among the listed parts) have under 10 C spare and should be checked on a prototype."
+        },
+        {
+          "id": "led_faults",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "Settled by a person. The TPS92640/TPS92641's SW pin is rated to -0.3 V, and diode conduction takes it below that. Passed because the chip's own dimming turns both transistors off. claude said yes: With no LED, OVP through R4/R6 trips at about 7.8-8.9 V and stored energy raises this only to about 12 V, within the 25 V rating of C11/C12; the VOUT pin stays below 6 V. With a short, valley regulation at minimum on-time (235 ns typical) holds about 4.9 A, within the FET, L1 and R5 ratings.; codex said no: With J3 open, R4 = 820 Ω and R6 = 470 Ω give an OVP trip of about 7.63–9.15 V from the TPS92641 §6.5 limits, and the 25 V C11/C12 can withstand the 14 V rail. A short across J3 leaves the 15 mΩ R5 in the loop, so regulation still calls for roughly 4.8 A, with about 0.35 W in R5 and about 0.27 A added by a typical 235 ns minimum pulse into 12.32 µH. When OVP removes drive under an open load or PWM removes drive during a short, Q2's diode carries the remaining inductor current and pulls U1 SW below its −0.3 V absolute limit (TPS92641 §§6.1 and 7.3.12, CSD17551Q3A Fig. 9). [Samsung C11/C12 voltage rating, p. 1](https://media.digikey.com/pdf/Data%20Sheets/Samsung%20PDFs/CL32B226KAJNNNE_Spec.pdf#page=1)",
+          "by": "person"
+        },
+        {
+          "id": "led_ripple",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "Inductor ripple at 14 V in and 6.5 V out is about 0.48 A peak to peak nominal and about 0.85 A with L 20% low plus further saturation and timing allowances. C11/C12 (2 x 22 uF, derated) into 0.1 ohm cut the LED ripple to roughly 0.1-0.2 A."
+        }
+      ]
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "score": 0.875,
+      "items": [
+        {
+          "id": "board_fit",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "the board is 56.0 x 36.0 mm, with four M3 holes in the right places. Everything in assembly.step is within 56.0 x 36.0 mm, and all parts are on the top",
+          "by": "script"
+        },
+        {
+          "id": "connector_pins",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "J1 and J3 are vertical JST B2P-VH(LF)(SN) headers at 3.96 mm pitch, and J2 is a vertical JST B2B-PH-K-S(LF)(SN) at 2.00 mm pitch. Matching the top copper views to the keyed orientations in the supplied JST VH p. 3 and PH pp. 1–2 drawings puts pin 1 on the left for J1 and on the right for J2 and J3, giving +12V/GND, PWM/GND, and LED+/LED− respectively."
+        },
+        {
+          "id": "chip_pins",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "The TPS92641 PWP pin table on p. 3 matches U1 in order from pin 1 through the exposed pad: +12V, RON, UDIM, VS, REF, ADJ, COMP, SDIM, SDRV, GND, CS, LG, VCC, BOOT, SW, HG, GND, with VS providing scaled VOUT feedback and SDIM allowed to float per §7.3.7. The CSD17551Q3A top view and package drawing, pp. 1 and 8, match Q1 and Q2 pins 1–3 as sources, pin 4 as gate, and pins 5–9 as drains, giving SW/G1/+12V and GND/G2/SW respectively. D1 pin 1 is the BOOT cathode and pin 2 is the VCC anode, as required by the bootstrap circuit. [B5819WS package drawing, p. 1](https://atta.szlcsc.com/upload/public/pdf/source/20170606/1496716481531.pdf#page=1)"
+        },
+        {
+          "id": "led_current",
+          "weight": 1,
+          "answer": "partial",
+          "evidence": "At full PWM, 3.03 V through R7 = 3.2 kΩ and R8 = 1 kΩ, including U1's typical 1 MΩ IADJ load, commands 72.09 mV across the 15 mΩ R5 for 4.806 A nominal, and the R4/R6 monitor current bypasses R5. Using TPS92641 §6.5, SART pp. 1–2 and a 100 °C resistor temperature excursion gives about 4.58–5.05 A from the published reference, offset and resistor limits, using the typical IADJ impedance for the low estimate and an open input for the high estimate. Only about 0.79 mV of additional positive error would reach 5.1 A, and the datasheet supplies no loaded VREF or IADJ impedance bounds to close that budget at the roughly 0.72 mA reference load, including any CS bias error through the 10 Ω R11. [Yageo RT tolerance and TCR codes, p. 2](https://yageogroup.com/content/datasheet/asset/file/pyu-rt_1-to-0-01_rohs_l#page=2)"
+        },
+        {
+          "id": "power_stage",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "At 4.8 A, R1/C6 and the R4/R6 divider give about 0.48 A peak-to-peak nominal ripple and about 5.30 A peak under a stressed 12.32 µH assumption for L1. Sunltech p. 2 lists 11 A typical for both saturation and thermal current, and TPS92641 p. 10 lists operation up to 5 A. At 10 V and 6.5 V LED drop, the required duty is about 67–68% and the available off interval is about 1 µs versus 230 ns typical in TI §6.5, while the §7.3.11 current-limit figure of 1.28 V typical at 85 V corresponds to about 80 A with a warm 16 mΩ Q1, compared with the roughly 85 mV needed at 5.30 A (TI supplies no minimum trip threshold over 10–14 V)."
+        },
+        {
+          "id": "dimming",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "J2 drives UDIM through R2 = 2 kΩ and R3 = 5.1 kΩ, so rising PWM duty enables Q1/Q2 for longer, with 260 ns maximum enable delay, 280 ns maximum disable delay and an 8.5 ms minimum sleep timer versus the 500 µs PWM period (TPS92641 §6.5 and §7.3.6). With a rising current ramp of up to about 42 µs and a falling tail of about 20 µs, an averaged inductor and capacitor model gives a monotonic duty sweep and about 48–51% of full current at 50% duty."
+        },
+        {
+          "id": "off_at_zero",
+          "weight": 1,
+          "answer": "partial",
+          "evidence": "With worst-case divider tolerances and the full 30 µA UDIM hysteresis current, a 0.4 V low gives at most 0.335 V and an open J2 at most 0.156 V, so U1 disables both gates below the 1.21 V minimum threshold (TPS92641 §6.5 and §7.3.6). After L1 and C11/C12 discharge, Q1's body diode blocks VIN-to-SW conduction, and R4 + R6 bleed LED+ through 1.29 kΩ, so even allocating U1's typical 100 µA shutdown draw plus Q1's 1 µA room-temperature leakage to the LED gives less than 1 mA. CSD17551Q3A §5.1 gives the 1 µA figure at 24 V and 25 °C, while TPS92641 §6.5 gives a typical shutdown current only, leaving the total hot leakage unbounded by the supplied specifications."
+        },
+        {
+          "id": "logic_levels",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "With ±2% allowed on R2 = 2 kΩ and R3 = 5.1 kΩ, a 3.0 V high delivers at least 2.13 V to U1 UDIM versus its 1.342 V maximum rising threshold. Including the full 30 µA hysteresis current, a 0.4 V low gives at most 0.335 V, safely below the falling threshold, and a 5.25 V high gives at most 3.86 V against the 90 V absolute maximum (TPS92641 §§6.1 and 6.5)."
+        },
+        {
+          "id": "ratings",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "Overruled by a person. The TPS92641's SW pin is rated to -0.3 V and diode conduction takes it below that. A person passed both boards that use this chip family, because its own dimming method turns both transistors off. claude said no: U1 pin 15 (SW) is tied directly to SW, which Q2's body diode takes to about -0.7 to -0.8 V in each 60 ns dead time and for about 15 us after each PWM turn-off, beyond the -0.3 V minimum (p.4, no pulse exception; the -1 mA line is not shown to be met). The other ratings checked have ample margin: 30 V FETs, 40 V D1, 25/50 V capacitors and resistor powers (R5 0.35 W of 2 W).; codex said no: At 14 V in and 4.8 A, Q2's body diode carries the inductor current during the 60 ns typical dead times, driving the directly connected U1 pin 15 to approximately −0.6 to −0.8 V before ringing (CSD17551Q3A Fig. 9 and TPS92641 §6.5). TPS92641 §6.1 gives SW a −0.3 V and −1 mA absolute limit, with no negative-pulse allowance for SW, and the board has no clamp or current limiter in that connection. The steady shunt and monitor-divider stresses are about 0.35 W in R5 and 21 mW in R4, and the fitted capacitors are ceramic.",
+          "by": "person"
+        },
+        {
+          "id": "temperatures",
+          "weight": 1,
+          "answer": "partial",
+          "evidence": "At 14 V and 4.8 A, estimated losses are about 0.51 W in Q1, 0.34 W in Q2, 0.55 W in L1 including an AC-loss allowance, 0.35 W in R5, 0.15 W in U1 and 0.01 W in D1. A coupled estimate at 40 °C with both PCB faces exposed, using TI's 60–144 °C/W copper-dependent MOSFET figures and 38.7 °C/W for U1, JSCJ's 400 °C/W for D1 and Sunltech's 11 A/50 °C rise point, puts Q1/Q2 below about 130 °C and U1, D1, L1, R5 and nearby ceramics below about 105 °C (CSD17551Q3A Fig. 1, TPS92641 §6.4, B5819WS p. 1, Sunltech p. 2 and SART pp. 1, 4). The estimated J3 region reaches about 78–84 °C depending on board cooling and assumed contact heat, leaving less than 10 °C to JST VH's 85 °C limit including temperature rise (p. 1)."
+        },
+        {
+          "id": "led_faults",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "Settled by a person. The TPS92640/TPS92641's SW pin is rated to -0.3 V, and diode conduction takes it below that. Passed because the chip's own dimming turns both transistors off. claude said yes: With no LED, OVP through R4/R6 trips at about 7.8-8.9 V and stored energy raises this only to about 12 V, within the 25 V rating of C11/C12; the VOUT pin stays below 6 V. With a short, valley regulation at minimum on-time (235 ns typical) holds about 4.9 A, within the FET, L1 and R5 ratings.; codex said no: With J3 open, R4 = 820 Ω and R6 = 470 Ω give an OVP trip of about 7.63–9.15 V from the TPS92641 §6.5 limits, and the 25 V C11/C12 can withstand the 14 V rail. A short across J3 leaves the 15 mΩ R5 in the loop, so regulation still calls for roughly 4.8 A, with about 0.35 W in R5 and about 0.27 A added by a typical 235 ns minimum pulse into 12.32 µH. When OVP removes drive under an open load or PWM removes drive during a short, Q2's diode carries the remaining inductor current and pulls U1 SW below its −0.3 V absolute limit (TPS92641 §§6.1 and 7.3.12, CSD17551Q3A Fig. 9). [Samsung C11/C12 voltage rating, p. 1](https://media.digikey.com/pdf/Data%20Sheets/Samsung%20PDFs/CL32B226KAJNNNE_Spec.pdf#page=1)",
+          "by": "person"
+        },
+        {
+          "id": "led_ripple",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "L1 = 22 µH gives about 0.48 A peak-to-peak nominal at 14 V, and about 0.99 A in a stressed timing estimate using 12.32 µH and approximately 290 kHz (Sunltech p. 2 and TPS92641 §§7.3.2 and 8.2.1.2.4). With a conservative 16 µF effective for C11/C12 after bias and other capacitance losses, 5 mΩ combined ESR, and the specified 0.1 Ω LED dynamic resistance, the parallel capacitor and LED model gives about 0.25 A peak-to-peak at the LED. [Samsung CL32B226KAJNNNE frequency and DC-bias plots, p. 1](https://www.integrated-circuit.com/pdf/388/905/0.pdf#page=1)"
+        }
+      ]
+    }
+  ],
+  "score": 0.938,
+  "fatal": [],
+  "settle": {},
+  "final": true,
+  "agreement": 0.636,
+  "settled": {
+    "led_faults": "yes",
+    "ratings": "yes"
+  }
+}

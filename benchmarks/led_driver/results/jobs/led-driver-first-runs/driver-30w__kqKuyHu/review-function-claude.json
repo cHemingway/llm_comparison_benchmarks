@@ -1,0 +1,61 @@
+{
+  "reviewer": "claude",
+  "model": "claude-sonnet-5-6",
+  "items": [
+    {
+      "id": "connector_pins",
+      "answer": "yes",
+      "evidence": "J1 and J3 are JST B2P-VH (3.96 mm) and J2 is B2B-PH-K-S (2.0 mm). Pin 1, marked on the silkscreen using the standard KiCad JST footprints, is +12V, LED+ and PWM, and pin 2 is GND, LED- and GND."
+    },
+    {
+      "id": "chip_pins",
+      "answer": "yes",
+      "evidence": "U1 (TPS92640 14-pin plus DAP, p.3), U2 (TL331 DBV p.3), U3 (TL431 DBZ p.4: cathode and REF tied, anode to GND) and the D1/D2/D3 cathodes are all correct. Q1/Q2 use S=1-3, G=4, D=5-9, which is the standard DFN5x6 assignment; the Techcode figure was not readable. D2 (SS54, an SMA part) sits on an SMB footprint, but its pins are right and it will solder."
+    },
+    {
+      "id": "led_current",
+      "answer": "yes",
+      "evidence": "2.495 V × 1.40/2.90 / 10 = 120.4 mV across 25 mOhm gives 4.82 A, less about 3 mA through R13, so 4.81 A. With TL431BQ initial and drift limits, divider tolerance, ±0.6 mV offset (U1 p.6), R5 ±1.45%, IADJ loading, leakage and about ±1 mV of ground error, the range is about 4.57 to 5.05 A."
+    },
+    {
+      "id": "power_stage",
+      "answer": "yes",
+      "evidence": "L1 ripple is at most about 0.75 A p-p, so the peak is about 5.4-5.5 A, below Isat 12 A with Irms 9 A (Bourns p.1, typical only). The current limit is 1.28 V/RDS(on), over 150 A (U1 p.17 and p.24, typical only, quoted at 85 V in), TI rates operation to 5 A (p.10), and maximum duty at 10 V is about 90% against about 70% needed."
+    },
+    {
+      "id": "dimming",
+      "answer": "yes",
+      "evidence": "PWM gates the converter through UDIM, with sub-microsecond delays. At 2 kHz the 22 uH current rises in about 20-42 us and falls in about 16 us within a 250 us on-time, so 50% duty gives about 46-50% current and it rises steadily with duty."
+    },
+    {
+      "id": "off_at_zero",
+      "answer": "yes",
+      "evidence": "R2 holds UDIM near 0 V (at most 0.3 V with 30 uA hysteresis current), far below the 1.21 V minimum, so both gates are off. Only Q1 leakage (1 uA at 25 C) and microamp-level driver bias can reach the output, and R13 (2.2 k) shunts well over 1 mA before the LED reaches its forward knee."
+    },
+    {
+      "id": "logic_levels",
+      "answer": "yes",
+      "evidence": "3.0 V gives at least 2.72 V at UDIM (maximum threshold 1.342 V), and 0.4 V gives at most 0.39 V (minimum threshold 1.21 V). 5.25 V gives about 4.8 V, far below UDIM's 90 V rating."
+    },
+    {
+      "id": "ratings",
+      "answer": "yes",
+      "evidence": "At 14 V the input and output capacitors (25 V), Q1/Q2 (30 V, estimated switch-node ringing about 20-25 V, not measured), D1/D2 (40 V), VCC (9.1 V of 15 V) and the VOUT and RON pins (under 3.1 V of 6 V) are within ratings. R5 dissipates 0.58 W of 3 W, the other resistors are well within rating, and there are no electrolytics."
+    },
+    {
+      "id": "temperatures",
+      "answer": "partial",
+      "evidence": "At about 2.5-3 W loss the board is roughly 80-90 C in 40 C air, so U1 and D2 (125 C, about 90-100 C), Q1/Q2, L1, R5 and the capacitors have at least 10 C to spare. J3 carries 4.8 A beside R5 at an estimated 80-85 C against JST's 85 C limit including rise (the designer's own figure is 80 C), leaving under 10 C."
+    },
+    {
+      "id": "led_faults",
+      "answer": "yes",
+      "evidence": "Open LED: OVP trips at about 8-9 V at LED+, the inductor energy leaves C11 (25 V) below about 18 V, and D3 with R7 keeps VOUT under 6 V. Short: U2 and R16 fold the current back to about 1.6-3.2 A, and valley-current regulation holds it even at minimum on-time, well within Q1/Q2, L1 and R5."
+    },
+    {
+      "id": "led_ripple",
+      "answer": "yes",
+      "evidence": "Inductor ripple is at most about 0.75 A p-p at 14 V in and 6.5 V out. C11 (about 7 uF effective) in series with R18 (0.47 ohm) against a 0.1 ohm LED leaves about 0.83 of it, roughly 0.6 A p-p in the LED."
+    }
+  ]
+}
