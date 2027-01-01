@@ -1,13 +1,17 @@
 # LLM engineering benchmarks
 
-How well do frontier LLMs handle "end to end" electronic engineering projects? 
+How well do frontier LLMs handle "end to end" electronic engineering projects?
 
-This repository benchmarks a number of example electronic engineering projects I have previously attempted myself so have a reasonable idea of what good looks like. For a number of them they are manufacturer reference designs as well that are pretty close. Each benchmark is a short prompt/spec (few hundred words) and doesn't constrain part choice very much, added to some shared boilerplate text saying they can't ask for help and how outputs should be presented so they can be scored automatically.
+I am an electronic engineer, and this repository benchmarks a number of example electronic engineering projects I have previously attempted myself so have a reasonable idea of what good looks like. For a number of them they are manufacturer reference designs as well that are pretty close. Each benchmark is a short prompt/spec (few hundred words) and doesn't constrain part choice very much, added to some shared boilerplate text saying they can't ask for help and how outputs should be presented so they can be scored automatically.
+
+![Scatter graph of each model's total score over the four benchmarks against the total cost of its runs, all at high effort](docs/overall-score-vs-cost.png)
 
 Scoring is based on a combination of performance metrics (e.g. efficiency, size), cost, automatic tests, and LLM review (generally with 2 separate models) against a checklist. The checklists come from manufacturer guidance and are also iterated manually a bit. Generally every model can pass a DRC check, so the checks are intended to be "realistically" hard, the kind of things a fellow engineer would find in design review rather than the equivalent of typos.
 
 In most benchmarks (TODO: All) agents get an install of KiCad, though they don't have to use it, and some don't e.g. Astra likes to draw schematics its own way.
 Therefore the judging is tool independent, scoring looks at the Netlist/Gerbers/BOM and a rationale document, not EDA files. A schematic is required but it's just for human judgement/understanding.  I've [previously looked](https://github.com/cHemingway/llm_circuitgen_tests) at working out which tools help LLMs best in circuit design but it's a very fast moving field, so now I leave it up to the models.
+
+There's quite a number of "taste" metrics that I haven't managed to capture automatically, e.g. Neon's LED driver has some very messed up looking traces but technically doesn't fail. 
 
 Tooling is using [Harbor](https://www.harborframework.com/) to ensure jobs are isolated from each other and any extra tools, and to allow me to easily measure API cost. You can easily re-run a benchmark yourself with just the Harbor file. There's a little JS viewer page as well to view the outputs and results for each model, with linking from scoring. Rules are encoded in some JSON format Claude came up with, that can link back to sources.
 
@@ -16,10 +20,6 @@ Component cost is from LCSC, as (understandably) Digikey etc block bot traffic, 
 In the future, I might add mechanical design to this. There's some basic elements of this in "make a case" for the AoA simulation, but I am not a professional mechanical engineer so I wouldn't trust my scoring as much.
 
 **Warning: Some LLM text below**.
-
-![3D renders of the multimeter interface boards designed by Claude Opus 5.6, GPT-6.3 Astra and Gemini 4 Neon](benchmarks/multimeter_interface/results/board-renders.png)
-
-*The multimeter interface boards that each model made with its own choice of tools, drawn to the same scale.*
 
 ## Results
 
@@ -30,8 +30,6 @@ AI reviewers. No board has been built.
 Gemini generally does worse, both in features and cost.
 
 Costs marked \* ran on a subscription, and are what they would have cost at API prices.
-
-![Scatter graph of each model's total score over the four benchmarks against the total cost of its runs, all at high effort](docs/overall-score-vs-cost.png)
 
 | Model (all high effort) | Benchmarks run | Total score | If failed designs kept their marks | Total run cost |
 | --- | ---: | ---: | ---: | ---: |
@@ -48,6 +46,9 @@ compared directly with the others.
 ### Multimeter interface
 
 An opto-isolated USB interface for the Solartron 7075 multimeter's parallel control port, using the RP2354A. A mix of some digital logic, power supply, non trivial layout (an isolation gap) and if they know to follow the RP2350 design checklist or not.
+
+![3D renders of the multimeter interface boards designed by Claude Opus 5.6, GPT-6.3 Astra and Gemini 4 Neon](benchmarks/multimeter_interface/results/board-renders.png)
+*The multimeter interface boards that each model made with its own choice of tools, drawn to the same scale.*
 
 | Model | Score | Time | Run cost |
 | --- | ---: | ---: | ---: |
