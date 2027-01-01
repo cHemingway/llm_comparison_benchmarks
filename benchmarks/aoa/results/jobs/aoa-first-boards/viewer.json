@@ -51,6 +51,7 @@
         "verifier/checks.json",
         "marks.json",
         "angle-detail.json",
+        "pcb-in-case.json",
         "cost.json",
         "total.json"
       ],
@@ -214,6 +215,7 @@
         "verifier/checks.json",
         "marks.json",
         "angle-detail.json",
+        "pcb-in-case.json",
         "cost.json",
         "total.json"
       ],
@@ -381,6 +383,7 @@
         "verifier/checks.json",
         "marks.json",
         "angle-detail.json",
+        "pcb-in-case.json",
         "cost.json",
         "total.json"
       ],
@@ -544,6 +547,7 @@
         "verifier/checks.json",
         "marks.json",
         "angle-detail.json",
+        "pcb-in-case.json",
         "cost.json",
         "total.json"
       ],
@@ -709,6 +713,7 @@
         "verifier/checks.json",
         "marks.json",
         "angle-detail.json",
+        "pcb-in-case.json",
         "cost.json",
         "total.json"
       ],

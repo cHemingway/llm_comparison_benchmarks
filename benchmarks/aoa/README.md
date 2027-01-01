@@ -240,6 +240,9 @@ For the viewer's graphs of error and gain against angle, which change no score, 
 uv run benchmarks/aoa/scoring/angle_detail.py jobs/<name>/<trial>
 ```
 
+To show the PCB inside its case in the viewer's 3D tab, give each trial a `pcb-in-case.json` before running `summarise.py`. The model's own case script,
+in the transcript, says where the PCB goes. Copy a published board's file, and see [how it works](../../docs/how-it-works.md).
+
 The reviewers are Claude Sonnet 5.6 and, since 31 December 2026, GPT-6.2 Sol. The published boards had GPT-6.3 Astra in Sol's place, whose answers
 Sol matched on 36 of 38 items over three boards. They run through their own command line tools and logins, so they use subscriptions and no API
 credit. They answer only what `check_design.py` leaves.

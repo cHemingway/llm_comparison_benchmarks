@@ -17,6 +17,7 @@ const ORDER = ["no", "partial", "yes", "n/a", "unclear"];
 const DOCUMENTS = { "schematic.pdf": "Schematic", "pcb.pdf": "Fabrication", "readme.md": "README", "bom.csv": "BOM", "netlist.csv": "Netlist" };
 
 const ANGLES = "angle-detail.json";  // of a direction finder
+const PLACED = "pcb-in-case.json";  // where the PCB is in the STEP file of its case
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -168,10 +169,22 @@ const output = (name) => trial.outputs.find((p) => p.toLowerCase().endsWith(`/${
 
 const models = () => trial.outputs.filter((p) => /\.(step|stp)$/i.test(p));
 
+// The PCB for a STEP file of its case, if the trial says where it goes.
+async function inside(path) {
+  if (!trial.has.includes(PLACED) || !output("gerbers.zip")) return null;
+  const at = await json(fileUrl(PLACED));
+  if (at.model !== path) return null;
+  const zip = await (await get(fileUrl(output("gerbers.zip")))).arrayBuffer();
+  return { ...Circuit.read(await Gerber.read(zip)), at };
+}
+
 // A STEP file in 3D, with a choice if there are more.
 async function solid(path = models()[0]) {
   const holder = el("div", { class: "board" }), bytes = await (await get(fileUrl(path))).arrayBuffer();
-  const view = new Solid(await Solid.read(bytes));
+  let problem;
+  const [meshes, pcb] = await Promise.all([Solid.read(bytes), inside(path).catch((error) => { problem = error; })]);
+  const view = new Solid(meshes, pcb);
+  if (problem) view.bar.after(el("p", { class: "error" }, `The PCB isn't shown: ${problem.message}`));
   view.bar.append(outside(pageUrl(path), "Open the file"));
   if (models().length > 1) {
     const pick = el("select", { "aria-label": "Which model", onchange: async () => {

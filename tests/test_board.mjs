@@ -7,8 +7,8 @@ import test from "node:test";
 import vm from "node:vm";
 
 const context = vm.createContext({ console });
-for (const name of ["gerber", "board"]) vm.runInContext(readFileSync(new URL(`../viewer/${name}.js`, import.meta.url), "utf8"), context);
-const { Gerber, Netlist } = vm.runInContext("({ Gerber, Netlist })", context);
+for (const name of ["gerber", "board", "circuit"]) vm.runInContext(readFileSync(new URL(`../viewer/${name}.js`, import.meta.url), "utf8"), context);
+const { Gerber, Netlist, Circuit } = vm.runInContext("({ Gerber, Netlist, Circuit })", context);
 
 const HEAD = "%FSLAX46Y46*%%MOMM*%";
 const gerber = (body) => Gerber.gerber(`${HEAD}${body}M02*`);
@@ -64,4 +64,12 @@ test("layers without attributes are told apart by name", () => {
   const found = (name) => { const l = Gerber.layer(name, ""); return l && [l.type, l.order ?? l.side ?? ""].join(" ").trim(); };
   const names = ["F_Cu.gbr", "board-In2_Cu.gbr", "x/B.Cu.gbr", "a.gtl", "a.g2", "a.gbl", "b-B_Silkscreen.gbr", "a.gto", "F_Mask.gbr", "Edge_Cuts.gbr", "F_Paste.gbr"];
   assert.deepEqual(names.map(found), ["copper 1", "copper 3", "copper 99", "copper 1", "copper 3", "copper 99", "silk bottom", "silk top", "mask top", "outline", null]);
+});
+
+test("a PCB's outline, from lines in any order and direction", () => {
+  const square = [[0, 0, 9, 0], [0, 9, 0, 0], [9, 9, 9, 0], [9, 9, 0, 9]], round = [[5, 4, 4, 5, 3, 4, 4, 3, 5, 4]];
+  const found = Array.from(Circuit.loops([...square, ...round]), (l) => Array.from(l));
+  assert.deepEqual(found.map(size), [[3, 3, 5, 5], [0, 0, 9, 9]]);
+  assert.ok(found.every((l) => l[0] === l.at(-2) && l[1] === l.at(-1)));
+  assert.throws(() => Circuit.loops(square.slice(1)), /isn't closed/);
 });
