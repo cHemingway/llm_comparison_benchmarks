@@ -97,7 +97,7 @@ Don't edit `benchmarks/multimeter_interface/solartron/` or remake the tasks from
 
 ## Before publishing
 
-1. Search the trajectories for `llm_circuitgen_tests` and `circuitgen_benchmarks`, in case an agent found an earlier design. For
+1. Search the trajectories for `llm_circuitgen_tests` and `llm_comparison_benchmarks`, in case an agent found an earlier design. For
    the tscircuit trials, also check that the final routing came from tscircuit's autorouter: look for `routingDisabled`,
    `algorithmFn` and router scripts in `app/design`. Nothing enforces that part of the brief.
 2. Bring in the two earlier boards with their saved reviews, so they aren't paid for again. Their PDFs and zips are
