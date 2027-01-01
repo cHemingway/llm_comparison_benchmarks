@@ -14,8 +14,8 @@
     },
     {
       "id": "inductor_choice",
-      "answer": "partial",
-      "evidence": "At 12 V in and 6 V out, on-time is about 1.61 µs and L1 (22 µH) ripple about 0.43 A, or 9% of 4.8 A, below 15%; the TPS92640 datasheet sets no lower limit but does not expressly allow this. L1 is shielded, with 9 A Irms and 12 A Isat."
+      "answer": "yes",
+      "evidence": "At 12 V in, 6 V LED, L1 = 22 µH, R6 = 8.2 kΩ, C6 = 1 nF and R7/R8 = 18k/10k give tON ≈ 1.5–1.65 µs and ripple ≈ 0.39–0.43 A p-p (8–9% of 4.8 A). That is under 15%, but TPS92640 SNVS902A states no inductor-ripple range (the ±10–40% on p.19 is LED ripple) and no minimum, and it allows lower ripple (p.19; p.26 sizes L for '350 mA or less'). SRP1265A-220M is shielded, with Irms 9 A and Isat 12 A (Bourns p.1)."
     },
     {
       "id": "chip_circuit",
@@ -66,6 +66,16 @@
       "id": "calculations",
       "answer": "partial",
       "evidence": "Spot checks of the set current, tolerance corners, PWM thresholds, capacitor ripple, loss totals and fault values agree with the BOM. However, the thermal table calls D1 and D2 '150 °C class' when both datasheets give 125 °C maximum junction temperature; the estimated 90 and 98 °C still pass."
+    },
+    {
+      "id": "loop_stability",
+      "answer": "yes",
+      "evidence": "The TPS92640 datasheet does not give the COMP-to-current gain, so margins cannot be computed fully; its condition (p.16 §7.3.10, 100–470 nF X7R 25 V) is met by C8 = 220 nF X7R 25 V, and its valley-current control needs no slope compensation (p.10, p.12). R5 carries the whole inductor current (C11/R18 and R13 return above it), so the 0.05–0.6 Ω LED resistance is essentially outside the loop, U2 is released at normal LED voltage, and the gm/(2πC8) ≈ 360 Hz integrator (500 µA/V, unity modulator gain assumed) is far below the 265–341 kHz switching frequency."
+    },
+    {
+      "id": "soft_start",
+      "answer": "partial",
+      "evidence": "It is likely to stay within limits: U1's valley-current loop with C8 = 220 nF on COMP should bound later pulses, L1 (12 A at 20% inductance drop) is far from saturating, and my estimate keeps the 100 µs input average at or below about the 2.6 A full-power value. The TPS92640 datasheet (pp. 7, 15-18) does not say what COMP does while UDIM is low, how current ramps after the >13 ms shutdown, or what limits the first on-pulse, and the designer's calculations (p. 2) omit U1 start-up, including the command step from about 1.5 A to 4.8 A when U2 releases foldback near LED+ = 3.5 V. TI forum reports of a roughly 10 µs first high-side pulse (seen only as search summaries) would give about 4-5 A here by my estimate, under the roughly 5.7 A limit, but nothing in the design shows that bound."
     }
   ]
 }

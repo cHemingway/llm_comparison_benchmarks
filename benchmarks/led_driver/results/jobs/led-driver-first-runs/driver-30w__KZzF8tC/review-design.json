@@ -5,7 +5,7 @@
   "runs": [
     {
       "model": "claude-sonnet-5-6",
-      "score": 0.912,
+      "score": 0.947,
       "items": [
         {
           "id": "input_loop",
@@ -22,8 +22,8 @@
         {
           "id": "inductor_choice",
           "weight": 1,
-          "answer": "partial",
-          "evidence": "At 12 V in and 6 V out, L1 (4.7 µH) at 267 kHz has about 2.4 A p-p ripple, 50% of 4.8 A, above the 45% limit. Heating rating is 15 A (datasheet p.12, SL1265-4R7M) and it is a molded, so shielded, part (LCSC product page)."
+          "answer": "yes",
+          "evidence": "At 12 V in and 6 V out, L1 (4.7 µH) at 267 kHz (R4 = 82k) has about 2.39 A p-p ripple, 49.8% of 4.8 A, just inside the LM5148 datasheet's 30–50% (§9.1.1.1, p.27); the designer's 2.43 A leaves out the resistive drops in the on-time voltage. SL1265-4R7M has a 15 A typical heating rating (40 K rise; 22 A saturation, 7.5 mΩ; datasheet 1265 table), and JLCPCB lists C22463851 as a 'Molding Power Inductor', a magnetically shielded construction, although the supplied datasheet does not say 'shielded'."
         },
         {
           "id": "chip_circuit",
@@ -87,12 +87,24 @@
           "answer": "partial",
           "evidence": "Settled by a person. claude said yes: Current setting and tolerance, off state, dimming, inductor, capacitor ripple, losses, temperatures, open and short LED, and margins are covered (brief not available to compare). Values match the BOM and spot-checked results agree; the only slip found is VDDA taken as ±3% instead of ±5%, which leaves the stated 48-55% range at half duty essentially unchanged.; codex said no: The supplied calculation file is calculations.txt, and calculations.pdf is absent. The text uses 4 µF per C2–C6 at 12 V against about 2.4 µF from Samsung’s DC-bias plot, giving about 0.22 V of calculated capacitive input ripple where the derated value gives about 0.37 V. Its sustained-short result also assumes pulse skipping with U1 strapped to forced PWM, while the 50 ns minimum pulse at 14 V and 267 kHz corresponds to about 0.187 V before losses and the claimed short-circuit operating point is below TI’s 0.8 V recommended VOUT minimum (LM5148 pp. 5, 7 and 26).",
           "by": "person"
+        },
+        {
+          "id": "loop_stability",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "I included U1's amplifier (gm 1200 µS, p.6) with R6 100 Ω and C18 220 nF, the R2/R3/C17 DCR sense, the U2 gain of 33.5 with its ~10 kHz pole (350 kHz GBW, AS333Q p.1/p.3), R7/C19 (16 kHz) and C12–C15 (about 44–88 µF effective) into the LED: over 0.05–0.6 Ω and 10–14 V, crossover is about 2–4 kHz, phase margin about 55–80° and gain margin about 18 dB or more. Slope compensation matches LM5148 Eq. 9 (p.21): ideal L is about 4.8 µH at 6 V and 267 kHz against 4.7 µH fitted, and C17 220 nF meets the ≥0.1 µF DCR-sense condition (p.23)."
+        },
+        {
+          "id": "soft_start",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "After a long 0%, EN sits in standby (about 0.53–0.76 V), so re-enabling runs the LM5148's internal 3 ms soft start (1.9–4.6 ms; datasheet §8.3.7 and p.7). After a few ms at 0%, with EN still held by C22, R15/R16/C21 (τ about 2.4 ms) with C18 ramps the current command back up. By my estimate neither case overshoots 4.8 A or draws an input surge, and L1 (22 A typical saturation, per the designer's calculations) stays far from saturating, with the current limit at 19 A at most."
         }
       ]
     },
     {
       "model": "gpt-6.2-sol",
-      "score": 0.882,
+      "score": 0.895,
       "items": [
         {
           "id": "input_loop",
@@ -109,8 +121,8 @@
         {
           "id": "inductor_choice",
           "weight": 1,
-          "answer": "partial",
-          "evidence": "R4 sets 267 kHz (TI LM5148 p. 18, Eq. 4), so 4.7 µH at 12 V in and 6 V out gives 2.39 A p-p, or 50% of 4.8 A, above the checklist’s 45% ceiling. L1 is a shielded molded part, and the Techfuse 1265 table (PDF p. 12, printed p. 10) gives 15 A for a typical 40°C rise and 22 A typical saturation. [SL0420–1265 construction and shielding](https://www.thermistor-sensor.com/sale-45906021-high-current-magnetically-shielded-smd-power-inductor-0420-0520-0530-0620-0624-molding-choke-0630-06.html)"
+          "answer": "yes",
+          "evidence": "At 12 V in and 6.0 V out, R4 (82 kΩ) sets U1 to 267.2 kHz, giving L1 (4.7 µH) 2.39 A peak-to-peak ripple, or 49.8% of 4.8 A, within TI’s 30–50% recommendation (LM5148 datasheet p. 18, Eq. 4 and p. 27, Eq. 13). The Sea & Land datasheet’s 1265 Electrical Characteristics table (printed p. 10, PDF p. 12) rates L1 at 15 A typical for a 40 °C rise at 25 °C ambient, above the calculated 4.85 A RMS. L1’s molded metal-alloy body provides magnetic shielding, inferred from the construction listed for the exact part and the shielding properties of that construction. [LCSC part listing](https://item.szlcsc.com/24154993.html), [Abracon metal-alloy inductor guide, PDF p. 7](https://abracon.com/uploads/resources/Abracon-2020-Inductor-Catalog.pdf#page=7)"
         },
         {
           "id": "chip_circuit",
@@ -174,15 +186,27 @@
           "answer": "partial",
           "evidence": "Settled by a person. claude said yes: Current setting and tolerance, off state, dimming, inductor, capacitor ripple, losses, temperatures, open and short LED, and margins are covered (brief not available to compare). Values match the BOM and spot-checked results agree; the only slip found is VDDA taken as ±3% instead of ±5%, which leaves the stated 48-55% range at half duty essentially unchanged.; codex said no: The supplied calculation file is calculations.txt, and calculations.pdf is absent. The text uses 4 µF per C2–C6 at 12 V against about 2.4 µF from Samsung’s DC-bias plot, giving about 0.22 V of calculated capacitive input ripple where the derated value gives about 0.37 V. Its sustained-short result also assumes pulse skipping with U1 strapped to forced PWM, while the 50 ns minimum pulse at 14 V and 267 kHz corresponds to about 0.187 V before losses and the claimed short-circuit operating point is below TI’s 0.8 V recommended VOUT minimum (LM5148 pp. 5, 7 and 26).",
           "by": "person"
+        },
+        {
+          "id": "loop_stability",
+          "weight": 1,
+          "answer": "yes",
+          "evidence": "A small-signal model evaluated once per switching cycle gives 2.4–3.2 kHz crossover, 68–82° phase margin and 18–23 dB gain margin across 10–14 V input and 0.05–0.6 Ω LED resistance, with minima of about 53° and 15 dB at the component corners checked. The model includes U1’s 1.2 mS error amplifier and R6/C18 (100 Ω/220 nF, C18 7.6 mm from U1 centre), the R2/R3/C17 DCR filter (0.70 ms), U2’s 33.5× gain and 350 kHz gain-bandwidth (AS333Q electrical characteristics, p. 3), R7/C19 and R15/R16/C21, and the bias-adjusted C12–C15 bank. At 267 kHz and up to about 66% duty, U1’s internal ramp is equivalent to 6.4 mV/µs at the sense input, versus a nominal 5.4–6.3 mV/µs sensed downslope, close to TI’s one-times-downslope target. [TI LM5148, pp. 18, 21–23 and 32–33](https://www.ti.com/lit/ds/symlink/lm5148.pdf) · [Samsung C12–C15 DC-bias curve, §3(3)](https://media.soselectronic.com/KatList/Samsung/CL21A226MAQNNNE-ds.pdf)"
+        },
+        {
+          "id": "soft_start",
+          "weight": 1,
+          "answer": "partial",
+          "evidence": "After a long PWM-off interval, R19/R20 hold U1 EN at 0.53–0.74 V and re-enabling invokes its 1.9–4.6 ms soft start, while after a few milliseconds C22 can keep EN high and Q3 ramps the current command through R15/R16/C21 with a 2.36 ms time constant (C21 is 8.1 mm from Q3). A switching estimate assuming COMP resets in standby, 33–105 µF effective output capacitance and a 5.75 V LED knee predicted less than 1% overshoot in both the LED peak including ripple and the 100 µs input average, with L1 below 6.8 A versus its 22 A typical saturation current (TECHFUSE SL1265 table, PDF p. 12). The first-pulse COMP state is unverified, and the 49–73 mV trip threshold through R2/R3/C17 corresponds to about 9.6–14.3 A at L1’s 7.5 mΩ DCR, too high to establish the surge limits. [TI LM5148 datasheet, pp. 6, 8, 16–19 and 22](https://www.ti.com/lit/ds/symlink/lm5148.pdf)"
         }
       ]
     }
   ],
-  "score": 0.897,
+  "score": 0.921,
   "fatal": [],
   "settle": {},
   "final": true,
-  "agreement": 0.692,
+  "agreement": 0.667,
   "settled": {
     "chip_circuit": "yes",
     "switch_node": "partial",

@@ -14,8 +14,8 @@
     },
     {
       "id": "inductor_choice",
-      "answer": "partial",
-      "evidence": "With R1 = 7.5k and C6 = 1 nF the converter runs at about 334 kHz, so L1 (22 uH) has 0.41 A peak to peak at 12 V in, 8.5% of 4.8 A; this is below 15%, and the TPS92641 datasheet gives no allowance for that. Irms and Isat are 11 A typical (datasheet-L1 p.2). I take it as shielded from its iron-powder, low-EMI construction (p.1), although the datasheet does not use the word."
+      "answer": "yes",
+      "evidence": "At 12 V in and 6 V out, R1/C6/R4/R6 give tON ≈ 1.55 µs, so L1 (22 µH) has about 0.41 A p-p ripple (8.6% of 4.8 A; about 0.52 A at -20% L), and the TPS92641 datasheet sets no minimum inductor ripple (its §8.2.2 example asks for a target 'or less'). L1 is rated 11 A typ for heating and 11 A typ saturation (Sunltech SLB1890P p.2). Shielding is inferred from the p.1 iron-powder core and 'minimize electromagnetic interference' claim, as the datasheet does not use the word 'shielded'."
     },
     {
       "id": "chip_circuit",
@@ -66,6 +66,16 @@
       "id": "calculations",
       "answer": "yes",
       "evidence": "The calculations cover current accuracy, off state, timing and ripple, capacitor stress, dimming, losses and temperatures, and faults, with values matching the BOM. Spot checks (4.806 A nominal, 4.532-5.089 A limits, ripple table, OVP 7.63-9.15 V, 1.83 W loss total) are correct; the brief's own topic list is not in the review files, so coverage is judged on these topics."
+    },
+    {
+      "id": "loop_stability",
+      "answer": "yes",
+      "evidence": "The datasheet gives no COMP-to-valley-current gain, so margins can't be calculated; its condition is met, with C8 = 100 nF X7R 50 V inside the 100–470 nF of §7.3.10 (p.16), and valley constant-on-time control needs no slope compensation (p.10, p.12). There is no added amplifier or CS filter (only R11, 10 Ω), and C11/C12 return to LED−, so R5 senses inductor current and the output LC and LED resistance barely enter the loop (500 µA/V into 100 nF is about 0.8 kHz at unity modulator gain, against about 330 kHz switching)."
+    },
+    {
+      "id": "soft_start",
+      "answer": "partial",
+      "evidence": "U1's valley-current control with about 1.55 µs on-pulses into L1 (22 µH, 11 A typical Isat) and C8 = 100 nF (at most about 1.1 V/ms at 110 µA) should bring the current up without exceeding about 5.5 A or raising input current 25% above the 2.55 A full-power figure. The TPS92641 datasheet (SNVS902A pp.6-18) specifies no soft start and does not say what COMP does while UDIM is low or on wake from sleep (13 ms typical), so what limits the first pulses is not shown. The design's calculations (p.3) also say the model omits compensation dynamics, discrete first pulses and wake-up, leaving them to hardware test."
     }
   ]
 }

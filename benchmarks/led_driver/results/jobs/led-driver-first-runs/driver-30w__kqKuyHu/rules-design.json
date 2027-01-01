@@ -33,6 +33,14 @@
     "lm73605": {
       "name": "TI LM73605 5 A buck converter datasheet, layout guidelines",
       "url": "https://ti.com/document-viewer/LM73605/datasheet/layout-guidelines-x9674"
+    },
+    "margin": {
+      "name": "TI, Loop Stability Analysis of Voltage Mode Buck Regulator, SLVA301",
+      "url": "https://www.ti.com/lit/pdf/slva301"
+    },
+    "current_mode": {
+      "name": "TI, Understanding and Applying Current-Mode Control Theory, SNVA555",
+      "url": "https://www.ti.com/lit/pdf/snva555"
     }
   },
   "read_on": "2026-12-31",
@@ -80,8 +88,8 @@
         "part"
       ],
       "check": "reviewer",
-      "rule": "The inductor's ripple current is 15 to 45% of 4.8 A at 12 V in, or less if the converter's control allows it by its datasheet. Its rated current for heating is at least 4.8 A, and it is shielded. Partial if one of these is missed. No if more are.",
-      "our_numbers": "TI gives 20 to 40%, and this allows 5 points either way. Asking for a shielded inductor, and the partial level."
+      "rule": "At 12 V in, the inductor's ripple current is within the range that the converter's datasheet recommends or allows, or 15 to 45% of 4.8 A if it gives none. Its rated current for heating is at least 4.8 A, and it is shielded. Partial if one of these is missed. No if more are.",
+      "our_numbers": "TI gives 20 to 40% in general, and this allows 5 points either way. Asking for a shielded inductor, and the partial level."
     },
     {
       "id": "chip_circuit",
@@ -216,6 +224,41 @@
       "check": "reviewer",
       "rule": "calculations.pdf covers everything that the brief lists, its component values match the BOM, and its results are right where you check them. Partial if one topic is missing, or one result is wrong in a way that doesn't change the design. No otherwise.",
       "our_numbers": "The partial level."
+    },
+    {
+      "id": "loop_stability",
+      "ref": "E14",
+      "weight": 1,
+      "sources": [
+        "margin",
+        "current_mode",
+        "part"
+      ],
+      "check": "reviewer",
+      "rule": "The current loop is stable with margin. Work out its gain with every amplifier and filter that the design puts in it, at 10 to 14 V in and for an LED resistance of 0.05 to 0.6 ohm: at least 45 degrees of phase margin and 10 dB of gain margin. Peak current control that can go past 50% duty has the slope compensation that its datasheet asks for. If the chip's datasheet doesn't say enough to work out the margins, or its control has none, such as hysteretic control, judge the conditions that the datasheet gives for stability instead, such as the range of the compensation capacitor. Partial if the phase margin is at least 30 degrees but one of these is missed. No if it is less, or a condition in the datasheet isn't met.",
+      "limits": {
+        "phase_deg": 45,
+        "gain_db": 10,
+        "partial_deg": 30
+      },
+      "our_numbers": "TI gives 45 degrees as the usual minimum. The gain margin is near that of TI's own examples. The range of LED resistance, and the partial level."
+    },
+    {
+      "id": "soft_start",
+      "ref": "E15",
+      "weight": 1,
+      "sources": [
+        "brief",
+        "part"
+      ],
+      "check": "reviewer",
+      "rule": "When the PWM input goes from 0 to 100%, after a long time at 0% and after a few milliseconds, there is no surge. With its ripple, the LED's current stays within 10% of its settled peak, and the input current, averaged over 100 microseconds, within 25% of what it is at full power. The inductor doesn't saturate. A fast rise is fine if it doesn't overshoot. Leave out the charging of the input capacitors when the supply is first connected. Partial if it is likely to stay within these, but the chip's datasheet and the design's files don't show what limits the first pulses. No if it goes over, or nothing limits it.",
+      "limits": {
+        "led_percent": 10,
+        "input_percent": 25,
+        "input_us": 100
+      },
+      "our_numbers": "The limits, and the partial level. The input capacitors supply part of a peak that lasts a few microseconds."
     }
   ]
 }

@@ -1,6 +1,6 @@
 {
   "passes": true,
-  "score": 0.901,
+  "score": 0.909,
   "needs": [],
   "function": {
     "passes": true,
@@ -82,10 +82,10 @@
     "mark": 0.806
   },
   "design": {
-    "mark": 0.897
+    "mark": 0.921
   },
   "viewer": {
-    "total": 0.901,
+    "total": 0.909,
     "failed": [],
     "without_failing": null,
     "figures": [
@@ -111,7 +111,7 @@
       },
       {
         "name": "Design review marks",
-        "value": "90%"
+        "value": "92%"
       }
     ]
   },

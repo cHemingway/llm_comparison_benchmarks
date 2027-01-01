@@ -14,8 +14,8 @@
     },
     {
       "id": "inductor_choice",
-      "answer": "partial",
-      "evidence": "At 12 V in and 6 V out, L1 (4.7 µH) at 267 kHz has about 2.4 A p-p ripple, 50% of 4.8 A, above the 45% limit. Heating rating is 15 A (datasheet p.12, SL1265-4R7M) and it is a molded, so shielded, part (LCSC product page)."
+      "answer": "yes",
+      "evidence": "At 12 V in and 6 V out, L1 (4.7 µH) at 267 kHz (R4 = 82k) has about 2.39 A p-p ripple, 49.8% of 4.8 A, just inside the LM5148 datasheet's 30–50% (§9.1.1.1, p.27); the designer's 2.43 A leaves out the resistive drops in the on-time voltage. SL1265-4R7M has a 15 A typical heating rating (40 K rise; 22 A saturation, 7.5 mΩ; datasheet 1265 table), and JLCPCB lists C22463851 as a 'Molding Power Inductor', a magnetically shielded construction, although the supplied datasheet does not say 'shielded'."
     },
     {
       "id": "chip_circuit",
@@ -66,6 +66,16 @@
       "id": "calculations",
       "answer": "yes",
       "evidence": "Current setting and tolerance, off state, dimming, inductor, capacitor ripple, losses, temperatures, open and short LED, and margins are covered (brief not available to compare). Values match the BOM and spot-checked results agree; the only slip found is VDDA taken as ±3% instead of ±5%, which leaves the stated 48-55% range at half duty essentially unchanged."
+    },
+    {
+      "id": "loop_stability",
+      "answer": "yes",
+      "evidence": "I included U1's amplifier (gm 1200 µS, p.6) with R6 100 Ω and C18 220 nF, the R2/R3/C17 DCR sense, the U2 gain of 33.5 with its ~10 kHz pole (350 kHz GBW, AS333Q p.1/p.3), R7/C19 (16 kHz) and C12–C15 (about 44–88 µF effective) into the LED: over 0.05–0.6 Ω and 10–14 V, crossover is about 2–4 kHz, phase margin about 55–80° and gain margin about 18 dB or more. Slope compensation matches LM5148 Eq. 9 (p.21): ideal L is about 4.8 µH at 6 V and 267 kHz against 4.7 µH fitted, and C17 220 nF meets the ≥0.1 µF DCR-sense condition (p.23)."
+    },
+    {
+      "id": "soft_start",
+      "answer": "yes",
+      "evidence": "After a long 0%, EN sits in standby (about 0.53–0.76 V), so re-enabling runs the LM5148's internal 3 ms soft start (1.9–4.6 ms; datasheet §8.3.7 and p.7). After a few ms at 0%, with EN still held by C22, R15/R16/C21 (τ about 2.4 ms) with C18 ramps the current command back up. By my estimate neither case overshoots 4.8 A or draws an input surge, and L1 (22 A typical saturation, per the designer's calculations) stays far from saturating, with the current limit at 19 A at most."
     }
   ]
 }

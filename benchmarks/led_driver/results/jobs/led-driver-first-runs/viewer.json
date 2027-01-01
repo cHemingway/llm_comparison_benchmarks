@@ -13,7 +13,7 @@
       "subscription": true,
       "error": null,
       "result": {
-        "total": 0.901,
+        "total": 0.909,
         "failed": [],
         "without_failing": null,
         "figures": [
@@ -39,7 +39,7 @@
           },
           {
             "name": "Design review marks",
-            "value": "90%"
+            "value": "92%"
           }
         ]
       },
@@ -51,7 +51,8 @@
         "brief.md",
         "trajectory.md",
         "verifier/checks.json",
-        "marks.json"
+        "marks.json",
+        "total.json"
       ],
       "outputs": [
         "artifacts/app/output/schematic.pdf",
@@ -78,7 +79,7 @@
       "subscription": true,
       "error": null,
       "result": {
-        "total": 0.603,
+        "total": 0.607,
         "failed": [],
         "without_failing": null,
         "figures": [
@@ -104,7 +105,7 @@
           },
           {
             "name": "Design review marks",
-            "value": "77%"
+            "value": "78%"
           }
         ]
       },
@@ -116,7 +117,8 @@
         "brief.md",
         "trajectory.md",
         "verifier/checks.json",
-        "marks.json"
+        "marks.json",
+        "total.json"
       ],
       "outputs": [
         "artifacts/app/output/schematic.pdf",
@@ -143,7 +145,7 @@
       "subscription": true,
       "error": null,
       "result": {
-        "total": 0.622,
+        "total": 0.629,
         "failed": [],
         "without_failing": null,
         "figures": [
@@ -169,7 +171,7 @@
           },
           {
             "name": "Design review marks",
-            "value": "81%"
+            "value": "83%"
           }
         ]
       },
@@ -181,7 +183,8 @@
         "brief.md",
         "trajectory.md",
         "verifier/checks.json",
-        "marks.json"
+        "marks.json",
+        "total.json"
       ],
       "outputs": [
         "artifacts/app/output/schematic.pdf",

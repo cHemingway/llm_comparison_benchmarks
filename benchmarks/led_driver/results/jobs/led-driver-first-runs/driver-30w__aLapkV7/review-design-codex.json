@@ -14,8 +14,8 @@
     },
     {
       "id": "inductor_choice",
-      "answer": "partial",
-      "evidence": "At 12 V in and 6 V across the LED, R1 = 7.5 kΩ, C6 = 1 nF and L1 = 22 µH give about 1.55 µs on-time and 0.41 App ripple, or 8.5% of 4.8 A, which the TPS92641 control permits (TI pp. 12 and 26, §§7.3.2 and 8.2.2.2.5). Sunltech p. 2 gives 11 A typical for a 50 °C rise and 11 A typical for a 30% inductance drop. The [Sunltech construction drawing and photograph, p. 1](https://datasheet.lcsc.com/datasheet/pdf/90d620d3504b117e774834aa2a2566a0.pdf?productCode=C2842792#page=1) show the iron-powder package but do not establish magnetic shielding."
+      "answer": "unclear",
+      "evidence": "At 12 V in and 6 V across the LED, R1 (7.5 kΩ), C6 (1 nF), and R4/R6 (820 Ω/470 Ω) give 366 kHz and 0.37 A peak-to-peak through L1 (22 µH), about 7.8% of 4.8 A, using the nominal equations on page 23 of the TPS92641 datasheet, whose §8.1.2 on page 19 allows lower ripple through increased inductance ([TI datasheet](https://www.ti.com/lit/ds/symlink/tps92641.pdf)). Sunltech’s page 2 specification table rates L1 (SLB1890P220MTT) at 11 A typical for a 50 °C rise at 25 °C ambient, exceeding the 4.8 A requirement ([Sunltech specification table](https://datasheet.lcsc.com/datasheet/pdf/90d620d3504b117e774834aa2a2566a0.pdf?productCode=C2842792#page=2)). Magnetic shielding remains unverified because the board images show only the footprint and Sunltech’s page 1 identifies an iron-powder core and an 18.2 × 18.3 mm body without specifying whether magnetic material encloses the winding ([Sunltech construction information](https://datasheet.lcsc.com/datasheet/pdf/90d620d3504b117e774834aa2a2566a0.pdf?productCode=C2842792#page=1))."
     },
     {
       "id": "chip_circuit",
@@ -66,6 +66,16 @@
       "id": "calculations",
       "answer": "no",
       "evidence": "The required calculations.pdf is absent from the review folder, and calculations.txt supplies five pages of extracted text. The nominal result on p. 1 checks at 4.806 A from R7, R8 and R5, but p. 5 leaves compliance with U1’s −0.3 V SW absolute minimum unresolved during Q2 body-diode freewheeling (TI TPS92641 p. 4, §6.1)."
+    },
+    {
+      "id": "loop_stability",
+      "answer": "yes",
+      "evidence": "U1 uses controlled-on-time valley current control, which requires no slope compensation even at the approximately 62% duty needed for 6 V output at 10 V input (TI TPS92641 datasheet, pp. 10–12). R5 (15 mΩ) senses both LED current and C11/C12 current through R11 (10 Ω), so the nominal 6–72 kHz pole from 44 µF across a 0.05–0.6 Ω LED load is in the LED-current response rather than directly in the sense path. TI gives the error amplifier’s 500 µA/V typical transconductance but insufficient inner-loop dynamics to establish numerical phase and gain margins, so the datasheet fallback applies: C8 is 100 nF X7R, 50 V, 5.8 mm center-to-center from U1, and meets the nominal 100–470 nF recommendation (TI pp. 6, 16 and Yageo p. 2). [TI TPS92641 datasheet](https://www.ti.com/lit/ds/symlink/tps92641.pdf)"
+    },
+    {
+      "id": "soft_start",
+      "answer": "partial",
+      "evidence": "J2 drives U1’s UDIM pin through R2/R3 (2 kΩ/5.1 kΩ), so a few milliseconds low disables the gates, while a long low invokes shutdown after 13 ms typical (TI datasheet pp. 7, 15 and 18). R5 (15 mΩ) and R7/R8 set 4.80 A nominal, and the controlled on-time gives about 0.33–0.47 A peak-to-peak in L1 at 6 V out over 10–14 V in, for a settled inductor peak near 5.0 A versus L1’s typical 11 A saturation rating at 25 °C (TI pp. 6 and 12, Sunltech p. 2). The valley loop and short on-times make a clean restart plausible, but TI Figure 12 (p. 9) and the model in calculations.txt (p. 3) leave the first-pulse current limit unverified for both off intervals because they do not establish the state of C8 (100 nF, 5.8 mm from U1 center-to-center) or bound the LED peak to +10% and the 100 µs input-current average to +25% as C11/C12 recharge. [TI TPS92641 datasheet](https://www.ti.com/lit/ds/symlink/tps92641.pdf)"
     }
   ]
 }
