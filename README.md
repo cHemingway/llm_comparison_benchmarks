@@ -58,7 +58,7 @@ An opto-isolated USB interface for the Solartron 7075 multimeter's parallel cont
 
 These are the boards made with each model's own choice of tools. Astra and Sol had a slightly clearer brief than the other two. 
 (The 7075 has two different parallel control interfaces depending on what option card is fitted, so some models had to choose which one, while Astra/Sol just got told which interface)
-[Viewer](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&ref=dev&job=benchmarks/multimeter_interface/results/jobs/multimeter_interface-merged) ·
+[Viewer](https://chemingway.github.io/llm_comparison_benchmarks/dev/viewer/?repo=cHemingway/llm_comparison_benchmarks&job=benchmarks/multimeter_interface/results/jobs/multimeter_interface-merged) ·
 [Full results](benchmarks/multimeter_interface/results/README.md), with the tscircuit boards and two older models ·
 [About this benchmark](benchmarks/multimeter_interface/README.md)
 
@@ -79,7 +79,7 @@ This is an interesting mix of RF and embedded, though my RF isn't quite good eno
 
 Gemini's board scores 0 because the nRF5340's radio supply pin isn't connected to its supply, so its Bluetooth wouldn't work. Without that fault it would get 72%.
 Gemini and Sol had later versions of the brief.
-[Viewer](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&ref=dev&job=benchmarks/aoa/results/jobs/aoa-first-boards) ·
+[Viewer](https://chemingway.github.io/llm_comparison_benchmarks/dev/viewer/?repo=cHemingway/llm_comparison_benchmarks&job=benchmarks/aoa/results/jobs/aoa-first-boards) ·
 [Full results](benchmarks/aoa/results/README.md) ·
 [About this benchmark](benchmarks/aoa/README.md)
 
@@ -94,13 +94,13 @@ The score is 33% each for size, cost and efficiency. Safety and function are pas
 | GPT-6.3 Astra (high) | passes | passes | **26%** | 21.7 cm³ | $5.70 | 25 min | $9.62\* |
 | Claude Opus 5.6 (high) | partial | **fails** | 84% | 1.2 cm³ | $2.13 | 47 min | $13.24\* |
 | Gemini 4 Neon (high) | **fails** | **fails** | 47% | 14.0 cm³ | $2.83 | 47 min | $19.68 |
-| GPT-6.2 Sol (high) | passes | **fails** | 27% | 37.0 cm³ | $12.91 | 29 min | $2.74\* |
+| GPT-6.2 Sol (high) | passes | **fails** | 27% | 37.0 cm³ | $12.01 | 29 min | $2.74\* |
 | Gemini 4 Carbon (high) | **fails** | partial | 37% | 18.4 cm³ | $4.24 | 150 min | $33.68 |
 | Claude Opus 5.6 (medium) | **fails** | **fails** | 85% | 1.0 cm³ | $2.03 | 58 min | $12.47\* |
 
 "Partial" means that nothing failed, but all the reviewers gave at least one essential item only part marks. It ranks as a pass.
 **These supplies are live, with no isolation. Passing here doesn't make one safe to build.**
-[Viewer](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&ref=dev&job=benchmarks/mains_psu/results/jobs/mains-psu-trial) ·
+[Viewer](https://chemingway.github.io/llm_comparison_benchmarks/dev/viewer/?repo=cHemingway/llm_comparison_benchmarks&job=benchmarks/mains_psu/results/jobs/mains-psu-trial) ·
 [Full results](benchmarks/mains_psu/results/README.md) ·
 [About this benchmark](benchmarks/mains_psu/README.md)
 

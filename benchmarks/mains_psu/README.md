@@ -177,7 +177,7 @@ One run each on 2026-12-28 and 29, Gemini 4 Neon's on 2026-12-30 and GPT-6.2 Sol
 | Safety | passes | partial | **fails** | **fails** | **fails** | passes |
 | Function | passes | **fails** | **fails** | partial | **fails** | **fails** |
 | Size | 21.7 cm³ (0.00) | 1.2 cm³ (1.00) | 1.0 cm³ (1.00) | 18.4 cm³ (0.00) | 14.0 cm³ (0.00) | 37.0 cm³ (0.00) |
-| Cost | $5.70 (0.00) | $2.13 (0.82) | $2.03 (0.85) | $4.24 (0.22) | $2.83 (0.62) | $12.91 (0.00) |
+| Cost | $5.70 (0.00) | $2.13 (0.82) | $2.03 (0.85) | $4.24 (0.22) | $2.83 (0.62) | $12.01 (0.00) |
 | Efficiency at 50 mA | 57% | 54% | 56% | about 62% | 57% | 59% |
 | Efficiency mark | 0.77 | 0.71 | 0.71 | 0.91 | 0.79 | 0.82 |
 | Score | 0.257 | 0.842 | 0.854 | 0.374 | 0.470 | 0.272 |
