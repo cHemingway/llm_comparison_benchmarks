@@ -35,11 +35,11 @@ Costs marked \* ran on a subscription, and are what they would have cost at API 
 
 | Model (all high effort) | Benchmarks run | Total score | If failed designs kept their marks | Total run cost |
 | --- | ---: | ---: | ---: | ---: |
-| Claude Opus 5.6 | 4 of 4 | **262** | 346 | $54.48\* |
-| GPT-6.3 Astra | 4 of 4 | **250** | 250 | $29.17\* |
-| GPT-6.2 Sol | 4 of 4 | **207** | 235 | $18.56\* |
+| Claude Opus 5.6 | 4 of 4 | **259** | 344 | $54.48\* |
+| GPT-6.3 Astra | 4 of 4 | **246** | 246 | $29.17\* |
+| GPT-6.2 Sol | 4 of 4 | **208** | 235 | $18.56\* |
 | Gemini 4 Neon | 2 of 4 | **73** | 120 | $27.84 |
-| Gemini 4 Carbon | 2 of 4 | **0** | 109 | $84.25 |
+| Gemini 4 Carbon | 2 of 4 | **0** | 105 | $84.25 |
 
 The total adds up each model's scores below, out of 400, from its runs on high effort. A design that fails outright counts as 0: Opus's, Sol's and
 Gemini 4 Neon's mains supplies, and both of Gemini 4 Carbon's designs. Neither Gemini model ran every benchmark, so their totals and costs can't be
@@ -71,13 +71,13 @@ This is an interesting mix of RF and embedded, though my RF isn't quite good eno
 
 | Model | Score | Mean angle error | Cost per board | Time | Run cost |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Claude Opus 5.6 (high) | **78%** | 2.7° | $34.71 | 86 min | $19.54\* |
-| GPT-6.3 Astra (extra high) | **76%** | 4.0° | $35.39 | 35 min | $15.58\* |
-| GPT-6.3 Astra (high) | **72%** | 3.7° | $42.92 | 22 min | $7.09\* |
+| Claude Opus 5.6 (high) | **76%** | 2.7° | $34.71 | 86 min | $19.54\* |
+| GPT-6.3 Astra (extra high) | **75%** | 4.0° | $35.39 | 35 min | $15.58\* |
+| GPT-6.3 Astra (high) | **67%** | 3.7° | $42.92 | 22 min | $7.09\* |
 | GPT-6.2 Sol (high) | **61%** | 4.7° | $43.19 | 30 min | $4.62\* |
 | Gemini 4 Carbon (high) | **0%** | 3.7° | $35.33 | 267 min | $50.56 |
 
-Gemini's board scores 0 because the nRF5340's radio supply pin isn't connected to its supply, so its Bluetooth wouldn't work. Without that fault it would get 72%.
+Gemini's board scores 0 because the nRF5340's radio supply pin isn't connected to its supply, so its Bluetooth wouldn't work. Without that fault it would get 68%.
 Gemini and Sol had later versions of the brief.
 [Viewer](https://chemingway.github.io/llm_comparison_benchmarks/dev/viewer/?repo=cHemingway/llm_comparison_benchmarks&job=benchmarks/aoa/results/jobs/aoa-first-boards) ·
 [Full results](benchmarks/aoa/results/README.md) ·

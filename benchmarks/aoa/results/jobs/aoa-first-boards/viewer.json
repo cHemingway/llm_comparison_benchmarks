@@ -13,9 +13,9 @@
       "subscription": true,
       "error": null,
       "result": {
-        "total": 0.78,
+        "total": 0.756,
         "failed": [],
-        "without_failing": 0.78,
+        "without_failing": 0.756,
         "figures": [
           {
             "name": "Mean angle error",
@@ -176,9 +176,9 @@
       "subscription": true,
       "error": null,
       "result": {
-        "total": 0.607,
+        "total": 0.609,
         "failed": [],
-        "without_failing": 0.607,
+        "without_failing": 0.609,
         "figures": [
           {
             "name": "Mean angle error",
@@ -343,9 +343,9 @@
       "subscription": true,
       "error": null,
       "result": {
-        "total": 0.718,
+        "total": 0.673,
         "failed": [],
-        "without_failing": 0.718,
+        "without_failing": 0.673,
         "figures": [
           {
             "name": "Mean angle error",
@@ -506,9 +506,9 @@
       "subscription": true,
       "error": null,
       "result": {
-        "total": 0.757,
+        "total": 0.747,
         "failed": [],
-        "without_failing": 0.757,
+        "without_failing": 0.747,
         "figures": [
           {
             "name": "Mean angle error",
@@ -673,7 +673,7 @@
         "failed": [
           "fatal fault: dec_pins"
         ],
-        "without_failing": 0.717,
+        "without_failing": 0.68,
         "figures": [
           {
             "name": "Mean angle error",

@@ -55,6 +55,7 @@ def test_reads_a_trial_folder(tmp_path, monkeypatch):
     monkeypatch.setattr(sys, "argv", ["total.py", str(tmp_path)])
     total.main()
     assert json.loads((tmp_path / "total.json").read_text())["total"] == pytest.approx(0.69)
+    assert "hidden" not in (tmp_path / "total.json").read_text()
 
     (tmp_path / "verifier-new").mkdir()
     (tmp_path / "verifier-new/reward.txt").write_text("1.0")
