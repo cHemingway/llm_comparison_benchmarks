@@ -231,6 +231,14 @@ def filtered(s):
         s.two(f"C8{i}", "100pF", f"V{i}", "GND", 33.5, 10 + i, 1.0)
 
 
+def divided(s):
+    """Dividers from 3.3 V to a switch with 1.8 V logic, so two resistors are between each GPIO and the switch."""
+    for i in range(1, 5):
+        net(f"R3{i}", 1, f"MID{i}")(s)
+        s.two(f"R8{i}", "1k", f"CTL{i}", f"MID{i}", 33.5, 10 + i, 1.0)
+        s.two(f"R9{i}", "4.7k", f"V{i}", "GND", 35.5, 10 + i, 1.0)
+
+
 def like_voltages(s):
     for i in range(1, 5):
         rail(f"V{i}", f"SW1V{i}")(s)
@@ -414,6 +422,7 @@ VARIANTS = {
     "a gate makes a control line": (inverter, {}),
     "a decoder makes the control lines": (decoder, {}),
     "filtered control lines": (filtered, {}),
+    "control lines through dividers": (divided, {}),
     "a TI decoder makes the control lines": (ti_decoder, {}),
     "decoder lines named like voltages": (behind_decoder(like_voltages), {}),
     "control lines with 10 nF filters": (filtered_10nf, {}),
