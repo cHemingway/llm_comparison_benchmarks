@@ -24,7 +24,7 @@ In the future, I might add mechanical design to this. There's some basic element
 ## Results
 
 No model wins all four benchmarks. Opus 5.6 scored highest on three, but on the mains supply only GPT-6.3 Astra's design passed both the safety and
-function checks. Most entries are a single run, so small gaps mean little. Everything was scored from the design files, by scripts, simulation and
+function checks. All entries are a single run, so small gaps mean little. Everything was scored from the design files, by scripts, simulation and
 AI reviewers. No board has been built.
 
 Gemini generally does worse, both in features and cost.
