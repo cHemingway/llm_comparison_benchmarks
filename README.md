@@ -11,7 +11,7 @@ Therefore the judging is tool independent, scoring looks at the Netlist/Gerbers/
 
 Tooling is using [Harbor](https://www.harborframework.com/) to ensure jobs are isolated from each other and any extra tools, and to allow me to easily measure API cost. You can easily re-run a benchmark yourself with just the Harbor file. There's a little JS viewer page as well to view the outputs and results for each model, with linking from scoring. Rules are encoded in some JSON format Claude came up with, that can link back to sources.
 
-Cost is from LCSC, as (understandably) Digikey etc block bot traffic, so it's probably relatively accurate but not absolute.
+Component cost is from LCSC, as (understandably) Digikey etc block bot traffic, and PCB cost is from JLCPCB. Assembly cost is not yet included.
 
 In the future, I might add mechanical design to this. There's some basic elements of this in "make a case" for the AoA simulation, but I am not a professional mechanical engineer so I wouldn't trust my scoring as much.
 
@@ -106,7 +106,8 @@ The score is 33% each for size, cost and efficiency. Safety and function are pas
 
 ### LED driver
 
-A 30 W driver for one LED: 10 to 14 V in, a constant 4.8 A out at about 6 V, dimmed by PWM, on a 56 x 36 mm board with fixed mounting holes and connectors.
+A 30 W driver for one XHP70 LED: 12V in, 4.8 A out at ~6 V, dimmed by PWM. Fixed board dimensions and mounting holes, and specified connectors.
+This is enough power that is above a "single chip" solution and so a more complex approach is required, and the fixed dimensions prevent just straight copying a manufacturer layout entirely.
 
 The score is 33% each for efficiency, unit cost and design review. Meeting the brief is a pass or fail on the whole result.
 
