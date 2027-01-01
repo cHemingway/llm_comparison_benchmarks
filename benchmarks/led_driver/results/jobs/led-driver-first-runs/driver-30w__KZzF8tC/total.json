@@ -95,11 +95,13 @@
       },
       {
         "name": "Efficiency at full power",
-        "value": "96.6%"
+        "value": "96.6%",
+        "goal": "95%"
       },
       {
         "name": "Cost of each, for 50",
-        "value": "$4.36"
+        "value": "$4.36",
+        "goal": "$3.00"
       },
       {
         "name": "Efficiency marks",

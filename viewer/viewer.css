@@ -105,10 +105,12 @@ h2 { font-size: 18px; margin: 0; }
 .items details[data-key] > summary { display: flex; align-items: baseline; gap: 8px; padding: 7px 0; list-style: none; }
 .items details[data-key] > summary::-webkit-details-marker { display: none; }
 .items summary:hover .name, .open:hover .name { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
-.items .name { flex: 1; min-width: 0; }
+.items .what { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 12px; }
 .items details[open] > summary .name { font-weight: 600; }
 .figures { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px 16px; margin: 8px 0 0; }
 .each { display: none; }
+.headline { color: var(--muted); font-size: 13px; font-weight: 400; font-variant-numeric: tabular-nums; }
+.compare .cell .headline { display: block; }
 .lost-points { flex: none; width: 40px; text-align: right; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
 .body { padding: 0 0 12px 40px; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; }

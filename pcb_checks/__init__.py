@@ -18,6 +18,7 @@ Checks, which take their limits from the benchmark
 
 Scoring
 - checklist.py: answers a checklist by script, and scores the answers. scoring.py: points and weighted scores.
+- headlines.py: the one number that sums up each item, beside its goal. Every checklist item needs one, or null.
 - review.py: two vendors' reviewers answer the rest. rp2350_facts.py: what they are told about an RP2350.
 - lookup.py: they look up the values that a loss model needs, too.
 - job.py: the command that scores a whole job, and lists what a person has to settle.

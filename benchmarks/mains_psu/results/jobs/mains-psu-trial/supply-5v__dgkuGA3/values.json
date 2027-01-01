@@ -1,0 +1,46 @@
+{
+  "function": {
+    "delivers_current": {
+      "value": "47.5 mA",
+      "goal": "≥50 mA",
+      "evidence": "1348e9bd4606"
+    },
+    "output_voltage": {
+      "value": "4.9 V nominal",
+      "goal": "4.5–5.5 V",
+      "evidence": "67a62f34e0d0"
+    }
+  },
+  "safety": {
+    "fuse": {
+      "value": "250 V",
+      "goal": "≥250 V AC",
+      "evidence": "0f1680875c51"
+    },
+    "surge_clamp": {
+      "value": "266 V AC",
+      "goal": "≥275 V AC",
+      "evidence": "fffb7db8d278"
+    },
+    "surge_survival": {
+      "value": "95–99%",
+      "goal": "≤100% of rating",
+      "evidence": "7f3ceb1e3ac0"
+    },
+    "voltage_ratings": {
+      "value": "87%",
+      "goal": "≤90% of rating",
+      "evidence": "cd19a4edf8c9"
+    },
+    "body_spacing": {
+      "value": "1.66 mm",
+      "goal": "≥1.50 mm",
+      "evidence": "73364209cfac"
+    },
+    "temperatures": {
+      "value": "87 °C",
+      "goal": "≤125 °C",
+      "evidence": "b352d405d8fb"
+    }
+  }
+}

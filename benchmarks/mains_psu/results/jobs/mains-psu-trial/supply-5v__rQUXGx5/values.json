@@ -1,0 +1,46 @@
+{
+  "function": {
+    "capacitor_life": {
+      "value": "360,000 h",
+      "goal": "≥30,000 h",
+      "evidence": "b6186c91ba53"
+    }
+  },
+  "safety": {
+    "fuse": {
+      "value": "300 V AC",
+      "goal": "≥250 V AC",
+      "evidence": "72026a3e18f2"
+    },
+    "surge_clamp": {
+      "value": "283 V AC",
+      "goal": "≥275 V AC",
+      "evidence": "b84746717d46"
+    },
+    "surge_survival": {
+      "value": "96%",
+      "goal": "≤100% of rating",
+      "evidence": "3174192434db"
+    },
+    "voltage_ratings": {
+      "value": "65%",
+      "goal": "≤90% of rating",
+      "evidence": "9260cae932d2"
+    },
+    "board_spacing": {
+      "value": "0.98 mm",
+      "goal": "≥0.66 mm",
+      "evidence": "2f297444d8f0"
+    },
+    "body_spacing": {
+      "value": "1.15 mm",
+      "goal": "≥0.5 mm",
+      "evidence": "c8d1bf14b971"
+    },
+    "temperatures": {
+      "value": "80 °C",
+      "goal": "≤150 °C",
+      "evidence": "fc3eb8998dd8"
+    }
+  }
+}
