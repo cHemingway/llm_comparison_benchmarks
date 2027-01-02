@@ -158,7 +158,7 @@ boards, reviews and transcripts are in [results/](results/README.md), or
 
 | | Claude Opus 5.6 (high) | gpt-6.3-astra (extra high) | gpt-6.3-astra (high) | Gemini 4 Carbon (high) | GPT-6.2 Sol (high) | Gemini 4 Neon (high) |
 | --- | --- | --- | --- | --- | --- | --- |
-| **Total** | **0.756** | **0.747** | **0.673** | **0** (0.618 without the fatal fault) | **0.609** | **0** (0.338 without the limit on angle error) |
+| **Total** | **0.756** | **0.747** | **0.673** | **0** (0.617 without the fatal fault) | **0.609** | **0** (0.338 without the limit on angle error) |
 | Mean angle error, degrees | 2.7 | 4.0 | 3.7 | 3.7 | 4.7 | 13.7 |
 | Angle marks (30%) | 0.929 | 0.803 | 0.833 | 0.829 | 0.627 | 0.089 |
 | Design review marks (40%) | 0.846 | 0.934 | 0.961 | 0.807 | 0.892 | 0.779 |
@@ -191,7 +191,7 @@ boards, reviews and transcripts are in [results/](results/README.md), or
   zigzags. The review lost control lines behind two resistors in a row. The other five boards' angle marks would move by 0.002 or less, and were left.
 - Neon's run was through Antigravity CLI and OpenRouter, for $36.46.
 - Filled vias have been charged for since 2 January 2027. Neon has 74 vias in small pads, Carbon 9 and Sol 3. Before, they cost $36.32, $35.33 and $43.19 a board. No total
-  changed, but without their failures Neon went from 0.387 to 0.338 and Carbon from 0.680 to 0.618.
+  changed, but without their failures Neon went from 0.387 to 0.338 and Carbon from 0.680 to 0.617.
 
 ## Limits
 

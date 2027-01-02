@@ -196,7 +196,7 @@
           },
           {
             "name": "Cost of each board",
-            "value": "$43.19",
+            "value": "$111.91",
             "goal": "$25.00"
           },
           {
@@ -677,7 +677,7 @@
         "failed": [
           "fatal fault: dec_pins"
         ],
-        "without_failing": 0.68,
+        "without_failing": 0.617,
         "figures": [
           {
             "name": "Mean angle error",
@@ -694,12 +694,12 @@
           },
           {
             "name": "Cost of each board",
-            "value": "$35.33",
+            "value": "$106.56",
             "goal": "$25.00"
           },
           {
             "name": "Cost marks",
-            "value": "31%"
+            "value": "0%"
           }
         ]
       },
@@ -843,7 +843,7 @@
         "failed": [
           "mean angle error 13.7 degrees"
         ],
-        "without_failing": 0.387,
+        "without_failing": 0.338,
         "figures": [
           {
             "name": "Mean angle error",
@@ -860,12 +860,12 @@
           },
           {
             "name": "Cost of each board",
-            "value": "$36.32",
+            "value": "$107.66",
             "goal": "$25.00"
           },
           {
             "name": "Cost marks",
-            "value": "24%"
+            "value": "0%"
           }
         ]
       },
