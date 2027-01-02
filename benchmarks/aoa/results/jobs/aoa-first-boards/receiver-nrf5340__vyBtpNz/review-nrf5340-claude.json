@@ -1,0 +1,12 @@
+{
+  "reviewer": "claude",
+  "model": "claude-sonnet-5-6",
+  "items": [
+    {
+      "id": "hfxo_crystal",
+      "answer": "yes",
+      "evidence": "Y1 (32 MHz) pins 1 and 3 connect directly to XC1 (C31) and XC2 (B30), pins 2 and 4 are grounded, and there are no external load capacitors. The YXC YSX211SL series datasheet (p.1) and LCSC C20617556 give CL 8 pF, ±10 ppm initial, ±20 ppm over -40 to 85 C, ±3 ppm/year ageing (33 ppm total with one year's ageing) and C0 3 pF max. ESR is 40 ohm max in the series sheet (30–54 MHz) and 80 ohm on LCSC, both within the 100 ohm limit for C0 ≤3 pF.",
+      "value": "33 ppm"
+    }
+  ]
+}

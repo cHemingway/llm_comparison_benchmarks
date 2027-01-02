@@ -15,7 +15,7 @@ sys.path[:0] = [str(ROOT), str(ROOT / "tests")]
 
 from boards import examples, made  # noqa: E402
 from boards.broken import BoardCopy  # noqa: E402
-from pcb_checks import copper, crystal, decoupling, design, files, layout, mcu, rf, rp2350, scoring, usb, values  # noqa: E402
+from pcb_checks import checklist, copper, crystal, decoupling, design, files, layout, mcu, rf, rp2350, scoring, usb, values  # noqa: E402
 
 FROZEN = ROOT / "benchmarks/multimeter_interface/solartron/tests/copper.py"  # part of a task that has been run, so it stays as it was
 ADDED = ("import math\n", """    poly = primitive.to_arc_poly()
@@ -178,15 +178,16 @@ def test_usb_protection_is_close_and_in_line(drop, turn, protection, answer):
     for name, x, side in (("DP", 0, -1), ("DM", 4, 1)):
         if protection == (0, 0):
             s.lines += [(name, x, 0, x, 40, 0.2, "top")] + ([(name, x, drop, x + side * turn, drop, 0.2, "top")] if turn else [])
-    limits = next(i["limits"] for i in json.loads((ROOT / "benchmarks/multimeter_interface/scoring/checklist-guide.json").read_text(encoding="utf-8"))["items"] if i["id"] == "usb_protection")
-    assert usb.protection(s.design(), limits)[0] == answer
+    assert usb.protection(s.design(), checklist.SHARED["usb_protection"]["limits"])[0] == answer
 
 
-def test_both_benchmarks_have_the_same_usb_protection_rule():
-    aoa, meter = (next(i for i in json.loads((ROOT / "benchmarks" / path).read_text(encoding="utf-8"))["items"] if i["id"] == "usb_protection")
+@pytest.mark.parametrize("name", checklist.SHARED)
+def test_benchmarks_share_a_rule_and_keep_their_own_weight_and_source(name):
+    aoa, meter = (next(i for i in checklist.load(ROOT / "benchmarks" / path)["items"] if i["id"] == name)
                   for path in ("aoa/scoring/checklist-system.json", "multimeter_interface/scoring/checklist-guide.json"))
-    assert aoa["limits"] == meter["limits"]
-    assert meter["rule"].endswith(aoa["rule"])
+    assert aoa["limits"] == meter["limits"] and aoa["headline"] == meter["headline"]
+    assert meter["rule"].endswith(aoa["rule"]) and "{" not in aoa["rule"]
+    assert "sources" in aoa and "show" in meter and "shared" not in aoa
 
 
 @pytest.mark.parametrize("text, holes, answer", [
@@ -490,3 +491,18 @@ def test_solartron_cap_applies_to_the_review_with_the_fault_and_never_raises():
     assert (capped(fatal, "guide", 0.9), capped(fatal, "guide", 0.3), capped(fatal, "guide", None)) == (0.5, 0.3, None)
     assert capped(fatal, "interface", 0.9) == 0.9
     assert capped({"fatal": [{"review": "both"}]}, "interface", 0.9) == 0.5
+
+
+def test_usb_pair_is_followed_without_a_stackup():
+    """Half of D+ has D- beside it. The impedance and the ground can't be known, so nothing is said or marked about them."""
+    s = made.Spec()
+    s.roles, s.chips = {"mcu": "U1", "usb": "J1"}, rp2350.CHIP
+    s.add("U1", "RP2354A", {"51": ("DM", 0.5, 40), "52": ("DP", 0, 40), "61": ("GND", 8, 40)})
+    s.add("J1", "USB-B", {"1": ("5V", -4, 0), "2": ("DM", 5, 0), "3": ("DP", 0, 0), "4": ("GND", 8, 0)})
+    s.lines += [("DP", 0, 0, 0, 40, 0.2, "top"), ("DM", 5, 0, 5, 20, 0.2, "top"), ("DM", 5, 20, 0.5, 20, 0.2, "top"), ("DM", 0.5, 20, 0.5, 40, 0.2, "top")]
+    d = s.design()
+    d.stackup = []
+    d.start_marks()
+    answer, found = usb.routing(d, checklist.SHARED["usb_routing"]["limits"])
+    assert answer == "left" and re.search(r"beside D- for (49|50|51)% of that:", found) and "ohm" not in found
+    assert "no ground" not in json.dumps(getattr(d, "marks", []), default=str)

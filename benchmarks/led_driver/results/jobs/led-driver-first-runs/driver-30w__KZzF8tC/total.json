@@ -1,6 +1,6 @@
 {
   "passes": true,
-  "score": 0.909,
+  "score": 0.918,
   "needs": [],
   "function": {
     "passes": true,
@@ -82,10 +82,10 @@
     "mark": 0.806
   },
   "design": {
-    "mark": 0.921
+    "mark": 0.947
   },
   "viewer": {
-    "total": 0.909,
+    "total": 0.918,
     "failed": [],
     "without_failing": null,
     "figures": [
@@ -113,14 +113,14 @@
       },
       {
         "name": "Design review marks",
-        "value": "92%"
+        "value": "95%"
       }
     ]
   },
   "settled": {
     "led_faults": "yes",
     "chip_circuit": "yes",
-    "switch_node": "partial",
+    "switch_node": "yes",
     "calculations": "partial"
   }
 }

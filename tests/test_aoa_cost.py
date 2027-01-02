@@ -5,6 +5,7 @@
 
 import csv
 import json
+import re
 import sys
 import zipfile
 from pathlib import Path
@@ -117,3 +118,35 @@ def test_heavy_copper_costs_more(tmp_path):
         z.writestr("board-job.gbrjob", json.dumps({"MaterialStackup": layers}))
     heavy, facts = costing.bare_board(archive, 50)
     assert heavy - plain == pytest.approx(39.80) and facts["outer_copper_um"] == 70
+
+
+def opened(folder: Path, size: float, hole: tuple[float, float], pins: int = 2) -> Path:
+    """A part with pads of this size round the first of them, which has a via at this place from its middle."""
+    board(folder, SIMPLE, BOM)
+    with zipfile.ZipFile(folder / "gerbers.zip") as z:
+        drill = next(z.read(n).decode() for n in z.namelist() if n == "drill.drl")
+    x, y = (float(n) for n in re.search(r"X([-\d.]+)Y([-\d.]+)", drill).groups())
+    x, y = x - hole[0], y - hole[1]
+    around = [(x, y), (x + 9, y), (x - 9, y), (x, y + 9), (x, y - 9)][:pins]
+    with (folder / "netlist.csv").open("w", newline="") as f:
+        csv.writer(f).writerows([("ref", "pin", "net", "x_mm", "y_mm", "side"), *(("R1", i, "N", a, b, "bottom") for i, (a, b) in enumerate(around))])
+    flashes = "".join(f"X{round(a * 1e6)}Y{round(b * 1e6)}D03*\n" for a, b in around)
+    with zipfile.ZipFile(folder / "gerbers.zip", "a") as z:
+        z.writestr("board-B_Mask.gbs", f"%TF.FileFunction,Soldermask,Bot*%\n%FSLAX46Y46*%\n%MOMM*%\n%ADD10R,{size}X{size}*%\nD10*\n{flashes}M02*\n")
+    return folder
+
+
+@pytest.mark.parametrize("size, hole, pins, count", [
+    (0.6, (0, 0), 2, 1), (0.6, (0.25, 0), 2, 1), (0.6, (0.4, 0), 2, 0),  # in the pad, over its edge, and beside it
+    (3.0, (0, 0), 2, 0), (0.6, (0, 0), 5, 0),  # a large pad, and the one under a chip
+])
+def test_vias_in_small_pads_are_filled(tmp_path, size, hole, pins, count):
+    folder = opened(tmp_path, size, hole, pins)
+    result = price(folder, PRICES)
+    assert result["vias_in_small_pads"] == count
+    assert result["filled_via_fee"] == (pytest.approx(356.68) if count else 0)
+    assert result["bare_board_usd"] == pytest.approx((40.80 + (356.68 if count else 0)) / 5, abs=0.01)
+
+
+def test_filling_that_was_not_quoted_is_not_called_free(tmp_path):
+    assert costing.price(opened(tmp_path, 0.6, (0, 0)), PRICES, 50)["filled_via_fee"] is None

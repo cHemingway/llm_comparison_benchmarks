@@ -17,6 +17,7 @@ const ORDER = ["no", "partial", "yes", "n/a", "unclear"];
 const DOCUMENTS = { "schematic.pdf": "Schematic", "pcb.pdf": "Fabrication", "readme.md": "README", "bom.csv": "BOM", "netlist.csv": "Netlist" };
 
 const ANGLES = "angle-detail.json";  // of a direction finder
+const PLACED = "pcb-in-case.json";  // where the PCB is in the STEP file of its case
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -168,10 +169,22 @@ const output = (name) => trial.outputs.find((p) => p.toLowerCase().endsWith(`/${
 
 const models = () => trial.outputs.filter((p) => /\.(step|stp)$/i.test(p));
 
+// The PCB for a STEP file of its case, if the trial says where it goes.
+async function inside(path) {
+  if (!trial.has.includes(PLACED) || !output("gerbers.zip")) return null;
+  const at = await json(fileUrl(PLACED));
+  if (at.model !== path) return null;
+  const zip = await (await get(fileUrl(output("gerbers.zip")))).arrayBuffer();
+  return { ...Gerber3D.read(await Gerber.read(zip)), at };
+}
+
 // A STEP file in 3D, with a choice if there are more.
 async function solid(path = models()[0]) {
   const holder = el("div", { class: "board" }), bytes = await (await get(fileUrl(path))).arrayBuffer();
-  const view = new Solid(await Solid.read(bytes));
+  let problem;
+  const [meshes, pcb] = await Promise.all([Solid.read(bytes), inside(path).catch((error) => { problem = error; })]);
+  const view = new Solid(meshes, pcb);
+  if (problem) view.bar.after(el("p", { class: "error" }, `The PCB isn't shown: ${problem.message}`));
   view.bar.append(outside(pageUrl(path), "Open the file"));
   if (models().length > 1) {
     const pick = el("select", { "aria-label": "Which model", onchange: async () => {
@@ -395,7 +408,7 @@ async function reviewGroup(of, kind, electrical) {
 }
 
 async function checksGroup(of) {
-  const checks = Object.entries(await json(fileUrl("verifier/checks.json", of)));
+  const checks = Object.entries(await json(fileUrl(of.checks || "verifier/checks.json", of)));
   return {
     id: "checks", title: "Automatic checks", score: `${checks.filter(([, c]) => c.passed).length}/${checks.length}`,
     checks: checks.map(([name, check], i) => ({
@@ -601,14 +614,15 @@ async function comparison() {
 
   // Shown on a phone, where there is no room for a column each.
   const perBoard = (values) => el("ul", { class: "each" }, ...boards.map((t, b) => el("li", {}, el("span", {}, t.label), " ", values[b] || "-")));
-  const width = boards.length + 1, holder = el("div", { class: "compare" }), bodies = [];
+  const width = boards.length + 1, holder = el("div", { class: "compare" });
+  const figureRow = (name, values) => el("tr", {}, el("th", { scope: "row" }, name, perBoard(values)),
+    ...boards.map((t, b) => el("td", { class: "cell", "data-board": t.trial }, values[b] || "-")));
+  const bodies = [el("tbody", {}, figureRow("Time", boards.map((t) => t.agent_s && minutes(t.agent_s))),
+    figureRow("API cost", boards.map((t) => t.cost_usd && `$${t.cost_usd.toFixed(2)}`)))];
   for (const { title, scores, figures, checks } of groups.values()) {
     const body = el("tbody", {}, el("tr", { class: "title" }, el("th", { scope: "rowgroup" }, title, perBoard(scores)),
       ...boards.map((t, b) => el("td", { class: "cell", "data-board": t.trial }, scores[b] || "-"))));
-    for (const [name, values] of figures) {
-      body.append(el("tr", {}, el("th", { scope: "row" }, name, perBoard(values)),
-        ...boards.map((t, b) => el("td", { class: "cell", "data-board": t.trial }, values[b] || "-"))));
-    }
+    for (const [name, values] of figures) body.append(figureRow(name, values));
     for (const { check, answers } of checks.values()) body.append(...compareRow(check, answers, boards, width));
     bodies.push(body);
   }
@@ -636,7 +650,8 @@ function compareRow(check, answers, boards, width) {
   const set = (open) => {
     if (open && !why.firstChild) {
       why.append(el("td", { colspan: width }, ruleText(check), ...groups.flatMap((group) => group.map(({ board, answer }) => el("div", { class: "reason" },
-        answerText(answer), el("button", { type: "button", class: "link", title: "Open this board at this check", onclick: () => openBoard(board.trial, answer) }, board.label), headline(answer),
+        answerText(answer),
+        el("div", {}, el("button", { type: "button", class: "link", title: "Open this board at this check", onclick: () => openBoard(board.trial, answer) }, board.label), headline(answer)),
         el("p", {}, ...linked(answer.evidence || "No details were recorded."), answer.basis ? el("span", { class: "note" }, ` (${answer.basis})`) : null))))));
     }
     why.hidden = !open;

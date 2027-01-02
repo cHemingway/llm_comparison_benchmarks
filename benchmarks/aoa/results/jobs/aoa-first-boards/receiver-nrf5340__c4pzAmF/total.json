@@ -1,10 +1,10 @@
 {
-  "total": 0.757,
+  "total": 0.749,
   "failed": [],
-  "without_failing": 0.757,
+  "without_failing": 0.749,
   "parts": {
     "angle": 0.8034,
-    "review": 0.9339999999999999,
+    "review": 0.9395,
     "cost": 0.308
   },
   "angle_from": "verifier-whole-packet"

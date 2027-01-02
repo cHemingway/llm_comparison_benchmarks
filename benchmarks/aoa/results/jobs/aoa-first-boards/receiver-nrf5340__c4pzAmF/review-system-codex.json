@@ -14,8 +14,10 @@
     },
     {
       "id": "usb_routing",
-      "answer": "partial",
-      "evidence": "DP and DM each measure 14 mm including branches, run side by side for over 80% of the main J1–D1–U1 route, and remain on top over continuous inner2 ground without signal vias. The coupled section measures approximately 0.23 mm wide with a 0.22 mm edge gap, giving about 106 Ω differential over 0.2104 mm of εr 4.4 dielectric assuming 35 µm copper and no solder mask. The spacing also opens to approximately 1.5–2.0 mm centre-to-centre at J1 and D1, exceeding the 81–99 Ω target."
+      "answer": "yes",
+      "evidence": "D+ and D− each run 11 mm from J1 through D1 to U1, with no signal vias and continuous inner2 ground beneath them. They run side by side for 100% of the 4 mm assessed away from pads. The field solution gives a median differential impedance of 99 Ω, with 88% within the specified range, exceeding the 80% requirement.",
+      "value": "99 Ω",
+      "goal": "81–99 Ω"
     },
     {
       "id": "two_supplies",

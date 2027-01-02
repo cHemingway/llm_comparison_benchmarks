@@ -1,0 +1,7 @@
+{
+  "wifi_antenna": {
+    "answer": "partial",
+    "evidence": "Chris judged this on 2 January 2027. The copper reaches only 0.15 to 0.3 mm into the 5.4 mm antenna area, along its inner edge on all four layers, and the antenna's outer end is at the board's edge.",
+    "overrule": true
+  }
+}

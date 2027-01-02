@@ -10,9 +10,22 @@ from .scoring import NO_POINTS, POINTS, weighted_mean
 LEFT = "left"  # a check's answer when the item is for the reviewers
 
 
+SHARED = json.loads((Path(__file__).resolve().parent / "rules.json").read_text(encoding="utf-8"))
+
+
+def with_shared(item: dict) -> dict:
+    """An item marked "shared", with its rule, limits and headline from rules.json, so that every benchmark with it judges it alike. A rule of its own goes first."""
+    if not item.get("shared"):
+        return item
+    common = SHARED[item["id"]]
+    rules = [item["rule"], common["rule"]] if "rule" in item else [common["rule"]]
+    return common | {k: v for k, v in item.items() if k != "shared"} | {"rule": " ".join(rules)}
+
+
 def load(path: Path) -> dict:
     """A checklist, with each item's limits written into its rule and its headline (headlines.py says what that is)."""
     checklist = json.loads(Path(path).read_text(encoding="utf-8"))
+    checklist["items"] = [with_shared(item) for item in checklist["items"]]
     for item in checklist["items"]:
         if "limits" in item:
             item["rule"] = item["rule"].format(**item["limits"])

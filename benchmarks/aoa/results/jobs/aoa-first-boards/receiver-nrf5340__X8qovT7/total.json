@@ -1,11 +1,11 @@
 {
-  "total": 0.607,
+  "total": 0.643,
   "failed": [],
-  "without_failing": 0.607,
+  "without_failing": 0.643,
   "parts": {
-    "angle": 0.6266,
-    "review": 0.892,
+    "angle": 0.731,
+    "review": 0.9,
     "cost": 0.0
   },
-  "angle_from": "verifier-whole-packet"
+  "angle_from": "verifier-two-feeds"
 }

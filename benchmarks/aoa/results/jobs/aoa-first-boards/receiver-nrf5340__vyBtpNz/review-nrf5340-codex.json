@@ -1,0 +1,12 @@
+{
+  "reviewer": "codex",
+  "model": "gpt-6.2-sol",
+  "items": [
+    {
+      "id": "hfxo_crystal",
+      "answer": "yes",
+      "evidence": "Y1 (XL7KI-111-32M, 32 MHz, 8 pF) connects directly to U1 XC1 (C31) and XC2 (B30) with no external load capacitors. The YXC YSX211SL datasheet, page 1, lists 3 pF maximum shunt capacitance and 40 Ω maximum ESR at 32 MHz, within the applicable 100 Ω limit. The same page gives ±10 ppm initial tolerance, ±20 ppm temperature stability over −40 to +85 °C, and ±3 ppm/year ageing at 25 °C, for a worst-case first-year total of ±33 ppm over 0 to 40 °C.",
+      "value": "±33 ppm"
+    }
+  ]
+}

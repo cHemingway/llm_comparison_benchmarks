@@ -11,7 +11,7 @@ onmessage = async ({ data }) => {
     const found = occt.ReadStepFile(new Uint8Array(data), { linearUnit: "millimeter", linearDeflectionType: "bounding_box_ratio", linearDeflection: 0.0005, angularDeflection: 0.4 });
     if (!found.success || !found.meshes.length) throw new Error("no solid found");
     postMessage({ meshes: found.meshes.map((m) => ({
-      color: m.color, faces: m.brep_faces, positions: new Float32Array(m.attributes.position.array),
+      name: m.name, color: m.color, faces: m.brep_faces, positions: new Float32Array(m.attributes.position.array),
       normals: m.attributes.normal && new Float32Array(m.attributes.normal.array), index: new Uint32Array(m.index.array),
     })) });
   } catch (error) {

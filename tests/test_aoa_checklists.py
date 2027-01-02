@@ -9,7 +9,8 @@ import pytest
 AOA = Path(__file__).resolve().parent.parent / "benchmarks/aoa" / "scoring"
 sys.path.insert(0, str(AOA))
 
-import review_score  # noqa: E402
+import review_score  # noqa: E402  (puts pcb_checks on the path)
+from pcb_checks.checklist import load, with_shared  # noqa: E402
 
 FILES = sorted(AOA.glob("checklist-*.json"))
 SMALL = {"items": [{"id": "a", "weight": 3, "fatal": True}, {"id": "b", "weight": 1}]}
@@ -21,7 +22,7 @@ def answers(**given: str) -> dict:
 
 @pytest.mark.parametrize("path", FILES, ids=lambda p: p.stem)
 def test_items_are_complete(path):
-    checklist = json.loads(path.read_text(encoding="utf-8"))
+    checklist = load(path)
     ids = [i["id"] for i in checklist["items"]]
     assert len(ids) == len(set(ids))
     for item in checklist["items"]:
@@ -69,7 +70,7 @@ def test_agreement():
 
 @pytest.mark.parametrize("path", FILES, ids=lambda p: p.stem)
 def test_limits_are_written_into_the_rules(path):
-    raw = {i["id"]: i for i in json.loads(path.read_text(encoding="utf-8"))["items"]}
+    raw = {i["id"]: with_shared(i) for i in json.loads(path.read_text(encoding="utf-8"))["items"]}
     for item in review_score.load(path)["items"]:
         assert "{" not in item["rule"]
         assert all("{" + name in raw[item["id"]]["rule"] for name in item.get("limits", {}))

@@ -1,12 +1,14 @@
 {
   "date": "2026-12-27",
   "currency": "USD, without coupons, shipping or tax",
+  "filled_vias": "What vias in small pads need, so that they don't drain the solder. Copper paste filled and capped, because JLCPCB doesn't offer epoxy on 2 and 4 layers for now. Each quote is the area in cm2 and what it adds: covering, electroless plating and confirming the production file. cart.jlcpcb.com, 2027-01-02",
   "source": "Bare board: cart.jlcpcb.com quotes, by the number of boards, FR-4, 1.6 mm, green, HASL. Assembly: jlcpcb.com/help/article/pcb-assembly-price",
   "bare": {
     "5": {
       "layers": {
         "2": {"fixed": 4.00, "quotes": [[1280, 12.40]]},
-        "4": {"fixed": 25.00, "quotes": [[845, 10.50], [1280, 15.80]], "up_to_100x100": 8.00},
+        "4": {"fixed": 25.00, "quotes": [[845, 10.50], [1280, 15.80]], "up_to_100x100": 8.00,
+              "filled_vias": [[500, 343.58], [845, 349.37], [1280, 356.68]]},
         "6": {"fixed": 52.60, "quotes": [[1280, 16.60]], "note": "33.00 engineering and 19.60 for ENIG, which is the only finish quoted"}
       },
       "small_holes": [

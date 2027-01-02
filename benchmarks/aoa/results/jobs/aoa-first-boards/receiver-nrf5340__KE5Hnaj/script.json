@@ -454,11 +454,6 @@
         "evidence": "R10 or R11 chooses the path; the stub is 0.9 mm"
       },
       {
-        "id": "manual_select",
-        "answer": "no",
-        "evidence": "no jumper or pad on: V1, V2, V3"
-      },
-      {
         "id": "usb_bulk",
         "answer": "partial",
         "evidence": "9.5 uF on the USB 5 V: 4.7 uF damped (C17) and 4.8 uF of plain ceramic. The nRF5340's VBUS pin, on VBUS_NRF, is only rated for 5.5 V"
@@ -467,15 +462,23 @@
     "left": {
       "wifi_supply": "3V3 is on +3V3 with U1 [U1 nRF5340-QKAA NRF5340-QKAA-R C3015611 nRF5340_AQFN-94], U2 [U2 SKY13418-485LF SKY13418-485LF C150871 QFN-14_SKY13418], U4 [U4 AMS1117-3.3 AMS1117-3.3 C6186 SOT-223-3_TabPin2]: compare the regulator's rating with 500 mA plus the rest",
       "wifi_antenna": "needs a datasheet or a judgement",
-      "usb_routing": "61 mm of D+ and 60 mm of D- track in all, branches included; away from its pads, D+ is 48 mm long and beside D- for 94% of that, at 92 ohm (middle value, by field solution with solder mask and side ground), 100% of it within 81 to 99 ohm, with 0.0 mm of that over no ground: judge its length matching, spacing, vias and ground",
+      "usb_routing": "from the connector to U1, D+ is 57 mm and D- is 58 mm along the tracks, without branches; 61 mm of D+ and 60 mm of D- track in all, branches included; away from its pads, D+ is 48 mm long and beside D- for 94% of that, at 92 ohm (middle value, by field solution with solder mask and side ground), 100% of it within 81 to 99 ohm, with 0.0 mm of that over no ground: judge its length matching, spacing, vias and ground",
       "two_supplies": "USB 5 V goes to Q1, U1, U3; the external input to D1, D2, Q1: does each block current flowing back?",
       "regulator_circuit": "needs a datasheet or a judgement",
       "switch_ratings": "needs a datasheet or a judgement",
       "switch_speed": "needs a datasheet or a judgement",
       "switch_dc": "needs a datasheet or a judgement",
-      "unused_antennas": "U2 [U2 SKY13418-485LF SKY13418-485LF C150871 QFN-14_SKY13418] has A1, A2, A3, A4, A5, A6, A7, A8: what do the unselected ports of each do?"
+      "unused_antennas": "U2 [U2 SKY13418-485LF SKY13418-485LF C150871 QFN-14_SKY13418] has A1, A2, A3, A4, A5, A6, A7, A8: what do the unselected ports of each do?",
+      "manual_select": "all 3 control lines reach a jumper or pad: can each be set high and low without a clash?"
     },
     "marks": {
+      "usb_protection": {
+        "nets": [
+          "USB_D+",
+          "USB_D-"
+        ],
+        "at": []
+      },
       "usb_routing": {
         "nets": [
           "USB_D+",

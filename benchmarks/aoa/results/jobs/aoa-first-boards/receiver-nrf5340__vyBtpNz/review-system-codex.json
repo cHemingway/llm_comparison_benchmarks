@@ -1,0 +1,55 @@
+{
+  "reviewer": "codex",
+  "model": "gpt-6.2-sol",
+  "items": [
+    {
+      "id": "wifi_supply",
+      "answer": "yes",
+      "evidence": "U6 supplies U5 at 3.3 V and is rated for 600 mA (Diodes AP2112 datasheet, p. 8). Espressif Table 6-2 specifies a 3.0–3.6 V supply capable of 500 mA. Nordic lists 21.5 mA typical for U1 with both cores active and BLE receiving in LDO mode (I_S13), plus 3.0 mA typical for active USB on VDD, and U2–U4 draw at most 0.15 mA combined through VDD (Skyworks Table 3), giving an estimated total of about 535 mA including the LEDs and resistor networks. [Espressif datasheet](https://documentation.espressif.com/esp32-c3-wroom-02_datasheet_en.pdf#page=21) · [Nordic current consumption tables](https://docs.nordicsemi.com/r/bundle/ps_nrf5340/page/chapters/current_consumption/doc/current_consumption.html)",
+      "value": "600 mA",
+      "goal": "≥500 mA"
+    },
+    {
+      "id": "wifi_antenna",
+      "answer": "yes",
+      "evidence": "U5’s printed antenna faces the y = −0.1 mm board edge, with its outer end at about y = 0.9 mm, approximately 1.0 mm inside the edge. The four copper views show the 18 × 6 mm antenna area in Espressif Figure 11-1 (p. 37) clear on every layer. [Espressif datasheet](https://documentation.espressif.com/esp32-c3-wroom-02_datasheet_en.pdf#page=37)"
+    },
+    {
+      "id": "two_supplies",
+      "answer": "yes",
+      "evidence": "J1 VBUS_USB feeds the shared /V5_SYS rail through D1, and J2 /V5_EXT feeds it through D2. Both SS34 Schottky diodes have their cathodes on /V5_SYS, so the shared rail reverse-biases the diode toward the lower-voltage input. [MDD SS34 datasheet, p. 1](https://datasheet.lcsc.com/datasheet/pdf/dfa1ff67dea875d0135103ba9ada713a.pdf#page=1)"
+    },
+    {
+      "id": "regulator_circuit",
+      "answer": "yes",
+      "evidence": "U6 is a fixed 3.3 V LDO with EN tied to VIN, C3 and C4 providing 10.1 µF nominal at the input, and C5–C7 providing 20.1 µF at the output, above the 1 µF per side shown in the AP2112 datasheet’s typical application circuit (p. 2). At 4.75 V, budgeting 0.55 V for either SS34 (MDD ratings table, p. 1) leaves 4.20 V at VIN and 0.90 V of headroom, above U6’s 0.40 V maximum dropout at 600 mA (p. 8). [MDD SS34 datasheet](https://datasheet.lcsc.com/datasheet/pdf/dfa1ff67dea875d0135103ba9ada713a.pdf#page=1)"
+    },
+    {
+      "id": "switch_ratings",
+      "answer": "yes",
+      "evidence": "U2–U4 cover the BLE band within their 0.1–6.0 GHz range and have 3.3 V on VDD pin 4 and GND on exposed pad 15 (Skyworks p. 1 and Tables 1 and 3), with a recommended supply range of 2.5–4.8 V and no separate enable pin. R14–R25 divide U1’s 3.3 V GPIO outputs to about 1.72 V high or near 0 V low, with SW4 producing about 1.94 V when closed, all within Table 3’s 1.35–2.70 V high and ≤0.30 V low limits at microamp-scale input loading."
+    },
+    {
+      "id": "switch_speed",
+      "answer": "no",
+      "evidence": "Skyworks Table 3 (p. 4) specifies a maximum turn-on switching time of 2.2 µs for U2–U4, from the 50% control transition to 90% RF power. R14–R25 have no fitted control-line filter capacitors, and the published switch time alone exceeds the 1 µs slot.",
+      "value": "2200 ns",
+      "goal": "≤500 ns"
+    },
+    {
+      "id": "switch_dc",
+      "answer": "yes",
+      "evidence": "The SKY13418-485LF requires RF blocking capacitors only where external DC is applied (Skyworks pp. 1 and 3). C2 is a 15 pF series block between U1’s RF path and U2’s common port, and the U2–U4 interstage nets and RM1–RM16 antenna feeds have no external DC bias."
+    },
+    {
+      "id": "unused_antennas",
+      "answer": "no",
+      "evidence": "Skyworks Table 4 (p. 6) specifies isolation for the unselected throws and gives no termination or off-state return-loss figure, while Table 3 (p. 4) gives input return loss for the selected paths. Fourteen unused antennas face unselected throws on U3 or U4, and the remaining unused antenna is routed through its bank switch to U2’s unselected bank throw. RM1–RM16 are 0 Ω series links and the shunt positions are unpopulated, so none of the 15 unused antennas has a qualifying load."
+    },
+    {
+      "id": "manual_select",
+      "answer": "yes",
+      "evidence": "SW4 independently sets SW_V1, SW_V2, SW_V3 and SW_BANK to approximately 0 V open or 1.94 V closed through R18–R21 (3.3 kΩ) and R22–R25 (4.7 kΩ), within the SKY13418-485LF limits of 0.3 V maximum low and 1.35–2.70 V high (Table 3, p. 4). R14–R17 (1 kΩ) sit between SW4 and U1, whose GPIOs start in a high-impedance state at power-on. [Nordic nRF5340 Product Specification, PIN_CNF[n] register table](https://docs.nordicsemi.com/r/bundle/ps_nrf5340/page/gpio.html-register.pin_cnf?contentId=0jo5UWbh7dbiKP6qkIChiQ)\nWith U2 pins 6 and 7 grounded, SW_BANK selects RF1 or RF2, and the other three toggles select all eight throws on U3 or U4, giving access to all 16 antenna feeds (Skyworks Table 4, p. 6)."
+    }
+  ]
+}

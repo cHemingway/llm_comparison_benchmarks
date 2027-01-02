@@ -49,7 +49,7 @@ def skip_in_job(folder: str, names: list[str]) -> set[str]:
 
 def skip_in_results(folder: str, names: list[str]) -> set[str]:
     """Also leaves out raw logs, the inputs every trial was given, the agent's working files, and the reviewers' copies of datasheets. What the brief asked for is in app/output."""
-    bulk = {"agent", "inputs", "logs", "trial.log", "manifest.json", "review-raw", "review-files"}
+    bulk = {"agent", "inputs", "logs", "trial.log", "manifest.json", "review-raw", "review-files", "hidden.json"}
     return skip_in_job(folder, names) | {n for n in names if n in bulk or (Path(folder).name, n) == ("app", "design")}
 
 
@@ -68,7 +68,7 @@ def export_results(job: Path, out: Path, repo: str | None) -> None:
     for path in [ROOT / "summary.csv", ROOT / "stages.csv", *ROOT.glob("summary-*.png")]:
         shutil.copy2(path, out)
 
-    viewer, where = VIEWERS["main"], f"{repo or 'cHemingway/circuitgen_benchmarks'}&job={out.name}"
+    viewer, where = VIEWERS["main"], f"{repo}&job={out.name}"
     if out.is_relative_to(ROOT):  # results kept in this repository are published on dev first. viewer_links.py changes the links for main
         viewer, where = VIEWERS["dev"], f"{repo or 'cHemingway/llm_comparison_benchmarks'}&job={out.relative_to(ROOT).as_posix()}"
     text = text.replace(f"]({VIEWER_HERE}", f"]({viewer}?repo={where}/jobs/")
@@ -170,7 +170,7 @@ def main() -> None:
     parser.add_argument("--report", type=Path, help="becomes README.md (default: the README beside the config)")
     parser.add_argument("--out", type=Path, required=True, help="new or empty folder")
     parser.add_argument("--results-only", action="store_true", help="just the report of --job and what it links to")
-    parser.add_argument("--repo", help="GitHub repository that --out is the results folder of, for links to the viewer (default: this one if --out is in it, otherwise circuitgen_benchmarks)")
+    parser.add_argument("--repo", help="GitHub repository that --out is the results folder of, for links to the viewer (default: this one if --out is in it; needed if it isn't)")
     args = parser.parse_args()
 
     out = args.out.resolve()
@@ -179,6 +179,8 @@ def main() -> None:
     if args.results_only:
         if not args.job or not (args.job / "config.json").is_file():
             parser.error("--results-only needs --job")
+        if not args.repo and not out.is_relative_to(ROOT):
+            parser.error("--results-only needs --repo when --out is outside this repository")
         out.mkdir(parents=True, exist_ok=True)
         return export_results(args.job.resolve(), out, args.repo)
     if not args.config:

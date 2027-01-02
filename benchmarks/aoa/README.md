@@ -2,7 +2,7 @@
 
 Each model designs a complete Bluetooth angle-of-arrival receiver around the nRF5340: antenna array, RF switches,
 ESP32-C3 WiFi, USB-C, and a case. Firmware is out of scope. The brief is
-[receiver/instruction.md](receiver/instruction.md). Five boards have been made so far: see [the first five boards](#the-first-five-boards).
+[receiver/instruction.md](receiver/instruction.md). Six boards have been made so far: see [the first six boards](#the-first-six-boards).
 
 ## Scoring
 
@@ -105,6 +105,8 @@ and so is the finished board's antenna once the end of its stub is joined to gro
 
 - **Bare board:** quotes taken from JLCPCB's site on 27 December 2026, by layers and area. At 160 x 160 mm, 4 layers
   cost $8.16 a board and 2 layers $3.28. Plated holes under 0.3 mm add about $8.40 a board.
+- **Filled vias:** a via in a small solder pad drains the solder unless it is filled and capped. A board with any pays about $70 a board, from quotes of 2 January
+  2027. That is for copper paste, because JLCPCB doesn't offer epoxy filling on 2 and 4 layers for now. Pads of 4 mm² or more, and the pad under a chip's middle, don't count.
 - **Assembly:** JLCPCB's published fees. With parts on one side it is priced as Economic, and with parts on both sides
   as Standard, which costs about $17 a board more in fixed fees. Each different extended part adds $0.61 a board.
 - **Parts:** LCSC prices at the quantity needed for 5 boards. A new part is looked up once and kept in `prices.json`.
@@ -116,8 +118,8 @@ under `library_unknown` in `cost.json`.
 
 ## Pilot results
 
-These runs came before the hidden test, so angle error is 40% of their totals. `total.py` and `score_job.py` need
-`--no-hidden` for them.
+These first totals were made before the hidden test, so angle error is 40% of them (`--no-hidden` in `total.py` and
+`score_job.py`). The next section has the same boards with it counted.
 
 One run each on 27 and 28 December 2026, through Claude Code and Codex on subscriptions. With one run each, small gaps may
 be chance.
@@ -147,45 +149,58 @@ be chance.
 - Both reviewers marked Opus's USB pair as over 99 ohm. With solder mask it works out at about 94 ohm. The score keeps
   their answer, which is worth less than 0.01.
 
-## The first five boards
+## The first six boards
 
-The three pilots, one run of Gemini 4 Carbon on 29 December 2026 and one of GPT-6.2 Sol on 31 December, all scored on the rules of 29 December
-with the pilots' weights. The
+The three pilots, one run of Gemini 4 Carbon on 29 December 2026, one of GPT-6.2 Sol on 31 December and one of Gemini 4 Neon on 1 January 2027, all scored on the rules of 29 December
+with the current weights. The hidden test counts in the totals, but its marks aren't listed. The
 boards, reviews and transcripts are in [results/](results/README.md), or
-[in the viewer](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&job=benchmarks/aoa/results/jobs/aoa-first-boards).
+[in the viewer](https://chemingway.github.io/llm_comparison_benchmarks/dev/viewer/?repo=cHemingway/llm_comparison_benchmarks&job=benchmarks/aoa/results/jobs/aoa-first-boards).
 
-| | Claude Opus 5.6 (high) | gpt-6.3-astra (extra high) | gpt-6.3-astra (high) | Gemini 4 Carbon (high) | GPT-6.2 Sol (high) |
-| --- | --- | --- | --- | --- | --- |
-| **Total** | **0.780** | **0.757** | **0.718** | **0** (0.717 without the fatal fault) | **0.607** |
-| Mean angle error, degrees | 2.7 | 4.0 | 3.7 | 3.7 | 4.7 |
-| Angle marks (40%) | 0.929 | 0.803 | 0.833 | 0.829 | 0.627 |
-| Design review marks (40%) | 0.846 | 0.934 | 0.961 | 0.807 | 0.892 |
-| Cost each, 5 boards | $34.71 | $35.39 | $42.92 | $35.33 | $43.19 |
-| Cost marks (20%) | 0.352 | 0.308 | 0 | 0.311 | 0 |
-| Antennas, all working | 8 | 8 | 4 | 6 | 8 |
-| Design time without pauses, minutes | 86 | 35 | 22 | 267 | 30 |
-| Tokens in / out | 30.5 M / 269 k | 21.8 M / 73 k | 10.0 M / 47 k | 73.4 M / 757 k | 23.8 M / 79 k |
+| | Claude Opus 5.6 (high) | gpt-6.3-astra (extra high) | gpt-6.3-astra (high) | Gemini 4 Carbon (high) | GPT-6.2 Sol (high) | Gemini 4 Neon (high) |
+| --- | --- | --- | --- | --- | --- | --- |
+| **Total** | **0.769** | **0.749** | **0.673** | **0** (0.617 without the fatal fault) | **0.643** | **0** (0.338 without the limit on angle error) |
+| Mean angle error, degrees | 2.7 | 4.0 | 3.7 | 3.7 | 4.7 | 13.7 |
+| Angle marks (30%) | 0.929 | 0.803 | 0.833 | 0.829 | 0.731 | 0.089 |
+| Design review marks (40%) | 0.879 | 0.940 | 0.961 | 0.807 | 0.900 | 0.779 |
+| Cost each, 5 boards | $34.71 | $35.39 | $42.92 | $106.56 | $111.91 | $107.66 |
+| Cost marks (20%) | 0.352 | 0.308 | 0 | 0 | 0 | 0 |
+| Antennas, all working | 8 | 8 | 4 | 6 | 8 | 16 |
+| Design time without pauses, minutes | 86 | 35 | 22 | 267 | 30 | 222 |
+| Tokens in / out | 30.5 M / 269 k | 21.8 M / 73 k | 10.0 M / 47 k | 73.4 M / 757 k | 23.8 M / 79 k | 80.9 M / 945 k |
 
-- Gemini's fatal fault: the nRF5340's radio supply pin, DECRF, has its capacitor but isn't joined to DECR, which feeds it. Nordic's layout joins
+- Gemini 4 Carbon's fatal fault: the nRF5340's radio supply pin, DECRF, has its capacitor but isn't joined to DECR, which feeds it. Nordic's layout joins
   them, and [a board without that join](https://devzone.nordicsemi.com/f/nordic-q-a/120904/custom-nrf5340-board-no-bluetooth-signal/534869) had no
-  Bluetooth signal until it was added. The run was through Antigravity CLI and OpenRouter, for $50.56. With the current weights its
-  board would get 0.679 without the fault.
+  Bluetooth signal until it was added. The run was through Antigravity CLI and OpenRouter, for $50.56.
 - Only the high Astra board loads its unused antennas (`unused_antennas`). The pilots were reviewed for this on 29 December.
 - The rules changed after the pilots' boards had been seen: `usb_protection` no longer asks for capacitance, `usb_bulk` is new, `die_pad_vias` asks for 9
   vias and not 16, and `ground_plane` no longer counts connector pads as tracks.
 - Since 31 December `usb_protection` also asks for the ESD part to be close to the connector along the tracks and in line with them, and a script
-  answers it alone. All five boards were marked again for it. Only Opus's changed, from yes to partial (7.6 mm away), which took its total from 0.782 to 0.780.
+  answers it alone. All five boards were marked again for it. Only Opus's changed, from yes to partial (7.6 mm away), which took its total at that time from 0.782 to 0.780.
 
-- Sol worked from the current brief, with its 10% hidden test. This total leaves that out.
-- Sol's netlist gives the two feeds of each patch their own names, although the patch joins them. That fails the check that copper matches the netlist, and
-  takes a seventh off its angle marks. The extra high Astra board also has two feeds to a patch, and passes because its netlist gives both one name.
+- Until 1 January 2027 these totals left the hidden test out, with angle error at 40%. They were 0.780, 0.757, 0.718, 0 (0.717 without the fault)
+  and 0.607, in the table's order. The three pilots' brief had those older weights, and didn't mention a hidden test.
+- On 2 January 2027 Chris questioned some marks, and these changed. Opus went from 0.756 to 0.769, Sol from 0.609 to 0.643 and the extra high Astra from 0.747 to 0.749.
+  - `manual_select`, Opus, no to yes: its DIP switch reaches the control lines through the nRF5340's own pins, and the script had stopped there. Both reviewers judged it.
+  - `usb_routing`, Opus from no to yes and the extra high Astra from partial to yes: the reviewers had estimated the impedance by hand, above the limit. The field solution
+    gives 92 and 99 ohm, and both reviewers now agree. The rule also allows 15 mm of length difference instead of 2 mm, which changes no board's answer.
+  - `wifi_antenna`, Sol, to partial, decided by Chris: the reviewers had said partial and no. Copper reaches 0.15 to 0.3 mm into the edge of the antenna's area.
+  - Sol's angle marks went from 0.627 to 0.731. Each patch joins its two feeds on purpose, so that no longer fails the check that copper matches the netlist.
 - Sol's board showed a fault in `die_pad_vias`: with vias that share the die pad's pin number, it searched around one of them and counted 1 of 16. It now
   uses the most central of those pads. The other boards' answers are the same.
+- Neon's board fails on angle error. Six of its 16 feeds have a straight track across the zigzag that sets their length, so the signal skips the zigzag.
+  KiCad's rule check doesn't report that, as both tracks are on one net. At their intended lengths the error would be about 5 degrees.
+- A fuller model of Neon's feeds, with the loops that the zigzags leave, gives 8.9 to 10.6 degrees, so it is close to the limit. It also makes two
+  antennas more than 10 dB weaker than the best. The score keeps the scorer's own method, which follows the shortest way along a feed.
+- Neon's board showed three faults in the scripts, now fixed. The angle scorer didn't know matching parts named RM1, and cut corners across tightly packed
+  zigzags. The review lost control lines behind two resistors in a row. The other five boards' angle marks would move by 0.002 or less, and were left.
+- Neon's run was through Antigravity CLI and OpenRouter, for $36.46.
+- Filled vias have been charged for since 2 January 2027. Neon has 74 vias in small pads, Carbon 9 and Sol 3. Before, they cost $36.32, $35.33 and $43.19 a board. No total
+  changed, but without their failures Neon went from 0.387 to 0.338 and Carbon from 0.680 to 0.617.
 
 ## Limits
 
 - Nothing has been compared with a measured board.
-- Gaps under 0.15 mm in an antenna's own copper aren't resolved. Stubs between the feed pad and switch aren't seen.
+- Gaps under 0.15 mm in an antenna's own copper aren't resolved. Stubs and loops between the feed pad and switch aren't seen.
 - Feed tracks are taken to be 50 ohm. Their length counts, but their width and any coupling between them don't.
 - The antenna switches are perfect 50 ohm, with no loss or leakage. The design review checks that unused antennas are loaded.
 - There are no reflections from walls, which usually limit accuracy indoors.
@@ -239,6 +254,9 @@ For the viewer's graphs of error and gain against angle, which change no score, 
 ```powershell
 uv run benchmarks/aoa/scoring/angle_detail.py jobs/<name>/<trial>
 ```
+
+To show the PCB inside its case in the viewer's 3D tab, give each trial a `pcb-in-case.json` before running `summarise.py`. The model's own case script,
+in the transcript, says where the PCB goes. Copy a published board's file, and see [how it works](../../docs/how-it-works.md).
 
 The reviewers are Claude Sonnet 5.6 and, since 31 December 2026, GPT-6.2 Sol. The published boards had GPT-6.3 Astra in Sol's place, whose answers
 Sol matched on 36 of 38 items over three boards. They run through their own command line tools and logins, so they use subscriptions and no API

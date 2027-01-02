@@ -335,9 +335,15 @@ def charts(root: Path, rows: list[dict]) -> list[str]:
     return ["## Score against cost and time", *parts] if parts else []
 
 
+def checks_file(folder: Path) -> str:
+    """Where a trial's checks.json is, from its folder. In the folder that its total was worked out from, if the trial was scored again."""
+    again = f"{load(folder / 'total.json').get('angle_from', 'verifier')}/checks.json"
+    return again if (folder / again).is_file() else "verifier/checks.json"
+
+
 def check_section(job: Path, rows: list[dict]) -> list[str]:
     """The verifier's checks.json, one column per trial."""
-    checked = [(r, c) for r in rows if (c := load(job / r["trial"] / "verifier" / "checks.json"))]
+    checked = [(r, c) for r in rows if (c := load(job / r["trial"] / checks_file(job / r["trial"])))]
     if not checked:
         return []
     names = list(dict.fromkeys(name for _, c in checked for name in c))
@@ -544,8 +550,8 @@ def viewer_index(job: Path, rows: list[dict]) -> dict:
             "trial": r["trial"], "label": r["label"], "model": r["name"], "tools": r["tooling"], "effort": r["effort"],
             "source": r["source"] or None, "agent_s": r["agent_s"], "cost_usd": r["cost_usd"], "subscription": r["trial"] in subscription,
             "error": r["error"] or None, "result": overall_result(folder),
-            "reviews": reviews, "headlines": review_headlines(folder, reviews),
-            "has": [n for n in ("brief.md", "trajectory.md", "verifier/checks.json", "electrical.json", "marks.json", "angle-detail.json",
+            "reviews": reviews, "headlines": review_headlines(folder, reviews), "checks": checks_file(folder),
+            "has": [n for n in ("brief.md", "trajectory.md", "verifier/checks.json", "electrical.json", "marks.json", "angle-detail.json", "pcb-in-case.json",
                                 "cost.json", "board-facts.json", "total.json") if (folder / n).is_file()],
             "outputs": [p for p in inside if "/output/" in p],
         }
