@@ -154,7 +154,7 @@ be chance.
 The three pilots, one run of Gemini 4 Carbon on 29 December 2026, one of GPT-6.2 Sol on 31 December and one of Gemini 4 Neon on 1 January 2027, all scored on the rules of 29 December
 with the current weights. The hidden test counts in the totals, but its marks aren't listed. The
 boards, reviews and transcripts are in [results/](results/README.md), or
-[in the viewer](https://chemingway.github.io/llm_comparison_benchmarks/viewer/?repo=cHemingway/llm_comparison_benchmarks&job=benchmarks/aoa/results/jobs/aoa-first-boards).
+[in the viewer](https://chemingway.github.io/llm_comparison_benchmarks/dev/viewer/?repo=cHemingway/llm_comparison_benchmarks&job=benchmarks/aoa/results/jobs/aoa-first-boards).
 
 | | Claude Opus 5.6 (high) | gpt-6.3-astra (extra high) | gpt-6.3-astra (high) | Gemini 4 Carbon (high) | GPT-6.2 Sol (high) | Gemini 4 Neon (high) |
 | --- | --- | --- | --- | --- | --- | --- |
