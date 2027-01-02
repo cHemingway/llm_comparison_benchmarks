@@ -1,0 +1,14 @@
+item,usd
+Bare PCB 4-layer 160x160mm JLC04161H-3313 1.6mm HASL (1 of 5),7.80
+JLCPCB Economic PCBA setup + stencil ($9.50 / 5),1.90
+JLCPCB SMT solder joint assembly (~310 pads x $0.0017),0.53
+JLCPCB extended part loading fees (11 unique extended parts x $3 / 5),6.60
+U1: Nordic nRF5340-QKAA-R (C3015611),6.71
+U5: Espressif ESP32-C3-WROOM-02-N4 (C2934560),3.06
+U2-U4: 3x Skyworks SKY13418-485LF SP8T RF switch (C150871),2.25
+J3: BAT Wireless BWSMA-KE-P001 SMA edge connector (C496550),0.35
+SW4: 4-pos SMD DIP switch DSIC04LSGET (C54950),0.49
+Y1-Y2: 32MHz 8pF (C20617556) + 32.768kHz (C32346) crystals,0.47
+"U6 + D1-D2 + D5: AP2112K-3.3 LDO, 2x SS34 Schottky, SRV05-4 ESD",0.39
+"J1 + J2 + J4-J5 + SW1-SW3: USB-C, JST-PH, 2x 1x6P SMD headers, 3x tactile switches",0.70
+"RF & general passives (C1 0.8pF, L1 2.2nH, 74x 0402 R/C + 2x LEDs)",0.65

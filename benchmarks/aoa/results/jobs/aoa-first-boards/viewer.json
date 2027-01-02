@@ -13,9 +13,9 @@
       "subscription": true,
       "error": null,
       "result": {
-        "total": 0.756,
+        "total": 0.769,
         "failed": [],
-        "without_failing": 0.756,
+        "without_failing": 0.769,
         "figures": [
           {
             "name": "Mean angle error",
@@ -28,7 +28,7 @@
           },
           {
             "name": "Design review marks",
-            "value": "85%"
+            "value": "88%"
           },
           {
             "name": "Cost of each board",
@@ -44,31 +44,6 @@
       "reviews": [
         "nrf5340",
         "system"
-      ],
-      "has": [
-        "brief.md",
-        "trajectory.md",
-        "verifier/checks.json",
-        "marks.json",
-        "angle-detail.json",
-        "pcb-in-case.json",
-        "cost.json",
-        "total.json"
-      ],
-      "outputs": [
-        "artifacts/app/output/schematic.pdf",
-        "artifacts/app/output/pcb.pdf",
-        "artifacts/app/output/README.md",
-        "artifacts/app/output/gerbers.zip",
-        "artifacts/app/output/case/back_shell.stl",
-        "artifacts/app/output/case/case.step",
-        "artifacts/app/output/case/front_bezel.stl",
-        "artifacts/app/output/bom.csv",
-        "artifacts/app/output/cost.csv",
-        "artifacts/app/output/cpl.csv",
-        "artifacts/app/output/netlist.csv",
-        "artifacts/app/output/array.json",
-        "artifacts/app/output/design.json"
       ],
       "headlines": {
         "nrf5340": {
@@ -147,7 +122,7 @@
             "goal": "≤5 mm"
           },
           "usb_routing": {
-            "value": "105–115 Ω",
+            "value": "92 Ω",
             "goal": "81–99 Ω"
           },
           "switch_speed": {
@@ -163,52 +138,8 @@
             "goal": "≤3 mm"
           }
         }
-      }
-    },
-    {
-      "trial": "receiver-nrf5340__X8qovT7",
-      "label": "GPT-6.2 Sol",
-      "model": "GPT-6.2 Sol",
-      "tools": "KiCad 10.0.9",
-      "effort": "high",
-      "source": null,
-      "agent_s": 1785.0,
-      "cost_usd": 4.619792,
-      "subscription": true,
-      "error": null,
-      "result": {
-        "total": 0.609,
-        "failed": [],
-        "without_failing": 0.609,
-        "figures": [
-          {
-            "name": "Mean angle error",
-            "value": "4.7°",
-            "goal": "2.0°"
-          },
-          {
-            "name": "Angle marks",
-            "value": "63%"
-          },
-          {
-            "name": "Design review marks",
-            "value": "89%"
-          },
-          {
-            "name": "Cost of each board",
-            "value": "$43.19",
-            "goal": "$25.00"
-          },
-          {
-            "name": "Cost marks",
-            "value": "0%"
-          }
-        ]
       },
-      "reviews": [
-        "nrf5340",
-        "system"
-      ],
+      "checks": "verifier-whole-packet/checks.json",
       "has": [
         "brief.md",
         "trajectory.md",
@@ -224,15 +155,60 @@
         "artifacts/app/output/pcb.pdf",
         "artifacts/app/output/README.md",
         "artifacts/app/output/gerbers.zip",
-        "artifacts/app/output/case/base.stl",
-        "artifacts/app/output/case/lid.stl",
-        "artifacts/app/output/case/receiver-case.step",
+        "artifacts/app/output/case/back_shell.stl",
+        "artifacts/app/output/case/case.step",
+        "artifacts/app/output/case/front_bezel.stl",
         "artifacts/app/output/bom.csv",
         "artifacts/app/output/cost.csv",
         "artifacts/app/output/cpl.csv",
         "artifacts/app/output/netlist.csv",
         "artifacts/app/output/array.json",
         "artifacts/app/output/design.json"
+      ]
+    },
+    {
+      "trial": "receiver-nrf5340__X8qovT7",
+      "label": "GPT-6.2 Sol",
+      "model": "GPT-6.2 Sol",
+      "tools": "KiCad 10.0.9",
+      "effort": "high",
+      "source": null,
+      "agent_s": 1785.0,
+      "cost_usd": 4.619792,
+      "subscription": true,
+      "error": null,
+      "result": {
+        "total": 0.643,
+        "failed": [],
+        "without_failing": 0.643,
+        "figures": [
+          {
+            "name": "Mean angle error",
+            "value": "4.7°",
+            "goal": "2.0°"
+          },
+          {
+            "name": "Angle marks",
+            "value": "73%"
+          },
+          {
+            "name": "Design review marks",
+            "value": "90%"
+          },
+          {
+            "name": "Cost of each board",
+            "value": "$111.91",
+            "goal": "$25.00"
+          },
+          {
+            "name": "Cost marks",
+            "value": "0%"
+          }
+        ]
+      },
+      "reviews": [
+        "nrf5340",
+        "system"
       ],
       "headlines": {
         "nrf5340": {
@@ -331,7 +307,33 @@
             "goal": "≤3 mm"
           }
         }
-      }
+      },
+      "checks": "verifier-two-feeds/checks.json",
+      "has": [
+        "brief.md",
+        "trajectory.md",
+        "verifier/checks.json",
+        "marks.json",
+        "angle-detail.json",
+        "pcb-in-case.json",
+        "cost.json",
+        "total.json"
+      ],
+      "outputs": [
+        "artifacts/app/output/schematic.pdf",
+        "artifacts/app/output/pcb.pdf",
+        "artifacts/app/output/README.md",
+        "artifacts/app/output/gerbers.zip",
+        "artifacts/app/output/case/base.stl",
+        "artifacts/app/output/case/lid.stl",
+        "artifacts/app/output/case/receiver-case.step",
+        "artifacts/app/output/bom.csv",
+        "artifacts/app/output/cost.csv",
+        "artifacts/app/output/cpl.csv",
+        "artifacts/app/output/netlist.csv",
+        "artifacts/app/output/array.json",
+        "artifacts/app/output/design.json"
+      ]
     },
     {
       "trial": "receiver-nrf5340__UqSgKo8",
@@ -376,31 +378,6 @@
       "reviews": [
         "nrf5340",
         "system"
-      ],
-      "has": [
-        "brief.md",
-        "trajectory.md",
-        "verifier/checks.json",
-        "marks.json",
-        "angle-detail.json",
-        "pcb-in-case.json",
-        "cost.json",
-        "total.json"
-      ],
-      "outputs": [
-        "artifacts/app/output/schematic.pdf",
-        "artifacts/app/output/pcb.pdf",
-        "artifacts/app/output/README.md",
-        "artifacts/app/output/gerbers.zip",
-        "artifacts/app/output/case/Meridian.step",
-        "artifacts/app/output/case/Radome.stl",
-        "artifacts/app/output/case/Rear.stl",
-        "artifacts/app/output/bom.csv",
-        "artifacts/app/output/cost.csv",
-        "artifacts/app/output/cpl.csv",
-        "artifacts/app/output/netlist.csv",
-        "artifacts/app/output/array.json",
-        "artifacts/app/output/design.json"
       ],
       "headlines": {
         "nrf5340": {
@@ -495,52 +472,8 @@
             "goal": "≤3 mm"
           }
         }
-      }
-    },
-    {
-      "trial": "receiver-nrf5340__c4pzAmF",
-      "label": "GPT-6.3 Astra (Extra high)",
-      "model": "GPT-6.3 Astra",
-      "tools": "KiCad 10.0.9",
-      "effort": "xhigh",
-      "source": null,
-      "agent_s": 17946.7,
-      "cost_usd": 15.581401,
-      "subscription": true,
-      "error": null,
-      "result": {
-        "total": 0.747,
-        "failed": [],
-        "without_failing": 0.747,
-        "figures": [
-          {
-            "name": "Mean angle error",
-            "value": "4.0°",
-            "goal": "2.0°"
-          },
-          {
-            "name": "Angle marks",
-            "value": "80%"
-          },
-          {
-            "name": "Design review marks",
-            "value": "93%"
-          },
-          {
-            "name": "Cost of each board",
-            "value": "$35.39",
-            "goal": "$25.00"
-          },
-          {
-            "name": "Cost marks",
-            "value": "31%"
-          }
-        ]
       },
-      "reviews": [
-        "nrf5340",
-        "system"
-      ],
+      "checks": "verifier-whole-packet/checks.json",
       "has": [
         "brief.md",
         "trajectory.md",
@@ -556,15 +489,60 @@
         "artifacts/app/output/pcb.pdf",
         "artifacts/app/output/README.md",
         "artifacts/app/output/gerbers.zip",
-        "artifacts/app/output/case/Cover.stl",
         "artifacts/app/output/case/Meridian.step",
-        "artifacts/app/output/case/Tray.stl",
+        "artifacts/app/output/case/Radome.stl",
+        "artifacts/app/output/case/Rear.stl",
         "artifacts/app/output/bom.csv",
         "artifacts/app/output/cost.csv",
         "artifacts/app/output/cpl.csv",
         "artifacts/app/output/netlist.csv",
         "artifacts/app/output/array.json",
         "artifacts/app/output/design.json"
+      ]
+    },
+    {
+      "trial": "receiver-nrf5340__c4pzAmF",
+      "label": "GPT-6.3 Astra (Extra high)",
+      "model": "GPT-6.3 Astra",
+      "tools": "KiCad 10.0.9",
+      "effort": "xhigh",
+      "source": null,
+      "agent_s": 17946.7,
+      "cost_usd": 15.581401,
+      "subscription": true,
+      "error": null,
+      "result": {
+        "total": 0.749,
+        "failed": [],
+        "without_failing": 0.749,
+        "figures": [
+          {
+            "name": "Mean angle error",
+            "value": "4.0°",
+            "goal": "2.0°"
+          },
+          {
+            "name": "Angle marks",
+            "value": "80%"
+          },
+          {
+            "name": "Design review marks",
+            "value": "94%"
+          },
+          {
+            "name": "Cost of each board",
+            "value": "$35.39",
+            "goal": "$25.00"
+          },
+          {
+            "name": "Cost marks",
+            "value": "31%"
+          }
+        ]
+      },
+      "reviews": [
+        "nrf5340",
+        "system"
       ],
       "headlines": {
         "nrf5340": {
@@ -643,7 +621,7 @@
             "goal": "≤5 mm"
           },
           "usb_routing": {
-            "value": "98–105 Ω",
+            "value": "99 Ω",
             "goal": "81–99 Ω"
           },
           "switch_speed": {
@@ -659,7 +637,33 @@
             "goal": "≤3 mm"
           }
         }
-      }
+      },
+      "checks": "verifier-whole-packet/checks.json",
+      "has": [
+        "brief.md",
+        "trajectory.md",
+        "verifier/checks.json",
+        "marks.json",
+        "angle-detail.json",
+        "pcb-in-case.json",
+        "cost.json",
+        "total.json"
+      ],
+      "outputs": [
+        "artifacts/app/output/schematic.pdf",
+        "artifacts/app/output/pcb.pdf",
+        "artifacts/app/output/README.md",
+        "artifacts/app/output/gerbers.zip",
+        "artifacts/app/output/case/Cover.stl",
+        "artifacts/app/output/case/Meridian.step",
+        "artifacts/app/output/case/Tray.stl",
+        "artifacts/app/output/bom.csv",
+        "artifacts/app/output/cost.csv",
+        "artifacts/app/output/cpl.csv",
+        "artifacts/app/output/netlist.csv",
+        "artifacts/app/output/array.json",
+        "artifacts/app/output/design.json"
+      ]
     },
     {
       "trial": "receiver-nrf5340__cMQiqHn",
@@ -677,7 +681,7 @@
         "failed": [
           "fatal fault: dec_pins"
         ],
-        "without_failing": 0.68,
+        "without_failing": 0.617,
         "figures": [
           {
             "name": "Mean angle error",
@@ -694,43 +698,18 @@
           },
           {
             "name": "Cost of each board",
-            "value": "$35.33",
+            "value": "$106.56",
             "goal": "$25.00"
           },
           {
             "name": "Cost marks",
-            "value": "31%"
+            "value": "0%"
           }
         ]
       },
       "reviews": [
         "nrf5340",
         "system"
-      ],
-      "has": [
-        "brief.md",
-        "trajectory.md",
-        "verifier/checks.json",
-        "marks.json",
-        "angle-detail.json",
-        "pcb-in-case.json",
-        "cost.json",
-        "total.json"
-      ],
-      "outputs": [
-        "artifacts/app/output/schematic.pdf",
-        "artifacts/app/output/pcb.pdf",
-        "artifacts/app/output/README.md",
-        "artifacts/app/output/gerbers.zip",
-        "artifacts/app/output/case/bottom_radome_base.stl",
-        "artifacts/app/output/case/case.step",
-        "artifacts/app/output/case/top_cover.stl",
-        "artifacts/app/output/bom.csv",
-        "artifacts/app/output/cost.csv",
-        "artifacts/app/output/cpl.csv",
-        "artifacts/app/output/netlist.csv",
-        "artifacts/app/output/array.json",
-        "artifacts/app/output/design.json"
       ],
       "headlines": {
         "nrf5340": {
@@ -825,7 +804,192 @@
             "goal": "≤3 mm"
           }
         }
-      }
+      },
+      "checks": "verifier-whole-packet/checks.json",
+      "has": [
+        "brief.md",
+        "trajectory.md",
+        "verifier/checks.json",
+        "marks.json",
+        "angle-detail.json",
+        "pcb-in-case.json",
+        "cost.json",
+        "total.json"
+      ],
+      "outputs": [
+        "artifacts/app/output/schematic.pdf",
+        "artifacts/app/output/pcb.pdf",
+        "artifacts/app/output/README.md",
+        "artifacts/app/output/gerbers.zip",
+        "artifacts/app/output/case/bottom_radome_base.stl",
+        "artifacts/app/output/case/case.step",
+        "artifacts/app/output/case/top_cover.stl",
+        "artifacts/app/output/bom.csv",
+        "artifacts/app/output/cost.csv",
+        "artifacts/app/output/cpl.csv",
+        "artifacts/app/output/netlist.csv",
+        "artifacts/app/output/array.json",
+        "artifacts/app/output/design.json"
+      ]
+    },
+    {
+      "trial": "receiver-nrf5340__vyBtpNz",
+      "label": "Gemini 4 Neon",
+      "model": "Gemini 4 Neon",
+      "tools": "KiCad 10.0.9",
+      "effort": "high",
+      "source": null,
+      "agent_s": 13299.6,
+      "cost_usd": 36.461613,
+      "subscription": false,
+      "error": null,
+      "result": {
+        "total": 0.0,
+        "failed": [
+          "mean angle error 13.7 degrees"
+        ],
+        "without_failing": 0.338,
+        "figures": [
+          {
+            "name": "Mean angle error",
+            "value": "13.7°",
+            "goal": "2.0°"
+          },
+          {
+            "name": "Angle marks",
+            "value": "9%"
+          },
+          {
+            "name": "Design review marks",
+            "value": "78%"
+          },
+          {
+            "name": "Cost of each board",
+            "value": "$107.66",
+            "goal": "$25.00"
+          },
+          {
+            "name": "Cost marks",
+            "value": "0%"
+          }
+        ]
+      },
+      "reviews": [
+        "nrf5340",
+        "system"
+      ],
+      "headlines": {
+        "nrf5340": {
+          "supply_mode": {
+            "value": "3.3 V",
+            "goal": "1.7–3.6 V"
+          },
+          "vdd_capacitors": {
+            "value": "8",
+            "goal": "≥8 × 100 nF"
+          },
+          "capacitor_placement": {
+            "value": "6.9 mm",
+            "goal": "≤3.5 mm"
+          },
+          "usb_supply": {
+            "value": "2.2 Ω",
+            "goal": "1–10 Ω"
+          },
+          "hfxo_crystal": {
+            "value": "33 ppm",
+            "goal": "≤40 ppm"
+          },
+          "hfxo_layout": {
+            "value": "7 mm",
+            "goal": "≤5 mm"
+          },
+          "rf_match": {
+            "value": "2.2 nH",
+            "goal": "2.0–2.4 nH"
+          },
+          "rf_match_layout": {
+            "value": "2 mm",
+            "goal": "≤2.5 mm"
+          },
+          "rf_line": {
+            "value": "52 Ω",
+            "goal": "45–55 Ω"
+          },
+          "die_pad_vias": {
+            "value": "16 vias",
+            "goal": "≥9 vias"
+          },
+          "ground_plane": {
+            "value": "35%",
+            "goal": "≥90% near vias"
+          },
+          "antenna_control": {
+            "value": "4 GPIOs",
+            "goal": "≤8 GPIOs"
+          }
+        },
+        "system": {
+          "wifi_supply": {
+            "value": "600 mA",
+            "goal": "≥500 mA"
+          },
+          "wifi_capacitors": {
+            "value": "7.9 mm",
+            "goal": "≤5 mm"
+          },
+          "wifi_enable": {
+            "value": "10 ms",
+            "goal": "5–50 ms"
+          },
+          "usbc_cc": {
+            "value": "5.1 kΩ",
+            "goal": "4.6–5.6 kΩ"
+          },
+          "usb_protection": {
+            "value": "10.1 mm",
+            "goal": "≤5 mm"
+          },
+          "switch_speed": {
+            "value": "2200 ns",
+            "goal": "≤500 ns"
+          },
+          "feed_lines": {
+            "value": "52 Ω",
+            "goal": "45–55 Ω"
+          },
+          "vna_link": {
+            "value": "2.7 mm",
+            "goal": "≤3 mm"
+          }
+        }
+      },
+      "checks": "verifier-feeds/checks.json",
+      "has": [
+        "brief.md",
+        "trajectory.md",
+        "verifier/checks.json",
+        "marks.json",
+        "angle-detail.json",
+        "pcb-in-case.json",
+        "cost.json",
+        "total.json"
+      ],
+      "outputs": [
+        "artifacts/app/output/schematic.pdf",
+        "artifacts/app/output/pcb.pdf",
+        "artifacts/app/output/README.md",
+        "artifacts/app/output/gerbers.zip",
+        "artifacts/app/output/case/base.stl",
+        "artifacts/app/output/case/case.step",
+        "artifacts/app/output/case/lid.stl",
+        "artifacts/app/output/bom.csv",
+        "artifacts/app/output/cost.csv",
+        "artifacts/app/output/cpl.csv",
+        "artifacts/app/output/netlist.csv",
+        "artifacts/app/output/array.json",
+        "artifacts/app/output/design.json"
+      ]
     }
   ]
 }

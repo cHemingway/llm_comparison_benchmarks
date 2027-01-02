@@ -65,7 +65,10 @@ def run_checks(output: Path) -> dict[str, dict]:
                 pieces[pad["net"]].add(piece)
                 nets[piece].add(pad["net"])
         opens = [n for n, p in pieces.items() if len(p) > 1]
-        shorts = [sorted(n)[:4] for n in nets.values() if len(n) > 1]
+        # A patch with two feeds joins their nets on purpose, one for each polarisation. It is only copper, so it isn't in the parts list.
+        antennas = {a["feed"][0] for a in loaded.get("array", {}).get("antennas", [])} - set(loaded.get("bom", {}))
+        joined = [{p["net"] for p in pads if p["ref"] == ref} for ref in antennas]
+        shorts = [sorted(n)[:4] for n in nets.values() if len(n) > 1 and not any(n <= j for j in joined)]
         return not (missed or opens or shorts), (
             f"{len(pads)} pads; {len(missed)} not on copper {missed[:5]}; open {opens[:5]}; shorted {shorts[:5]}")
 

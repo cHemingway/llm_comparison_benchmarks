@@ -1,0 +1,30 @@
+{
+  "all files present": {
+    "passed": true,
+    "detail": ""
+  },
+  "design files readable": {
+    "passed": true,
+    "detail": ""
+  },
+  "copper matches netlist": {
+    "passed": true,
+    "detail": "323 pads; 0 not on copper []; open []; shorted []"
+  },
+  "fits 160 x 160 mm": {
+    "passed": true,
+    "detail": "100.1 x 100.1 mm, fills 100% of its bounding box"
+  },
+  "uses an nRF5340": {
+    "passed": true,
+    "detail": "U1: u1 nrf5340qkaa nrf5340qkaar c3015611 aoa:aqfn40p700x700x85_hs99n"
+  },
+  "uses an ESP32-C3": {
+    "passed": true,
+    "detail": "U2: u2 esp32c3mini1n4 esp32c3mini1n4 c2838502 aoa:esp32c3mini1"
+  },
+  "every antenna has its own switch pin": {
+    "passed": true,
+    "detail": "not on a listed switch: []; not in both lists: []; 8 antennas"
+  }
+}

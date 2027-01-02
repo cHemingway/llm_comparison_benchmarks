@@ -3,11 +3,11 @@
   "failed": [
     "fatal fault: dec_pins"
   ],
-  "without_failing": 0.68,
+  "without_failing": 0.617,
   "parts": {
     "angle": 0.8289,
     "review": 0.8075,
-    "cost": 0.311
+    "cost": 0.0
   },
   "angle_from": "verifier-whole-packet"
 }

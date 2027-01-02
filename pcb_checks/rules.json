@@ -1,0 +1,14 @@
+{
+  "usb_routing": {
+    "rule": "D+ and D- run as a pair, matched to within {skew_mm} mm, over unbroken ground, at {min_ohm} to {max_ohm} ohm differential over at least 80% of the length that runs side by side. Leave out the last {neck_mm} mm at a pad, where the tracks have to spread. The impedance depends on their width, gap and stackup, the ground beside them and the solder mask, which lowers it by several ohm. Use the figure that the script worked out from all of these, if there is one. Otherwise estimate it with all of them, and accept up to {estimate_percent}% outside the limits, because hand formulas are that far out. Lengths are from the connector to the chip along the tracks, without branches: usb_protection judges a branch to an ESD part. Partial if they are no more than {max_mm} mm long and stay side by side for at least 80% of the way, but miss the impedance or the matching, have a via pair or cross a gap in the ground. Also partial, at least, if the whole route is {short_mm} mm or less over unbroken ground, whatever its spacing and impedance. No otherwise. This is 12 Mbps USB, so it is forgiving.",
+    "headline": {"result": "differential impedance", "goal": "{min_ohm}–{max_ohm} Ω"},
+    "limits": {"skew_mm": 15, "max_mm": 50, "short_mm": 25, "neck_mm": 2, "min_ohm": 81, "max_ohm": 99, "estimate_percent": 10},
+    "our_numbers": "The lengths, both 80% and the allowance for estimates. 15 mm is about 100 ps, the skew allowed for 480 Mbps USB. The 90 ohm and its 10% are Espressif's."
+  },
+  "usb_protection": {
+    "rule": "An ESD protection part, such as TVS diodes, covers D+, D- and the USB 5 V. It is right beside the USB connector, and each data line runs straight through its pad, with no branch to it: a branch's inductance lets the first of the strike past. Yes if it is within {reach_mm} mm of the connector's own pads along the track, and no more than {inline_mm} mm off the line. Partial if it is up to {far_mm} mm away, or up to {off_mm} mm off the line, or only the 5 V isn't covered. No if it is further away or off the line than that, or the data lines have no protection. A through-hole connector has the same limits, as the part can go on the other side of the board. Capacitors aren't ESD protection, so don't count them.",
+    "headline": {"result": "longer distance from the connector", "goal": "≤{reach_mm} mm"},
+    "limits": {"reach_mm": 5, "far_mm": 15, "inline_mm": 2, "off_mm": 5},
+    "our_numbers": "All the distances. Texas Instruments asks for the part as near to the connector as design rules allow, with no stub to it."
+  }
+}

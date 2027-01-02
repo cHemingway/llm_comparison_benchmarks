@@ -54,8 +54,10 @@ The scripts, checklists and price list named below are in `scoring/`.
     `review_design.py jobs/<name> --rescore` puts its answers, and a person's from `settled.json`, into finished reviews without calling a model.
   - The asking, pictures, scoring and `settled.json` are shared with the other benchmarks, in `pcb_checks/review.py`. What differs here: a reference
     document in place of datasheets, and no web. `--reviewer codex=<model>` or `claude=<model>` changes a reviewer, and `--settle` takes a person's answer.
-  - The USB protection rule is shared with the AoA benchmark, and a test keeps the two the same. ESD diodes have to be close to the connector and
-    in line with D+ and D-. The distances are this benchmark's own. They are the same for a
+  - The USB routing and protection rules are shared with the AoA benchmark, in `pcb_checks/rules.json`. The nine published boards were reviewed with an
+    earlier routing rule, which was kinder to a pair that doesn't run side by side. Their scores stay as they are.
+  - ESD diodes have to be close to the connector and
+    in line with D+ and D-. The distances are our own. They are the same for a
     USB-B socket, because the diodes can go on the other side of the board.
 - **Parts cost and board size:** shown beside the scores but not part of them. The cost is an estimate for one
   board from `prices.json`, mostly LCSC prices, and hints at how complex the design is.

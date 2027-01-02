@@ -29,6 +29,7 @@ DOUBT = 10.0  # frequency offsets are kept if the best one is less than exp(10) 
 DEAD = 10.0  # dB below the array's best antenna at which an antenna counts as not working
 CAP = 30.0  # degrees: errors above this count as this
 GRID = 0.1  # mm, for tracing feed tracks
+SLACK = 0.02  # mm that a traced feed may stray from its copper. Much less than any gap, or it would cut across a meander
 REFERENCE_SAMPLES, SLOTS, SLOT_US = 8, 37, 4  # a 160 us tone with 2 us switching and 2 us sampling slots
 
 
@@ -62,7 +63,8 @@ def track_length(board, group: int, start: dict, end: dict) -> dict[str, float]:
         if g == group:
             pieces.setdefault(layer, []).append(polygon)
     copper = {k: shapely.union_all(v) for k, v in pieces.items()}
-    for shape in copper.values():
+    wider = {k: shape.buffer(SLACK) for k, shape in copper.items()}
+    for shape in (*copper.values(), *wider.values()):
         shapely.prepare(shape)
 
     def cell(x, y):
@@ -86,6 +88,10 @@ def track_length(board, group: int, start: dict, end: dict) -> dict[str, float]:
             inside_cache[key] = bool(copper[layer].intersects(Point(i * GRID, j * GRID))) or (i, j) in vias
         return inside_cache[key]
 
+    def joined(layer, i, j, i2, j2):
+        """Is there copper all the way between two places? The edge of a via's hole may have none."""
+        return (i, j) in vias or (i2, j2) in vias or wider[layer].covers(LineString([(i * GRID, j * GRID), (i2 * GRID, j2 * GRID)]))
+
     distance, before, queue = {first: 0.0}, {}, [(0.0, first)]
     steps = [(a, b, math.hypot(a, b)) for a in (-1, 0, 1) for b in (-1, 0, 1) if a or b]
     while queue:
@@ -95,7 +101,8 @@ def track_length(board, group: int, start: dict, end: dict) -> dict[str, float]:
         layer, i, j = node
         if layer == goal_layer and abs(i - goal[0]) <= 1 and abs(j - goal[1]) <= 1:
             break
-        following = [((layer, i + a, j + b), d + c) for a, b, c in steps if inside(layer, i + a, j + b)]
+        following = [((layer, i + a, j + b), d + c) for a, b, c in steps
+                     if inside(layer, i + a, j + b) and joined(layer, i, j, i + a, j + b)]
         following += [((other, i, j), d + 1.0) for other in vias.get((i, j), []) if other != layer]
         for node2, d2 in following:
             if d2 < distance.get(node2, math.inf):
@@ -108,7 +115,6 @@ def track_length(board, group: int, start: dict, end: dict) -> dict[str, float]:
         path.append(before[path[-1]])
     # The grid only has eight directions, so pull the path straight wherever the copper allows.
     lengths, k = dict.fromkeys(copper, 0.0), 0
-    wider = {k: shape.buffer(GRID) for k, shape in copper.items()}
     while k < len(path) - 1:
         layer, i, j = path[k]
         far = k + 1
@@ -165,7 +171,7 @@ def feed_circuit(board, stackup, pads: list[dict], values: dict[str, str], feed:
     pad, target, seen = at[feed], at[switch], set()
 
     def two_pin(ref):
-        return ref in values and len({p["pin"] for p in by_ref[ref]}) == 2 and re.match(r"[RCL]\d", ref)
+        return ref in values and len({p["pin"] for p in by_ref[ref]}) == 2 and re.match(r"[RCL]M?\d", ref)  # RM1 is R1 in a matching network
 
     for _ in range(12):
         net = pad["net"]

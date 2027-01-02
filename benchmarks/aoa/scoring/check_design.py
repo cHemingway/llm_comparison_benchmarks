@@ -44,8 +44,16 @@ class Design(design.Design):
         super().__init__(pads, bom, roles, board, self.array.get("stackup"), nordic.CHIPS, through=usb.THROUGH)
 
 
+def through_resistors(d: Design, net: str, avoid: set[str] = frozenset()) -> set[str]:
+    """A net and those behind a resistor, or behind two in a row with no chip between them, as in a divider that lowers a line's voltage."""
+    vdd = d.vdd() if d.chip else ""
+    near = {o for _, o in d.across(net, "R")} - avoid - {net, d.ground}
+    between = {n for n in near if n != vdd and not any(d.kind(r) in ("U", "IC") for r in d.ends(n))}
+    return {net} | near | {o for n in between for _, o in d.across(n, "R")} - avoid - {d.ground, vdd}
+
+
 def controls(d: Design) -> dict[str, set[str]]:
-    """The nets on the antenna switches that some logic drives, with what drives them. A resistor may be in the way."""
+    """The nets on the antenna switches that some logic drives, with what drives them. Resistors may be in the way."""
     found = {}
     gpio = {d.of[d.mcu].get(p, "") for p in d.chip.get("gpio", ())} - {""}
 
@@ -59,7 +67,7 @@ def controls(d: Design) -> dict[str, set[str]]:
     supplies = {d.ground, d.vdd() if d.chip else ""} | {n for n in d.on if sum(d.farads(n).values()) >= 9e-9 and not driven(n)}
     supplies |= {n for n in d.on if d.volts(n) and not driven(n) and not chips(n)}
     for net in {n for s in d.switches for n in d.of[s].values()} - supplies - {""}:
-        nets = {net} | {o for _, o in d.across(net, "R") if o not in supplies}
+        nets = through_resistors(d, net, supplies)
         drivers = {r for n in nets for r in chips(n)}
         if drivers and not any(o for _, o in d.across(net, "C") if o != d.ground):
             found[net] = drivers
@@ -78,7 +86,7 @@ def antenna_control(d, lim):
     d.about(*lines)
 
     def gpio_on(nets):
-        nets = {m for n in nets for m in (n, *(o for _, o in d.across(n, "R")))}
+        nets = {m for n in nets for m in through_resistors(d, n)}
         return {p for p, n in d.of[d.mcu].items() if n in nets and p in d.chip["gpio"]}
     chips = {r for rs in lines.values() for r in rs - {d.mcu}}
     behind = {n: r for n, r in lines.items() if d.mcu not in r}
@@ -208,7 +216,13 @@ def manual_select(d, _):
     kinds = ("SW", "S", "TP", *LINKS)
     lines = controls(d)
     d.about(*lines)
-    missing = [n for n in lines if not any(d.kind(r) in kinds or d.connector(r) for m in {n, *(o for _, o in d.across(n, "R") if o != d.ground)} for r in d.ends(m))]
+    rails = {d.ground, d.vdd() if d.chip else ""}
+
+    def reach(net):
+        """Also past the nRF5340's own pin, when the switch has a resistor on one side of it and the antenna switch on the other."""
+        pins = {o for _, o in d.across(net, "R")} - rails
+        return through_resistors(d, net) | {o for n in pins if d.mcu in d.ends(n) for _, o in d.across(n, "R")} - rails
+    missing = [n for n in lines if not any(d.kind(r) in kinds or d.connector(r) for m in reach(n) for r in d.ends(m))]
     if missing or not lines:
         return "no", f"no jumper or pad on: {', '.join(sorted(missing)) or 'any control line'}"
     return LEFT, f"all {len(lines)} control lines reach a jumper or pad: can each be set high and low without a clash?"

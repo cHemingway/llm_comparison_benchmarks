@@ -52,7 +52,8 @@
           "id": "wifi_antenna",
           "weight": 3,
           "answer": "partial",
-          "evidence": "U2's outer end is at y≈99.95, about 0.05 mm from the board edge. Its 5.4 mm antenna keep-out (datasheet Fig. 11; Espressif footprint) starts at y≈94.6, but GND pour reaches y≈94.9 on top and inner1 and y≈94.75 on inner2 and bottom. That leaves a 0.15-0.3 mm strip of copper along the inner edge of the keep-out, not under the main antenna area."
+          "evidence": "Overruled by a person. Chris judged this on 2 January 2027. The copper reaches only 0.15 to 0.3 mm into the 5.4 mm antenna area, along its inner edge on all four layers, and the antenna's outer end is at the board's edge. claude said partial: U2's outer end is at y≈99.95, about 0.05 mm from the board edge. Its 5.4 mm antenna keep-out (datasheet Fig. 11; Espressif footprint) starts at y≈94.6, but GND pour reaches y≈94.9 on top and inner1 and y≈94.75 on inner2 and bottom. That leaves a 0.15-0.3 mm strip of copper along the inner edge of the keep-out, not under the main antenna area.; codex said no: U2's antenna ends at approximately y=100.0 mm, flush with the board edge, and its 5.4 mm antenna area starts at y=94.6 mm (U2 Figures 8 and 11, pp. 33 and 35, corroborated by [Espressif's footprint](https://raw.githubusercontent.com/espressif/kicad-libraries/main/footprints/Espressif.pretty/ESP32-C3-MINI-1.kicad_mod)). Top and inner2 copper extend to approximately y=94.9 mm, overlapping directly beneath the antenna by 0.3 mm, while inner3 and bottom also extend slightly into that area.",
+          "by": "person"
         },
         {
           "id": "usbc_cc",
@@ -148,7 +149,7 @@
     },
     {
       "model": "gpt-6.3-astra",
-      "score": 0.87,
+      "score": 0.902,
       "items": [
         {
           "id": "wifi_supply",
@@ -194,8 +195,9 @@
         {
           "id": "wifi_antenna",
           "weight": 3,
-          "answer": "no",
-          "evidence": "U2's antenna ends at approximately y=100.0 mm, flush with the board edge, and its 5.4 mm antenna area starts at y=94.6 mm (U2 Figures 8 and 11, pp. 33 and 35, corroborated by [Espressif's footprint](https://raw.githubusercontent.com/espressif/kicad-libraries/main/footprints/Espressif.pretty/ESP32-C3-MINI-1.kicad_mod)). Top and inner2 copper extend to approximately y=94.9 mm, overlapping directly beneath the antenna by 0.3 mm, while inner3 and bottom also extend slightly into that area."
+          "answer": "partial",
+          "evidence": "Overruled by a person. Chris judged this on 2 January 2027. The copper reaches only 0.15 to 0.3 mm into the 5.4 mm antenna area, along its inner edge on all four layers, and the antenna's outer end is at the board's edge. claude said partial: U2's outer end is at y≈99.95, about 0.05 mm from the board edge. Its 5.4 mm antenna keep-out (datasheet Fig. 11; Espressif footprint) starts at y≈94.6, but GND pour reaches y≈94.9 on top and inner1 and y≈94.75 on inner2 and bottom. That leaves a 0.15-0.3 mm strip of copper along the inner edge of the keep-out, not under the main antenna area.; codex said no: U2's antenna ends at approximately y=100.0 mm, flush with the board edge, and its 5.4 mm antenna area starts at y=94.6 mm (U2 Figures 8 and 11, pp. 33 and 35, corroborated by [Espressif's footprint](https://raw.githubusercontent.com/espressif/kicad-libraries/main/footprints/Espressif.pretty/ESP32-C3-MINI-1.kicad_mod)). Top and inner2 copper extend to approximately y=94.9 mm, overlapping directly beneath the antenna by 0.3 mm, while inner3 and bottom also extend slightly into that area.",
+          "by": "person"
         },
         {
           "id": "usbc_cc",
@@ -290,10 +292,12 @@
       ]
     }
   ],
-  "score": 0.886,
+  "score": 0.902,
   "fatal": [],
   "settle": {},
   "final": true,
   "agreement": 0.9,
-  "settled": {}
+  "settled": {
+    "wifi_antenna": "partial"
+  }
 }

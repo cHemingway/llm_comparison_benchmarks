@@ -127,4 +127,7 @@ datasheets where LCSC has them. `benchmarks/multimeter_interface/scoring/review_
   have been cleared up since, and the review hasn't been repeated.
 - The pilot boards were scored before `unused_antennas` was added, and before `switch_speed` accepted typical times and
   `usb_routing` took solder mask into account. Their scores stay as they are.
+- On 2 January 2027 `usb_routing` went from 2 mm of length difference to 15 mm, `wifi_antenna` began to allow 0.5 mm of copper along the antenna's inner edge, and
+  `manual_select` began to follow a control line past the nRF5340's own pin.
+- The rules for `usb_routing` and `usb_protection` are in `pcb_checks/rules.json`, because the multimeter interface uses them too.
 - Then freeze the files. Changing them afterwards makes scores differ.

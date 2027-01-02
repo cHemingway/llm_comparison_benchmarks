@@ -130,7 +130,7 @@ def protection(d, lim):
 
 def pair_along(d: Design, neck: float = 0.0, reach: float = 1.0) -> dict | None:
     """Where D+ and D- run side by side, no more than reach apart, and the impedance there, sampled each 0.25 mm.
-    What is within neck mm of a pad on these nets is left out."""
+    What is within neck mm of a pad on these nets is left out. Without a stackup there is no impedance, and nothing about the ground."""
     plus, minus = ([m for n in connector_nets(d, *c) - {""} for m in line_to_usb(d, n, 33)] for c in contacts(d).values())
     pads = [(p["x"], p["y"]) for n in (*plus, *minus) for p in d.on[n]]
     total = beside = bare = 0.0
@@ -163,6 +163,9 @@ def pair_along(d: Design, neck: float = 0.0, reach: float = 1.0) -> dict | None:
             if any(a < start for a, _ in hits(sign, ground, start)):
                 continue  # ground runs between them
             beside += length / count
+            if not heights:
+                samples.pop()
+                continue
             depth = next((heights[n] for n in d.below(layer) if n in heights and d.solid(d.ground, n).contains(Point(x, y))), None)
             if depth is None:
                 samples[-1] = ("no ground below", None, layer, *ends)
@@ -173,9 +176,9 @@ def pair_along(d: Design, neck: float = 0.0, reach: float = 1.0) -> dict | None:
             shape = (round(width, 2), round(max(start - width / 2, 0.05), 2), round(max((own + mate) / 2, 0.05), 1 if own + mate > 1 else 2), round(depth[0], 3), round(depth[1], 2))
             ohms.append((pair_impedance(*shape), length / count))
             samples[-1] = (None, ohms[-1][0], layer, *ends)
-    if not ohms:
+    if not total:
         return None
-    return {"mm": total, "beside": beside, "bare": bare, "ohms": ohms, "samples": samples, "middle": sorted(z for z, _ in ohms)[len(ohms) // 2]}
+    return {"mm": total, "beside": beside, "bare": bare, "ohms": ohms, "samples": samples, "middle": sorted(z for z, _ in ohms)[len(ohms) // 2] if ohms else None}
 
 
 def way_to(d: Design, name: str, host: str) -> float | None:
@@ -199,7 +202,10 @@ def routing(d, lim):
         d.about(*sorted(nets))
         lengths.append(sum(math.dist((x1, y1), (x2, y2)) for layer, x1, y1, x2, y2, _ in d.board.tracks
                            if any(d.copper(n, layer).intersects(Point((x1 + x2) / 2, (y1 + y2) / 2)) for n in nets)))
-    pair = pair_along(d, lim["neck_mm"]) or pair_along(d)  # a very short route may be all ends
+    pair = pair_along(d, lim["neck_mm"])
+    if not pair or not pair["ohms"]:  # a very short route may be all ends
+        whole = pair_along(d)
+        pair = whole if not pair or whole and whole["ohms"] else pair
     straight = nearest([p for p in d.pads if p["ref"] == d.usb], [p for p in d.pads if p["ref"] == host])
     ways = [way_to(d, name, host) for name in contacts(d)]
     found = f"{lengths[0]:.0f} mm of D+ and {lengths[1]:.0f} mm of D- track in all, branches included"
@@ -208,8 +214,10 @@ def routing(d, lim):
     if pair:
         mark_stretches(d, [(fault or (None if lim["min_ohm"] <= z <= lim["max_ohm"] else f"outside {lim['min_ohm']} to {lim['max_ohm']} ohm"), z, *place)
                            for fault, z, *place in pair["samples"]])
+        found += f"; away from its pads, D+ is {pair['mm']:.0f} mm long and beside D- for {pair['beside'] / pair['mm']:.0%} of that"
+    if pair and pair["ohms"]:
         inside = sum(w for z, w in pair["ohms"] if lim["min_ohm"] <= z <= lim["max_ohm"]) / pair["beside"]
-        found += (f"; away from its pads, D+ is {pair['mm']:.0f} mm long and beside D- for {pair['beside'] / pair['mm']:.0%} of that, at {pair['middle']:.0f} ohm (middle value, by field solution with solder mask and side ground)"
+        found += (f", at {pair['middle']:.0f} ohm (middle value, by field solution with solder mask and side ground)"
                   f", {inside:.0%} of it within {lim['min_ohm']} to {lim['max_ohm']} ohm, with {pair['bare']:.1f} mm of that over no ground")
     return ("no", f"{found}; the connector is {straight:.0f} mm away") if straight > lim["max_mm"] else (LEFT, f"{found}: judge its length matching, spacing, vias and ground")
 

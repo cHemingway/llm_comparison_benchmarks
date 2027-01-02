@@ -14,8 +14,9 @@
     },
     {
       "id": "usb_routing",
-      "answer": "no",
-      "evidence": "The route is over 50 mm (J1 to U1 is about 52 mm even in a straight line; 61/60 mm of track with branches), so partial does not apply. Tracks of about 0.18–0.2 mm with about 0.2 mm gap, 0.21 mm above the inner3 ground, give roughly 105–115 ohm differential (estimated from the pictures), above 81–99 ohm. D+ and D- also separate by several mm between J1 and U3."
+      "answer": "yes",
+      "evidence": "D+ is 57 mm and D- 58 mm from J1 to U1 (1 mm mismatch), and they run side by side for 94% of the 48 mm measured away from pads. The script's field solution gives 92 Ω, with 100% of that length within 81–99 Ω. The pair stays on the bottom layer with no vias in it, over the solid ground plane on the adjacent inner layer (inner3 picture), with 0.0 mm over no ground.",
+      "value": "92 Ω"
     },
     {
       "id": "two_supplies",
@@ -46,6 +47,11 @@
       "id": "unused_antennas",
       "answer": "no",
       "evidence": "AE1–AE8 each go through a 0 Ω link (R101–R108) straight to one RF port of the single SP8T U2 (SKY13418-485LF). Its datasheet (datasheet-U2.txt, 201712F) never calls the unselected ports absorptive, terminated or matched; p.1 says only that they are in a \"high isolation state\", and the return loss in Table 3 (p.4) is for the selected ANT-to-RF path. The shunt parts C101–C108 and C201–C208 are not fitted and the board switches no 45–55 Ω resistor onto any antenna, so none of the seven unused antennas is loaded."
+    },
+    {
+      "id": "manual_select",
+      "answer": "yes",
+      "evidence": "DIP switch SW2 sets SEL2, SEL1 and SEL0 (V1–V3) high from +3V3 through R20–R22 (2.2 kΩ), and with a switch off the line is pulled low through 4.7 kΩ (R23–R25) and 10 kΩ (R26–R28). This gives about 1.95 V or 0 V at U2, inside its 1.35–2.70 V high and 0.3 V low limits (SKY13418 Table 3, p.4). The 2.2 kΩ resistors limit any clash with an nRF5340 output to about 1.5 mA, and the silkscreen labels the switch and gives the antenna selection table."
     }
   ]
 }
