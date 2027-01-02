@@ -158,10 +158,10 @@ boards, reviews and transcripts are in [results/](results/README.md), or
 
 | | Claude Opus 5.6 (high) | gpt-6.3-astra (extra high) | gpt-6.3-astra (high) | Gemini 4 Carbon (high) | GPT-6.2 Sol (high) | Gemini 4 Neon (high) |
 | --- | --- | --- | --- | --- | --- | --- |
-| **Total** | **0.756** | **0.747** | **0.673** | **0** (0.617 without the fatal fault) | **0.609** | **0** (0.338 without the limit on angle error) |
+| **Total** | **0.769** | **0.749** | **0.673** | **0** (0.617 without the fatal fault) | **0.643** | **0** (0.338 without the limit on angle error) |
 | Mean angle error, degrees | 2.7 | 4.0 | 3.7 | 3.7 | 4.7 | 13.7 |
-| Angle marks (30%) | 0.929 | 0.803 | 0.833 | 0.829 | 0.627 | 0.089 |
-| Design review marks (40%) | 0.846 | 0.934 | 0.961 | 0.807 | 0.892 | 0.779 |
+| Angle marks (30%) | 0.929 | 0.803 | 0.833 | 0.829 | 0.731 | 0.089 |
+| Design review marks (40%) | 0.879 | 0.940 | 0.961 | 0.807 | 0.900 | 0.779 |
 | Cost each, 5 boards | $34.71 | $35.39 | $42.92 | $106.56 | $111.91 | $107.66 |
 | Cost marks (20%) | 0.352 | 0.308 | 0 | 0 | 0 | 0 |
 | Antennas, all working | 8 | 8 | 4 | 6 | 8 | 16 |
@@ -179,8 +179,12 @@ boards, reviews and transcripts are in [results/](results/README.md), or
 
 - Until 1 January 2027 these totals left the hidden test out, with angle error at 40%. They were 0.780, 0.757, 0.718, 0 (0.717 without the fault)
   and 0.607, in the table's order. The three pilots' brief had those older weights, and didn't mention a hidden test.
-- Sol's netlist gives the two feeds of each patch their own names, although the patch joins them. That fails the check that copper matches the netlist, and
-  takes a seventh off its angle marks. The extra high Astra board also has two feeds to a patch, and passes because its netlist gives both one name.
+- On 2 January 2027 Chris questioned some marks, and these changed. Opus went from 0.756 to 0.769, Sol from 0.609 to 0.643 and the extra high Astra from 0.747 to 0.749.
+  - `manual_select`, Opus, no to yes: its DIP switch reaches the control lines through the nRF5340's own pins, and the script had stopped there. Both reviewers judged it.
+  - `usb_routing`, Opus from no to yes and the extra high Astra from partial to yes: the reviewers had estimated the impedance by hand, above the limit. The field solution
+    gives 92 and 99 ohm, and both reviewers now agree. The rule also allows 15 mm of length difference instead of 2 mm, which changes no board's answer.
+  - `wifi_antenna`, Sol, to partial, decided by Chris: the reviewers had said partial and no. Copper reaches 0.15 to 0.3 mm into the edge of the antenna's area.
+  - Sol's angle marks went from 0.627 to 0.731. Each patch joins its two feeds on purpose, so that no longer fails the check that copper matches the netlist.
 - Sol's board showed a fault in `die_pad_vias`: with vias that share the die pad's pin number, it searched around one of them and counted 1 of 16. It now
   uses the most central of those pads. The other boards' answers are the same.
 - Neon's board fails on angle error. Six of its 16 feeds have a straight track across the zigzag that sets their length, so the signal skips the zigzag.

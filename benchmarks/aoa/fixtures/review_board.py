@@ -239,6 +239,14 @@ def divided(s):
         s.two(f"R9{i}", "4.7k", f"V{i}", "GND", 35.5, 10 + i, 1.0)
 
 
+def switch_behind_gpio(s):
+    """A DIP switch on the GPIO's side of each control line, with a resistor on both sides of the GPIO."""
+    for i in range(1, 5):
+        remove(f"JP{i}")(s)
+        s.add(f"SW{i + 10}", "DIP switch", {1: ("3V3", 36, 10 + i), 2: (f"DIP{i}", 37, 10 + i)}, "DIP")
+        s.two(f"R8{i}", "2.2k", f"CTL{i}", f"DIP{i}", 33.5, 10 + i, 1.0)
+
+
 def like_voltages(s):
     for i in range(1, 5):
         rail(f"V{i}", f"SW1V{i}")(s)
@@ -423,6 +431,7 @@ VARIANTS = {
     "a decoder makes the control lines": (decoder, {}),
     "filtered control lines": (filtered, {}),
     "control lines through dividers": (divided, {}),
+    "DIP switches on the GPIO side of the control lines": (switch_behind_gpio, {}),
     "a TI decoder makes the control lines": (ti_decoder, {}),
     "decoder lines named like voltages": (behind_decoder(like_voltages), {}),
     "control lines with 10 nF filters": (filtered_10nf, {}),

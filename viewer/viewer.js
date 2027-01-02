@@ -408,7 +408,7 @@ async function reviewGroup(of, kind, electrical) {
 }
 
 async function checksGroup(of) {
-  const checks = Object.entries(await json(fileUrl("verifier/checks.json", of)));
+  const checks = Object.entries(await json(fileUrl(of.checks || "verifier/checks.json", of)));
   return {
     id: "checks", title: "Automatic checks", score: `${checks.filter(([, c]) => c.passed).length}/${checks.length}`,
     checks: checks.map(([name, check], i) => ({

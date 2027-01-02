@@ -72,10 +72,10 @@ This is an interesting mix of RF and embedded, though my RF isn't quite good eno
 
 | Model | Score | Mean angle error | Cost per board | Time | Run cost |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Claude Opus 5.6 (high) | **76%** | 2.7° | $34.71 | 86 min | $19.54\* |
+| Claude Opus 5.6 (high) | **77%** | 2.7° | $34.71 | 86 min | $19.54\* |
 | GPT-6.3 Astra (extra high) | **75%** | 4.0° | $35.39 | 35 min | $15.58\* |
 | GPT-6.3 Astra (high) | **67%** | 3.7° | $42.92 | 22 min | $7.09\* |
-| GPT-6.2 Sol (high) | **61%** | 4.7° | $111.91 | 30 min | $4.62\* |
+| GPT-6.2 Sol (high) | **64%** | 4.7° | $111.91 | 30 min | $4.62\* |
 | Gemini 4 Carbon (high) | **0%** | 3.7° | $106.56 | 267 min | $50.56 |
 | Gemini 4 Neon (high) | **0%** | 13.7° | $107.66 | 222 min | $36.46 |
 

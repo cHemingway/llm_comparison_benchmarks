@@ -216,7 +216,13 @@ def manual_select(d, _):
     kinds = ("SW", "S", "TP", *LINKS)
     lines = controls(d)
     d.about(*lines)
-    missing = [n for n in lines if not any(d.kind(r) in kinds or d.connector(r) for m in through_resistors(d, n) for r in d.ends(m))]
+    rails = {d.ground, d.vdd() if d.chip else ""}
+
+    def reach(net):
+        """Also past the nRF5340's own pin, when the switch has a resistor on one side of it and the antenna switch on the other."""
+        pins = {o for _, o in d.across(net, "R")} - rails
+        return through_resistors(d, net) | {o for n in pins if d.mcu in d.ends(n) for _, o in d.across(n, "R")} - rails
+    missing = [n for n in lines if not any(d.kind(r) in kinds or d.connector(r) for m in reach(n) for r in d.ends(m))]
     if missing or not lines:
         return "no", f"no jumper or pad on: {', '.join(sorted(missing)) or 'any control line'}"
     return LEFT, f"all {len(lines)} control lines reach a jumper or pad: can each be set high and low without a clash?"
