@@ -458,7 +458,7 @@
             "goal": "≤3.5 mm"
           },
           "sense_connection": {
-            "value": "≈0% from shared track",
+            "value": "0%",
             "goal": "≤3%"
           },
           "capacitor_life": {
