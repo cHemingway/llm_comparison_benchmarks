@@ -33,9 +33,9 @@ Costs marked \* ran on a subscription, and are what they would have cost at API 
 
 | Model (all high effort) | Benchmarks run | Total score | If failed designs kept their marks | Total run cost |
 | --- | ---: | ---: | ---: | ---: |
-| Claude Opus 5.6 | 4 of 4 | **260** | 345 | $54.48\* |
+| Claude Opus 5.6 | 4 of 4 | **262** | 346 | $54.48\* |
 | GPT-6.3 Astra | 4 of 4 | **246** | 246 | $29.17\* |
-| GPT-6.2 Sol | 4 of 4 | **208** | 235 | $18.56\* |
+| GPT-6.2 Sol | 4 of 4 | **211** | 238 | $18.56\* |
 | Gemini 4 Neon | 4 of 4 | **146** | 227 | $83.40 |
 | Gemini 4 Carbon | 2 of 4 | **0** | 99 | $84.25 |
 

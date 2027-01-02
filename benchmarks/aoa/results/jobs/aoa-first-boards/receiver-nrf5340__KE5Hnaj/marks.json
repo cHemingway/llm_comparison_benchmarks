@@ -290,6 +290,13 @@
   }
  },
  "system": {
+  "usb_protection": {
+   "nets": [
+    "USB_D+",
+    "USB_D-"
+   ],
+   "at": []
+  },
   "usb_routing": {
    "nets": [
     "USB_D+",
@@ -415,13 +422,6 @@
    "nets": [
     "VBUS",
     "VSYS"
-   ],
-   "at": []
-  },
-  "usb_protection": {
-   "nets": [
-    "USB_D+",
-    "USB_D-"
    ],
    "at": []
   }

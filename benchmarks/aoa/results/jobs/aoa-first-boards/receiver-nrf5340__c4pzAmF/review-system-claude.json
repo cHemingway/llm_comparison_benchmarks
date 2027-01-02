@@ -14,8 +14,9 @@
     },
     {
       "id": "usb_routing",
-      "answer": "partial",
-      "evidence": "D+ and D- (14 mm each, so matched) run as a mirrored pair on top over the unbroken first inner ground plane with no vias. The coupled section is about 0.23–0.25 mm wide with a 0.20–0.22 mm gap (read from the pictures) over 0.21 mm er 4.4, which gives about 98–105 ohm without solder mask. Around D1 (pads 2 mm apart) the tracks splay to roughly 1.5–2 mm, about 120 ohm or more, so the 81–99 ohm target is not held over a short run that is well under 50 mm."
+      "answer": "yes",
+      "evidence": "D+ and D- each run 11 mm from J1 to U1 on the top layer, with no vias and matched, over the continuous ground plane one layer down (0.21 mm below), with 0.0 mm over no ground. Away from the pads they run side by side for 100% of the measured 4 mm, at a 99 Ω median by the script's field solution, with 88% within 81–99 Ω against the 80% needed; the median sits at the top of the range.",
+      "value": "99 Ω"
     },
     {
       "id": "two_supplies",

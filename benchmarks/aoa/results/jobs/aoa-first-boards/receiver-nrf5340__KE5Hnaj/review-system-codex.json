@@ -14,8 +14,10 @@
     },
     {
       "id": "usb_routing",
-      "answer": "no",
-      "evidence": "J1 to U1 measures 61 mm on D+ and 60 mm on D−, matched within 1 mm, with a continuous inner3 ground reference beneath the main bottom-layer pair. The approximately 0.20 mm tracks and 0.15 mm gap over 0.21 mm of εr=4.4 dielectric give approximately 100–102 Ω differential assuming 35 µm copper and no mask correction, outside 81–99 Ω, and the tracks separate by approximately 3.6 mm around U3. Copper thickness and mask are unspecified, and both measured lengths exceed the 50 mm partial-credit limit."
+      "answer": "yes",
+      "evidence": "J1 to U1 measures 57 mm on D+ and 58 mm on D−, a 1 mm mismatch. The pair remains on the bottom layer without signal vias, runs side by side for 94% of the measured length and has 0.0 mm over missing ground. The field solution gives 92 Ω median differential impedance, with 100% of the paired length within limits.",
+      "value": "92 Ω",
+      "goal": "81–99 Ω"
     },
     {
       "id": "two_supplies",
@@ -46,6 +48,11 @@
       "id": "unused_antennas",
       "answer": "no",
       "evidence": "U2 (SKY13418-485LF) specifies isolation for all seven unselected ports (Table 4, p. 6), with no 50 Ω termination or off-state return-loss specification at 2.4 GHz (Table 3, p. 4). R101–R108 are 0 Ω series links, and C101–C108 and C201–C208 are unfitted. No switched 45–55 Ω loads exist, so zero of seven unused antennas qualify for any selection."
+    },
+    {
+      "id": "manual_select",
+      "answer": "yes",
+      "evidence": "SW2 positions 1–3 independently drive SEL2–SEL0 through R20–R22 (2.2 kΩ), limiting contention with U1, whose GPIOs reset as inputs without pulls ([Nordic PIN_CNF register table](https://docs.nordicsemi.com/r/bundle/ps_nrf5340/page/gpio.html-register.pin_cnf?contentId=0jo5UWbh7dbiKP6qkIChiQ)). With R23–R25 (4.7 kΩ) and R26–R28 (10 kΩ), each U2 control receives nominally 1.95 V closed and 0 V open. These meet the 1.35–2.70 V high and ≤0.30 V low limits and provide all eight antenna selections (SKY13418-485LF datasheet, Table 3 p. 4 and Table 4 p. 6)."
     }
   ]
 }

@@ -5,7 +5,7 @@
   "runs": [
     {
       "model": "claude-sonnet-5-6",
-      "score": 0.913,
+      "score": 0.924,
       "items": [
         {
           "id": "wifi_supply",
@@ -71,8 +71,9 @@
         {
           "id": "usb_routing",
           "weight": 1,
-          "answer": "partial",
-          "evidence": "D+ and D- (14 mm each, so matched) run as a mirrored pair on top over the unbroken first inner ground plane with no vias. The coupled section is about 0.23–0.25 mm wide with a 0.20–0.22 mm gap (read from the pictures) over 0.21 mm er 4.4, which gives about 98–105 ohm without solder mask. Around D1 (pads 2 mm apart) the tracks splay to roughly 1.5–2 mm, about 120 ohm or more, so the 81–99 ohm target is not held over a short run that is well under 50 mm."
+          "answer": "yes",
+          "evidence": "D+ and D- each run 11 mm from J1 to U1 on the top layer, with no vias and matched, over the continuous ground plane one layer down (0.21 mm below), with 0.0 mm over no ground. Away from the pads they run side by side for 100% of the measured 4 mm, at a 99 Ω median by the script's field solution, with 88% within 81–99 Ω against the 80% needed; the median sits at the top of the range.",
+          "value": "99 Ω"
         },
         {
           "id": "two_supplies",
@@ -149,7 +150,7 @@
     },
     {
       "model": "gpt-6.3-astra",
-      "score": 0.913,
+      "score": 0.924,
       "items": [
         {
           "id": "wifi_supply",
@@ -215,8 +216,10 @@
         {
           "id": "usb_routing",
           "weight": 1,
-          "answer": "partial",
-          "evidence": "DP and DM each measure 14 mm including branches, run side by side for over 80% of the main J1–D1–U1 route, and remain on top over continuous inner2 ground without signal vias. The coupled section measures approximately 0.23 mm wide with a 0.22 mm edge gap, giving about 106 Ω differential over 0.2104 mm of εr 4.4 dielectric assuming 35 µm copper and no solder mask. The spacing also opens to approximately 1.5–2.0 mm centre-to-centre at J1 and D1, exceeding the 81–99 Ω target."
+          "answer": "yes",
+          "evidence": "D+ and D− each run 11 mm from J1 through D1 to U1, with no signal vias and continuous inner2 ground beneath them. They run side by side for 100% of the 4 mm assessed away from pads. The field solution gives a median differential impedance of 99 Ω, with 88% within the specified range, exceeding the 80% requirement.",
+          "value": "99 Ω",
+          "goal": "81–99 Ω"
         },
         {
           "id": "two_supplies",
@@ -292,7 +295,7 @@
       ]
     }
   ],
-  "score": 0.913,
+  "score": 0.924,
   "fatal": [],
   "settle": {},
   "final": true,

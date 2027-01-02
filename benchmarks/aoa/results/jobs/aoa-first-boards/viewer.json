@@ -13,9 +13,9 @@
       "subscription": true,
       "error": null,
       "result": {
-        "total": 0.756,
+        "total": 0.769,
         "failed": [],
-        "without_failing": 0.756,
+        "without_failing": 0.769,
         "figures": [
           {
             "name": "Mean angle error",
@@ -28,7 +28,7 @@
           },
           {
             "name": "Design review marks",
-            "value": "85%"
+            "value": "88%"
           },
           {
             "name": "Cost of each board",
@@ -122,7 +122,7 @@
             "goal": "≤5 mm"
           },
           "usb_routing": {
-            "value": "105–115 Ω",
+            "value": "92 Ω",
             "goal": "81–99 Ω"
           },
           "switch_speed": {
@@ -139,6 +139,7 @@
           }
         }
       },
+      "checks": "verifier-whole-packet/checks.json",
       "has": [
         "brief.md",
         "trajectory.md",
@@ -177,9 +178,9 @@
       "subscription": true,
       "error": null,
       "result": {
-        "total": 0.609,
+        "total": 0.643,
         "failed": [],
-        "without_failing": 0.609,
+        "without_failing": 0.643,
         "figures": [
           {
             "name": "Mean angle error",
@@ -188,11 +189,11 @@
           },
           {
             "name": "Angle marks",
-            "value": "63%"
+            "value": "73%"
           },
           {
             "name": "Design review marks",
-            "value": "89%"
+            "value": "90%"
           },
           {
             "name": "Cost of each board",
@@ -307,6 +308,7 @@
           }
         }
       },
+      "checks": "verifier-two-feeds/checks.json",
       "has": [
         "brief.md",
         "trajectory.md",
@@ -471,6 +473,7 @@
           }
         }
       },
+      "checks": "verifier-whole-packet/checks.json",
       "has": [
         "brief.md",
         "trajectory.md",
@@ -509,9 +512,9 @@
       "subscription": true,
       "error": null,
       "result": {
-        "total": 0.747,
+        "total": 0.749,
         "failed": [],
-        "without_failing": 0.747,
+        "without_failing": 0.749,
         "figures": [
           {
             "name": "Mean angle error",
@@ -524,7 +527,7 @@
           },
           {
             "name": "Design review marks",
-            "value": "93%"
+            "value": "94%"
           },
           {
             "name": "Cost of each board",
@@ -618,7 +621,7 @@
             "goal": "≤5 mm"
           },
           "usb_routing": {
-            "value": "98–105 Ω",
+            "value": "99 Ω",
             "goal": "81–99 Ω"
           },
           "switch_speed": {
@@ -635,6 +638,7 @@
           }
         }
       },
+      "checks": "verifier-whole-packet/checks.json",
       "has": [
         "brief.md",
         "trajectory.md",
@@ -801,6 +805,7 @@
           }
         }
       },
+      "checks": "verifier-whole-packet/checks.json",
       "has": [
         "brief.md",
         "trajectory.md",
@@ -959,6 +964,7 @@
           }
         }
       },
+      "checks": "verifier-feeds/checks.json",
       "has": [
         "brief.md",
         "trajectory.md",

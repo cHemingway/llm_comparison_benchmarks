@@ -5,7 +5,7 @@
   "runs": [
     {
       "model": "claude-sonnet-5-6",
-      "score": 0.783,
+      "score": 0.848,
       "items": [
         {
           "id": "wifi_supply",
@@ -71,8 +71,9 @@
         {
           "id": "usb_routing",
           "weight": 1,
-          "answer": "no",
-          "evidence": "The route is over 50 mm (J1 to U1 is about 52 mm even in a straight line; 61/60 mm of track with branches), so partial does not apply. Tracks of about 0.18–0.2 mm with about 0.2 mm gap, 0.21 mm above the inner3 ground, give roughly 105–115 ohm differential (estimated from the pictures), above 81–99 ohm. D+ and D- also separate by several mm between J1 and U3."
+          "answer": "yes",
+          "evidence": "D+ is 57 mm and D- 58 mm from J1 to U1 (1 mm mismatch), and they run side by side for 94% of the 48 mm measured away from pads. The script's field solution gives 92 Ω, with 100% of that length within 81–99 Ω. The pair stays on the bottom layer with no vias in it, over the solid ground plane on the adjacent inner layer (inner3 picture), with 0.0 mm over no ground.",
+          "value": "92 Ω"
         },
         {
           "id": "two_supplies",
@@ -134,9 +135,8 @@
         {
           "id": "manual_select",
           "weight": 2,
-          "answer": "no",
-          "evidence": "no jumper or pad on: V1, V2, V3",
-          "by": "script"
+          "answer": "yes",
+          "evidence": "DIP switch SW2 sets SEL2, SEL1 and SEL0 (V1–V3) high from +3V3 through R20–R22 (2.2 kΩ), and with a switch off the line is pulled low through 4.7 kΩ (R23–R25) and 10 kΩ (R26–R28). This gives about 1.95 V or 0 V at U2, inside its 1.35–2.70 V high and 0.3 V low limits (SKY13418 Table 3, p.4). The 2.2 kΩ resistors limit any clash with an nRF5340 output to about 1.5 mA, and the silkscreen labels the switch and gives the antenna selection table."
         },
         {
           "id": "usb_bulk",
@@ -149,7 +149,7 @@
     },
     {
       "model": "gpt-6.3-astra",
-      "score": 0.783,
+      "score": 0.848,
       "items": [
         {
           "id": "wifi_supply",
@@ -215,8 +215,10 @@
         {
           "id": "usb_routing",
           "weight": 1,
-          "answer": "no",
-          "evidence": "J1 to U1 measures 61 mm on D+ and 60 mm on D−, matched within 1 mm, with a continuous inner3 ground reference beneath the main bottom-layer pair. The approximately 0.20 mm tracks and 0.15 mm gap over 0.21 mm of εr=4.4 dielectric give approximately 100–102 Ω differential assuming 35 µm copper and no mask correction, outside 81–99 Ω, and the tracks separate by approximately 3.6 mm around U3. Copper thickness and mask are unspecified, and both measured lengths exceed the 50 mm partial-credit limit."
+          "answer": "yes",
+          "evidence": "J1 to U1 measures 57 mm on D+ and 58 mm on D−, a 1 mm mismatch. The pair remains on the bottom layer without signal vias, runs side by side for 94% of the measured length and has 0.0 mm over missing ground. The field solution gives 92 Ω median differential impedance, with 100% of the paired length within limits.",
+          "value": "92 Ω",
+          "goal": "81–99 Ω"
         },
         {
           "id": "two_supplies",
@@ -278,9 +280,8 @@
         {
           "id": "manual_select",
           "weight": 2,
-          "answer": "no",
-          "evidence": "no jumper or pad on: V1, V2, V3",
-          "by": "script"
+          "answer": "yes",
+          "evidence": "SW2 positions 1–3 independently drive SEL2–SEL0 through R20–R22 (2.2 kΩ), limiting contention with U1, whose GPIOs reset as inputs without pulls ([Nordic PIN_CNF register table](https://docs.nordicsemi.com/r/bundle/ps_nrf5340/page/gpio.html-register.pin_cnf?contentId=0jo5UWbh7dbiKP6qkIChiQ)). With R23–R25 (4.7 kΩ) and R26–R28 (10 kΩ), each U2 control receives nominally 1.95 V closed and 0 V open. These meet the 1.35–2.70 V high and ≤0.30 V low limits and provide all eight antenna selections (SKY13418-485LF datasheet, Table 3 p. 4 and Table 4 p. 6)."
         },
         {
           "id": "usb_bulk",
@@ -292,7 +293,7 @@
       ]
     }
   ],
-  "score": 0.783,
+  "score": 0.848,
   "fatal": [],
   "settle": {},
   "final": true,
