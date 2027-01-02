@@ -14,6 +14,10 @@
   "layers": 4,
   "smallest_plated_hole_mm": 0.3,
   "small_hole_fee": 0.0,
+  "outer_copper_um": 35.0,
+  "heavy_copper_fee": 0.0,
+  "vias_in_small_pads": 0,
+  "filled_via_fee": 0.0,
   "assembly_for_5": {
     "setup and stencil": 9.71,
     "loading parts": 36.84,

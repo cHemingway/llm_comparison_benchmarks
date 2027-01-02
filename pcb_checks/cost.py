@@ -16,7 +16,7 @@ from pathlib import Path
 
 from .copper import Board
 from .files import read_csv
-from .layout import board_size
+from .layout import board_size, vias_in_pads
 
 FEES = json.loads((Path(__file__).resolve().parent / "fabrication.json").read_text(encoding="utf-8"))
 LCSC = "https://wmsc.lcsc.com/ftps/wm/product/detail?productCode="
@@ -111,7 +111,14 @@ def outer_copper(archive: Path) -> float:
     return 35.0
 
 
-def bare_board(archive: Path, boards: int) -> tuple[float, dict]:
+def between(points: list[list[float]], x: float) -> float:
+    """On the straight line through the two nearest points, carried on past the ends."""
+    (a, low), (b, high) = next((pair for pair in zip(points, points[1:]) if x <= pair[1][0]), points[-2:])
+    return low + (high - low) * (x - a) / (b - a)
+
+
+def bare_board(archive: Path, boards: int, pads: list[dict] = ()) -> tuple[float, dict]:
+    """pads: those of the fitted parts, to find vias in them."""
     board = Board(archive)
     width, height, _ = (round(side) for side in board_size(archive, board))
     layers = max(2, len(board.copper) + len(board.copper) % 2)
@@ -130,9 +137,13 @@ def bare_board(archive: Path, boards: int) -> tuple[float, dict]:
     copper, heavy = outer_copper(archive), 0.0
     if "heavy_copper" in quoted and copper > quoted["heavy_copper"]["above_um"]:
         heavy = quoted["heavy_copper"]["adds"]
-    return cost + extra + heavy, {"width_mm": width, "height_mm": height, "layers": layers,
+    in_pads = vias_in_pads(archive, board, pads)
+    # None if it wasn't quoted for this many boards and layers, so that it isn't taken for free.
+    filling = 0.0 if not in_pads else round(between(fees["filled_vias"], area), 2) if "filled_vias" in fees else None
+    return cost + extra + heavy + (filling or 0.0), {"width_mm": width, "height_mm": height, "layers": layers,
                           "smallest_plated_hole_mm": round(hole, 3), "small_hole_fee": extra,
-                                  "outer_copper_um": round(copper, 1), "heavy_copper_fee": heavy}
+                                  "outer_copper_um": round(copper, 1), "heavy_copper_fee": heavy,
+                          "vias_in_small_pads": len(in_pads), "filled_via_fee": filling}
 
 
 def hidden_joints(rows: list[dict]) -> bool:
@@ -148,11 +159,11 @@ def xray_fee(boards: int) -> float:
 def price(output: Path, prices: dict, boards: int, marks: tuple[float, float] | None = None, xray: bool = True) -> dict:
     """What one board costs when this many are made. marks: the price that earns full marks, and the one that earns none.
     xray: whether it is charged, which JLCPCB does for parts whose joints can't be seen, such as QFN and BGA."""
-    bare, facts = bare_board(output / "gerbers.zip", boards)
     names, placed = parts_list(read_csv(output / "bom.csv"))
     count = {key: len(refs) for key, refs in placed.items()}
     refs = {ref for found in placed.values() for ref in found}
     pads = [p for p in read_csv(output / "netlist.csv") if p["ref"] in refs]
+    bare, facts = bare_board(output / "gerbers.zip", boards, pads)
     through = [p for p in pads if p["side"].lower() == "through"]
     surface = [p for p in pads if p["side"].lower() != "through"]
     # A part with both kinds of pad, such as many USB-C connectors, is placed by machine.

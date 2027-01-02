@@ -6,8 +6,10 @@ from pathlib import Path
 
 from shapely.geometry import Point, Polygon
 
-from .copper import ARC_ERROR, MM, Board, GerberFile, flatten, layer_role
+from .copper import ARC_ERROR, MM, Board, GerberFile, flatten, layer_role, polygons
 from .files import gerber_texts
+
+SMALL_PAD = 4.0  # mm2. Larger ones, such as tabs and connector shells, have solder to spare
 
 
 def segments(item) -> list:
@@ -69,8 +71,8 @@ def too_close(board, used: set, limit: float) -> str | None:
     return None
 
 
-def mask_covers(archive: Path, pads: list[dict]) -> tuple[list[str], bool]:
-    """The pads that the solder mask covers, and whether a mask file was missing."""
+def mask_openings(archive: Path) -> dict:
+    """Where the solder mask is open on the top and bottom, for the sides that have a file."""
     openings = {}
     for name, text in gerber_texts(archive):
         low = Path(name).name.lower()
@@ -78,7 +80,34 @@ def mask_covers(archive: Path, pads: list[dict]) -> tuple[list[str], bool]:
         side = function[1].lower() if function else "top" if re.search(r"f[_.]mask|\.gts$", low) else "bot" if re.search(r"b[_.]mask|\.gbs$", low) else None
         if side:
             openings["top" if side == "top" else "bottom"] = flatten(GerberFile.from_string(text))
-    covered = []
+    return openings
+
+
+def vias_in_pads(archive: Path, board: Board, pads: list[dict]) -> list[tuple[str, str]]:
+    """The part and pin of each plated hole that is mostly inside a small surface pad's mask opening. Without filling it would drain the solder.
+    The pad under a chip's middle doesn't count, as it normally has vias. pads: netlist rows of the fitted parts."""
+    places = {}
+    for pad in pads:
+        places.setdefault(pad["ref"], []).append((Point(float(pad["x_mm"]), float(pad["y_mm"])), pad))
+    pins = [at for found in places.values() for at, pad in found if pad["side"].lower() == "through"]
+    vias = [Point(x, y).buffer(d / 2) for x, y, d in board.holes if not any(at.distance(Point(x, y)) < 0.05 for at in pins)]
+    openings = {side: polygons(shape) for side, shape in mask_openings(archive).items()} if vias and pads else {}
+    found = {}
+    for ref, own in places.items():
+        middle = Point(sum(at.x for at, _ in own) / len(own), sum(at.y for at, _ in own) / len(own))
+        for at, pad in own:
+            for opening in openings.get(pad["side"].lower(), []):
+                if opening.area >= SMALL_PAD or not opening.contains(at) or len(own) > 4 and opening.contains(middle):
+                    continue
+                for i, via in enumerate(vias):
+                    if via.intersects(opening) and via.intersection(opening).area > via.area / 2:
+                        found.setdefault((i, pad["side"]), (ref, pad["pin"]))
+    return sorted(found.values())
+
+
+def mask_covers(archive: Path, pads: list[dict]) -> tuple[list[str], bool]:
+    """The pads that the solder mask covers, and whether a mask file was missing."""
+    openings, covered = mask_openings(archive), []
     for pad in pads:
         sides = [s for s in (("top", "bottom") if pad["side"] == "through" else (pad["side"],)) if s in openings]
         if sides and not any(openings[s].distance(Point(pad["x"], pad["y"])) < 0.05 for s in sides):

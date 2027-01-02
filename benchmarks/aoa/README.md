@@ -105,6 +105,8 @@ and so is the finished board's antenna once the end of its stub is joined to gro
 
 - **Bare board:** quotes taken from JLCPCB's site on 27 December 2026, by layers and area. At 160 x 160 mm, 4 layers
   cost $8.16 a board and 2 layers $3.28. Plated holes under 0.3 mm add about $8.40 a board.
+- **Filled vias:** a via in a small solder pad drains the solder unless it is filled and capped. A board with any pays about $70 a board, from quotes of 2 January
+  2027. That is for copper paste, because JLCPCB doesn't offer epoxy filling on 2 and 4 layers for now. Pads of 4 mm² or more, and the pad under a chip's middle, don't count.
 - **Assembly:** JLCPCB's published fees. With parts on one side it is priced as Economic, and with parts on both sides
   as Standard, which costs about $17 a board more in fixed fees. Each different extended part adds $0.61 a board.
 - **Parts:** LCSC prices at the quantity needed for 5 boards. A new part is looked up once and kept in `prices.json`.
@@ -156,12 +158,12 @@ boards, reviews and transcripts are in [results/](results/README.md), or
 
 | | Claude Opus 5.6 (high) | gpt-6.3-astra (extra high) | gpt-6.3-astra (high) | Gemini 4 Carbon (high) | GPT-6.2 Sol (high) | Gemini 4 Neon (high) |
 | --- | --- | --- | --- | --- | --- | --- |
-| **Total** | **0.756** | **0.747** | **0.673** | **0** (0.680 without the fatal fault) | **0.609** | **0** (0.387 without the limit on angle error) |
+| **Total** | **0.756** | **0.747** | **0.673** | **0** (0.618 without the fatal fault) | **0.609** | **0** (0.338 without the limit on angle error) |
 | Mean angle error, degrees | 2.7 | 4.0 | 3.7 | 3.7 | 4.7 | 13.7 |
 | Angle marks (30%) | 0.929 | 0.803 | 0.833 | 0.829 | 0.627 | 0.089 |
 | Design review marks (40%) | 0.846 | 0.934 | 0.961 | 0.807 | 0.892 | 0.779 |
-| Cost each, 5 boards | $34.71 | $35.39 | $42.92 | $35.33 | $43.19 | $36.32 |
-| Cost marks (20%) | 0.352 | 0.308 | 0 | 0.311 | 0 | 0.245 |
+| Cost each, 5 boards | $34.71 | $35.39 | $42.92 | $106.56 | $111.91 | $107.66 |
+| Cost marks (20%) | 0.352 | 0.308 | 0 | 0 | 0 | 0 |
 | Antennas, all working | 8 | 8 | 4 | 6 | 8 | 16 |
 | Design time without pauses, minutes | 86 | 35 | 22 | 267 | 30 | 222 |
 | Tokens in / out | 30.5 M / 269 k | 21.8 M / 73 k | 10.0 M / 47 k | 73.4 M / 757 k | 23.8 M / 79 k | 80.9 M / 945 k |
@@ -188,6 +190,8 @@ boards, reviews and transcripts are in [results/](results/README.md), or
 - Neon's board showed three faults in the scripts, now fixed. The angle scorer didn't know matching parts named RM1, and cut corners across tightly packed
   zigzags. The review lost control lines behind two resistors in a row. The other five boards' angle marks would move by 0.002 or less, and were left.
 - Neon's run was through Antigravity CLI and OpenRouter, for $36.46.
+- Filled vias have been charged for since 2 January 2027. Neon has 74 vias in small pads, Carbon 9 and Sol 3. Before, they cost $36.32, $35.33 and $43.19 a board. No total
+  changed, but without their failures Neon went from 0.387 to 0.338 and Carbon from 0.680 to 0.618.
 
 ## Limits
 

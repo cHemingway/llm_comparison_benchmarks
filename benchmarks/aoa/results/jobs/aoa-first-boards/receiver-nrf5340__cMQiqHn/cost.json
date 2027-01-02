@@ -1,9 +1,9 @@
 {
-  "unit_usd": 35.33,
-  "marks": 0.311,
+  "unit_usd": 106.56,
+  "marks": 0.0,
   "missing": [],
   "library_unknown": [],
-  "bare_board_usd": 8.08,
+  "bare_board_usd": 79.31,
   "assembly_usd": 12.73,
   "parts_usd": 14.52,
   "assembly_type": "economic",
@@ -14,6 +14,10 @@
   "layers": 4,
   "smallest_plated_hole_mm": 0.3,
   "small_hole_fee": 0.0,
+  "outer_copper_um": 35.0,
+  "heavy_copper_fee": 0.0,
+  "vias_in_small_pads": 9,
+  "filled_via_fee": 356.15,
   "assembly_for_5": {
     "setup and stencil": 9.71,
     "loading parts": 42.98,
